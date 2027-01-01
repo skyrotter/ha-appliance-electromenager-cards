@@ -7,7 +7,70 @@
   const TAG = 'appliance-irrigation-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Irrigation","idle":"Idle","watering":"Watering","rain":"Rain","dry":"Dry","unavailable":"Unavailable","zones":"zones","stop":"Stop all","auto":"Auto","blocked":"Blocked: rain","on":"On","off":"Off","flow":"Flow","soil":"Soil moisture","today":"Today","next":"Next run","pressure":"Pressure","pump":"Well pump","power":"Power"},"cs":{"name":"Zavlažování","idle":"Nečinné","watering":"Zalévá","rain":"Déšť","dry":"Sucho","unavailable":"Nedostupné","zones":"zón","stop":"Zastavit vše","auto":"Auto","blocked":"Zablokováno: déšť","on":"Zapnuto","off":"Vypnuto","flow":"Průtok","soil":"Vlhkost půdy","today":"Dnes","next":"Další spuštění","pressure":"Tlak","pump":"Čerpadlo studny","power":"Výkon"},"da":{"name":"Vanding","idle":"Hviler","watering":"Vander","rain":"Regn","dry":"Tør","unavailable":"Utilgængelig","zones":"zoner","stop":"Stop alle","auto":"Auto","blocked":"Blokeret: regn","on":"Tændt","off":"Slukket","flow":"Flow","soil":"Jordfugtighed","today":"I dag","next":"Næste kørsel","pressure":"Tryk","pump":"Brøndpumpe","power":"Effekt"},"de":{"name":"Bewässerung","idle":"Bereit","watering":"Bewässert","rain":"Regen","dry":"Trocken","unavailable":"Nicht verfügbar","zones":"Zonen","stop":"Alle stoppen","auto":"Auto","blocked":"Gesperrt: Regen","on":"Ein","off":"Aus","flow":"Durchfluss","soil":"Bodenfeuchtigkeit","today":"Heute","next":"Nächster Lauf","pressure":"Druck","pump":"Brunnenpumpe","power":"Leistung"},"es":{"name":"Riego","idle":"Inactivo","watering":"Regando","rain":"Lluvia","dry":"Seco","unavailable":"No disponible","zones":"zonas","stop":"Parar todo","auto":"Auto","blocked":"Bloqueado: lluvia","on":"Encendida","off":"Apagada","flow":"Caudal","soil":"Humedad del suelo","today":"Hoy","next":"Próximo riego","pressure":"Presión","pump":"Bomba del pozo","power":"Potencia"},"fr":{"name":"Arrosage","idle":"Arrêt","watering":"Arrosage","rain":"Pluie","dry":"Sec","unavailable":"Indisponible","zones":"zones","stop":"Tout arrêter","auto":"Auto","blocked":"Bloqué : pluie","on":"Marche","off":"Arrêt","flow":"Débit","soil":"Humidité sol","today":"Aujourd'hui","next":"Prochain","pressure":"Pression","pump":"Pompe de puits","power":"Puissance"},"hu":{"name":"Öntözés","idle":"Tétlen","watering":"Öntözés folyamatban","rain":"Eső","dry":"Száraz","unavailable":"Nem elérhető","zones":"zóna","stop":"Mind leáll","auto":"Auto","blocked":"Tiltva: eső","on":"Be","off":"Ki","flow":"Átfolyás","soil":"Talajnedvesség","today":"Ma","next":"Következő indítás","pressure":"Nyomás","pump":"Kútszivattyú","power":"Teljesítmény"},"it":{"name":"Irrigazione","idle":"A riposo","watering":"Irrigazione in corso","rain":"Pioggia","dry":"Secco","unavailable":"Non disponibile","zones":"zone","stop":"Ferma tutto","auto":"Auto","blocked":"Bloccata: pioggia","on":"Acceso","off":"Spento","flow":"Portata","soil":"Umidità del terreno","today":"Oggi","next":"Prossima esecuzione","pressure":"Pressione","pump":"Pompa del pozzo","power":"Potenza"},"nb":{"name":"Vanning","idle":"Hvile","watering":"Vanner","rain":"Regn","dry":"Tørt","unavailable":"Utilgjengelig","zones":"soner","stop":"Stopp alle","auto":"Auto","blocked":"Blokkert: regn","on":"På","off":"Av","flow":"Gjennomstrømning","soil":"Jordfuktighet","today":"I dag","next":"Neste kjøring","pressure":"Trykk","pump":"Brønnpumpe","power":"Effekt"},"nl":{"name":"Beregening","idle":"Inactief","watering":"Sproeien","rain":"Regen","dry":"Droog","unavailable":"Niet beschikbaar","zones":"zones","stop":"Alles stoppen","auto":"Auto","blocked":"Geblokkeerd: regen","on":"Aan","off":"Uit","flow":"Debiet","soil":"Bodemvocht","today":"Vandaag","next":"Volgende beurt","pressure":"Druk","pump":"Putpomp","power":"Vermogen"},"pl":{"name":"Nawadnianie","idle":"Bezczynne","watering":"Podlewanie","rain":"Deszcz","dry":"Sucho","unavailable":"Niedostępne","zones":"strefy","stop":"Zatrzymaj wszystko","auto":"Auto","blocked":"Zablokowane: deszcz","on":"Włączone","off":"Wyłączone","flow":"Przepływ","soil":"Wilgotność gleby","today":"Dziś","next":"Następne uruchomienie","pressure":"Ciśnienie","pump":"Pompa studni","power":"Moc"},"pt-BR":{"name":"Rega","idle":"Inativo","watering":"Regando","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Vazão","soil":"Umidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"pt-PT":{"name":"Rega","idle":"Inativo","watering":"A regar","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Caudal","soil":"Humidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"ro":{"name":"Irigații","idle":"Inactiv","watering":"Udare","rain":"Ploaie","dry":"Uscat","unavailable":"Indisponibil","zones":"zone","stop":"Oprește tot","auto":"Auto","blocked":"Blocat: ploaie","on":"Pornit","off":"Oprit","flow":"Debit","soil":"Umiditatea solului","today":"Azi","next":"Următoarea rulare","pressure":"Presiune","pump":"Pompă de fântână","power":"Putere"},"ru":{"name":"Автополив","idle":"Ожидание","watering":"Полив","rain":"Дождь","dry":"Сухо","unavailable":"Недоступно","zones":"зон","stop":"Остановить всё","auto":"Авто","blocked":"Заблокировано: дождь","on":"Вкл","off":"Выкл","flow":"Поток","soil":"Влажность почвы","today":"Сегодня","next":"Следующий запуск","pressure":"Давление","pump":"Скважинный насос","power":"Мощность"},"sr":{"name":"Наводњавање","idle":"Мировање","watering":"Заливање","rain":"Киша","dry":"Суво","unavailable":"Недоступно","zones":"зоне","stop":"Заустави све","auto":"Аутоматски","blocked":"Блокирано: киша","on":"Укључено","off":"Искључено","flow":"Проток","soil":"Влажност земљишта","today":"Данас","next":"Следеће покретање","pressure":"Притисак","pump":"Бунарска пумпа","power":"Снага"},"sr-Latn":{"name":"Navodnjavanje","idle":"Mirovanje","watering":"Zalivanje","rain":"Kiša","dry":"Suvo","unavailable":"Nedostupno","zones":"zone","stop":"Zaustavi sve","auto":"Automatski","blocked":"Blokirano: kiša","on":"Uključeno","off":"Isključeno","flow":"Protok","soil":"Vlažnost zemljišta","today":"Danas","next":"Sledeće pokretanje","pressure":"Pritisak","pump":"Bunarska pumpa","power":"Snaga"},"sv":{"name":"Bevattning","idle":"Inaktiv","watering":"Bevattnar","rain":"Regn","dry":"Torrt","unavailable":"Otillgänglig","zones":"zoner","stop":"Stoppa alla","auto":"Auto","blocked":"Blockerad: regn","on":"På","off":"Av","flow":"Flöde","soil":"Jordfuktighet","today":"Idag","next":"Nästa körning","pressure":"Tryck","pump":"Brunnspump","power":"Effekt"},"tr":{"name":"Sulama","idle":"Boşta","watering":"Suluyor","rain":"Yağmur","dry":"Kuru","unavailable":"Kullanılamıyor","zones":"bölge","stop":"Tümünü durdur","auto":"Otomatik","blocked":"Engellendi: yağmur","on":"Açık","off":"Kapalı","flow":"Debi","soil":"Toprak nemi","today":"Bugün","next":"Sonraki çalıştırma","pressure":"Basınç","pump":"Kuyu pompası","power":"Güç"},"uk":{"name":"Зрошення","idle":"Очікування","watering":"Полив","rain":"Дощ","dry":"Сухо","unavailable":"Недоступно","zones":"зони","stop":"Зупинити все","auto":"Авто","blocked":"Заблоковано: дощ","on":"Увімк.","off":"Вимк.","flow":"Витрата","soil":"Вологість ґрунту","today":"Сьогодні","next":"Наступний запуск","pressure":"Тиск","pump":"Насос свердловини","power":"Потужність"}};
+  const hydro = {
+    sonoff_swv_bsp:'SWV-BSP', sonoff_swv_nh:'SWV-NH',
+    sonoff_swv_zf2e:'Hydro DUO · SWV-ZF2E', sonoff_swv_zf2u:'Hydro DUO · SWV-ZF2U',
+    sonoff_swv_zfe:'Hydro ONE · SWV-ZFE', sonoff_swv_zfu:'Hydro ONE · SWV-ZFU',
+    sonoff_swv_zne:'Hydro ONE Lite · SWV-ZNE', sonoff_swv_znu:'Hydro ONE Lite · SWV-ZNU'
+  };
+  function hydroBody(m,side) {
+    const duo=m.includes('zf2'), lite=m.includes('zn');
+    const nipple=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-11" width="22" height="18" fill="url(#valve)"/>
+      ${Array.from({length:5},(_,i)=>`<path d="M-11 ${i*3+3}l22 -2" stroke="#111115" stroke-width="1.4"/>`).join('')}</g>`;
+    if(m==='sonoff_swv_bsp'||m==='sonoff_swv_nh'){
+      return `<svg role="img" aria-label="SONOFF ${hydro[m]}" data-view="${side?'side':'front'}" viewBox="0 0 200 164">
+        <defs>
+          <linearGradient id="valve"><stop stop-color="#17171a"/><stop offset=".3" stop-color="#525156"/><stop offset=".55" stop-color="#29292c"/><stop offset="1" stop-color="#111114"/></linearGradient>
+          <linearGradient id="swv" x2=".95" y2=".27"><stop stop-color="#46464a"/><stop offset=".8" stop-color="#2e2d32"/><stop offset="1" stop-color="#1c1b20"/></linearGradient>
+        </defs>
+        <g transform="${side?'matrix(.86 .065 0 .9 2 -1)':''}">
+          <rect x="54" y="5" width="39" height="31" rx="4" fill="url(#valve)"/>
+          ${Array.from({length:11},(_,i)=>`<path d="M${58+i*3} 7v24" stroke="#141417" stroke-width="1.55"/>`).join('')}
+          ${nipple(74,132)}
+          ${side?'<rect x="114" y="27" width="53" height="107" rx="9" fill="#26262b"/><ellipse cx="154" cy="78" rx="7" ry="11" fill="#aaa" stroke="#47474a"/><path d="M154 73v5m-2-3a3 5 0 1 0 4 0" fill="none" stroke="#eee"/>':''}
+          <rect x="108" y="135" width="27" height="9" rx="2" fill="#df641c"/>
+          <rect x="51" y="29" width="97" height="107" rx="7" fill="url(#swv)" stroke="#121215"/>
+          <path d="M59 30h81" stroke="#606067"/>
+          <path d="M54 31h24v104H54Z" fill="url(#valve)"/>
+          <path d="M77 31v104m5-104v104m5-104v104m5-104v104m40-104v104m5-104v104m5-104v104" stroke="#17171a" stroke-width="1.7"/>
+          <text x="111" y="85" font-size="9" fill="#101013" text-anchor="middle">Sonoff</text>
+        </g></svg>`;
+    }
+    const inlet=duo?`<rect x="86" y="18" width="28" height="16" fill="url(#valve)"/>
+      <rect x="77" y="4" width="46" height="21" rx="4" fill="url(#valve)"/>
+      ${Array.from({length:10},(_,i)=>`<path d="M${80+i*4.4} 6v16" stroke="#17171b" stroke-width="2"/>`).join('')}`:
+      `<rect x="58" y="5" width="34" height="33" rx="4" fill="url(#brass)"/>
+       <path d="M58 10h34M58 16h34M58 25h34" stroke="#785529" opacity=".7"/>`;
+    const x=duo?31:54,w=duo?138:92;
+    return `<svg role="img" aria-label="SONOFF ${hydro[m]}" data-view="${side?'side':'front'}" viewBox="0 0 200 164">
+      <defs>
+        <linearGradient id="valve"><stop stop-color="#18181c"/><stop offset=".17" stop-color="#39393d"/><stop offset=".36" stop-color="#1b1b1f"/><stop offset="1" stop-color="#46464a"/></linearGradient>
+        <linearGradient id="brass"><stop stop-color="#845925"/><stop offset=".32" stop-color="#ffe6a3"/><stop offset=".52" stop-color="#ba8b41"/><stop offset=".86" stop-color="#e5c171"/><stop offset="1" stop-color="#936328"/></linearGradient>
+      </defs>
+      <g transform="${side?'matrix(.88 .06 0 .93 3 0)':'translate(0 0)'}">
+      ${inlet}${nipple(duo?61:75,131)}
+      ${side?`<rect x="${x+21}" y="29" width="${w}" height="103" rx="8" fill="#25252a"/><path d="M${x+w+11} 31v99" stroke="#121217"/>`:''}
+      <rect x="${x}" y="32" width="${w}" height="102" rx="8" fill="url(#valve)" stroke="#17171b"/>
+      <path d="M${x+6} 34h${w-12}" stroke="#67676b"/>
+      ${duo?`${nipple(139,131)}<text x="100" y="53" fill="#dedee1">Sonoff</text>
+        <circle cx="100" cy="83" r="25" fill="#1b1b1d"/><circle cx="100" cy="83" r="21" fill="#fa701e"/>
+        <path d="M100 62v42" stroke="#b34912"/><g fill="#6e361f"><text x="90" y="86">A</text><text x="110" y="86">B</text></g>`:
+        `<rect x="101" y="134" width="31" height="10" fill="${lite?'#e3ca19':'#ff7614'}"/>
+        <rect x="109" y="144" width="15" height="4" fill="${lite?'#beaa12':'#cf5514'}"/>
+        <path d="M78 36v94m4-94v94m4-94v94m47-94v94m4-94v94" stroke="#202024" stroke-width="1.7"/>
+        <text x="109" y="84" fill="#141416">Sonoff</text>`}
+      </g></svg>`;
+  }
+  function hydroValue(s,id,duo) {
+    const u=s?.attributes?.unit_of_measurement, dc=s?.attributes?.device_class;
+    const v=String(s?.state??'').trim();
+    if(!/^sensor\.[a-z0-9_]+$/.test(id)||!/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)||!Number.isFinite(Number(v))) return '';
+    if(duo ? !['m³/h','L/min','L/h','gal/min'].includes(u)||dc&&dc!=='volume_flow_rate'
+      : !['L','m³','gal'].includes(u)||dc&&!['water','volume','volume_storage'].includes(dc)) return '';
+    return v+' '+u;
+  }
+
+  const T = {"en":{"v_front":"Front","v_side":"Side","unknown":"Unknown","volume":"Volume","name":"Irrigation","idle":"Idle","watering":"Watering","rain":"Rain","dry":"Dry","unavailable":"Unavailable","zones":"zones","stop":"Stop all","auto":"Auto","blocked":"Blocked: rain","on":"On","off":"Off","flow":"Flow","soil":"Soil moisture","today":"Today","next":"Next run","pressure":"Pressure","pump":"Well pump","power":"Power"},"cs":{"v_front":"Zepředu","v_side":"Z boku","unknown":"Neznámé","volume":"Hlasitost","name":"Zavlažování","idle":"Nečinné","watering":"Zalévá","rain":"Déšť","dry":"Sucho","unavailable":"Nedostupné","zones":"zón","stop":"Zastavit vše","auto":"Auto","blocked":"Zablokováno: déšť","on":"Zapnuto","off":"Vypnuto","flow":"Průtok","soil":"Vlhkost půdy","today":"Dnes","next":"Další spuštění","pressure":"Tlak","pump":"Čerpadlo studny","power":"Výkon"},"da":{"v_front":"Forfra","v_side":"Fra siden","unknown":"Ukendt","volume":"Lydstyrke","name":"Vanding","idle":"Hviler","watering":"Vander","rain":"Regn","dry":"Tør","unavailable":"Utilgængelig","zones":"zoner","stop":"Stop alle","auto":"Auto","blocked":"Blokeret: regn","on":"Tændt","off":"Slukket","flow":"Flow","soil":"Jordfugtighed","today":"I dag","next":"Næste kørsel","pressure":"Tryk","pump":"Brøndpumpe","power":"Effekt"},"de":{"v_front":"Vorne","v_side":"Seite","unknown":"Unbekannt","volume":"Lautstärke","name":"Bewässerung","idle":"Bereit","watering":"Bewässert","rain":"Regen","dry":"Trocken","unavailable":"Nicht verfügbar","zones":"Zonen","stop":"Alle stoppen","auto":"Auto","blocked":"Gesperrt: Regen","on":"Ein","off":"Aus","flow":"Durchfluss","soil":"Bodenfeuchtigkeit","today":"Heute","next":"Nächster Lauf","pressure":"Druck","pump":"Brunnenpumpe","power":"Leistung"},"es":{"v_front":"Frente","v_side":"Lateral","unknown":"Desconocido","volume":"Volumen","name":"Riego","idle":"Inactivo","watering":"Regando","rain":"Lluvia","dry":"Seco","unavailable":"No disponible","zones":"zonas","stop":"Parar todo","auto":"Auto","blocked":"Bloqueado: lluvia","on":"Encendida","off":"Apagada","flow":"Caudal","soil":"Humedad del suelo","today":"Hoy","next":"Próximo riego","pressure":"Presión","pump":"Bomba del pozo","power":"Potencia"},"fr":{"v_front":"Face","v_side":"Côté","unknown":"Inconnu","volume":"Volume","name":"Arrosage","idle":"Arrêt","watering":"Arrosage","rain":"Pluie","dry":"Sec","unavailable":"Indisponible","zones":"zones","stop":"Tout arrêter","auto":"Auto","blocked":"Bloqué : pluie","on":"Marche","off":"Arrêt","flow":"Débit","soil":"Humidité sol","today":"Aujourd'hui","next":"Prochain","pressure":"Pression","pump":"Pompe de puits","power":"Puissance"},"hu":{"v_front":"Elölről","v_side":"Oldalról","unknown":"Ismeretlen","volume":"Hangerő","name":"Öntözés","idle":"Tétlen","watering":"Öntözés folyamatban","rain":"Eső","dry":"Száraz","unavailable":"Nem elérhető","zones":"zóna","stop":"Mind leáll","auto":"Auto","blocked":"Tiltva: eső","on":"Be","off":"Ki","flow":"Átfolyás","soil":"Talajnedvesség","today":"Ma","next":"Következő indítás","pressure":"Nyomás","pump":"Kútszivattyú","power":"Teljesítmény"},"it":{"v_front":"Fronte","v_side":"Lato","unknown":"Sconosciuto","volume":"Volume","name":"Irrigazione","idle":"A riposo","watering":"Irrigazione in corso","rain":"Pioggia","dry":"Secco","unavailable":"Non disponibile","zones":"zone","stop":"Ferma tutto","auto":"Auto","blocked":"Bloccata: pioggia","on":"Acceso","off":"Spento","flow":"Portata","soil":"Umidità del terreno","today":"Oggi","next":"Prossima esecuzione","pressure":"Pressione","pump":"Pompa del pozzo","power":"Potenza"},"nb":{"v_front":"Forfra","v_side":"Fra siden","unknown":"Ukjent","volume":"Volum","name":"Vanning","idle":"Hvile","watering":"Vanner","rain":"Regn","dry":"Tørt","unavailable":"Utilgjengelig","zones":"soner","stop":"Stopp alle","auto":"Auto","blocked":"Blokkert: regn","on":"På","off":"Av","flow":"Gjennomstrømning","soil":"Jordfuktighet","today":"I dag","next":"Neste kjøring","pressure":"Trykk","pump":"Brønnpumpe","power":"Effekt"},"nl":{"v_front":"Voorkant","v_side":"Zijkant","unknown":"Onbekend","volume":"Volume","name":"Beregening","idle":"Inactief","watering":"Sproeien","rain":"Regen","dry":"Droog","unavailable":"Niet beschikbaar","zones":"zones","stop":"Alles stoppen","auto":"Auto","blocked":"Geblokkeerd: regen","on":"Aan","off":"Uit","flow":"Debiet","soil":"Bodemvocht","today":"Vandaag","next":"Volgende beurt","pressure":"Druk","pump":"Putpomp","power":"Vermogen"},"pl":{"v_front":"Przód","v_side":"Bok","unknown":"Nieznany","volume":"Głośność","name":"Nawadnianie","idle":"Bezczynne","watering":"Podlewanie","rain":"Deszcz","dry":"Sucho","unavailable":"Niedostępne","zones":"strefy","stop":"Zatrzymaj wszystko","auto":"Auto","blocked":"Zablokowane: deszcz","on":"Włączone","off":"Wyłączone","flow":"Przepływ","soil":"Wilgotność gleby","today":"Dziś","next":"Następne uruchomienie","pressure":"Ciśnienie","pump":"Pompa studni","power":"Moc"},"pt-BR":{"v_front":"Frente","v_side":"Lateral","unknown":"Desconhecido","volume":"Volume","name":"Rega","idle":"Inativo","watering":"Regando","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Vazão","soil":"Umidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"pt-PT":{"v_front":"Frente","v_side":"Lado","unknown":"Desconhecido","volume":"Volume","name":"Rega","idle":"Inativo","watering":"A regar","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Caudal","soil":"Humidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"ro":{"v_front":"Față","v_side":"Lateral","unknown":"Necunoscut","volume":"Volum","name":"Irigații","idle":"Inactiv","watering":"Udare","rain":"Ploaie","dry":"Uscat","unavailable":"Indisponibil","zones":"zone","stop":"Oprește tot","auto":"Auto","blocked":"Blocat: ploaie","on":"Pornit","off":"Oprit","flow":"Debit","soil":"Umiditatea solului","today":"Azi","next":"Următoarea rulare","pressure":"Presiune","pump":"Pompă de fântână","power":"Putere"},"ru":{"v_front":"Спереди","v_side":"Сбоку","unknown":"Неизвестно","volume":"Громкость","name":"Автополив","idle":"Ожидание","watering":"Полив","rain":"Дождь","dry":"Сухо","unavailable":"Недоступно","zones":"зон","stop":"Остановить всё","auto":"Авто","blocked":"Заблокировано: дождь","on":"Вкл","off":"Выкл","flow":"Поток","soil":"Влажность почвы","today":"Сегодня","next":"Следующий запуск","pressure":"Давление","pump":"Скважинный насос","power":"Мощность"},"sr":{"v_front":"Спреда","v_side":"Са стране","unknown":"Непознато","volume":"Јачина звука","name":"Наводњавање","idle":"Мировање","watering":"Заливање","rain":"Киша","dry":"Суво","unavailable":"Недоступно","zones":"зоне","stop":"Заустави све","auto":"Аутоматски","blocked":"Блокирано: киша","on":"Укључено","off":"Искључено","flow":"Проток","soil":"Влажност земљишта","today":"Данас","next":"Следеће покретање","pressure":"Притисак","pump":"Бунарска пумпа","power":"Снага"},"sr-Latn":{"v_front":"Spreda","v_side":"Sa strane","unknown":"Nepoznato","volume":"Jačina zvuka","name":"Navodnjavanje","idle":"Mirovanje","watering":"Zalivanje","rain":"Kiša","dry":"Suvo","unavailable":"Nedostupno","zones":"zone","stop":"Zaustavi sve","auto":"Automatski","blocked":"Blokirano: kiša","on":"Uključeno","off":"Isključeno","flow":"Protok","soil":"Vlažnost zemljišta","today":"Danas","next":"Sledeće pokretanje","pressure":"Pritisak","pump":"Bunarska pumpa","power":"Snaga"},"sv":{"v_front":"Framifrån","v_side":"Från sidan","unknown":"Okänd","volume":"Volym","name":"Bevattning","idle":"Inaktiv","watering":"Bevattnar","rain":"Regn","dry":"Torrt","unavailable":"Otillgänglig","zones":"zoner","stop":"Stoppa alla","auto":"Auto","blocked":"Blockerad: regn","on":"På","off":"Av","flow":"Flöde","soil":"Jordfuktighet","today":"Idag","next":"Nästa körning","pressure":"Tryck","pump":"Brunnspump","power":"Effekt"},"tr":{"v_front":"Önden","v_side":"Yandan","unknown":"Bilinmiyor","volume":"Ses düzeyi","name":"Sulama","idle":"Boşta","watering":"Suluyor","rain":"Yağmur","dry":"Kuru","unavailable":"Kullanılamıyor","zones":"bölge","stop":"Tümünü durdur","auto":"Otomatik","blocked":"Engellendi: yağmur","on":"Açık","off":"Kapalı","flow":"Debi","soil":"Toprak nemi","today":"Bugün","next":"Sonraki çalıştırma","pressure":"Basınç","pump":"Kuyu pompası","power":"Güç"},"uk":{"v_front":"Спереду","v_side":"Збоку","unknown":"Невідомо","volume":"Гучність","name":"Зрошення","idle":"Очікування","watering":"Полив","rain":"Дощ","dry":"Сухо","unavailable":"Недоступно","zones":"зони","stop":"Зупинити все","auto":"Авто","blocked":"Заблоковано: дощ","on":"Увімк.","off":"Вимк.","flow":"Витрата","soil":"Вологість ґрунту","today":"Сьогодні","next":"Наступний запуск","pressure":"Тиск","pump":"Насос свердловини","power":"Потужність"}};
 
   const ON_RE = /^(on|open|opening|true|yes|1|running|watering|irrigating|active)$/i;
   const RAIN_RE = /^(on|true|yes|1|rain|raining|wet|detected|pluie)$/i;
@@ -215,7 +278,44 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { phase, active, rain, pump, flow };
     }
 
+    _hydro() {
+      const c=this._c, root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if (!this._built) {
+        root.innerHTML=`<style>
+          :host{display:block}ha-card{display:block;padding:12px;box-sizing:border-box}
+          .sn-head,.sn-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
+          .sn-head strong{overflow-wrap:anywhere}.sn-info{justify-content:center;margin-top:4px}
+          .sn-state{padding:3px 9px;background:rgba(128,128,128,.14);border-radius:14px;transition:background-color .28s}
+          .sn-state[data-active="true"]{background:color-mix(in srgb,var(--primary-color,#0284c7) 24%,transparent)}
+          svg{display:block;margin:6px auto;width:100%;height:${c.compact?'108px':'190px'};font:10px sans-serif;text-anchor:middle}
+          @media(prefers-reduced-motion:reduce){.sn-state{transition:none}}
+          ${c.animations===false?'.sn-state{transition:none}':''}
+        </style><ha-card><div class="sn-head"><strong></strong><span role="status" class="sn-state"></span></div>${hydroBody(c.model,c.view==='side')}<div class="sn-info"></div></ha-card>`;
+        this._built=true;
+      }
+      const badge=root.querySelector('.sn-state'), info=root.querySelector('.sn-info');
+      root.querySelector('strong').textContent=c.name||'SONOFF '+hydro[c.model];
+      const label=(s,k)=>['unavailable','unknown'].includes(k)?this._t(k):this._hass.formatEntityState?.(s)||k;
+
+      const duo=c.model.includes('zf2'), lite=c.model.includes('zn');
+      const read=id=>{
+        const s=/^(switch|valve)[.][a-z0-9_]+$/.test(id)?this._hass.states[id]:null;
+        const allowed=id?.startsWith?.('valve.')?['open','closed','opening','closing']:['on','off'];
+        const state=!s||s.state==='unavailable'?'unavailable':allowed.includes(s.state)?s.state:'unknown';
+        return {state,text:label(s,state)};
+      };
+      const first=this._zones[0]?.id, second=this._zones[1]?.id;
+      const a=read(first), b=read(second===first?null:second);
+      badge.textContent=duo?'A · '+a.text+'   B · '+b.text:a.text;
+      badge.dataset.state=a.state;
+      badge.dataset.active=String([a.state,duo&&b.state].some(x=>x==='open'||x==='on'));
+      const rate=duo||['sonoff_swv_bsp','sonoff_swv_nh'].includes(c.model);
+      const id=rate?c.entity_flow:c.entity_volume;
+      const measured=lite||c.show_flow===false||this._dvIn&&this._dvIn[rate?'entity_flow':'entity_volume']!==id?'':hydroValue(this._hass.states[id],id,rate);
+      info.textContent=measured?this._t(rate?'flow':'volume')+' · '+measured:'';
+    }
     _render() {
+      if (Object.hasOwn(hydro,this._c.model)) return this._hydro();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { phase, active, rain, pump, flow } = this._compute();
@@ -279,7 +379,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const prior=this._c.model; this._c = e.detail.value; if (prior!==this._c.model||Object.hasOwn(hydro,prior)) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -317,8 +417,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_buttons'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      const choice={name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:(T[window.applianceLang(T,this._c,this._hass)]||T.en).name},...Object.entries(hydro).map(([value,name])=>({value,label:'SONOFF '+name}))]}}};
+      if(Object.hasOwn(hydro,this._c.model)){
+        this._form.data={view:'front',...this._c};
+        this._form.schema=[choice,{name:'view',default:'front',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:(T[window.applianceLang(T,this._c,this._hass)]||T.en)['v_'+value]}))}}},{name:'name',selector:{text:{}}},{name:'zones',selector:{object:{}}},
+          ...(this._c.model.includes('zn')?[]:[ent(this._c.model.includes('zf2')||['sonoff_swv_bsp','sonoff_swv_nh'].includes(this._c.model)?'entity_flow':'entity_volume','sensor')]),bool('animations')];
+      } else this._form.schema.unshift(choice);
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='entity_volume'?(T[window.applianceLang(T,this._c,this._hass)]||T.en).volume:window.applianceEditorLabel(s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceIrrigationCardEditor);

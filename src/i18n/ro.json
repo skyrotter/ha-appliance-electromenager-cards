@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Afișează butoanele pornit / oprit"
   },
   "light": {
+    "unknown": "Necunoscut",
     "white_warm": "Alb cald",
     "white_neutral": "Alb neutru",
     "white_cold": "Alb rece",
@@ -2194,6 +2195,11 @@
     "slider_below": "Sub desen, pe toată lățimea"
   },
   "shutter": {
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+
     "sliding_curtain": "Perdele glisante",
     "roller_shutter": "Rulou exterior",
     "venetian_blind": "Jaluzea",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belgian (contor G4 comunicant, fotografie)"
   },
   "electric_meter": {
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Contor electric",
     "idle": "Fără consum",
     "consuming": "Consum în curs",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Cap termostatic Sonoff TRV-ZBT (a doua generație, ecran color)"
   },
   "room_climate": {
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura actuală a camerei",
     "flow_temp": "Temperatura pe tur",
@@ -3601,6 +3614,7 @@
     "style_sensor_photo": "Senzor (fotografie)"
   },
   "bbq_thermometer": {
+    "unknown": "Necunoscut",
     "name": "Termometru de carne BBQ",
     "unavailable": "Indisponibil",
     "off": "Fără sondă",
@@ -3811,6 +3825,7 @@
     "open": "Deschis",
     "left_open": "Lăsat deschis",
     "unavailable": "Indisponibil",
+    "reported_unknown": "Necunoscut",
     "unknown": "Indisponibil",
     "battery": "Baterie",
     "since": "Din",
@@ -3825,6 +3840,8 @@
     "leaf_right": "Dreapta"
   },
   "motion_sensor": {
+    "presence_detected": "Prezență",
+    "presence_clear": "Fără prezență",
     "name": "Senzor de mișcare",
     "model_room": "Scenă cameră (implicit)",
     "model_aqara": "Senzor pe suport (tip Aqara)",
@@ -3837,6 +3854,7 @@
     "motion": "Mișcare detectată",
     "recent": "Mișcare recentă",
     "unavailable": "Indisponibil",
+    "reported_unknown": "Necunoscut",
     "unknown": "Indisponibil",
     "battery": "Baterie",
     "since_motion": "Activ de",
@@ -3853,6 +3871,9 @@
     "glass_break_unifi": "Geam spart"
   },
   "air_quality": {
+    "unknown": "Necunoscut",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Calitatea aerului",
     "good": "Bună",
     "moderate": "Moderată",
@@ -4046,6 +4067,7 @@
     "low": "Scăzută"
   },
   "led_strip": {
+    "unknown": "Necunoscut",
     "color": "Culoare",
     "white_warm": "Alb cald",
     "white_neutral": "Alb neutru",
@@ -4149,6 +4171,10 @@
     "f_show": "Afișează: {v}"
   },
   "irrigation": {
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "volume": "Volum",
     "name": "Irigații",
     "idle": "Inactiv",
     "watering": "Udare",
@@ -4356,6 +4382,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name_camera": "Cameră",
     "name_nvr": "Recorder NVR",
     "idle": "Supraveghere",
@@ -4706,6 +4734,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Necunoscut",
     "name": "Coordonator Zigbee",
     "online": "Conectat",
     "offline": "Deconectat",
@@ -4736,6 +4765,8 @@
     "f_entity_devices": "Număr de dispozitive asociate (sensor, opțional)"
   },
   "wall_tablet": {
+    "volume": "Volum",
+    "unknown": "Necunoscut",
     "name": "Tabletă de perete",
     "st_on": "Ecran pornit",
     "st_off": "Ecran oprit",
@@ -5013,9 +5044,17 @@
     "alarm_alert": "Protecția la supraîncălzire sau defect a fost declanșată"
   },
   "simple_switch": {
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+
+    "external_power": "Putere externă",
     "name": "Comutator simplu",
     "on": "Pornit",
     "off": "Oprit",
+    "view": "Vedere",
+    "v_side": "Lateral",
+    "v_front": "Față",
+    "unknown": "Necunoscut",
     "unavailable": "Indisponibil",
     "power": "Putere",
     "since": "Din",

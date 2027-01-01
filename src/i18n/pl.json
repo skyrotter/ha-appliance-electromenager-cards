@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Pokaż przyciski wł. / wył."
   },
   "light": {
+    "unknown": "Nieznany",
     "white_warm": "Biały ciepły",
     "white_neutral": "Biały neutralny",
     "white_cold": "Biały zimny",
@@ -2194,6 +2195,11 @@
     "slider_below": "Pod rysunkiem, pełna szerokość"
   },
   "shutter": {
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+
     "sliding_curtain": "Zasłony przesuwne",
     "roller_shutter": "Roleta zewnętrzna",
     "venetian_blind": "Żaluzja",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belgijski (komunikujący licznik G4, zdjęcie)"
   },
   "electric_meter": {
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Licznik energii elektrycznej",
     "idle": "Brak przepływu",
     "consuming": "Pobór",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Głowica Sonoff TRV-ZBT (2. generacja, kolorowy ekran)"
   },
   "room_climate": {
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktualna temperatura pokoju",
     "flow_temp": "Temperatura zasilania",
@@ -3578,6 +3591,7 @@
     "style_sensor_photo": "Czujnik (zdjęcie)"
   },
   "bbq_thermometer": {
+    "unknown": "Nieznany",
     "name": "Termometr do grilla",
     "unavailable": "Niedostępny",
     "off": "Brak sondy",
@@ -3788,6 +3802,7 @@
     "open": "Otwarte",
     "left_open": "Zostawione otwarte",
     "unavailable": "Niedostępny",
+    "reported_unknown": "Nieznany",
     "unknown": "Niedostępny",
     "battery": "Bateria",
     "since": "Od",
@@ -3802,6 +3817,8 @@
     "leaf_right": "Prawe"
   },
   "motion_sensor": {
+    "presence_detected": "Obecność",
+    "presence_clear": "Brak obecności",
     "name": "Czujnik ruchu",
     "model_room": "Scena pokoju (domyślnie)",
     "model_aqara": "Czujnik stojący (typ Aqara)",
@@ -3814,6 +3831,7 @@
     "motion": "Wykryto ruch",
     "recent": "Niedawny ruch",
     "unavailable": "Niedostępny",
+    "reported_unknown": "Nieznany",
     "unknown": "Niedostępny",
     "battery": "Bateria",
     "since_motion": "Aktywny od",
@@ -3830,6 +3848,9 @@
     "glass_break_unifi": "Tłuczone szkło"
   },
   "air_quality": {
+    "unknown": "Nieznany",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Jakość powietrza",
     "good": "Dobra",
     "moderate": "Umiarkowana",
@@ -3935,6 +3956,7 @@
     "low": "Słaba"
   },
   "led_strip": {
+    "unknown": "Nieznany",
     "color": "Kolor",
     "white_warm": "Biały ciepły",
     "white_neutral": "Biały neutralny",
@@ -4038,6 +4060,10 @@
     "f_show": "Pokaż: {v}"
   },
   "irrigation": {
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "volume": "Głośność",
     "name": "Nawadnianie",
     "idle": "Bezczynne",
     "watering": "Podlewanie",
@@ -4245,6 +4271,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name_camera": "Kamera",
     "name_nvr": "Rejestrator NVR",
     "idle": "Monitoring",
@@ -4595,6 +4623,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nieznany",
     "name": "Koordynator Zigbee",
     "online": "Online",
     "offline": "Offline",
@@ -4625,6 +4654,8 @@
     "f_entity_devices": "Liczba sparowanych urządzeń (sensor, opcjonalnie)"
   },
   "wall_tablet": {
+    "volume": "Głośność",
+    "unknown": "Nieznany",
     "name": "Tablet ścienny",
     "st_on": "Ekran włączony",
     "st_off": "Ekran wyłączony",
@@ -4902,9 +4933,17 @@
     "alarm_alert": "Zadziałało zabezpieczenie przed przegrzaniem lub usterką"
   },
   "simple_switch": {
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+
+    "external_power": "Moc zewnętrzna",
     "name": "Prosty przełącznik",
     "on": "Włączony",
     "off": "Wyłączony",
+    "view": "Widok",
+    "v_side": "Bok",
+    "v_front": "Przód",
+    "unknown": "Nieznany",
     "unavailable": "Niedostępny",
     "power": "Moc",
     "since": "Od",

@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Mostra i pulsanti acceso / spento"
   },
   "light": {
+    "unknown": "Sconosciuto",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",
     "white_cold": "Bianco freddo",
@@ -2194,6 +2195,11 @@
     "slider_below": "Sotto il disegno, larghezza intera"
   },
   "shutter": {
+    "unknown": "Sconosciuto",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+
     "sliding_curtain": "Tende scorrevoli",
     "roller_shutter": "Tapparella",
     "venetian_blind": "Veneziana",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belga (contatore G4 comunicante, foto)"
   },
   "electric_meter": {
+    "unknown": "Sconosciuto",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Contatore elettrico",
     "idle": "Nessun consumo",
     "consuming": "In consumo",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Testina Sonoff TRV-ZBT (2ª generazione, schermo a colori)"
   },
   "room_climate": {
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente attuale",
     "flow_temp": "Temperatura di mandata",
@@ -3899,6 +3912,7 @@
     "unknown": "Non disponibile"
   },
   "bbq_thermometer": {
+    "unknown": "Sconosciuto",
     "name": "Termometro per carne BBQ",
     "unavailable": "Non disponibile",
     "off": "Nessuna sonda",
@@ -4035,6 +4049,7 @@
     "open": "Aperta",
     "left_open": "Lasciata aperta",
     "unavailable": "Non disponibile",
+    "reported_unknown": "Sconosciuto",
     "unknown": "Non disponibile",
     "battery": "Batteria",
     "since": "Da",
@@ -4049,6 +4064,8 @@
     "leaf_right": "Destra"
   },
   "motion_sensor": {
+    "presence_detected": "Presenza",
+    "presence_clear": "Nessuna presenza",
     "name": "Sensore di movimento",
     "model_room": "Scena stanza (predefinito)",
     "model_aqara": "Sensore da appoggio (tipo Aqara)",
@@ -4061,6 +4078,7 @@
     "motion": "Movimento rilevato",
     "recent": "Movimento recente",
     "unavailable": "Non disponibile",
+    "reported_unknown": "Sconosciuto",
     "unknown": "Non disponibile",
     "battery": "Batteria",
     "since_motion": "Attivo da",
@@ -4077,6 +4095,9 @@
     "glass_break_unifi": "Rottura vetro"
   },
   "air_quality": {
+    "unknown": "Sconosciuto",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Qualità dell'aria",
     "good": "Buona",
     "moderate": "Moderata",
@@ -4138,6 +4159,7 @@
     "cycle_kwh": "Energia del ciclo"
   },
   "led_strip": {
+    "unknown": "Sconosciuto",
     "color": "Colore",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",
@@ -4241,6 +4263,10 @@
     "f_show": "Mostra: {v}"
   },
   "irrigation": {
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "volume": "Volume",
     "name": "Irrigazione",
     "idle": "A riposo",
     "watering": "Irrigazione in corso",
@@ -4410,6 +4436,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name_camera": "Telecamera",
     "name_nvr": "Videoregistratore NVR",
     "idle": "Sorveglianza",
@@ -4760,6 +4788,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Sconosciuto",
     "name": "Coordinatore Zigbee",
     "online": "Online",
     "offline": "Offline",
@@ -4790,6 +4819,8 @@
     "f_entity_devices": "Numero di dispositivi associati (sensor, opzionale)"
   },
   "wall_tablet": {
+    "volume": "Volume",
+    "unknown": "Sconosciuto",
     "name": "Tablet a muro",
     "st_on": "Schermo acceso",
     "st_off": "Schermo spento",
@@ -5067,9 +5098,17 @@
     "alarm_alert": "Protezione da surriscaldamento o guasto attivata"
   },
   "simple_switch": {
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+
+    "external_power": "Potenza esterna",
     "name": "Interruttore semplice",
     "on": "Acceso",
     "off": "Spento",
+    "view": "Vista",
+    "v_side": "Lato",
+    "v_front": "Fronte",
+    "unknown": "Sconosciuto",
     "unavailable": "Non disponibile",
     "power": "Potenza",
     "since": "Da",

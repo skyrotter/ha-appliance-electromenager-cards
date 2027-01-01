@@ -10,10 +10,107 @@
  * entity_export, entity_peak (pointe du mois), entity_avg, entity_voltage, entity_current, entity_battery.
  */
 (() => {
+  // Dedicated read-only profiles. Each instrument uses explicit sensor readings only.
+  const INSTRUMENTS = {
+    sonoff_pow_ring: 'SONOFF POWCT',
+    sonoff_mini_1gp: 'SONOFF MINI-1GP',
+    sonoff_mini_zb1gp: 'SONOFF MINI-ZB1GP',
+    sonoff_pro_3pct120: 'SONOFF PRO-3PCT120',
+  };
+  const CHANNELS = {
+    power: ['power', { W: 1, kW: 1000 }, 'W', 'flash'],
+    index: ['energy', { Wh: .001, kWh: 1 }, 'kWh', 'counter'],
+    voltage: ['voltage', { V: 1 }, 'V', 'sine-wave'],
+    current: ['current', { A: 1, mA: .001 }, 'A', 'current-ac'],
+  };
+  function reading(state, key) {
+    const [kind, scales] = CHANNELS[key];
+    const attrs = state?.attributes || {};
+    const unit = String(attrs.unit_of_measurement ?? '').trim();
+    const raw = String(state?.state ?? '').trim();
+    if ((attrs.device_class != null && attrs.device_class !== kind) || !Object.hasOwn(scales,unit)
+      || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) return NaN;
+    const value = Number(raw) * scales[unit];
+    return Number.isFinite(value) ? value : NaN;
+  }
+  function instrumentSVG(model, view) {
+    const side = view === 'side';
+    const sonoff = () => {
+      if(model==='sonoff_pow_ring'){
+        return `<g data-case="powct" transform="${side?'matrix(.94 .05 0 .93 -6 0)':''}">
+          ${side?'<rect x="78" y="14" width="56" height="104" rx="4" fill="#acacb0"/><path d="M120 47v34m4-34v34m4-34v34" stroke="#76777c"/>':''}
+          <rect x="65" y="4" width="7" height="13" rx="1" fill="#bf9642" stroke="#786234"/>
+          <path d="M65 7h7m-7 3h7" stroke="#ffde9e"/>
+          <rect x="55" y="13" width="58" height="106" rx="3" fill="url(#inst-case)" stroke="#b7b7ba" stroke-width=".7"/>
+          <circle cx="68" cy="29" r="5.5" fill="url(#inst-face)" stroke="#ccc"/>
+          <circle cx="85" cy="27" r="1.1" fill="#a4a4a4"/><circle cx="93" cy="27" r="1.1" fill="#a4a4a4"/>
+          <rect x="54" y="45" width="60" height="46" rx="1" fill="url(#inst-metal)"/>
+          <rect x="59" y="49" width="50" height="37" rx="1" fill="#515950"/><path d="M59 49h49L59 79Z" fill="#fff1"/>
+          <path d="M53 56v24m62-24v24" stroke="#9f9fa4" stroke-width="1.6"/>
+          <path d="M56 94h56" stroke="#0002"/>
+        </g>`;
+      }
+
+      const ct = model === 'sonoff_pro_3pct120';
+      const marks = (text,x,y,step) => text.split(' ').map((t,i)=>`<text x="${x+i*step}" y="${y}">${t}</text>`).join('');
+      const wells = (n,x,y,d) => Array.from({length:n},(_,i)=>`<g transform="translate(${x+i*d} ${y})"><circle r="2.55" fill="#15161a" stroke="#65666b" stroke-width=".25"/><circle r="1.9" fill="#08090d"/></g>`).join('');
+      const common = `<defs>
+        <linearGradient id="sf-glass" x2=".78" y2=".65"><stop stop-color="#4d5058"/><stop offset=".45" stop-color="#282932"/><stop offset="1" stop-color="#101116"/></linearGradient>
+        <linearGradient id="sf-edge" x2=".12" y2="1"><stop stop-color="#515560"/><stop offset=".5" stop-color="#30333c"/><stop offset="1" stop-color="#1c1d22"/></linearGradient>
+        <linearGradient id="sf-mini" x2=".4" y2="1"><stop stop-color="#fdfdfd"/><stop offset=".65" stop-color="#eaeaec"/><stop offset="1" stop-color="#d9dadd"/></linearGradient>
+      </defs>`;
+      if(ct) return common+`<g transform="${side?'matrix(.92 -.018 0 .97 -9 4)':'translate(0 0)'}" fill="#cacbd0" font-size="2.75" text-anchor="middle">
+        ${side?`<path d="M103 3l35 2v31l-3 1v41l3 1v38l-22 3H82V3Z" fill="url(#sf-edge)"/>
+        <path d="M133 12v7h2v-7ZM133 103v7h2v-7Z" fill="#121317"/>
+        <path d="M103 15H94V34H85V90H94V108H103" fill="none" stroke="#0006"/>
+        <path d="M102 34l20 1v54l-20 1" fill="#26282e"/>`:''}
+        <g transform="translate(${side?19:0} 0)">
+          <rect x="65" y="3" width="38" height="117" rx=".7" fill="url(#sf-edge)" stroke="#141519" stroke-width=".45"/>
+          ${marks('CTN CTA CTB CTC',70,10,9)}
+          ${wells(4,71,113,8.6)}${marks('N A B C',71,118.4,8.6)}
+        </g>
+        <g transform="translate(${side?9:0} 0)">
+          <rect x="65" y="15" width="38" height="93" fill="url(#sf-edge)" stroke="#111217" stroke-width=".6"/>
+          <path d="M65 15h38M65 108h38" stroke="#ffffff44" stroke-width=".45"/>
+          <text x="71.8" y="19">RS 485</text><text x="94" y="19">LAN</text>
+          ${wells(2,69,23,5.6)}${marks('D− D+',69,28,5.6)}
+          ${wells(2,92,101,5.6)}${marks('NO COM',92,106,5.6)}
+        </g>
+        <rect x="64.6" y="33" width="38.8" height="57" rx=".8" fill="url(#sf-glass)" stroke="#111319" stroke-width=".8"/>
+        <rect x="65.4" y="33.7" width="37.2" height="55.6" fill="none" stroke="#fff3" stroke-width=".38"/>
+        <text x="84" y="39" font-size="3.4">SONOFF</text>
+        <rect x="68.6" y="41.8" width="30.8" height="38.5" rx=".4" fill="#08090c"/>
+        <path d="M69 42h30L69 78Z" fill="#ffffff0d"/>
+        <text x="76" y="86" fill="#a4a5ab" font-size="2.4">PRO-3PCT120</text>
+        <rect x="90" y="83" width="7.8" height="4.2" rx="1.35" fill="#ff752e" stroke="#b94616" stroke-width=".55"/>
+        <path d="M91 84h5" stroke="#ffc297" stroke-width=".5"/>
+      </g>`;
+      const matter = model === 'sonoff_mini_1gp';
+      return common+`<g transform="${side?'matrix(.86 .05 0 .945 2 1)':'translate(0 0)'}">
+        ${side?'<rect x="58" y="4" width="111" height="109" rx="18" fill="url(#inst-case)" stroke="#b5b6ba"/><path d="M160 12v91" stroke="#0002"/>':''}
+        <rect x="22" y="7" width="124" height="112" rx="18" fill="url(#sf-mini)" stroke="#bcbec4" stroke-width=".68"/>
+        <rect x="23" y="8" width="122" height="110" rx="17" fill="none" stroke="#fff9"/>
+        <path d="M22 87h124" stroke="#0003" stroke-width=".58"/><path d="M22 88h124" stroke="white" stroke-width=".6"/>
+        <g transform="translate(43 27)" fill="#858588">${matter?
+          '<path d="M0-10v7l6-3M-9 0l6 3v7M9 0L3 3v7M-6-6l6 3" stroke="#858588" stroke-width="2.3" stroke-linecap="round" fill="none"/>':
+          '<circle r="10.5"/><path d="M-5-6H5L-6 6H6" stroke="#f9f9fa" fill="none" stroke-width="2.4"/>'}</g>
+        <circle cx="125" cy="27" r="10" stroke="#777" stroke-width=".62" fill="url(#inst-face)"/>
+        <circle cx="127" cy="60" r="3" fill="url(#inst-case)" stroke="#fff" stroke-width=".5"/>
+        <g fill="#747579" text-anchor="middle" font-size="6.5"><text x="84" y="63" font-weight="600" letter-spacing=".34" font-size="9">SONOFF</text>
+        ${marks('N L L',54,82,20)}<text x="114" y="82">L Out</text></g>
+        ${[54,74,94,114].map(x=>`<g transform="translate(${x} 102)"><circle r="8.4" fill="#fff" stroke="#adb0b6" stroke-width=".65"/><circle r="7.55" fill="#494b4d"/><circle r="6.68" fill="url(#inst-metal)" stroke="#777"/><path d="M-6 0H6M0-4V4" stroke="#424247" stroke-width="1.9"/></g>`).join('')}
+      </g>`;
+    };
+    return `<svg class="instrument" role="img" aria-label="${INSTRUMENTS[model]}" data-view="${side?'side':'front'}" viewBox="0 0 168 130" font-family="Arial,sans-serif">
+     <defs>${[['case','#f0f0f6','#fff','#c5c7cf'],['dark','#303338','#191b1f','#303138'],['metal','#aaa9ac','#f8faff','#898e9a'],['face','#f6f6fb','#e0dfeb','#d3d2dc']].map(([k,a,b,c])=>`<linearGradient id="inst-${k}" x2=".23" y2="1"><stop stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}
+     <radialGradient id="inst-shadow"><stop stop-color="#0003"/><stop offset="1" stop-color="#0000"/></radialGradient></defs>
+     <ellipse cx="84" cy="121" rx="68" ry="5" fill="url(#inst-shadow)"/>
+     ${sonoff()}</svg>`;
+  }
   const TAG = 'appliance-electric-meter-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Electric meter","idle":"No flow","consuming":"Consuming","overload":"Overload","unavailable":"Unavailable","overload_alert":"Power above the subscribed power ({n} kVA)","power":"Power","today":"Today","index":"Index","cost":"Cost","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Peak (month)","avg":"Average demand","voltage":"Voltage","current":"Current","battery":"Batteries"},"cs":{"name":"Elektroměr","idle":"Bez odběru","consuming":"Odběr","overload":"Přetížení","unavailable":"Nedostupné","overload_alert":"Výkon nad rezervovaným příkonem ({n} kVA)","power":"Výkon","today":"Dnes","index":"Stav","cost":"Cena","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Odběr T1","import_t2":"Odběr T2","export_t1":"Dodávka T1","export_t2":"Dodávka T2","export":"Dodávka","peak":"Špička (měsíc)","avg":"Průměrný odběr","voltage":"Napětí","current":"Proud","battery":"Baterie"},"da":{"name":"Elmåler","idle":"Intet forbrug","consuming":"Forbruger","overload":"Overbelastning","unavailable":"Utilgængelig","overload_alert":"Effekt over den abonnerede effekt ({n} kVA)","power":"Effekt","today":"I dag","index":"Indeks","cost":"Pris","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Eksport T1","export_t2":"Eksport T2","export":"Eksport","peak":"Spids (måned)","avg":"Gns. belastning","voltage":"Spænding","current":"Strøm","battery":"Batterier"},"de":{"name":"Stromzähler","idle":"Kein Verbrauch","consuming":"Verbrauch läuft","overload":"Überlast","unavailable":"Nicht verfügbar","overload_alert":"Leistung über der vertraglichen Leistung ({n} kVA)","power":"Leistung","today":"Heute","index":"Zählerstand","cost":"Kosten","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Bezug T1","import_t2":"Bezug T2","export_t1":"Einspeisung T1","export_t2":"Einspeisung T2","export":"Einspeisung","peak":"Spitze (Monat)","avg":"Durchschnittslast","voltage":"Spannung","current":"Strom","battery":"Batterien"},"es":{"name":"Contador eléctrico","idle":"Sin consumo","consuming":"Consumiendo","overload":"Sobrecarga","unavailable":"No disponible","overload_alert":"Potencia por encima de la contratada ({n} kVA)","power":"Potencia","today":"Hoy","index":"Índice","cost":"Coste","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Consumo T1","import_t2":"Consumo T2","export_t1":"Vertido T1","export_t2":"Vertido T2","export":"Vertido","peak":"Pico (mes)","avg":"Demanda media","voltage":"Tensión","current":"Corriente","battery":"Baterías"},"fr":{"name":"Compteur électrique","idle":"Pas de consommation","consuming":"Consommation en cours","overload":"Dépassement","unavailable":"Indisponible","overload_alert":"Puissance supérieure à la puissance souscrite ({n} kVA)","power":"Puissance","today":"Aujourd'hui","index":"Index","cost":"Coût","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Pointe du mois","avg":"Demande moyenne","voltage":"Tension","current":"Courant","battery":"Batteries"},"hu":{"name":"Villanyóra","idle":"Nincs fogyasztás","consuming":"Fogyaszt","overload":"Túlterhelés","unavailable":"Nem elérhető","overload_alert":"Teljesítmény az előfizetett felett ({n} kVA)","power":"Teljesítmény","today":"Ma","index":"Index","cost":"Költség","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Havi csúcs","avg":"Átlagos igény","voltage":"Feszültség","current":"Áram","battery":"Akkumulátorok"},"it":{"name":"Contatore elettrico","idle":"Nessun consumo","consuming":"In consumo","overload":"Sovraccarico","unavailable":"Non disponibile","overload_alert":"Potenza superiore a quella impegnata ({n} kVA)","power":"Potenza","today":"Oggi","index":"Indice","cost":"Costo","tariff":"Tariffa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Prelievo F1","import_t2":"Prelievo F2","export_t1":"Immissione F1","export_t2":"Immissione F2","export":"Immissione","peak":"Picco (mese)","avg":"Potenza media","voltage":"Tensione","current":"Corrente","battery":"Batterie"},"nb":{"name":"Strømmåler","idle":"Ikke noe forbruk","consuming":"Forbruk pågår","overload":"Overbelastning","unavailable":"Utilgjengelig","overload_alert":"Effekt over abonnert effekt ({n} kVA)","power":"Effekt","today":"I dag","index":"Målerstand","cost":"Kostnad","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Eksport T1","export_t2":"Eksport T2","export":"Eksport","peak":"Topp (måned)","avg":"Gjennomsnittlig effektuttak","voltage":"Spenning","current":"Strøm","battery":"Batterier"},"nl":{"name":"Elektriciteitsmeter","idle":"Geen verbruik","consuming":"Verbruik bezig","overload":"Overbelasting","unavailable":"Niet beschikbaar","overload_alert":"Vermogen boven het gecontracteerde vermogen ({n} kVA)","power":"Vermogen","today":"Vandaag","index":"Meterstand","cost":"Kosten","tariff":"Tarief","l1":"L1","l2":"L2","l3":"L3","import_t1":"Afname T1","import_t2":"Afname T2","export_t1":"Teruglevering T1","export_t2":"Teruglevering T2","export":"Teruglevering","peak":"Piek (maand)","avg":"Gemiddelde vraag","voltage":"Spanning","current":"Stroom","battery":"Batterijen"},"pl":{"name":"Licznik energii elektrycznej","idle":"Brak przepływu","consuming":"Pobór","overload":"Przeciążenie","unavailable":"Niedostępny","overload_alert":"Moc powyżej mocy umownej ({n} kVA)","power":"Moc","today":"Dzisiaj","index":"Indeks","cost":"Koszt","tariff":"Taryfa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Pobór T1","import_t2":"Pobór T2","export_t1":"Oddawanie T1","export_t2":"Oddawanie T2","export":"Oddawanie","peak":"Szczyt (miesiąc)","avg":"Średnie zapotrzebowanie","voltage":"Napięcie","current":"Prąd","battery":"Baterie"},"pt-BR":{"name":"Medidor de energia","idle":"Sem consumo","consuming":"Consumindo","overload":"Sobrecarga","unavailable":"Indisponível","overload_alert":"Potência acima da demanda contratada ({n} kVA)","power":"Potência","today":"Hoje","index":"Leitura","cost":"Custo","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Importação T1","import_t2":"Importação T2","export_t1":"Exportação T1","export_t2":"Exportação T2","export":"Exportação","peak":"Máxima (mês)","avg":"Demanda média","voltage":"Tensão","current":"Corrente","battery":"Baterias"},"pt-PT":{"name":"Contador elétrico","idle":"Sem consumo","consuming":"A consumir","overload":"Sobrecarga","unavailable":"Indisponível","overload_alert":"Potência acima da potência contratada ({n} kVA)","power":"Potência","today":"Hoje","index":"Índice","cost":"Custo","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Importação T1","import_t2":"Importação T2","export_t1":"Exportação T1","export_t2":"Exportação T2","export":"Exportação","peak":"Máximo (mês)","avg":"Potência média","voltage":"Tensão","current":"Corrente","battery":"Baterias"},"ro":{"name":"Contor electric","idle":"Fără consum","consuming":"Consum în curs","overload":"Suprasarcină","unavailable":"Indisponibil","overload_alert":"Putere peste puterea abonată ({n} kVA)","power":"Putere","today":"Azi","index":"Index","cost":"Cost","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Vârf (lună)","avg":"Putere medie","voltage":"Tensiune","current":"Curent","battery":"Baterii"},"ru":{"name":"Электросчётчик","idle":"Нет расхода","consuming":"Идёт потребление","overload":"Перегрузка","unavailable":"Недоступно","overload_alert":"Мощность выше заявленной ({n} кВА)","power":"Мощность","today":"Сегодня","index":"Показания","cost":"Стоимость","tariff":"Тариф","l1":"L1","l2":"L2","l3":"L3","import_t1":"Потребление Т1","import_t2":"Потребление Т2","export_t1":"Отдача Т1","export_t2":"Отдача Т2","export":"Отдача","peak":"Пик (месяц)","avg":"Средняя мощность","voltage":"Напряжение","current":"Сила тока","battery":"Батареи"},"sr":{"name":"Електрично бројило","idle":"Нема протока","consuming":"Троши","overload":"Преоптерећење","unavailable":"Недоступно","overload_alert":"Снага је изнад уговорене ({n} kVA)","power":"Снага","today":"Данас","index":"Стање бројила","cost":"Трошак","tariff":"Тарифа","l1":"L1","l2":"L2","l3":"L3","import_t1":"Преузимање T1","import_t2":"Преузимање T2","export_t1":"Предаја T1","export_t2":"Предаја T2","export":"Предаја","peak":"Вршна (месец)","avg":"Просечна потражња","voltage":"Напон","current":"Струја","battery":"Батерије"},"sr-Latn":{"name":"Električno brojilo","idle":"Nema protoka","consuming":"Troši","overload":"Preopterećenje","unavailable":"Nedostupno","overload_alert":"Snaga je iznad ugovorene ({n} kVA)","power":"Snaga","today":"Danas","index":"Stanje brojila","cost":"Trošak","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Preuzimanje T1","import_t2":"Preuzimanje T2","export_t1":"Predaja T1","export_t2":"Predaja T2","export":"Predaja","peak":"Vršna (mesec)","avg":"Prosečna potražnja","voltage":"Napon","current":"Struja","battery":"Baterije"},"sv":{"name":"Elmätare","idle":"Ingen förbrukning","consuming":"Förbrukar","overload":"Överbelastning","unavailable":"Otillgänglig","overload_alert":"Effekten överstiger abonnerad effekt ({n} kVA)","power":"Effekt","today":"Idag","index":"Index","cost":"Kostnad","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Topp (månad)","avg":"Medeleffekt","voltage":"Spänning","current":"Ström","battery":"Batterier"},"tr":{"name":"Elektrik sayacı","idle":"Akış yok","consuming":"Tüketiyor","overload":"Aşırı yük","unavailable":"Kullanılamıyor","overload_alert":"Güç abone gücünün ({n} kVA) üzerinde","power":"Güç","today":"Bugün","index":"Endeks","cost":"Maliyet","tariff":"Tarife","l1":"L1","l2":"L2","l3":"L3","import_t1":"Tüketim T1","import_t2":"Tüketim T2","export_t1":"Üretim T1","export_t2":"Üretim T2","export":"Üretim","peak":"Tepe (aylık)","avg":"Ortalama talep","voltage":"Gerilim","current":"Akım","battery":"Piller"},"uk":{"name":"Лічильник електроенергії","idle":"Немає потоку","consuming":"Споживає","overload":"Перевантаження","unavailable":"Недоступно","overload_alert":"Потужність перевищує дозволену ({n} кВА)","power":"Потужність","today":"Сьогодні","index":"Показання","cost":"Вартість","tariff":"Тариф","l1":"L1","l2":"L2","l3":"L3","import_t1":"Імпорт Т1","import_t2":"Імпорт Т2","export_t1":"Експорт Т1","export_t2":"Експорт Т2","export":"Експорт","peak":"Пік (місяць)","avg":"Середня потужність","voltage":"Напруга","current":"Струм","battery":"Батареї"}};
+  const T = {"en":{"unknown":"Unknown","view":"View","v_front":"Front","v_side":"Side","name":"Electric meter","idle":"No flow","consuming":"Consuming","overload":"Overload","unavailable":"Unavailable","overload_alert":"Power above the subscribed power ({n} kVA)","power":"Power","today":"Today","index":"Index","cost":"Cost","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Peak (month)","avg":"Average demand","voltage":"Voltage","current":"Current","battery":"Batteries"},"cs":{"unknown":"Neznámé","view":"Pohled","v_front":"Zepředu","v_side":"Z boku","name":"Elektroměr","idle":"Bez odběru","consuming":"Odběr","overload":"Přetížení","unavailable":"Nedostupné","overload_alert":"Výkon nad rezervovaným příkonem ({n} kVA)","power":"Výkon","today":"Dnes","index":"Stav","cost":"Cena","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Odběr T1","import_t2":"Odběr T2","export_t1":"Dodávka T1","export_t2":"Dodávka T2","export":"Dodávka","peak":"Špička (měsíc)","avg":"Průměrný odběr","voltage":"Napětí","current":"Proud","battery":"Baterie"},"da":{"unknown":"Ukendt","view":"Visning","v_front":"Forfra","v_side":"Fra siden","name":"Elmåler","idle":"Intet forbrug","consuming":"Forbruger","overload":"Overbelastning","unavailable":"Utilgængelig","overload_alert":"Effekt over den abonnerede effekt ({n} kVA)","power":"Effekt","today":"I dag","index":"Indeks","cost":"Pris","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Eksport T1","export_t2":"Eksport T2","export":"Eksport","peak":"Spids (måned)","avg":"Gns. belastning","voltage":"Spænding","current":"Strøm","battery":"Batterier"},"de":{"unknown":"Unbekannt","view":"Ansicht","v_front":"Vorne","v_side":"Seite","name":"Stromzähler","idle":"Kein Verbrauch","consuming":"Verbrauch läuft","overload":"Überlast","unavailable":"Nicht verfügbar","overload_alert":"Leistung über der vertraglichen Leistung ({n} kVA)","power":"Leistung","today":"Heute","index":"Zählerstand","cost":"Kosten","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Bezug T1","import_t2":"Bezug T2","export_t1":"Einspeisung T1","export_t2":"Einspeisung T2","export":"Einspeisung","peak":"Spitze (Monat)","avg":"Durchschnittslast","voltage":"Spannung","current":"Strom","battery":"Batterien"},"es":{"unknown":"Desconocido","view":"Vista","v_front":"Frente","v_side":"Lateral","name":"Contador eléctrico","idle":"Sin consumo","consuming":"Consumiendo","overload":"Sobrecarga","unavailable":"No disponible","overload_alert":"Potencia por encima de la contratada ({n} kVA)","power":"Potencia","today":"Hoy","index":"Índice","cost":"Coste","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Consumo T1","import_t2":"Consumo T2","export_t1":"Vertido T1","export_t2":"Vertido T2","export":"Vertido","peak":"Pico (mes)","avg":"Demanda media","voltage":"Tensión","current":"Corriente","battery":"Baterías"},"fr":{"unknown":"Inconnu","view":"Vue","v_front":"Face","v_side":"Côté","name":"Compteur électrique","idle":"Pas de consommation","consuming":"Consommation en cours","overload":"Dépassement","unavailable":"Indisponible","overload_alert":"Puissance supérieure à la puissance souscrite ({n} kVA)","power":"Puissance","today":"Aujourd'hui","index":"Index","cost":"Coût","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Pointe du mois","avg":"Demande moyenne","voltage":"Tension","current":"Courant","battery":"Batteries"},"hu":{"unknown":"Ismeretlen","view":"Nézet","v_front":"Elölről","v_side":"Oldalról","name":"Villanyóra","idle":"Nincs fogyasztás","consuming":"Fogyaszt","overload":"Túlterhelés","unavailable":"Nem elérhető","overload_alert":"Teljesítmény az előfizetett felett ({n} kVA)","power":"Teljesítmény","today":"Ma","index":"Index","cost":"Költség","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Havi csúcs","avg":"Átlagos igény","voltage":"Feszültség","current":"Áram","battery":"Akkumulátorok"},"it":{"unknown":"Sconosciuto","view":"Vista","v_front":"Fronte","v_side":"Lato","name":"Contatore elettrico","idle":"Nessun consumo","consuming":"In consumo","overload":"Sovraccarico","unavailable":"Non disponibile","overload_alert":"Potenza superiore a quella impegnata ({n} kVA)","power":"Potenza","today":"Oggi","index":"Indice","cost":"Costo","tariff":"Tariffa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Prelievo F1","import_t2":"Prelievo F2","export_t1":"Immissione F1","export_t2":"Immissione F2","export":"Immissione","peak":"Picco (mese)","avg":"Potenza media","voltage":"Tensione","current":"Corrente","battery":"Batterie"},"nb":{"unknown":"Ukjent","view":"Visning","v_front":"Forfra","v_side":"Fra siden","name":"Strømmåler","idle":"Ikke noe forbruk","consuming":"Forbruk pågår","overload":"Overbelastning","unavailable":"Utilgjengelig","overload_alert":"Effekt over abonnert effekt ({n} kVA)","power":"Effekt","today":"I dag","index":"Målerstand","cost":"Kostnad","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Eksport T1","export_t2":"Eksport T2","export":"Eksport","peak":"Topp (måned)","avg":"Gjennomsnittlig effektuttak","voltage":"Spenning","current":"Strøm","battery":"Batterier"},"nl":{"unknown":"Onbekend","view":"Aanzicht","v_front":"Voorkant","v_side":"Zijkant","name":"Elektriciteitsmeter","idle":"Geen verbruik","consuming":"Verbruik bezig","overload":"Overbelasting","unavailable":"Niet beschikbaar","overload_alert":"Vermogen boven het gecontracteerde vermogen ({n} kVA)","power":"Vermogen","today":"Vandaag","index":"Meterstand","cost":"Kosten","tariff":"Tarief","l1":"L1","l2":"L2","l3":"L3","import_t1":"Afname T1","import_t2":"Afname T2","export_t1":"Teruglevering T1","export_t2":"Teruglevering T2","export":"Teruglevering","peak":"Piek (maand)","avg":"Gemiddelde vraag","voltage":"Spanning","current":"Stroom","battery":"Batterijen"},"pl":{"unknown":"Nieznany","view":"Widok","v_front":"Przód","v_side":"Bok","name":"Licznik energii elektrycznej","idle":"Brak przepływu","consuming":"Pobór","overload":"Przeciążenie","unavailable":"Niedostępny","overload_alert":"Moc powyżej mocy umownej ({n} kVA)","power":"Moc","today":"Dzisiaj","index":"Indeks","cost":"Koszt","tariff":"Taryfa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Pobór T1","import_t2":"Pobór T2","export_t1":"Oddawanie T1","export_t2":"Oddawanie T2","export":"Oddawanie","peak":"Szczyt (miesiąc)","avg":"Średnie zapotrzebowanie","voltage":"Napięcie","current":"Prąd","battery":"Baterie"},"pt-BR":{"unknown":"Desconhecido","view":"Vista","v_front":"Frente","v_side":"Lateral","name":"Medidor de energia","idle":"Sem consumo","consuming":"Consumindo","overload":"Sobrecarga","unavailable":"Indisponível","overload_alert":"Potência acima da demanda contratada ({n} kVA)","power":"Potência","today":"Hoje","index":"Leitura","cost":"Custo","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Importação T1","import_t2":"Importação T2","export_t1":"Exportação T1","export_t2":"Exportação T2","export":"Exportação","peak":"Máxima (mês)","avg":"Demanda média","voltage":"Tensão","current":"Corrente","battery":"Baterias"},"pt-PT":{"unknown":"Desconhecido","view":"Vista","v_front":"Frente","v_side":"Lado","name":"Contador elétrico","idle":"Sem consumo","consuming":"A consumir","overload":"Sobrecarga","unavailable":"Indisponível","overload_alert":"Potência acima da potência contratada ({n} kVA)","power":"Potência","today":"Hoje","index":"Índice","cost":"Custo","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Importação T1","import_t2":"Importação T2","export_t1":"Exportação T1","export_t2":"Exportação T2","export":"Exportação","peak":"Máximo (mês)","avg":"Potência média","voltage":"Tensão","current":"Corrente","battery":"Baterias"},"ro":{"unknown":"Necunoscut","view":"Vedere","v_front":"Față","v_side":"Lateral","name":"Contor electric","idle":"Fără consum","consuming":"Consum în curs","overload":"Suprasarcină","unavailable":"Indisponibil","overload_alert":"Putere peste puterea abonată ({n} kVA)","power":"Putere","today":"Azi","index":"Index","cost":"Cost","tariff":"Tarif","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Vârf (lună)","avg":"Putere medie","voltage":"Tensiune","current":"Curent","battery":"Baterii"},"ru":{"unknown":"Неизвестно","view":"Вид","v_front":"Спереди","v_side":"Сбоку","name":"Электросчётчик","idle":"Нет расхода","consuming":"Идёт потребление","overload":"Перегрузка","unavailable":"Недоступно","overload_alert":"Мощность выше заявленной ({n} кВА)","power":"Мощность","today":"Сегодня","index":"Показания","cost":"Стоимость","tariff":"Тариф","l1":"L1","l2":"L2","l3":"L3","import_t1":"Потребление Т1","import_t2":"Потребление Т2","export_t1":"Отдача Т1","export_t2":"Отдача Т2","export":"Отдача","peak":"Пик (месяц)","avg":"Средняя мощность","voltage":"Напряжение","current":"Сила тока","battery":"Батареи"},"sr":{"unknown":"Непознато","view":"Поглед","v_front":"Спреда","v_side":"Са стране","name":"Електрично бројило","idle":"Нема протока","consuming":"Троши","overload":"Преоптерећење","unavailable":"Недоступно","overload_alert":"Снага је изнад уговорене ({n} kVA)","power":"Снага","today":"Данас","index":"Стање бројила","cost":"Трошак","tariff":"Тарифа","l1":"L1","l2":"L2","l3":"L3","import_t1":"Преузимање T1","import_t2":"Преузимање T2","export_t1":"Предаја T1","export_t2":"Предаја T2","export":"Предаја","peak":"Вршна (месец)","avg":"Просечна потражња","voltage":"Напон","current":"Струја","battery":"Батерије"},"sr-Latn":{"unknown":"Nepoznato","view":"Pogled","v_front":"Spreda","v_side":"Sa strane","name":"Električno brojilo","idle":"Nema protoka","consuming":"Troši","overload":"Preopterećenje","unavailable":"Nedostupno","overload_alert":"Snaga je iznad ugovorene ({n} kVA)","power":"Snaga","today":"Danas","index":"Stanje brojila","cost":"Trošak","tariff":"Tarifa","l1":"L1","l2":"L2","l3":"L3","import_t1":"Preuzimanje T1","import_t2":"Preuzimanje T2","export_t1":"Predaja T1","export_t2":"Predaja T2","export":"Predaja","peak":"Vršna (mesec)","avg":"Prosečna potražnja","voltage":"Napon","current":"Struja","battery":"Baterije"},"sv":{"unknown":"Okänd","view":"Vy","v_front":"Framifrån","v_side":"Från sidan","name":"Elmätare","idle":"Ingen förbrukning","consuming":"Förbrukar","overload":"Överbelastning","unavailable":"Otillgänglig","overload_alert":"Effekten överstiger abonnerad effekt ({n} kVA)","power":"Effekt","today":"Idag","index":"Index","cost":"Kostnad","tariff":"Tariff","l1":"L1","l2":"L2","l3":"L3","import_t1":"Import T1","import_t2":"Import T2","export_t1":"Export T1","export_t2":"Export T2","export":"Export","peak":"Topp (månad)","avg":"Medeleffekt","voltage":"Spänning","current":"Ström","battery":"Batterier"},"tr":{"unknown":"Bilinmiyor","view":"Görünüm","v_front":"Önden","v_side":"Yandan","name":"Elektrik sayacı","idle":"Akış yok","consuming":"Tüketiyor","overload":"Aşırı yük","unavailable":"Kullanılamıyor","overload_alert":"Güç abone gücünün ({n} kVA) üzerinde","power":"Güç","today":"Bugün","index":"Endeks","cost":"Maliyet","tariff":"Tarife","l1":"L1","l2":"L2","l3":"L3","import_t1":"Tüketim T1","import_t2":"Tüketim T2","export_t1":"Üretim T1","export_t2":"Üretim T2","export":"Üretim","peak":"Tepe (aylık)","avg":"Ortalama talep","voltage":"Gerilim","current":"Akım","battery":"Piller"},"uk":{"unknown":"Невідомо","view":"Вигляд","v_front":"Спереду","v_side":"Збоку","name":"Лічильник електроенергії","idle":"Немає потоку","consuming":"Споживає","overload":"Перевантаження","unavailable":"Недоступно","overload_alert":"Потужність перевищує дозволену ({n} кВА)","power":"Потужність","today":"Сьогодні","index":"Показання","cost":"Вартість","tariff":"Тариф","l1":"L1","l2":"L2","l3":"L3","import_t1":"Імпорт Т1","import_t2":"Імпорт Т2","export_t1":"Експорт Т1","export_t2":"Експорт Т2","export":"Експорт","peak":"Пік (місяць)","avg":"Середня потужність","voltage":"Напруга","current":"Струм","battery":"Батареї"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   // conversion en W (puissance) et en kWh (énergie) selon l'unité du capteur
@@ -48,6 +145,18 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}.tile.bad .v{color:var(--em-alert)}
+.measured .badge{transition:background-color .32s,color .32s}
+.measured.flow .badge{background:color-mix(in srgb,var(--em-on) 20%,transparent);color:var(--primary-text-color)}
+.measured .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.measured.compact{display:grid;grid-template-columns:42% 1fr;gap:4px;align-content:center}
+.measured.compact .head{grid-column:1/-1}
+.measured.compact svg{align-self:center;width:100%;grid-column:1;grid-row:2}
+.measured.compact .tiles{grid-column:2;grid-row:2;gap:3px}
+.measured.compact .tile{padding:4px 1px}
+.measured.compact .v{font-size:12px}
+.measured.compact .l ha-icon{display:none}
+.measured.noanim .badge,.measured:not([data-state="reading"]) .badge{transition:none}
+@media(prefers-reduced-motion:reduce){.measured .badge{transition:none}}
 /* ---- illustration ---- */
 .em-disc{transform-box:fill-box;transform-origin:50% 50%}
 .consuming .em-disc,.overload .em-disc{animation:emrot var(--spd) linear infinite}
@@ -173,6 +282,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_power: true, show_today: true, show_index: true, show_cost: true, show_tariff: true, show_phases: true, show_tariffs: true, show_peak: true, show_electrics: true, show_battery: true, power_threshold: 5, ...c };
+      if (this._lcdTimer) { clearInterval(this._lcdTimer); this._lcdTimer = null; }
       this._built = false;
       if (this._hass) this._render();
     }
@@ -217,13 +327,47 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     _pw(w) { return isNaN(w) ? ['--', 'W'] : Math.abs(w) >= 10000 ? [this._fmt(w / 1000, 2), 'kW'] : [this._fmt(w, 0), 'W']; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
+    _readInstrument() {
+      const c = this._c, r = this._root;
+      const keys = Object.keys(CHANNELS).filter(k => c['entity_'+k] && c['show_'+k] !== false);
+      const values = {};
+      const status = {};
+      for (const k of keys) {
+        const id = c['entity_'+k];
+        const manual = !c.model.startsWith('sonoff_') || !this._dvIn || this._dvIn['entity_'+k] === id;
+        const state = manual && /^sensor[.][a-z0-9_]+$/.test(id) ? this._st(id) : null;
+        const n = values[k] = reading(state,k);
+        const valid = Number.isFinite(n);
+        status[k] = valid ? 'reading' : state?.state === 'unknown' ? 'unknown' : 'unavailable';
+        const el = r.querySelector('[data-k="'+k+'"]');
+        el.classList.remove("hide");
+        el.dataset.state = status[k];
+        el.querySelector('.lbl').textContent = this._l(k);
+        const unit = document.createElement('small');
+        unit.textContent = valid ? CHANNELS[k][2] : '';
+        el.querySelector('.v').replaceChildren(valid ? this._fmt(n,3) : '--',unit);
+        el.title = valid ? id : this._t(status[k]);
+      }
+      const primary = keys[0], badge = r.getElementById('embadge');
+      const st = status[primary] || 'unavailable';
+      badge.textContent = st === 'reading' ? this._fmt(values[primary],3)+' '+CHANNELS[primary][2] : this._t(st);
+      badge.hidden = c.show_status === false;
+      r.getElementById('emtitle').textContent = c.name || INSTRUMENTS[c.model];
+      this._card.dataset.state = st;
+      this._card.className = 'measured'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      // Only change the dashboard highlight when a new, nonzero power reading arrives.
+      this._card.classList.toggle('flow',Number.isFinite(values.power) && values.power !== 0);
+    }
     _build() {
+      const instrument = Object.hasOwn(INSTRUMENTS,this._c.model);
+      const tiles = instrument ? Object.entries(CHANNELS).filter(([k]) => this._c['entity_'+k] && this._c['show_'+k] !== false)
+        .map(([k,v]) => [k,'mdi:'+v[3]]) : TILES;
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card${this._p1() ? ' class="p1"' : ''}>
         <div class="head"><div class="title" id="emtitle"></div><div class="badge" id="embadge"></div></div>
-        ${(this._pm() === 'e360' ? SVG_E360 : this._p1() ? SVG_P1 : SVG)(this._c.name || this._t('name'))}
+        ${instrument ? instrumentSVG(this._c.model,this._c.view) : (this._pm() === 'e360' ? SVG_E360 : this._p1() ? SVG_P1 : SVG)(this._c.name || this._t('name'))}
         <div class="alert" id="emalert"></div>
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        <div class="tiles">${tiles.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_power || this._c.entity_index));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
@@ -259,6 +403,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
+      if (Object.hasOwn(INSTRUMENTS,c.model)) return this._readInstrument();
       const { st, idx, power } = this._compute();
       card.className = `${st}${c.animations === false ? ' noanim' : ''}${this._p1() ? ' p1' : ''}`;
       // vitesse du disque : un tour en 2 s à 1 kW, bornée (plus la puissance est forte, plus il tourne vite)
@@ -343,7 +488,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      const instrument = Object.hasOwn(INSTRUMENTS,this._c.model);
+      const locale = T[window.applianceLang(T,this._c,this._hass)] || T.en;
+      this._form.data = instrument ? {...this._c,view:this._c.view==='side'?'side':'front'} : this._c;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -356,15 +503,24 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_power', 'sensor'), ent('entity_index', 'sensor'), ent('entity_today', 'sensor'), ent('entity_cost', ['sensor', 'input_number']), ent('entity_tariff', ['sensor', 'select', 'input_select']),
         ent('entity_power_l1', 'sensor'), ent('entity_power_l2', 'sensor'), ent('entity_power_l3', 'sensor'),
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }, ...Object.entries(INSTRUMENTS).map(([value,label])=>({value,label}))] } } },
         ...['entity_import_t1', 'entity_import_t2', 'entity_export_t1', 'entity_export_t2', 'entity_export', 'entity_peak', 'entity_avg', 'entity_voltage', 'entity_current', 'entity_voltage_l1', 'entity_voltage_l2', 'entity_voltage_l3', 'entity_current_l1', 'entity_current_l2', 'entity_current_l3', 'entity_battery'].map((n) => ent(n, 'sensor')),
         { type: 'grid', name: '', schema: [num('subscribed_power', 0, 100, 0.5, 0, 'kVA')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_power'), bool('show_today'), bool('show_index'), bool('show_cost'), bool('show_tariff'), bool('show_phases'), bool('show_tariffs'), bool('show_peak'), bool('show_electrics'), bool('show_battery'), bool('animations')] },
       ];
+      if (instrument) {
+        const keep = ['name','labels','model','illustration_size','transparent'];
+        this._form.schema = [
+          ...this._form.schema.filter(field => keep.includes(field.name)),
+          {name:'view', selector:{select:{mode:'dropdown', options:['front','side'].map(value=>({value,label:locale['v_'+value]}))}}},
+          ...Object.keys(CHANNELS).map(k=>ent('entity_'+k,'sensor')),
+          bool('compact'), bool('show_status'), bool('animations')
+        ];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?locale.view:window.applianceEditorLabel(s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceElectricMeterCardEditor);

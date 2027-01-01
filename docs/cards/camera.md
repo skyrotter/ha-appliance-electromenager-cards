@@ -328,3 +328,17 @@ indicators:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### SONOFF camera state views
+
+Choose the model, then set `entity_camera` to the paired Home Assistant camera, for example `camera.garden`. Set `view: side` for the alternative angle. The card reports the entity state only. It makes no direct stream, image or vendor requests and cannot determine reachability, recording, motion, lighting or tracking from an idle entity. Leave stream URLs and credentials outside the card. Check the [manufacturer guide](https://sonoff.tech/blogs/news/sonoff-security-cameras-guide-installation-setup-troubleshooting) and the [ONVIF integration](https://www.home-assistant.io/integrations/onvif/) for firmware and setup requirements. C44HE plug packs share one camera illustration.
+
+- [CAM-C44HE](https://sonoff.tech/products/sonoff-cam-outdoor-duo-dual-lens-outdoor-smart-security-camera-hub-cam-c44he) — `sonoff_6979033600355`
+
+- [CAM-S3W](https://sonoff.tech/products/sonoff-cam-glassview-smart-window-camera-cam-s3w) — `sonoff_6979033600799`
+
+- [CAM-B1P](https://sonoff.tech/products/sonoff-cam-outdoor-smart-security-camera-cam-b1p) — `sonoff_6920075743357`
+
+- [CAM-PT2](https://sonoff.tech/products/sonoff-cam-pan-tilt-2-smart-indoor-home-security-camera-cam-pt2) — `sonoff_6920075743173`
+
+- [CAM-S2](https://sonoff.tech/products/sonoff-cam-slim-gen2-smart-home-security-camera) — `sonoff_cam_s2`

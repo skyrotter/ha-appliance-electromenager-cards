@@ -14,6 +14,65 @@
  * par interpolation (requestAnimationFrame) ; clignotements et ondes sont en CSS.
  */
 (() => {
+  const sonoffStyle = `
+    ha-card.compact:has(svg.sonoff){display:flex;flex-direction:column;padding:6px;box-sizing:border-box}
+    ha-card.compact svg.sonoff{flex:1 1 125px;min-height:0;max-height:140px;width:100%;margin:3px auto}
+    ha-card.compact:has(svg.sonoff) .head{flex:none;gap:3px}
+    ha-card.compact:has(svg.sonoff) .title{font-size:12px;line-height:15px}
+    ha-card.compact:has(svg.sonoff) .badge{font-size:10px;padding:1px 5px}
+    ha-card.compact:has(svg.sonoff) .tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-top:2px;gap:3px}
+    ha-card.compact:has(svg.sonoff) .tile{padding:2px}
+    ha-card.compact:has(svg.sonoff) .line{margin-top:1px}
+
+    .sonoff .signal{opacity:0;transition:opacity .32s ease}
+    .motion .sonoff .signal,.online .sonoff .signal{opacity:1}
+    .sonoff .magnet{transition:transform .32s ease}
+    .open .sonoff .magnet,.left_open .sonoff .magnet{transform:translateX(31px)}
+    .unknown .sonoff .magnet,.unavailable .sonoff .magnet{visibility:hidden}
+    .unknown .sonoff *,.unavailable .sonoff *,.noanim .sonoff *{transition:none}
+    @media(prefers-reduced-motion:reduce){.sonoff *{transition:none!important}}
+  `;
+  const sonoffArt = (label, body) => `<svg class="sonoff" data-view="front" viewBox="0 0 240 200" role="img" aria-label="SONOFF ${label}">
+    <defs>
+      <linearGradient id="shell"><stop stop-color="#c6c7cb"/><stop offset=".04" stop-color="#e9e9ed"/><stop offset=".22" stop-color="#fcfcfe"/><stop offset=".62" stop-color="#f1f0f4"/><stop offset=".95" stop-color="#d6d6db"/><stop offset="1" stop-color="#babcc2"/></linearGradient>
+      <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-color="#424054" stop-opacity=".22"/></linearGradient>
+      <radialGradient id="shade"><stop stop-color="#182231" stop-opacity=".31"/><stop offset="1" stop-color="#182231" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="178" rx="82" ry="9" fill="url(#shade)"/>${body}</svg>`;
+  const contacts = {sonoff_snzb_04p:'SNZB-04P', sonoff_snzb_04pr2:'SNZB-04PR2', sonoff_snzt_04p:'SNZT-04P', sonoff_dw2_wi_fi:'DW2-Wi-Fi'};
+  function contactFace(id) {
+    const slim = id === 'SNZB-04PR2' || id === 'SNZT-04P';
+    const block = (x,y,w,h,r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#shell)" stroke="#bbbcc4" stroke-width=".65"/><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="${r}" fill="url(#lip)"/>`;
+    if (id === 'DW2-Wi-Fi') {
+      return sonoffArt(id, block(48,17,71,161,6) + `
+        <path d="M53 21v151m61-151v151" stroke="#fff" opacity=".56"/>
+        <path d="M110 96h5" stroke="#bfc0c5"/>
+        <circle cx="83.5" cy="145" r="1.8" fill="#bbbcc0"/><circle cx="83.5" cy="145" r="1" fill="#494a4f"/>
+        <g class="magnet">${block(127,50,34,95,5)}
+          <path d="M131 54v87m26-87v87" stroke="#fff" opacity=".5"/>
+          <path d="M130 96h4" stroke="#bfc0c5"/>
+        </g>`);
+    }
+    return sonoffArt(id, slim
+      ? block(74,18,47,159,4) + `<path d="M75 27h45m-45 142h45" stroke="#cfcfd4"/><text x="97" y="142" font-size="6" fill="#bbbcc3" text-anchor="middle">SONOFF</text><g class="magnet">${block(132,18,23,51,3)}<path d="M133 23h21m-21 41h21" stroke="#c9c9cd"/></g>`
+      : block(44,26,93,151,9) + `<path d="M49 30h83M49 173h83" stroke="#fff"/><path d="M114 100h7" stroke="#b5b6bb" stroke-linecap="round"/><g class="magnet">${block(147,62,34,79,4)}<path d="M150 100h6" stroke="#cbccd1"/></g>`);
+  }
+  function observation(c,id,state) {
+    if (!contacts[c.model] || !state) return state;
+    if (!/^binary_sensor[.][a-z0-9_]+$/.test(id)) return null;
+    return ['unknown','unavailable','on','off'].includes(state.state) ? state : {...state, state:'unknown'};
+  }
+  // Storefront pack codes from the prototype share one model option.
+  const packIds = {
+    sonoff_6920075740646: 'sonoff_snzb_04p',
+    sonoff_6920075743654: 'sonoff_snzb_04p',
+    sonoff_6979033600140: 'sonoff_snzb_04pr2',
+    sonoff_6979033600225: 'sonoff_snzb_04pr2',
+    sonoff_6979033601260: 'sonoff_snzt_04p',
+    sonoff_6920075775891: 'sonoff_dw2_wi_fi'
+  };
+  const normalizeModel = c => c && Object.prototype.hasOwnProperty.call(packIds, c.model)
+    ? { ...c, model: packIds[c.model] } : c;
   const TAG = 'appliance-door-sensor-card';
   if (customElements.get(TAG)) return;
 
@@ -313,6 +372,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       return { entity: door, entity_battery: ids.find((i) => i.startsWith('sensor.') && dc(i) === 'battery' && i.includes(dev)) || '' };
     }
     setConfig(c) {
+      c = normalizeModel(c);
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
       this._c = { model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...c };
@@ -355,13 +415,13 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
-    _title() { const m = this._c.model; return this._c.name || (USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
+    _title() { const m = this._c.model; return this._c.name || (contacts[m] && 'SONOFF '+contacts[m]) || (USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
 
     _build() {
       const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${sonoffStyle}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${contacts[this._c.model] ? contactFace(contacts[this._c.model]) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
           ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
         <div class="chips" id="dschips"></div>
@@ -395,7 +455,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) }));
+      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: observation(c,x.id,this._st(x.id)) }));
       const openOf = (x) => this._ok(x.st) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
       const aliveL = sensors.filter((x) => this._ok(x.st)), openL = sensors.filter(openOf);
       const alive = aliveL.length > 0, isOpen = openL.length > 0;
@@ -413,9 +473,9 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       // pluie : binary_sensor, capteur (> 0) ou météo ; fenêtre ouverte sous la pluie : alerte sans attendre
       const rS = RAIN_MODELS.includes(c.model) ? this._st(c.entity_rain) : null, rv = rS ? String(rS.state).toLowerCase() : '';
       const rain = !!rS && (/^(on|true|wet)$/.test(rv) || /rain|pour|hail/.test(rv) || parseFloat(rv) > 0), wet = rain && isOpen;
-      card.className = `${st}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${contacts[c.model] && c.compact ? ' compact' : ''}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('dstitle').textContent = this._title();
-      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st === 'unknown' && Object.hasOwn(contacts, c.model) ? 'reported_unknown' : st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left || wet); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0) && !rS); // hauteur réservée : la tuile ne change plus de taille à l'alerte
       al.querySelector('ha-icon').setAttribute('icon', wet ? 'mdi:weather-pouring' : 'mdi:clock-alert-outline');
       al.querySelector('span').textContent = wet ? this._t('rain_open') : left ? this._t('open_for').replace('{time}', this._dur(s)) : '';
@@ -425,7 +485,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const sided = this._sided(sensors), sideOf = this._sideOf, double = !!(MODELS[c.model] || {}).double;
       const leaf = (d) => sensors.some((x, i) => sideOf(x, i) === d && openOf(x));
       r.querySelectorAll('.led').forEach((el) => el.classList.toggle('shut', sided && double && isOpen && !leaf(el.dataset.leaf))); // voyant vert sur le vantail resté fermé
-      if (USP.has(c.model)) USP.draw(this, [...sensors.map((x) => [x.id, 'contact']), [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
+      if (contacts[c.model]) { /* CSS follows the reported contact. */ }
+      else if (USP.has(c.model)) USP.draw(this, [...sensors.map((x) => [x.id, 'contact']), [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       else if (sided) this._swing(leaf('right') ? 1 : 0, leaf('left') ? 1 : 0, sensors.some((x, i) => sideOf(x, i) === 'left'));
       else this._swing(isOpen ? 1 : 0, double && isOpen ? 1 : 0);
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
@@ -459,7 +520,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceDoorSensorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = normalizeModel(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     // capteurs supplémentaires, toujours sous la forme { entity, … }
     _extra() { return (Array.isArray(this._c.entities) ? this._c.entities : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && x.entity); }
@@ -490,8 +551,9 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...Object.entries(contacts).map(([value, id]) => ({value, label: "SONOFF " + id})), ...RK.models(RINGS)] } } },
         ...RK.finish(RINGS, this._c),
+        ...(contacts[this._c.model] ? [{name:'compact', selector:{boolean:{}}}] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
         // porte coulissante à plusieurs capteurs, fenêtre à deux vantaux : le vantail que surveille chacun

@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Показувати кнопки увімк. / вимк."
   },
   "light": {
+    "unknown": "Невідомо",
     "ceiling_globe": "Стельовий світильник-куля",
     "white_warm": "Теплий білий",
     "white_neutral": "Нейтральний білий",
@@ -2194,6 +2195,11 @@
     "slider_below": "Під малюнком, на всю ширину"
   },
   "shutter": {
+    "unknown": "Невідомо",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+
     "sliding_curtain": "Розсувні штори",
     "roller_shutter": "Рольставні",
     "venetian_blind": "Жалюзі",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Бельгійський (комунікаційний лічильник G4, фото)"
   },
   "electric_meter": {
+    "unknown": "Невідомо",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Лічильник електроенергії",
     "idle": "Немає потоку",
     "consuming": "Споживає",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Термоголовка Sonoff TRV-ZBT (2-ге покоління, кольоровий екран)"
   },
   "room_climate": {
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Поточна температура в кімнаті",
     "flow_temp": "Температура подачі",
@@ -2775,6 +2788,7 @@
     "open": "Відчинено",
     "left_open": "Залишено відчиненим",
     "unavailable": "Недоступно",
+    "reported_unknown": "Невідомо",
     "unknown": "Недоступно",
     "battery": "Батарея",
     "since": "Триває",
@@ -2789,6 +2803,8 @@
     "leaf_right": "Права"
   },
   "motion_sensor": {
+    "presence_detected": "Присутність",
+    "presence_clear": "Присутності немає",
     "name": "Датчик руху",
     "model_room": "Кімната (типово)",
     "model_aqara": "Датчик на підставці (типу Aqara)",
@@ -2801,6 +2817,7 @@
     "motion": "Виявлено рух",
     "recent": "Нещодавно був рух",
     "unavailable": "Недоступно",
+    "reported_unknown": "Невідомо",
     "unknown": "Недоступно",
     "battery": "Батарея",
     "since_motion": "Рух триває",
@@ -2817,6 +2834,9 @@
     "glass_break_unifi": "Розбиття скла"
   },
   "air_quality": {
+    "unknown": "Невідомо",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Якість повітря",
     "good": "Добра",
     "moderate": "Помірна",
@@ -3171,6 +3191,7 @@
     "low": "Низький"
   },
   "led_strip": {
+    "unknown": "Невідомо",
     "color": "Колір",
     "white_warm": "Теплий білий",
     "white_neutral": "Нейтральний білий",
@@ -3274,6 +3295,10 @@
     "f_show": "Показувати: {v}"
   },
   "irrigation": {
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "volume": "Гучність",
     "name": "Зрошення",
     "idle": "Очікування",
     "watering": "Полив",
@@ -3481,6 +3506,8 @@
     "fan_auto": "Авто"
   },
   "camera": {
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name_camera": "Камера",
     "name_nvr": "Відеореєстратор NVR",
     "idle": "Спостереження",
@@ -3831,6 +3858,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Невідомо",
     "name": "Координатор Zigbee",
     "online": "У мережі",
     "offline": "Не в мережі",
@@ -3861,6 +3889,8 @@
     "f_entity_devices": "Кількість підключених пристроїв (sensor, необов'язково)"
   },
   "wall_tablet": {
+    "volume": "Гучність",
+    "unknown": "Невідомо",
     "name": "Настінний планшет",
     "st_on": "Екран увімкнено",
     "st_off": "Екран вимкнено",
@@ -4628,6 +4658,7 @@
     "unknown": "Недоступно"
   },
   "bbq_thermometer": {
+    "unknown": "Невідомо",
     "name": "Термометр для м’яса на грилі",
     "unavailable": "Недоступно",
     "off": "Немає щупа",
@@ -4902,9 +4933,17 @@
     "alarm_alert": "Спрацював захист від перегріву або несправності"
   },
   "simple_switch": {
+    "temperature": "Температура",
+    "humidity": "Вологість",
+
+    "external_power": "Зовнішня потужність",
     "name": "Простий вимикач",
     "on": "Увімк",
     "off": "Вимк",
+    "view": "Вигляд",
+    "v_side": "Збоку",
+    "v_front": "Спереду",
+    "unknown": "Невідомо",
     "unavailable": "Недоступно",
     "power": "Потужність",
     "since": "З",

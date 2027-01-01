@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Ein/Aus-Tasten anzeigen"
   },
   "light": {
+    "unknown": "Unbekannt",
     "white_warm": "Warmweiß",
     "white_neutral": "Neutralweiß",
     "white_cold": "Kaltweiß",
@@ -2194,6 +2195,11 @@
     "slider_below": "Unter der Zeichnung, volle Breite"
   },
   "shutter": {
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+
     "sliding_curtain": "Schiebevorhänge",
     "roller_shutter": "Rollladen",
     "venetian_blind": "Jalousie",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Thermostatkopf Sonoff TRV-ZBT (2. Generation, Farbdisplay)"
   },
   "room_climate": {
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuelle Raumtemperatur",
     "flow_temp": "Vorlauftemperatur",
@@ -2607,6 +2620,7 @@
     "style_sensor_photo": "Sensor (Foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Unbekannt",
     "name": "Grillthermometer (Fleischsonde)",
     "unavailable": "Nicht verfügbar",
     "off": "Keine Sonde",
@@ -3142,6 +3156,7 @@
     "cycle_kwh": "Zyklusenergie"
   },
   "led_strip": {
+    "unknown": "Unbekannt",
     "color": "Farbe",
     "white_warm": "Warmweiß",
     "white_neutral": "Neutralweiß",
@@ -3245,6 +3260,10 @@
     "f_show": "Anzeigen: {v}"
   },
   "irrigation": {
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "volume": "Lautstärke",
     "name": "Bewässerung",
     "idle": "Bereit",
     "watering": "Bewässert",
@@ -4021,9 +4040,17 @@
     "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
   },
   "simple_switch": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+
+    "external_power": "Externe Leistung",
     "name": "Einfacher Schalter",
     "on": "An",
     "off": "Aus",
+    "view": "Ansicht",
+    "v_side": "Seite",
+    "v_front": "Vorne",
+    "unknown": "Unbekannt",
     "unavailable": "Nicht verfügbar",
     "power": "Leistung",
     "since": "Seit",
@@ -4641,6 +4668,7 @@
     "open": "Offen",
     "left_open": "Offen gelassen",
     "unavailable": "Nicht verfügbar",
+    "reported_unknown": "Unbekannt",
     "unknown": "Nicht verfügbar",
     "battery": "Batterie",
     "since": "Seit",
@@ -4655,6 +4683,8 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
+    "presence_detected": "Anwesenheit",
+    "presence_clear": "Keine Anwesenheit",
     "name": "Bewegungsmelder",
     "model_room": "Raumszene (Standard)",
     "model_aqara": "Standmelder (Typ Aqara)",
@@ -4667,6 +4697,7 @@
     "motion": "Bewegung erkannt",
     "recent": "Kürzlich Bewegung",
     "unavailable": "Nicht verfügbar",
+    "reported_unknown": "Unbekannt",
     "unknown": "Nicht verfügbar",
     "battery": "Batterie",
     "since_motion": "Aktiv seit",
@@ -4683,6 +4714,9 @@
     "glass_break_unifi": "Glasbruch"
   },
   "air_quality": {
+    "unknown": "Unbekannt",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Luftqualität",
     "good": "Gut",
     "moderate": "Mäßig",
@@ -4720,6 +4754,8 @@
     "model_face": "Animiertes Gesicht (Standard)"
   },
   "camera": {
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name_camera": "Kamera",
     "name_nvr": "NVR-Rekorder",
     "idle": "Überwachung",
@@ -5070,6 +5106,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Unbekannt",
     "name": "Zigbee-Koordinator",
     "online": "Online",
     "offline": "Offline",
@@ -5100,6 +5137,8 @@
     "f_entity_devices": "Anzahl angelernter Geräte (sensor, optional)"
   },
   "wall_tablet": {
+    "volume": "Lautstärke",
+    "unknown": "Unbekannt",
     "name": "Wandtablet",
     "st_on": "Display an",
     "st_off": "Display aus",

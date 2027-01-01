@@ -43,3 +43,7 @@ entity_power: sensor.roof_led_strip_power
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## SONOFF lighting models
+
+See [SONOFF lighting model range](sonoff-lighting.md) for exact model choices and real HA capability requirements.

@@ -10,6 +10,69 @@
 (() => {
   if (customElements.get('appliance-camera-card')) return;
 
+  const sonoffCams = {
+    sonoff_6979033600355:'CAM-C44HE', sonoff_6979033600799:'CAM-S3W',
+    sonoff_6920075743357:'CAM-B1P', sonoff_6920075743173:'CAM-PT2', sonoff_cam_s2:'CAM-S2'
+  };
+  function sonoffCamera(m,side) {
+    const lens=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/15})">
+      <circle r="15" fill="#08090c" stroke="#585963" stroke-width=".9"/>
+      <circle r="12.7" fill="url(#optics)" stroke="#121217" stroke-width="2"/>
+      <circle r="8.6" fill="#11162b" stroke="#44496d"/><circle r="6.3" fill="#050613"/>
+      <path d="M-10 -4Q-5 -14 6 -9Q-1 -7 -5 -1Z" fill="#b3cafb" opacity=".53"/>
+      <circle cx="-3" cy="-4" r="1.9" fill="#fff" opacity=".72"/><path d="M-2 10Q6 10 9 3" stroke="#898bc6" stroke-width="1.3" fill="none"/></g>`;
+    const name=sonoffCams[m], black='fill="url(#glass)" stroke="#1f2026"', white='fill="url(#ceramic)" stroke="#bfc1c6" stroke-width=".7"';
+    const logo=(x,y)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="6.2" font-weight="bold" fill="#85858c">Sonoff</text>`;
+    const lamps=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.7" fill="#595950" stroke="#151518"/><circle cx="${x}" cy="${y}" r="2.2" fill="#ccc7a8"/>`;
+    let body='';
+    if(name==='CAM-C44HE') {
+      const pod=(y,lower)=>`<rect x="70" y="${y-23}" width="60" height="46" rx="${lower?14:9}" ${black}/>
+        ${lens(100,y,12)}${[78,122].map(x=>[y-9,y+5,...(lower?[y-2]:[])].map(v=>lamps(x,v)).join('')).join('')}
+        ${lower?lamps(96,y+16)+lamps(104,y+16):''}`;
+      body=`<g ${white}><rect x="42" y="4" width="6" height="83" rx="3"/><rect x="152" y="4" width="6" height="83" rx="3"/>
+        <rect x="37" y="48" width="126" height="40" rx="7"/><rect x="57" y="20" width="86" height="48" rx="19"/>
+        <rect x="47" y="43" width="106" height="55" rx="11"/><rect x="58" y="92" width="84" height="64" rx="23"/></g>
+        <path d="M58 97H142" stroke="#8e9099"/>${pod(70,false)}${pod(127,true)}`;
+    } else if(name==='CAM-PT2') {
+      body=`<ellipse cx="100" cy="148" rx="43" ry="5" fill="#a6a6ae"/>
+        <path d="M54 86V54a46 46 0 0 1 92 0V86Z" ${white}/>
+        <rect x="62" y="14" width="76" height="66" rx="28" ${black}/>${lens(100,46,17)}
+        ${[76,124].map(x=>`<circle cx="${x}" cy="46" r="5" fill="#48474b" stroke="#141416"/>`).join('')}
+        <rect x="54" y="94" width="92" height="55" rx="5" ${white}/><path d="M54 93H146" stroke="#28282d" stroke-width="2"/>
+        <circle cx="87" cy="114" r="1" fill="#aaa"/>${logo(100,122)}`;
+    } else if(name==='CAM-S3W') {
+      body=`<path d="M100 125Q100 151 128 162" stroke="#b8b9bf" stroke-width="5" fill="none"/>
+        ${side?`<rect x="59" y="27" width="117" height="108" rx="29" ${white}/><rect x="119" y="28" width="55" height="106" rx="21" fill="url(#ceramic)"/>
+        ${Array.from({length:7},(_,i)=>`<circle cx="164" cy="${65+i*5}" r="1.2" fill="#74747c"/>`).join('')}`:''}
+        <rect x="39" y="21" width="122" height="120" rx="34" ${black}/>
+        ${[51,46,41,36,31].map((r,i)=>`<circle cx="100" cy="81" r="${r}" fill="${['#252733','#162640','#394974','#252c48','#101422'][i]}" stroke="#6375a2" stroke-width=".9"/>`).join('')}${lens(100,81,27)}`;
+    } else {
+      const slim=name==='CAM-S2', y=slim?54:63;
+      body=`${slim?`<rect x="94" y="88" width="12" height="58" ${white}/><rect x="58" y="140" width="84" height="11" rx="3" ${white}/><ellipse cx="100" cy="140" rx="42" ry="4" ${white}/>`:
+        `<ellipse cx="109" cy="130" rx="27" ry="18" ${white}/><path d="M97 86V118Q97 134 121 132" stroke="#bdbfc5" stroke-width="19" fill="none"/>
+        <path d="M96 86V118Q96 134 121 132" stroke="#ededf0" stroke-width="13" fill="none"/>
+        ${side?`<rect x="76" y="24" width="115" height="81" rx="17" ${white}/>${logo(166,66)}`:''}`}
+        <rect x="53" y="${y-44}" width="94" height="89" rx="19" ${white}/>
+        <rect x="${slim?57:65}" y="${y-(slim?40:33)}" width="${slim?86:70}" height="${slim?80:66}" rx="15" ${black}/>
+        <circle cx="100" cy="${y}" r="16.5" fill="#cdced3"/>${lens(100,y,14)}`;
+    }
+    if(side && name==='CAM-C44HE') body=`
+      <rect x="137" y="23" width="45" height="71" rx="7" ${white}/>
+      <rect x="73" y="43" width="103" height="53" rx="10" fill="#c8c9cf"/>
+      <rect x="86" y="92" width="73" height="62" rx="24" fill="#c4c5cb"/>
+      <path d="M168 47v40m5-40v40" stroke="#9a9ca4"/>${body}`;
+    if(side && name==='CAM-S2') body=`<rect x="68" y="10" width="94" height="88" rx="17" fill="#c7c9cf" stroke="#bcbfc7"/>
+      <path d="M152 20v68" stroke="#9b9da6"/>${body}`;
+    if(side && name==='CAM-PT2') body=`<rect x="79" y="10" width="85" height="138" rx="36" ${white}/>
+      <rect x="72" y="92" width="92" height="57" rx="7" fill="#c8c8ce"/>
+      <path d="M142 93h22" stroke="#28282d" stroke-width="2"/>${body}`;
+    return `<svg role="img" aria-label="SONOFF ${name}" data-view="${side?'side':'front'}" viewBox="0 0 200 164">
+      <defs><linearGradient id="ceramic"><stop stop-color="#d4d5da"/><stop offset=".21" stop-color="#fff"/><stop offset=".6" stop-color="#f7f7fa"/><stop offset="1" stop-color="#bdbec6"/></linearGradient>
+      <linearGradient id="glass" x2=".75" y2="1"><stop stop-color="#4a4b53"/><stop offset=".42" stop-color="#18181c"/><stop offset=".43" stop-color="#09090e"/><stop offset="1" stop-color="#27272c"/></linearGradient>
+      <radialGradient id="optics"><stop stop-color="#060918"/><stop offset=".73" stop-color="#383467"/><stop offset="1" stop-color="#096382"/></radialGradient></defs>
+      <g transform="${side?'matrix(.82 .07 0 .94 11 0)':'translate(0 0)'}">${body}</g></svg>`;
+  }
+
   const T = /*@i18n camera*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   // photos détourées (webp transparent) intégrées au fichier
@@ -1240,6 +1303,32 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
 
   /* ---------------- Caméra ---------------- */
   class ApplianceCameraCard extends Base {
+    _sonoff() {
+      const c=this._c, root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if (!this._built) {
+        root.innerHTML=`<style>
+          :host{display:block}ha-card{display:block;padding:12px;box-sizing:border-box}
+          .sn-head,.sn-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
+          .sn-head strong{overflow-wrap:anywhere}.sn-info{justify-content:center;margin-top:4px}
+          .sn-state{padding:3px 9px;background:rgba(128,128,128,.14);border-radius:14px;transition:background-color .28s}
+          .sn-state[data-active="true"]{background:color-mix(in srgb,var(--primary-color,#0284c7) 24%,transparent)}
+          svg{display:block;margin:6px auto;width:100%;height:${c.compact?'108px':'190px'};font:10px sans-serif;text-anchor:middle}
+          @media(prefers-reduced-motion:reduce){.sn-state{transition:none}}
+          ${c.animations===false?'.sn-state{transition:none}':''}
+        </style><ha-card><div class="sn-head"><strong></strong><span role="status" class="sn-state"></span></div>${sonoffCamera(c.model,c.view==='side')}<div class="sn-info"></div></ha-card>`;
+        this._built=true;
+      }
+      const badge=root.querySelector('.sn-state'), info=root.querySelector('.sn-info');
+      root.querySelector('strong').textContent=c.name||'SONOFF '+sonoffCams[c.model];
+      const label=(s,k)=>['unavailable','unknown'].includes(k)?this._t(k):this._hass.formatEntityState?.(s)||k;
+
+      const cam=/^camera[.][a-z0-9_]+$/.test(c.entity_camera)?this._st(c.entity_camera):null;
+      const state=!cam?'unavailable':['idle','off','on','streaming','recording','unavailable'].includes(cam.state)?cam.state:'unknown';
+      badge.dataset.state=state;
+      badge.textContent=label(cam,state);
+      badge.dataset.active=String(['recording','streaming'].includes(state));
+    }
+
     // option `device` (see core/device.js)
     static get deviceRules() {
       return {
@@ -1320,6 +1409,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       this._more(id);
     }
     _render() {
+      if (Object.hasOwn(sonoffCams,this._c.model)) return this._sonoff();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const cam = this._st(c.entity_camera), ids = ['entity_camera', 'entity_motion', 'entity_person', 'entity_animal', 'entity_vehicle'].map((k) => c[k]).filter(Boolean), dets = list(c.detections);
@@ -1509,7 +1599,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3]) delete this._c.view; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const prev=this._c.model; this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !Object.hasOwn(sonoffCams,this._c.model) && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3]) delete this._c.view; if(prev!==this._c.model||Object.hasOwn(sonoffCams,this._c.model))this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       this._form.hass = this._hass; this._form.data = { ...this._c };
@@ -1528,15 +1618,19 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [{ name: 'show_status', selector: { boolean: {} }, default: true }, { name: 'compact', selector: { boolean: {} }, default: false }, { name: 'animations', selector: { boolean: {} }, default: true }, ...this.flags().map((name) => ({ name, selector: { boolean: {} }, default: true }))] },
       ];
+      if(Object.hasOwn(sonoffCams,this._c.model)){
+        this._form.data={view:'front',...this._c};
+        this._form.schema=[...this.top(),{name:'name',selector:{text:{}}},ent('entity_camera',['camera']),{name:'animations',selector:{boolean:{}},default:true}];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass), k = this.labelKey ? this.labelKey(s.name) : s.name; return T[l][`f_${k}`] ?? T.en[`f_${k}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }
   const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
   class ApplianceCameraCardEditor extends EditorBase {
-    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label }))] } } }, ...this.finish(), ...this.view()]; }
+    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(sonoffCams).map(([value,id])=>({value,label:"SONOFF "+id})), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label }))] } } }, ...this.finish(), ...this.view()]; }
     // front / side where the selected model actually has both drawings
-    view() { const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
+    view() { if(Object.hasOwn(sonoffCams,this._c.model))return [{name:'view',default:'front',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:(T[window.applianceLang(T,this._c,this._hass)]||T.en)['v_'+value]}))}}}]; const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
     // finishes of the chosen Ring model only; UniFi finish is encoded in its model key
     finish() { const f = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model][1] : []; return f.length > 1 ? [{ name: 'finish', default: f[0], selector: { select: { mode: 'dropdown', options: f.map((value) => ({ value, label: RC_FINISHES[value][0] })) } } }] : []; }
     entities() { return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), { name: 'detections', selector: { entity: { domain: ['binary_sensor', 'event'], multiple: true } } }, ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), { name: 'indicators', selector: { entity: { domain: ['switch', 'binary_sensor', 'select', 'sensor', 'media_player'], multiple: true } } }, ent('entity_recording', ['binary_sensor', 'camera', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },

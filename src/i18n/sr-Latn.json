@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje"
   },
   "light": {
+    "unknown": "Nepoznato",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",
     "white_cold": "Hladna bela",
@@ -2194,6 +2195,11 @@
     "slider_below": "Ispod crteža, puna širina"
   },
   "shutter": {
+    "unknown": "Nepoznato",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+
     "sliding_curtain": "Klizne zavese",
     "roller_shutter": "Roletna",
     "venetian_blind": "Venecijaner",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belgijski (komunikacioni gasomer G4, fotografija)"
   },
   "electric_meter": {
+    "unknown": "Nepoznato",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Električno brojilo",
     "idle": "Nema protoka",
     "consuming": "Troši",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT ventil radijatora (2. gen., ekran u boji)"
   },
   "room_climate": {
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Trenutna temperatura prostorije",
     "flow_temp": "Temperatura polaza",
@@ -2607,6 +2620,7 @@
     "style_sensor_photo": "Senzor (fotografija)"
   },
   "bbq_thermometer": {
+    "unknown": "Nepoznato",
     "name": "Termometar za meso za roštilj",
     "unavailable": "Nedostupno",
     "off": "Nema sonde",
@@ -2849,6 +2863,7 @@
     "open": "Otvoreno",
     "left_open": "Ostavljeno otvoreno",
     "unavailable": "Nedostupno",
+    "reported_unknown": "Nepoznato",
     "unknown": "Nedostupno",
     "battery": "Baterija",
     "since": "Od",
@@ -2863,6 +2878,8 @@
     "leaf_right": "Desno"
   },
   "motion_sensor": {
+    "presence_detected": "Prisustvo",
+    "presence_clear": "Nema prisustva",
     "name": "Senzor pokreta",
     "model_room": "Scena prostorije (podrazumevano)",
     "model_aqara": "Senzor na postolju (tip Aqara)",
@@ -2875,6 +2892,7 @@
     "motion": "Otkriven pokret",
     "recent": "Nedavni pokret",
     "unavailable": "Nedostupno",
+    "reported_unknown": "Nepoznato",
     "unknown": "Nedostupno",
     "battery": "Baterija",
     "since_motion": "Aktivno već",
@@ -2891,6 +2909,9 @@
     "glass_break_unifi": "Lom stakla"
   },
   "air_quality": {
+    "unknown": "Nepoznato",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Kvalitet vazduha",
     "good": "Dobar",
     "moderate": "Umeren",
@@ -3245,6 +3266,7 @@
     "low": "Slabo"
   },
   "led_strip": {
+    "unknown": "Nepoznato",
     "color": "Boja",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",
@@ -3348,6 +3370,10 @@
     "f_show": "Prikaži: {v}"
   },
   "irrigation": {
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "volume": "Jačina zvuka",
     "name": "Navodnjavanje",
     "idle": "Mirovanje",
     "watering": "Zalivanje",
@@ -3555,6 +3581,8 @@
     "fan_auto": "Automatski"
   },
   "camera": {
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name_camera": "Kamera",
     "name_nvr": "NVR snimač",
     "idle": "Nadzor",
@@ -3905,6 +3933,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nepoznato",
     "name": "Zigbee koordinator",
     "online": "Na mreži",
     "offline": "Van mreže",
@@ -3935,6 +3964,8 @@
     "f_entity_devices": "Broj uparenih uređaja (senzor, opciono)"
   },
   "wall_tablet": {
+    "volume": "Jačina zvuka",
+    "unknown": "Nepoznato",
     "name": "Zidni tablet",
     "st_on": "Ekran uključen",
     "st_off": "Ekran isključen",
@@ -4791,9 +4822,17 @@
     "alarm_alert": "Aktivirana zaštita od pregrevanja ili kvara"
   },
   "simple_switch": {
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+
+    "external_power": "Spoljna snaga",
     "name": "Jednostavan prekidač",
     "on": "Uključeno",
     "off": "Isključeno",
+    "view": "Pogled",
+    "v_side": "Sa strane",
+    "v_front": "Spreda",
+    "unknown": "Nepoznato",
     "unavailable": "Nedostupno",
     "power": "Snaga",
     "since": "Od",

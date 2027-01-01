@@ -256,3 +256,9 @@ entity_info: sensor.drive_pathlight_info
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 A lighting group of ring-mqtt has a light and a motion entity: any of these models shows it.
+
+## SONOFF lighting models
+
+See [SONOFF lighting model range](sonoff-lighting.md) for exact model choices and real HA capability requirements.
+
+[SONOFF B05-B-A60 reported RGB and brightness](../sonoff-b05-b-a60.gif) — simulated Home Assistant states, including loss of data and recovery.

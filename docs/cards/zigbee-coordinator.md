@@ -43,3 +43,22 @@ entity_version: sensor.zigbee2mqtt_bridge_version
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### SONOFF USB bridge status
+
+Use `sonoff_zbdongle_e` (EFR32MG21) or `sonoff_zbdongle_p` (CC2652P). The upper illustration shows the housing with the antenna folded at the hinge, the lower inset shows the USB-A connector end. The underline follows only the explicitly mapped HA connectivity binary sensor.
+
+```yaml
+type: custom:appliance-zigbee-coordinator-card
+model: sonoff_zbdongle_e
+entity_connection: binary_sensor.zigbee2mqtt_bridge_connection_state
+compact: true
+```
+
+Replace the example ID with the correct bridge sensor. [Zigbee2MQTT bridge state](https://www.zigbee2mqtt.io/guide/usage/mqtt_topics_and_messages.html) describes the software bridge. It cannot confirm radio health, availability of a particular device or LED activity. [ZHA hardware support](https://www.home-assistant.io/integrations/zha/) does not guarantee an equivalent sensor. Without one, status remains unavailable. These profiles omit Ethernet, device counts, pairing and restart actions.
+
+### SONOFF mappings
+
+Dongle-MP10, PP10, LMG21, M and PMG24 have a static front view. Supply an explicit connectivity binary sensor for that coordinator instance. A Zigbee2MQTT bridge status indicates service availability only. It cannot prove hardware power, radio activity or router status. No join or restart actions.
+
+ZBBridge-P shows only its own optional SonoffLAN RSSI sensor (entity_rssi, negative dBm, disabled by default). Never use a child signal. Signal samples do not prove current availability. No pairing commands or synthetic status. ZBBridge-U and SPM-Main expose LED settings that do not represent connection state.

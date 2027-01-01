@@ -2161,6 +2161,7 @@
     "show_power_buttons": "Mostrar los botones de encendido / apagado"
   },
   "light": {
+    "unknown": "Desconocido",
     "ceiling_globe": "Plafón globo",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",
@@ -2194,6 +2195,11 @@
     "slider_below": "Debajo del dibujo, ancho completo"
   },
   "shutter": {
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+
     "sliding_curtain": "Cortinas correderas",
     "roller_shutter": "Persiana enrollable",
     "venetian_blind": "Persiana veneciana",
@@ -2292,6 +2298,10 @@
     "variant_belgian": "Belga (contador comunicante G4, foto)"
   },
   "electric_meter": {
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Contador eléctrico",
     "idle": "Sin consumo",
     "consuming": "Consumiendo",
@@ -2362,6 +2372,9 @@
     "model_sonoff_trv_zbt": "Cabezal Sonoff TRV-ZBT (2.ª generación, pantalla a color)"
   },
   "room_climate": {
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente actual",
     "flow_temp": "Temperatura de impulsión",
@@ -2607,6 +2620,7 @@
     "style_sensor_photo": "Sensor (foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Desconocido",
     "name": "Termómetro de barbacoa (sonda)",
     "unavailable": "No disponible",
     "off": "Sin sonda",
@@ -2849,6 +2863,7 @@
     "open": "Abierta",
     "left_open": "Se ha quedado abierta",
     "unavailable": "No disponible",
+    "reported_unknown": "Desconocido",
     "unknown": "No disponible",
     "battery": "Batería",
     "since": "Desde",
@@ -2863,6 +2878,8 @@
     "leaf_right": "Derecha"
   },
   "motion_sensor": {
+    "presence_detected": "Presencia",
+    "presence_clear": "Sin presencia",
     "name": "Sensor de movimiento",
     "model_room": "Escena de habitación (por defecto)",
     "model_aqara": "Sensor con soporte (tipo Aqara)",
@@ -2875,6 +2892,7 @@
     "motion": "Movimiento detectado",
     "recent": "Movimiento reciente",
     "unavailable": "No disponible",
+    "reported_unknown": "Desconocido",
     "unknown": "No disponible",
     "battery": "Batería",
     "since_motion": "Activo desde hace",
@@ -2891,6 +2909,9 @@
     "glass_break_unifi": "Rotura de cristal"
   },
   "air_quality": {
+    "unknown": "Desconocido",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Calidad del aire",
     "good": "Buena",
     "moderate": "Moderada",
@@ -3245,6 +3266,7 @@
     "low": "Baja"
   },
   "led_strip": {
+    "unknown": "Desconocido",
     "color": "Color",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",
@@ -3348,6 +3370,10 @@
     "f_show": "Mostrar: {v}"
   },
   "irrigation": {
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "volume": "Volumen",
     "name": "Riego",
     "idle": "Inactivo",
     "watering": "Regando",
@@ -3555,6 +3581,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name_camera": "Cámara",
     "name_nvr": "Grabador NVR",
     "idle": "Vigilando",
@@ -3905,6 +3933,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Desconocido",
     "name": "Coordinador Zigbee",
     "online": "En línea",
     "offline": "Desconectado",
@@ -3935,6 +3964,8 @@
     "f_entity_devices": "Nº de dispositivos emparejados (sensor, opcional)"
   },
   "wall_tablet": {
+    "volume": "Volumen",
+    "unknown": "Desconocido",
     "name": "Tableta de pared",
     "st_on": "Pantalla encendida",
     "st_off": "Pantalla apagada",
@@ -4619,9 +4650,17 @@
     "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
   },
   "simple_switch": {
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+
+    "external_power": "Potencia externa",
     "name": "Interruptor simple",
     "on": "Encendido",
     "off": "Apagado",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconocido",
     "unavailable": "No disponible",
     "power": "Potencia",
     "since": "Desde",

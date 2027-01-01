@@ -172,3 +172,9 @@ grid_options:
 | `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
 
 The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).
+
+### SONOFF TP-WGZBA read-only variant
+
+Set `variant: sonoff_tp_wgzba` and map `entity_climate` to the actual climate entity. The panel uses numeric current temperature and a separately reported target. Only a reported heating action activates the heating cue. A configured heat mode alone does not prove boiler activity. This variant has no setpoint, schedule, calibration or mode commands.
+
+- [TP-WGZBA](https://sonoff.tech/products/sonoff-thermostat-core-zigbee-smart-thermostat-tp-wgzba) — `sonoff_tp_wgzba`

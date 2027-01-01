@@ -168,3 +168,18 @@ entity_chirp: select.back_door_chirp_tone     # optional
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
+
+### SONOFF contacts
+
+Use `sonoff_snzb_04p` or `sonoff_snzb_04pr2` with the corresponding Home Assistant opening binary sensor. The card uses on for open and off for closed. Use discovery or normalize raw Zigbee2MQTT contact polarity before mapping. The magnet separates to show an opening and disappears when the reading is unknown or unavailable. Use one contact per card for individual reporting.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: sonoff_snzb_04pr2
+entity: binary_sensor.office_door
+compact: true
+```
+
+The same front layout option is available for `sonoff_snzt_04p` (SenseGuard DW Gen3) and `sonoff_dw2_wi_fi`. Use the [SNZT-04P Zigbee contact](https://www.zigbee2mqtt.io/devices/SNZT-04P.html) through HA discovery or a verified Matter contact binary sensor. For DW2-Wi-Fi, the community [SonoffLAN binary sensor](https://github.com/AlexxIT/SonoffLAN/blob/master/custom_components/sonoff/binary_sensor.py) uses the last door report and cloud availability. An available entity cannot prove the battery device is online. Neither profile controls an actuator. Multipacks use one card per physical sensor.
+
+[SONOFF SNZB-04P contact](../sonoff-snzb-04p.gif) — simulated Home Assistant states, including loss of data and recovery.

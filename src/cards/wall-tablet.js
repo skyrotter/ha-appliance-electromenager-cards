@@ -9,6 +9,7 @@
   const TAG = 'appliance-wall-tablet-card';
   if (customElements.get(TAG)) return;
 
+  const reportedModels = {"sonoff_nspanel_pro_86_dim_gray": ["SONOFF NSPanel Pro 86 · Dim Gray", false, false, false], "sonoff_nspanel_pro_86_white": ["SONOFF NSPanel Pro 86 · White", false, true, false], "sonoff_nspanel_pro_120_dim_gray": ["SONOFF NSPanel Pro 120 · Dim Gray", true, false, false], "sonoff_nspanel_pro_120_white": ["SONOFF NSPanel Pro 120 · White", true, true, false], "sonoff_nspanel_pro_gen2_86_dim_gray": ["SONOFF NSPanel Pro Gen2 86 · Dim Gray", false, false, true], "sonoff_nspanel_pro_gen2_86_white": ["SONOFF NSPanel Pro Gen2 86 · White", false, true, true]};
   const T = /*@i18n wall_tablet*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
@@ -194,7 +195,47 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (sub) sub.textContent = this._c.show_clock === false ? '' : now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
     }
 
+    _sonoffReadout(profile) {
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      const read=(id,pattern)=>typeof id==='string'&&pattern.test(id)&&/^[a-z_]+\.[a-z0-9_]+$/.test(id)?this._hass.states[id]:undefined;
+      const missing=s=>!s||s.state==='unavailable'?'unavailable':'unknown';
+      const decimal=v=>typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim())?Number(v):NaN;
+      const show=(art,state,badge,level,details)=>{
+        if(!this._built){
+          root.innerHTML=`<style>ha-card{display:grid;justify-items:center;gap:6px;padding:12px;text-align:center;overflow-wrap:anywhere}
+            svg{width:min(100%,${c.compact?138:210}px)}output{white-space:pre-line;font-variant-numeric:tabular-nums}
+            @media(prefers-reduced-motion:no-preference){.lit{transition:${c.animations===false?'none':'opacity .22s,fill .22s'}}}</style>
+            <ha-card><strong></strong><svg aria-hidden="true" data-view="front" viewBox="0 0 160 134">${art}</svg>
+            <span role="status"></span><output></output></ha-card>`;
+          this._built=true;
+        }
+        root.querySelector('strong').textContent=c.name||profile[0];
+        const el=root.querySelector('span');el.textContent=badge;el.dataset.state=state;
+        const luminous=root.querySelector('.lit');if(luminous)luminous.style.opacity=String(level);
+        root.querySelector('output').textContent=details;
+      };
+      const [,tall,white,g2]=profile, w=tall?88:128, x=(160-w)/2, bezel=white?'#eeeeed':'#505052';
+      const s=read(c.entity_screen,/^(binary_sensor|switch|light|sensor)\./),raw=s?.state;
+      const state=raw==='on'||raw==='awake'?'on':raw==='off'||raw==='asleep'?'off':missing(s);
+      const level=id=>{
+        const r=read(id,/^(sensor|number|input_number)\./),v=decimal(r?.state);
+        return r?.attributes?.unit_of_measurement==='%'&&v>=0&&v<=100?v:null;
+      };
+      const b=level(c.entity_brightness),v=level(c.entity_volume);
+      const art=`<defs><linearGradient id="case" x2=".28" y2="1"><stop stop-color="${white?'white':'#929192'}"/><stop offset=".33" stop-color="${bezel}"/><stop offset="1" stop-color="${white?'#bebec2':'#313134'}"/></linearGradient>
+        <linearGradient id="glass" x2=".68" y2="1"><stop stop-color="#373942"/><stop offset=".45" stop-color="#171922"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs>
+        <g transform="translate(${x} 3)"><rect width="${w}" height="128" rx="3.3" fill="url(#case)" stroke="#9a999a" stroke-width=".4"/>
+        <rect x="1.5" y="1" width="${w-3}" height="125" rx="2" fill="url(#glass)"/>
+        <rect class="lit" x="8" y="10" width="${w-16}" height="108" rx="1" fill="#91abbf"/>
+        <path d="M2 2H${w-2}L2 96Z" fill="white" opacity=".045"/>
+        <circle cx="${w/2}" cy="5" r="1.3" fill="#070911"/><circle cx="${w/2-.35}" cy="4.7" r=".45" fill="#626d7f"/>
+        ${g2?'<circle cx="59" cy="5" r=".6" fill="#040508"/>':''}</g>`;
+      show(art,state,this._t(state==='unknown'?state:'st_'+state),state==='on'?(b===null ? .35:b/100):0,
+        [state==='on'&&b!==null?this._t('brightness')+' '+b+'%':'',v!==null?this._t('volume')+' '+v+'%':''].filter(Boolean).join(' · '));
+    }
+
     _render() {
+      if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, st = this._state();
       const br = c.entity_brightness ? frac(this._num(c.entity_brightness), this._st(c.entity_brightness)) : 1;
@@ -251,13 +292,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const changed=this._c.model!==e.detail.value.model; this._c = e.detail.value; if(changed)this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:T.en.name}]}}},
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'orientation', default: 'landscape', selector: { select: { mode: 'dropdown', options: ['landscape', 'portrait'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)]['o_' + value] || value })) } } },
@@ -274,8 +316,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_clock'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      const modelField=this._form.schema.find(x=>x.name==='model');
+      if(modelField){
+        modelField.selector.select.options.push(...Object.entries(reportedModels).map(([value,[label]])=>({value,label})));
+        if(Object.hasOwn(reportedModels,this._c.model)){
+          this._form.schema=[modelField,{name:'name',selector:{text:{}}},ent('entity_screen',['binary_sensor','switch','sensor','light']),ent('entity_brightness',['sensor','number','input_number']),ent('entity_volume',['sensor','number','input_number']),bool('compact',false),bool('animations'),window.applianceLanguageField(T)];
+        }
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
+      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); if(s.name==='model')return window.applianceEditorLabel('mini_pc_model',this._hass);if(s.name==='entity_volume')return T[l].volume;return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }
   customElements.define(TAG + '-editor', ApplianceWallTabletCardEditor);
