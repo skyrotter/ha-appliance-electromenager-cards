@@ -134,3 +134,8 @@ Tiles: volume (%), source app, then power, energy and cost.
 Common options (`energy`, `cost`, `energy_period`, `price_per_kwh`, `display`, `tap_action`, `hold_action`, `labels`…): see [configuration.md](../configuration.md).
 
 Product photos belong to their respective brands (Amazon, Google, Sonos, Devialet, Apple); they are only used to illustrate the device in the card.
+
+
+### Native Denon Home / HEOS and Yamaha MusicCast models
+
+[Exact fronts, finishes and HA evidence](native-smart-speaker-models.md) accompany the existing Sonos options. The soundbar card remains its own category.

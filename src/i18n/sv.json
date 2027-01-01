@@ -1614,6 +1614,7 @@
     "lcd_color": "Skärmfärg",
     "tap_action": "Tryckåtgärd",
     "hold_action": "Håll-åtgärd",
+    "title_tap_action": "Tryckåtgärd (namn och status)",
     "header": "Rubrik (namn / ikon / båda)",
     "minimal": "Minimal (endast ratten)",
     "big_value": "Stort värde (mål / aktuell)",
@@ -2170,7 +2171,8 @@
     "window_model": "Fönster- eller dörrmodell",
     "same_height": "Samma ritningshöjd som ett kort med dörr",
     "power_toggle": "En enda av/på-knapp",
-    "show_power_buttons": "Visa av/på-knapparna"
+    "show_power_buttons": "Visa av/på-knapparna",
+    "show_door_alert": "Visa den röda varningen ”Luckan öppen”"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2855,8 +2857,11 @@
     "model_sliding_door": "Skjutdörr",
     "model_front_door": "Ytterdörr",
     "model_service_door": "Sidodörr",
+    "model_interior_door": "Innerdörr",
+    "model_wooden_door": "Trädörr",
     "model_window": "Fönster",
     "model_double_window": "Fönster med två bågar",
+    "model_wooden_double_window": "Träfönster med två bågar",
     "model_roof_window": "Takfönster",
     "closed": "Stängd",
     "open": "Öppen",

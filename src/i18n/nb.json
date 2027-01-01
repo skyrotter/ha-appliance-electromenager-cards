@@ -1614,6 +1614,7 @@
     "lcd_color": "Skjermfarge",
     "tap_action": "Trykkhandling",
     "hold_action": "Holdhandling",
+    "title_tap_action": "Trykkhandling (navn og status)",
     "header": "Topptekst (name / icon / both)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Large value (target / current)",
@@ -2170,7 +2171,8 @@
     "window_model": "Vindus- eller dørmodell",
     "same_height": "Samme tegningshøyde som et kort med dør",
     "power_toggle": "Én av/på-knapp",
-    "show_power_buttons": "Vis av/på-knappene"
+    "show_power_buttons": "Vis av/på-knappene",
+    "show_door_alert": "Vis det røde varselet «Døren er åpen»"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -3987,8 +3989,11 @@
     "model_sliding_door": "Skyvedør",
     "model_front_door": "Inngangsdør",
     "model_service_door": "Bakdør",
+    "model_interior_door": "Innerdør",
+    "model_wooden_door": "Tredør",
     "model_window": "Vindu",
     "model_double_window": "Vindu med to rammer",
+    "model_wooden_double_window": "Trevindu med to rammer",
     "model_roof_window": "Takvindu",
     "closed": "Lukket",
     "open": "Åpen",

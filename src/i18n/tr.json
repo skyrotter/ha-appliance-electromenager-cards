@@ -1614,6 +1614,7 @@
     "lcd_color": "Ekran rengi",
     "tap_action": "Dokunma eylemi",
     "hold_action": "Basılı tutma eylemi",
+    "title_tap_action": "Dokunma eylemi (ad ve durum)",
     "header": "Üst başlık (ad / simge / ikisi)",
     "minimal": "Minimal (sadece kadran)",
     "big_value": "Büyük değer (hedef / mevcut)",
@@ -2170,7 +2171,8 @@
     "window_model": "Pencere veya kapı modeli",
     "same_height": "Kapılı kartla aynı çizim yüksekliği",
     "power_toggle": "Tek açma / kapama düğmesi",
-    "show_power_buttons": "Açma / kapama düğmelerini göster"
+    "show_power_buttons": "Açma / kapama düğmelerini göster",
+    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2855,8 +2857,11 @@
     "model_sliding_door": "Sürgülü kapı",
     "model_front_door": "Ön kapı",
     "model_service_door": "Servis kapısı",
+    "model_interior_door": "İç kapı",
+    "model_wooden_door": "Ahşap kapı",
     "model_window": "Pencere",
     "model_double_window": "Çift kanatlı pencere",
+    "model_wooden_double_window": "Çift kanatlı ahşap pencere",
     "model_roof_window": "Çatı penceresi",
     "closed": "Kapalı",
     "open": "Açık",

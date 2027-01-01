@@ -1614,6 +1614,7 @@
     "lcd_color": "Цвет экрана",
     "tap_action": "Действие при нажатии",
     "hold_action": "Действие при удержании",
+    "title_tap_action": "Действие при нажатии (название и состояние)",
     "header": "Заголовок (name / icon / both)",
     "minimal": "Минимум (только циферблат)",
     "big_value": "Large value (target / current)",
@@ -2170,7 +2171,8 @@
     "window_model": "Модель окна или двери",
     "same_height": "Та же высота рисунка, что у карточки с дверью",
     "power_toggle": "Одна кнопка вкл. / выкл.",
-    "show_power_buttons": "Показывать кнопки вкл. / выкл."
+    "show_power_buttons": "Показывать кнопки вкл. / выкл.",
+    "show_door_alert": "Показывать красное предупреждение «Дверца открыта»"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2781,8 +2783,11 @@
     "model_sliding_door": "Раздвижная дверь",
     "model_front_door": "Входная дверь",
     "model_service_door": "Техническая дверь",
+    "model_interior_door": "Межкомнатная дверь",
+    "model_wooden_door": "Деревянная дверь",
     "model_window": "Окно",
     "model_double_window": "Двустворчатое окно",
+    "model_wooden_double_window": "Двустворчатое деревянное окно",
     "model_roof_window": "Мансардное окно",
     "closed": "Закрыто",
     "open": "Открыто",

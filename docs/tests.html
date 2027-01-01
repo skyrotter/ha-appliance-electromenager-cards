@@ -623,8 +623,8 @@ c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk(
  c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
  c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
  // other words are untouched, and so are dryers and dishwashers
- c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
- for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): paused, nothing moves (#1153)',has(c,'st-paused')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='PAUSE',c.wrap.className);
+ for(const [k,v] of [['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
 }
 {const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
  const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
@@ -2259,6 +2259,15 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  const vis=(c)=>[...c.sr.querySelectorAll('#ltctl button')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentElement).display!=='none').map(b=>b.dataset.a).join();
  for(const [n,x,w,k] of [['default',{},'on,color,off'],['hidden',{show_power_buttons:false},'color'],['hidden, single button',{show_power_buttons:false,power_toggle:true},'color'],['hidden, side',{show_power_buttons:false,illustration_position:'left'},'color'],['hidden, no palette',{show_power_buttons:false,color_palette:false},''],['no controls',{show_controls:false},'']]){c=lp(x);ok(`lamp power buttons: ${n} (#1150)`,vis(c)===w&&q(c,'ha-card').classList.contains('noctl')===(w===''),vis(c));}
  c=lp({show_power_buttons:false,tap_action:{action:'toggle'}}); q(c,'.stage').click(); ok('lamp power buttons hidden: a tap on the drawing toggles (#1150)',c.h.calls.length===1&&c.h.calls[0][1]==='toggle',JSON.stringify(c.h.calls));
+ {const tap=(cfg,sel,kind='desk-lamp',st='on')=>{const c=card(kind,{entity:'light.l',name:'Lamp',animations:false,...cfg},[mk('light.l',st,{supported_color_modes:['brightness'],brightness:128})],'en'),info=[],act=[];c.el.addEventListener('hass-more-info',e=>info.push(e.detail.entityId));c.el.addEventListener('hass-action',e=>act.push(e.detail.config.tap_action.action));const n=c.sr.querySelector(sel);if(typeof cfg.key==='string')n.dispatchEvent(new KeyboardEvent('keydown',{key:cfg.key,bubbles:true}));else n.click();const r='info:'+info+' calls:'+c.h.calls.map(x=>x[1])+' act:'+act,role=c.sr.getElementById('lttitle').getAttribute('role');c.el.remove();return r+' '+role;},M={tap_action:{action:'toggle'},title_tap_action:{action:'more-info'}};
+  for(const k of ['desk-lamp','floor-lamp','light-bulb'])for(const side of [{},{illustration_position:'left'},{layout:'compact',compact:true}]){const g=['#lttitle','#ltbadge','.stage'].map(q=>tap({...M,...side},q,k)).join(' | ');ok('lamp '+k+' '+JSON.stringify(side)+': name and status open the dialog, drawing toggles (#1150)',g==='info:light.l calls: act: button | info:light.l calls: act: button | info: calls:toggle act: button',g);}
+  let g=tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'#lttitle')+tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'.stage');ok('lamp: the other way round (#1150)',g==='info: calls:toggle act: buttoninfo:light.l calls: act: button',g);
+  g=tap({title_tap_action:{action:'navigate',navigation_path:'/x'}},'#ltbadge');ok('lamp name: other actions go to Home Assistant (#1150)',g==='info: calls: act:navigate button',g);
+  for(const k of ['Enter',' ']){g=tap({...M,key:k},'#lttitle');ok('lamp name: keyboard '+JSON.stringify(k)+' (#1150)',g==='info:light.l calls: act: button',g);}
+  for(const v of [undefined,{action:'none'},'none',true,{}]){g=tap({tap_action:{action:'toggle'},title_tap_action:v},'#lttitle')+' '+tap({title_tap_action:v},'#ltbadge');ok('lamp name without an action, '+JSON.stringify(v)+': nothing, as before (#1150)',g==='info: calls: act: null info: calls: act: null',g);}
+  const s=tap({},'.stage');ok('lamp drawing without the option: dialog as before (#1150)',s==='info:light.l calls: act: null',s);
+  const u=tap(M,'#lttitle','desk-lamp','unavailable');ok('lamp unavailable: the name still opens the dialog (#1150)',u==='info:light.l calls: act: button',u);
+  const d=document.createElement('appliance-desk-lamp-card-editor');d.hass=hassOf([],'en');d.setConfig({entity:'light.l'});const F=d._form||d.querySelector('ha-form');ok('lamp editor: title_tap_action with its label (#1150)',JSON.stringify(F.schema).includes('"title_tap_action"')&&F.computeLabel({name:'title_tap_action'})==='Tap action (name and status)',F.computeLabel({name:'title_tap_action'}));}
  const e=document.createElement('appliance-light-bulb-card-editor');e.setConfig({entity:'light.l'});e.hass=hassOf([],'en');const sc=JSON.stringify(e.querySelector('ha-form').schema); ok('lamp editor: slider below and single button (#1150)',/"below"/.test(sc)&&/"power_toggle"/.test(sc)&&/"show_power_buttons"/.test(sc));}
 // volet sans retour d'état : capteur contact (entity_state) et capteur de position (entity_position), toutes variantes
 {const kinds=['roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','awning'], cv=mk('cover.v','unknown',{supported_features:15,assumed_state:true}), bdg=(c)=>c.sr.getElementById('shbadge').textContent, cls=(c)=>c.sr.querySelector('ha-card').className;
@@ -2458,6 +2467,9 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  t=txt(ev({charge_efficiency:90,entity_cost:'sensor.c'},{on:1}))+txt(ev({charge_efficiency:0},{on:1})); ok('EV charger: efficiency leaves entity_cost alone and a wrong value is ignored',/7\.00 €/.test(t)&&/9\.00 €/.test(t),t);
  const G=['generic','tesla_y','id3'].map((car_model)=>{const g=ev({car_model,charger_model:'green_up_home'},{on:1}).shadowRoot,i=[...g.querySelectorAll('image')].find((x)=>x.getBBox().x<60),b=i&&i.getBBox(),l=g.querySelector('.lamp.bar'),q=l&&l.getBBox();return b&&q&&q.x>b.x&&q.x+q.width<b.x+b.width&&q.y>b.y+b.height*.4&&q.y<b.y+b.height*.5?'':car_model;}).filter(Boolean); ok("EV charger: Green'up Home with its light bar on the charger",!G.length,G.join(' '));
  {const g=ev({car_model:'id3',charger_model:'green_up_home'},{on:1}).shadowRoot,o=[...g.querySelectorAll('.lamp.bar,.plugged-cable,.carimg')].map((x)=>x.classList[0]).join(' '); ok("EV charger: rear socket, cable in front of the Green'up Home and behind the car",o==='lamp plugged-cable carimg',o);}
+ {const col=(m,o,x={})=>ev({charger_model:m,...x},o).shadowRoot.getElementById('svg').style.getPropertyValue('--st'),h=[{},{pl:1},{on:1}].map((o)=>col('green_up_home',o)).join(),w=['green_up','green_up_wall','schneider','keba_p30','wallbox'].map((m)=>[{},{pl:1},{on:1}].map((o)=>col(m,o)).join());
+  ok("EV charger: Green'up Home green when plugged, blue while charging (#1217)",h==='#d0d0d0,#43ff64,#3fa9ff',h); ok('EV charger: colours of the other chargers unchanged (#1217)',w.every((x)=>x==='#d0d0d0,#3fa9ff,#43ff64'),w.join(' | '));
+  const i=col('green_up_home',{on:1},{charger_image:'data:,'}); ok("EV charger: own picture keeps the usual colours (#1217)",i==='#43ff64',i);}
  const F=customElements.get('appliance-ev-charger-card').getConfigForm(),N=JSON.stringify(F.schema); ok('EV charger: new options in the visual editor',['green_up_home','entity_duration','entity_session_start','entity_charge_limit','charge_efficiency'].every((k)=>N.includes(`"${k}"`)));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
 // aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
@@ -3070,11 +3082,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -5953,6 +5965,19 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  const w=X({entity_rain:'binary_sensor.r'},{a:'on',r:'on'});ok('two-leaf window: rain alert (#1061)',w.rain&&/rain_open/.test(w.cls)&&w.n>10,w.cls);
  const s=card('door-sensor',{model:'sliding_door',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]),f=card('door-sensor',{model:'window',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]);ok('other opening models unchanged (#1061)',s.el._a===1&&!s.el._b&&f.el._a===1&&!f.el._b&&f.sr.querySelectorAll('.led').length===1);s.el.remove();f.el.remove();
  const ed=document.createElement('appliance-door-sensor-card-editor');ed.hass={language:'en',states:{}};ed.setConfig({model:'double_window',entity:'binary_sensor.a'});const n=ed._form.schema.map(x=>x.name);ok('two-leaf window in the editor, with side and rain (#1061)',n.includes('side')&&n.includes('entity_rain')&&ed._form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='double_window'&&o.label==='Window, two leaves'));}
+// détecteur d'ouverture : porte intérieure, porte en bois et fenêtre en bois, en image (#1223)
+{const X=(model,st,cfg={},rest=[])=>{const c=card('door-sensor',{model,entity:'binary_sensor.a',animations:false,...cfg},[mk('binary_sensor.a',st),...rest].map(s=>({...s,last_changed:new Date().toISOString()}))); /* not the time the page was loaded: after 5 minutes of tests the door would be "left open" */ const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),uses:q('#dsscene use').length,leaves:q('image[id^="dsleaf"]').length,photo:q('image.dsphoto').every(i=>i.getAttribute('href').startsWith('data:image/webp'))&&q('image.dsphoto').length,rain:!!q('#dsrain').length,nan:/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML),cls:c.sr.querySelector('ha-card').className.split(' ')[0],html:q('#dsscene')[0].innerHTML};c.el.remove();return r;};
+ for(const [m,n] of [['interior_door',1],['wooden_door',1],['wooden_double_window',2]]){const f=X(m,'off'),o=X(m,'on');
+  ok(`opening sensor ${m}: picture of the frame and ${n} moving leaf (#1223)`,f.photo===1&&f.leaves===n&&f.uses===32*n&&!f.nan&&!o.nan,JSON.stringify({...f,html:0}));
+  ok(`opening sensor ${m}: the leaf moves (#1223)`,f.cls==='closed'&&o.cls==='open'&&f.a===0&&o.a===1&&f.html!==o.html,f.cls+' '+o.cls);
+  for(const s of ['unavailable','unknown']){const u=X(m,s);ok(`opening sensor ${m} ${s}: drawn closed (#1223)`,u.cls===s&&u.a===0&&u.html===f.html,u.cls);}}
+ const W='wooden_double_window',two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},l=X(W,'on',two,[mk('binary_sensor.b','off')]),r=X(W,'off',two,[mk('binary_sensor.b','on')]),all=X(W,'on');
+ ok('wooden window: one sensor opens both leaves, side opens only its leaf (#1223)',[all,l,r].map(x=>`${x.a}${x.b}`).join()==='11,01,10'&&l.led==='left,right-'&&r.led==='left-,right',[all,l,r].map(x=>`${x.a}${x.b} ${x.led}`).join('|'));
+ const wet={entity_rain:'binary_sensor.r'},R=[mk('binary_sensor.r','on')];ok('wooden window: rain, not on the doors (#1223)',X(W,'on',wet,R).rain&&!X('wooden_door','on',wet,R).rain&&!X('interior_door','on',wet,R).rain);
+ for(const m of ['front_door','service_door','window','double_window','nope']){const c=X(m,'on');ok(`opening sensor ${m}: still drawn, no picture (#1223)`,!c.photo&&!c.uses&&!c.leaves);}
+ const F=m=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass={language:'en',states:{}};e.setConfig({model:m,entity:'binary_sensor.a'});return e._form.schema;},has=(m,n)=>F(m).some(x=>x.name===n),opt=F('front_door').find(x=>x.name==='model').selector.select.options;
+ ok('opening sensor pictures: models in the editor (#1223)',[['interior_door','Interior door'],['wooden_door','Wooden door'],[W,'Wooden window, two leaves']].every(([v,t])=>opt.some(o=>o.value===v&&o.label===t)));
+ ok('opening sensor pictures: side and rain fields for the window only (#1223)',has(W,'side')&&has(W,'entity_rain')&&!has('wooden_door','side')&&!has('wooden_door','entity_rain')&&!has('interior_door','side'));}
 // capteur de phase des cartes de lavage (#1076)
 {const Y=(kind,phase,{cfg={},main='running',program='Eco 50 °C',lang='de'}={})=>{const c=card(kind,{entity:'sensor.s',program:'sensor.g',phase:'sensor.f',...cfg},[mk('sensor.s',main),mk('sensor.g',program),mk('sensor.f',phase)],lang);const r={ph:(c.wrap.className.match(/\bph-(\w+)/)||[])[1]||'',t:c.sr.querySelector('ha-card').textContent.replace(/\s+/g,' '),lcd:c.lcd()};c.el.remove();return r;};
  const bad=[],E=(k,p,want,o)=>{const r=Y(k,p,o);if(r.ph!==want)bad.push(`${k} ${p}: ${r.ph}`);return r;};
@@ -6497,9 +6522,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
   c.el.remove();
   c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
-  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  for(const s of ['interrupted','force_stopped','delay_wait']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
   c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
  }
+ const moving=c=>c.sr.getAnimations().filter(a=>a.animationName&&a.effect.target.closest('.illus svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').map(a=>a.animationName).join(' '),lcd=c=>c.sr.querySelector('.lcd').textContent,A={animations:true};
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  const D={...A,door:'binary_sensor.d'},d=(s)=>[mk('binary_sensor.d',s)];let c;
+  for(const s of ['paused','pause','user_paused']){c=st(k,s,A);ok(k+' '+s+': paused, PAUSE, laundry kept, nothing moves (#1153)',has(c,'st-paused')&&!has(c,'active')&&!has(c,'drum-empty')&&lcd(c)==='PAUSE'&&/Paused/.test(c.txt())&&moving(c)==='',c.wrap.className+' '+lcd(c)+' '+moving(c));c.el.remove();}
+  c=st(k,'ending',{...A,power:'sensor.p',phase:'sensor.ph'},[mk('sensor.p',3.4,W),mk('sensor.ph','Washing')]);ok(k+' ending: END, text of WashData, no washing animation (#1153)',lcd(c)==='END'&&/ending/i.test(c.txt())&&!/ph-/.test(c.wrap.className),c.wrap.className+' '+lcd(c)+' '+c.txt());c.el.remove();
+  for(const s of ['running','anti_wrinkle','rinsing']){const o=st(k,s,D,d('on')),f=st(k,s,D,d('off'));ok(k+' '+s+': open door stops the movement, closed door does not (#1085)',moving(o)===''&&has(o,'door-open')&&!/ph-/.test(o.wrap.className)&&/ph-/.test(f.wrap.className),o.wrap.className+' | '+moving(o)+' | '+f.wrap.className);o.el.remove();f.el.remove();}
+  for(const s of ['unavailable','unknown']){c=st(k,'running',D,d(s));ok(k+' door '+s+': cycle still animated (#1085)',/ph-/.test(c.wrap.className)&&!has(c,'halted'),c.wrap.className);c.el.remove();}
+  c=st(k,'anti_wrinkle',{program:'sensor.pg'},[mk('sensor.pg','off')]);ok(k+' program off: not shown (#1085)',!/·/.test(c.sr.querySelector('.status').textContent),c.txt());c.el.remove();
+  c=st(k,'running',{program:'sensor.pg'},[mk('sensor.pg','Cotton')]);ok(k+' program name still shown (#1085)',/· Cotton/.test(c.txt()),c.txt());c.el.remove();
+  for(const [v,show] of [[false,false],[true,true],[undefined,true],['x',true]]){c=st(k,'idle',{door:'binary_sensor.d',show_door_alert:v},d('on'));ok(k+' show_door_alert '+v+' (#1085)',/Door open/.test(c.txt())===show&&has(c,'alert')===show&&has(c,'door-open'),c.wrap.className+' '+c.txt());c.el.remove();}
+  const e=customElements.get('appliance-'+k+'-card').getConfigForm();ok(k+' show_door_alert in the editor (#1085)',JSON.stringify(e.schema).includes('"show_door_alert"')&&/Porte ouverte|Door open/.test(e.computeLabel({name:'show_door_alert'})),e.computeLabel({name:'show_door_alert'}));
+  c=st(k,'running',{power:'sensor.p',program:'sensor.pg'},[mk('sensor.p',300,W),mk('sensor.pg','Eco')]);c.el.hass=hassOf([mk('sensor.wd','paused'),mk('sensor.p',2,W),mk('sensor.pg','Eco')],'en');ok(k+' paused in the middle of a cycle, low power: paused (#1153)',has(c,'st-paused')&&lcd(c)==='PAUSE',c.wrap.className);c.el.remove();
+ }
+ {const c=card('fridge',{temperature:'sensor.t',door:'binary_sensor.d',show_door_alert:false},[mk('sensor.t',4,{unit_of_measurement:'°C'}),mk('binary_sensor.d','on')],'en');ok('fridge: show_door_alert has no effect (#1085)',/Door open/.test(c.txt()),c.txt());c.el.remove();}
  const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
@@ -6966,6 +7005,75 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
+// Denon Home / Yamaha MusicCast: exact fronts and reported playback only.
+{
+ const id="media_player.home_musiccast", models={denon_home_150:"120x187",denon_home_150_nv:"120x187",denon_home_250:"295x216",denon_home_350:"380x225",denon_home_200:"140x216",denon_home_400:"300x219",denon_home_600:"451x226",yamaha_musiccast_20:"150x186",yamaha_musiccast_50:"400x123"};
+ const form=JSON.stringify(await customElements.get("appliance-smart-speaker-card").getConfigForm());
+ const states=["on","idle","playing","paused","buffering","standby","off","unknown","unavailable"];
+ for(const [model,size] of Object.entries(models)){
+  ok("Home speaker editor "+model,form.includes(JSON.stringify(model)));
+  for(const width of [460,220]){
+   const a=card("smart-speaker",{entity:id,model},[mk(id,"on")]); a.el.style.width=width+"px";
+   for(const state of states){
+    a.el.hass=hassOf([mk(id,state)]);
+    const g=a.sr.querySelector(".home-spk"), ct=a.sr.querySelector(".illus svg").getScreenCTM(), x=state==="unknown"?"unavailable":state;
+    ok("Home speaker front "+model+" "+width+" "+state,g?.matches(".view-front.m-"+model+".f-black")&&g.dataset.oemSize===size&&ct?.b===0&&ct?.c===0&&a.wrap.classList.contains("home-spk-scene-"+x));
+   }
+   a.el.remove();
+  }
+ }
+ for(const [model,finish,expected] of [["denon_home_150_nv","white","white"],["denon_home_400","silver","silver"],["denon_home_350","silver","black"],["yamaha_musiccast_50","white","white"]]){
+  const a=card("smart-speaker",{entity:id,model,finish},[mk(id,"on")]);ok("Home speaker finish "+model,!!a.sr.querySelector(".home-spk.f-"+expected));a.el.remove();
+ }
+ const a=card("smart-speaker",{entity:id,model:"denon_home_200"},[mk(id,"on")]), feed=(st,attrs={})=>{a.el.hass=hassOf([mk(id,st,attrs)]);return a.sr;}, btn=r=>[...r.querySelectorAll("[data-sp]")].map(b=>b.dataset.sp), reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ ok("Home speaker no unreported features",btn(feed("on")).length===0);
+ ok("Home speaker no inferred playback",!btn(feed("on",{supported_features:16385,source:"TV"})).includes("play_pause"));
+ ok("Home speaker play requires pause",btn(feed("playing",{supported_features:1})).includes("play_pause")&&!btn(feed("playing",{supported_features:16384})).includes("play_pause"));
+ ok("Home speaker pause requires play",btn(feed("paused",{supported_features:16384})).includes("play_pause"));
+ ok("Home speaker true volume",!feed("on",{supported_features:4,volume_level:"0.5"}).querySelector(".av-vol")&&!!feed("on",{supported_features:4,volume_level:.5}).querySelector(".av-vol"));
+ ok("Home speaker true mute",!btn(feed("playing",{supported_features:8,is_volume_muted:"false"})).includes("mute")&&btn(feed("playing",{supported_features:8,is_volume_muted:true})).includes("mute"));
+ ok("Home speaker actual playback motion",getComputedStyle(feed("playing").querySelector(".home-spk-wave")).animationName===(reduced?"none":"home-spk-wave")&&getComputedStyle(feed("on").querySelector(".home-spk-wave")).animationName==="none");
+ a.el.remove();
+}
+// Extended exact receiver / HEOS and MusicCast cases, independently sourced actual finishes and current service guards.
+{
+ const id='media_player.audio_range',sub='switch.real_subwoofer',flag=1|4|8|16|32|128|256|1024|2048|16384|65536;
+ const speakers={denon_heos_1_hs2:['129x189',['black','white']],denon_heos_3_hs2_horizontal:['275x128',['black','white']],denon_heos_3_hs2_vertical:['130x272',['black','white']],denon_heos_5_hs2:['294x209',['black','white']],denon_heos_7_hs2:['479x203',['black','white']],yamaha_musiccast_wx010:['120x160',['black','white']],yamaha_musiccast_wx030:['243x157',['black','white']]};
+ for(const [kind,models] of [['smart-speaker',speakers]]){
+  const form=kind==='soundbar'?null:JSON.stringify(await customElements.get('appliance-'+kind+'-card').getConfigForm());
+  for(const [model,[size,finishes,subsize]] of Object.entries(models)){
+   if(form)ok('Extended audio editor '+model,form.includes(JSON.stringify(model)));
+   for(const finish of finishes)for(const width of [460,220]){
+    const a=card(kind,{entity:id,model,finish,entity_subwoofer:sub,show_controls:true},[mk(id,'on'),mk(sub,'on')],'en');a.el.style.width=width+'px';
+    const selector=kind==='av-receiver'?'.avr-exact':kind==='smart-speaker'?'.home-spk':'.exact-sb';
+    for(const state of ['on','idle','playing','paused','buffering','off','standby','unavailable','unknown']){
+     a.el.hass=hassOf([mk(id,state),mk(sub,'on')],'en');
+     const g=a.sr.querySelector(selector), m=g?.getScreenCTM(), actual=kind==='soundbar'?g?.querySelector('.sbx-bar')?.dataset.oemSize:g?.dataset.oemSize, expected=state==='unknown'?'unavailable':state, owner=kind==='soundbar'?a.sr.querySelector('ha-card'):a.wrap, prefix=kind==='av-receiver'?'avr-scene-':kind==='smart-speaker'?'home-spk-scene-':'sbx-scene-';
+     ok('Extended audio front '+model+' '+finish+' '+width+' '+state,!!g&&g.classList.contains('view-front')&&g.classList.contains('f-'+finish)&&actual===size&&m?.b===0&&m?.c===0&&owner.classList.contains(prefix+expected));
+    }
+    if(kind==='soundbar'){
+     const g=a.sr.querySelector(selector), real=g?.querySelector('.sbx-sub');
+     ok('Extended soundbar sub geometry '+model+' '+finish+' '+width,subsize?real?.dataset.oemSize===subsize:!real);
+    }
+    a.el.remove();
+   }
+  }
+ }
+ for(const kind of ['smart-speaker']){
+  const model=kind==='av-receiver'?'denon_avc_a10h':'denon_heos_7_hs2', a=card(kind,{entity:id,model,show_controls:true},[mk(id,'on')],'en');
+  const feed=(st,at)=>{const h=hassOf([mk(id,st,at)],'en');a.el.hass=h;return h;};
+  let h=feed('on',{supported_features:String(flag),volume_level:.4,source:'TV',source_list:['TV','HDMI']});for(const k of ['power','play_pause','mute','vol_up','source','prev_track','sound_mode'])a.el._spkCmd(k);
+  ok('Extended audio rejects malformed feature bits '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1|16384,source:'TV'});a.el._spkCmd('play_pause');ok('Extended audio app/source not playback '+kind,h.calls.length===0);
+  h=feed('playing',{supported_features:1});a.el._spkCmd('play_pause');ok('Extended audio actual pause '+kind,h.calls[0]?.[1]==='media_pause');
+  h=feed('paused',{supported_features:16384});a.el._spkCmd('play_pause');ok('Extended audio actual play '+kind,h.calls[0]?.[1]==='media_play');
+  h=feed('on',{supported_features:4,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio null volume rejected '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1024,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio actual volume step '+kind,h.calls[0]?.[1]==='volume_up');
+  const before=feed('on',{supported_features:4,volume_level:.4}), slider=a.sr.querySelector('.av-vol');slider?.dispatchEvent(new Event('input'));
+  h=feed('unavailable',{supported_features:flag,volume_level:.4});slider?.dispatchEvent(new Event('change'));ok('Extended audio stale slider rejected '+kind,!!slider&&h.calls.length===0&&before.calls.length===0);
+  h=feed('unknown',{supported_features:flag});a.el._spkCmd('power');ok('Extended audio unavailable direct power rejected '+kind,h.calls.length===0);a.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -151,3 +151,11 @@
   width:min(62cqi,calc(224px * var(--illus-scale,1)));aspect-ratio:1.82;
 }
 .wrap.k-smart_speaker:not(.layout-split) .illus:has(.sonos-wide) svg { transform:scale(2.06); }
+/* UI-only playback glyphs, never physical LED/driver telemetry. */
+.home-spk-playing,.home-spk-paused,.home-spk-buffer { opacity:0; }
+.home-spk-scene-playing .home-spk-playing,.home-spk-scene-paused .home-spk-paused,.home-spk-scene-buffering .home-spk-buffer { opacity:1; }
+.home-spk-scene-playing .home-spk-wave { animation:home-spk-wave 1.4s ease-in-out infinite alternate; }
+.home-spk-scene-buffering .home-spk-buffer { transform-box:fill-box;transform-origin:center;animation:home-spk-buffer 1.2s linear infinite; }
+.home-spk-muted .home-spk-playing,.home-spk-muted .home-spk-paused { stroke:#f5ad7d; }
+@keyframes home-spk-wave { from {opacity:.25} to {opacity:1} }
+@keyframes home-spk-buffer { to {transform:rotate(360deg)} }

@@ -48,9 +48,9 @@ Toute nouvelle option d'une carte doit avoir :
 - La suite complète de `docs/tests.html` est longue : lancer ici seulement les tests de la carte modifiée et laisser la CI faire le reste.
 - Tests d'une seule carte : `node build.js`, puis `node tests/card.cjs <nom>` (ex. `desk-lamp`). Plusieurs noms possibles ; `--list` montre les sections trouvées sans les lancer. Certaines cartes (`camera`, `fan`) prennent environ 3 minutes : un texte plus précis va plus vite (ex. `"modèles Blink"`).
 - Sous Windows, `node build.js --check` peut signaler un fichier de `dist/` « out of date » à cause des seules fins de ligne. Lancer `node build.js` puis `git add dist` : si `git diff --cached` ne montre rien pour ce fichier, il est à jour.
-- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, relancer seulement le job échoué.
+- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, même après trois essais : relancer seulement le job échoué.
 - La CI se lance sur les PR et sur `main` : une branche poussée sans PR n'est pas contrôlée.
-- Une PR qui ne change que des `*.md` ou des images et vidéos de `docs/` saute les tests du navigateur. Sinon, compter environ 10 minutes.
+- Une PR qui ne change que des `*.md` ou des images et vidéos de `docs/` saute les tests du navigateur. Sinon, compter environ 3 minutes (quatre parts en même temps).
 - Dire clairement ce qui n'a été testé qu'avec des entités simulées.
 
 ## Branches, PR et merge
@@ -63,6 +63,7 @@ Toute nouvelle option d'une carte doit avoir :
 ## Images et GIF
 
 - Pour nos propres cartes : de préférence une photo détourée et animée, fidèle au modèle demandé, sans rectangle gris derrière. Les dessins SVG des contributeurs sont acceptés.
+- Quand l'auteur d'une demande fournit des images, les utiliser : les détourer et les animer, en séparant les parties mobiles si besoin. Ne pas les redessiner.
 - Faire un GIF de chaque nouveauté visible, dans `docs/<numéro>-<sujet>.gif`.
 - Dans les commentaires GitHub, mettre le GIF en lien, avec le SHA du merge et jamais `main` : `🎬 [Voir la démo animée](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/<SHA>/docs/<fichier>.gif)`.
 - Le texte du lien du GIF suit la langue du message : « See the animated demo » en anglais.

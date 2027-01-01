@@ -1614,6 +1614,7 @@
     "lcd_color": "Displayfarbe",
     "tap_action": "Tippen-Aktion",
     "hold_action": "Halten-Aktion",
+    "title_tap_action": "Tipp-Aktion (Name und Status)",
     "header": "Kopfzeile (name / icon / both)",
     "minimal": "Minimal (nur Anzeige)",
     "big_value": "Große Anzeige (target / current)",
@@ -2170,7 +2171,8 @@
     "window_model": "Fenster- oder Türmodell",
     "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
-    "show_power_buttons": "Ein/Aus-Tasten anzeigen"
+    "show_power_buttons": "Ein/Aus-Tasten anzeigen",
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -4647,8 +4649,11 @@
     "model_sliding_door": "Schiebetür",
     "model_front_door": "Haustür",
     "model_service_door": "Nebentür",
+    "model_interior_door": "Innentür",
+    "model_wooden_door": "Holztür",
     "model_window": "Fenster",
     "model_double_window": "Zweiflügeliges Fenster",
+    "model_wooden_double_window": "Zweiflügeliges Holzfenster",
     "model_roof_window": "Dachfenster",
     "closed": "Geschlossen",
     "open": "Offen",
