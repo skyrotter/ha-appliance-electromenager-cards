@@ -60,3 +60,118 @@
 .halted .illus svg * { animation-play-state: paused !important; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+
+/* Bosch native operation-state cue, not a representation of drum rotation. */
+.bosch-laundry .bo-activity { opacity: .22; }
+.st-running .bosch-laundry .bo-activity { fill: #5cc8f0; opacity: .9; animation: bosch-laundry-operation 1.8s ease-in-out infinite; }
+.st-paused .bosch-laundry .bo-activity, .st-delayed .bosch-laundry .bo-activity { fill: #eead4f; opacity: 1; }
+.st-finished .bosch-laundry .bo-activity { fill: #67c68a; opacity: 1; }
+.st-error .bosch-laundry .bo-activity, .st-attention .bosch-laundry .bo-activity { fill: #ef6c65; opacity: 1; }
+.st-standby .bosch-laundry .bo-activity { opacity: .8; }
+.st-unavailable .bosch-laundry .bo-lcd { opacity: .45; }
+@keyframes bosch-laundry-operation { from { opacity: .75; stroke-dashoffset: 0; } 50% { opacity: 1; } to { opacity: .75; stroke-dashoffset: -27; } }
+.no-anim .bosch-laundry .bo-activity { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .bosch-laundry .bo-activity { animation: none !important; } }
+
+.bosch-laundry .bo-overlay { opacity: 0; stroke: #5cc8f0; }
+.st-running .bosch-laundry .bo-overlay { stroke-dasharray: 11 16; animation: bosch-laundry-operation 1.8s linear infinite; opacity: .9; }
+.st-paused .bosch-laundry .bo-overlay, .st-delayed .bosch-laundry .bo-overlay { stroke: #eead4f; opacity: .85; }
+.st-finished .bosch-laundry .bo-overlay { stroke: #67c68a; opacity: .9; }
+.st-error .bosch-laundry .bo-overlay, .st-attention .bosch-laundry .bo-overlay { stroke: #ef6c65; opacity: .95; }
+.no-anim .bosch-laundry .bo-overlay { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .bosch-laundry .bo-overlay { animation: none !important; } }
+
+/* Samsung SmartThings: actual reported operating stage only. Rotating drum is illustrative;
+ * no inferred water/temperature, no vibration, and no imagined physical control display. */
+.sam-phase { opacity: 0; }
+.ph-wash .sam-drum { animation: ac-tumble 4s ease-in-out infinite; }
+.ph-rinse .sam-drum { animation: ac-tumble 6s ease-in-out infinite; }
+.ph-spin .sam-drum { animation: ac-rot 1.1s linear infinite; }
+.ph-dry .sam-drum { animation: ac-rot 3.4s linear infinite; }
+.ph-cool .sam-drum { animation: ac-rot 5s linear infinite; }
+.ph-wash .sam-phase, .ph-rinse .sam-phase, .ph-spin .sam-phase, .ph-dry .sam-phase, .ph-cool .sam-phase { opacity: .95; animation: sam-state-cue 2s linear infinite; }
+.ph-dry .sam-phase { stroke: #eca755; }
+.ph-cool .sam-phase { stroke: #9ac3f2; }
+@keyframes sam-state-cue { to { stroke-dashoffset: -24; } }
+.no-anim .sam-drum, .no-anim .sam-phase { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .sam-drum,.sam-phase { animation: none !important; } }
+
+/* Siemens native Home Connect: external activity/door glyphs, not the
+ * appliance's physical panel. No mechanical movement or fictitious phases. */
+.siemens-laundry .sl-arc { opacity: 0; transform-box: fill-box; transform-origin:center; }
+.siemens-laundry .sl-point { transition:fill .18s ease; }
+.sl-ready .siemens-laundry .sl-point, .sl-finished .siemens-laundry .sl-point { fill:#80e1a1; }
+.sl-delayed .siemens-laundry .sl-point { fill:#c3a1ef; }
+.sl-run .siemens-laundry .sl-point { fill:#60d5c7; }
+.sl-run .siemens-laundry .sl-arc { opacity:1; animation:sl-activity 1.4s linear infinite; }
+.sl-pause .siemens-laundry .sl-point, .sl-aborting .siemens-laundry .sl-point, .sl-alert .siemens-laundry .sl-point { fill:#ffc16d; }
+.sl-error .siemens-laundry .sl-point { fill:#ff7878; }
+.siemens-laundry .sl-door > path { opacity:0; }
+.sl-door-open .siemens-laundry .sl-door-open, .sl-door-closed .siemens-laundry .sl-door-closed, .sl-door-locked .siemens-laundry .sl-door-locked { opacity:1; }
+.sl-door-unknown .siemens-laundry .sl-door { opacity:.2; }
+@keyframes sl-activity { from { transform:rotate(-90deg); } to { transform:rotate(270deg); } }
+.no-anim .siemens-laundry .sl-arc { animation:none; }
+@media (prefers-reduced-motion: reduce) {
+ .siemens-laundry .sl-point { transition:none; }
+ .siemens-laundry .sl-arc { animation:none!important; }
+}
+
+/* Detached symbolic activity/status cue for Miele's reported native phase.
+   The appliance and drum are always static; only this decorative cue rotates. */
+.miele-laundry .ml-activity-ring { opacity: 0; transform-origin: 0 0; }
+.miele-activity .miele-laundry .ml-activity-ring { opacity: 1; animation: ml-activity 2s linear infinite; }
+.miele-activity.ph-spin .miele-laundry .ml-activity-ring { animation-duration: 1.15s; }
+.miele-activity.ph-dry .miele-laundry .ml-activity-ring { stroke: #f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-activity-ring { stroke: #afcbff; }
+.miele-activity .miele-laundry .ml-signal { fill: #45caff; }
+.miele-activity.ph-dry .miele-laundry .ml-signal { fill:#f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-signal { fill:#afcbff; }
+.st-finished .miele-laundry .ml-signal { fill:#3ddc84; }
+.st-paused .miele-laundry .ml-signal, .st-delayed .miele-laundry .ml-signal, .st-attention .miele-laundry .ml-signal, .door-open .miele-laundry .ml-signal { fill:#ffc15c; }
+.st-error .miele-laundry .ml-signal { fill:#ff625f; }
+.st-unavailable .miele-laundry .ml-signal, .st-off .miele-laundry .ml-signal { fill:#64717a; }
+@keyframes ml-activity { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* AEG/Electrolux: a detached, symbolic cue, not physical drum/heater motion. */
+.elx-laundry .elx-ring { opacity:0; transform-origin:0 0; }
+.elx-activity .elx-laundry .elx-ring { opacity:1; animation:elx-activity 2s linear infinite; }
+.elx-activity.ph-spin .elx-laundry .elx-ring { animation-duration:1.15s; }
+.elx-activity.ph-dry .elx-laundry .elx-ring { stroke:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-ring { stroke:#afcbff; }
+.elx-activity .elx-laundry .elx-signal { fill:#45caff; }
+.elx-activity.ph-dry .elx-laundry .elx-signal { fill:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-signal { fill:#afcbff; }
+.st-ready .elx-laundry .elx-signal, .st-finished .elx-laundry .elx-signal { fill:#3ddc84; }
+.st-paused .elx-laundry .elx-signal, .st-delayed .elx-laundry .elx-signal, .door-open .elx-laundry .elx-signal { fill:#ffc15c; }
+.st-error .elx-laundry .elx-signal { fill:#ff625f; }
+.st-unavailable .elx-laundry .elx-signal,.st-off .elx-laundry .elx-signal { fill:#64717a; }
+@keyframes elx-activity { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
+
+/* Whirlpool external HA telemetry cue only: no physical heater, fan, air
+ * stream, drum or appliance display simulation. HVAC mode is not HVAC action. */
+.whirlpool-native .wp-arc { opacity:0; transform-box:fill-box; transform-origin:center; }
+.whirlpool-native .wp-point { transition:fill .18s ease; }
+.wp-ready .whirlpool-native .wp-point,.wp-finished .whirlpool-native .wp-point { fill:#80e1a1; }
+.wp-delay .whirlpool-native .wp-point { fill:#c6a3ef; }
+.wp-running .whirlpool-native .wp-point,.wp-mode-fan .whirlpool-native .wp-point { fill:#67d7c7; }
+.wp-heating .whirlpool-native .wp-point,.wp-mode-heat .whirlpool-native .wp-point { fill:#f2a357; }
+.wp-mode-cool .whirlpool-native .wp-point { fill:#83caff; }
+.wp-paused .whirlpool-native .wp-point,.wp-alert .whirlpool-native .wp-point,.wp-diagnostic .whirlpool-native .wp-point { fill:#ffbf72; }
+.wp-error .whirlpool-native .wp-point { fill:#ff7777; }
+.wp-running .whirlpool-native .wp-arc,.wp-heating .whirlpool-native .wp-arc { opacity:1;animation:wp-activity 1.3s linear infinite; }
+.wp-mode-heat .whirlpool-native .wp-arc,.wp-mode-cool .whirlpool-native .wp-arc,.wp-mode-fan .whirlpool-native .wp-arc { opacity:1;animation:wp-activity 2.1s linear infinite; }
+.wp-mode-cool .whirlpool-native .wp-arc { stroke:#83caff; }
+.wp-mode-heat .whirlpool-native .wp-arc,.wp-heating .whirlpool-native .wp-arc { stroke:#f2a357; }
+.whirlpool-native .wp-door path { opacity:0; }
+.wp-door-open .whirlpool-native .wp-open,.wp-door-closed .whirlpool-native .wp-closed { opacity:1; }
+.wp-door-unknown .whirlpool-native .wp-door { opacity:.22; }
+@keyframes wp-activity { from {transform:rotate(-90deg)} to {transform:rotate(270deg)} }
+.no-anim .whirlpool-native .wp-arc { animation:none; }
+@media(prefers-reduced-motion:reduce){.whirlpool-native .wp-point{transition:none}.whirlpool-native .wp-arc{animation:none!important}}
+
+.door-open .bosch-laundry .bo-activity,.door-open .bosch-laundry .bo-overlay,.door-open .sam-drum,.door-open .sam-phase,.door-open .siemens-laundry .sl-arc,.door-open .miele-laundry .ml-activity-ring,.door-open .elx-laundry .elx-ring,.door-open .whirlpool-native .wp-arc { animation:none!important; }
+.door-open .gaggenau-front .gg-phase,.gg-door-open .gaggenau-front .gg-phase { animation:none!important; }
+
+/* Exact model names/finish and actual status remain readable without overriding generic cards. */
+.wrap.native-laundry-category .name, .wrap.native-laundry-category .status {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
+.wrap.native-laundry-category:not(.layout-split) .illus { background:var(--ac-illus-bg,none); }

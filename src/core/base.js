@@ -90,6 +90,13 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    const laundryKind=this.constructor.kind;
+    const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
+    if(nativeLaundry||nativeDish) {
+      config={...config,view:"front",unload_entity:false,autonotify:false,tap_action:{action:"more-info"},hold_action:false,estimate:false,last_cycle:false,extra_controls:[],
+        extra_tiles:Array.isArray(config.extra_tiles)?config.extra_tiles.map(x=>typeof x==="object"&&x?{...x,dropdown:false}:x):config.extra_tiles};
+      if(gagModel(laundryKind,config)) config=gagConfig(laundryKind,config);
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -100,12 +107,12 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!nativeLaundry && !nativeDish && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(nativeLaundry||nativeDish?null:deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -136,7 +143,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:deviceRules(this._kind), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -208,7 +215,7 @@ class ApplianceCardBase extends HTMLElement {
 
   _ids() {
     const c = this._config;
-    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
+    return ["entity", "online", "sl_connection", "wp_tank", "miele_failure", "salt_alert", "rinse_aid_alert", "gaggenau_connectivity","gaggenau_door","gaggenau_progress","gaggenau_finish_time", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
       "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
@@ -267,7 +274,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const svg = (boschLaundryModel(this._kind,this._config) ? boschLaundryFront(boschLaundryModel(this._kind,this._config)) : siemensLaundryModel(this._kind,this._config) ? siemensLaundrySvg(this._kind,this._config) : whirlpoolModel(this._kind,this._config) ? whirlpoolSvg(this._kind,this._config) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -356,6 +363,7 @@ class ApplianceCardBase extends HTMLElement {
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
+    if((categoryLaundryModel(this._kind,c)||this._kind==="dishwasher"&&categoryDishModel(c))&&!["more-info","navigate","url"].includes(type))return;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
@@ -394,6 +402,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _toggleSw() {
+    if(categoryLaundryModel(this._kind,this._config)||this._kind==="dishwasher"&&categoryDishModel(this._config))return;
     const sw = this._sw, hass = this._hass;
     if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
       this._clearConfirmation();
@@ -657,6 +666,7 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    if(categoryLaundryModel(this._kind,this._config)||(this._kind==="dishwasher"&&categoryDishModel(this._config))) ATTRS.push("device_class","unit_of_measurement");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";

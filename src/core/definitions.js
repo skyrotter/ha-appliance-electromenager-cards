@@ -2,13 +2,14 @@
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
 const CYCLE_FIELDS = ["entity", "power", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch"];
+const LAUNDRY_FIELDS = [...CYCLE_FIELDS, "online"];
 const DEF = {
-  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge", "lavelinge", "washing_machine", "washer", "machine_a_laver"] },
   // lave-linge séchant : cycle de lavage puis de séchage (tambour qui tourne, chaleur)
-  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge_sechant", "lavante_sechante", "lave_seche", "washer_dryer", "waschtrockner", "lavasciuga", "lavasecadora"] },
-  dryer: { accent: "active", threshold: 10, fields: CYCLE_FIELDS,
+  dryer: { accent: "active", threshold: 10, fields: LAUNDRY_FIELDS,
     keys: ["seche_linge", "sechelinge", "tumble_dryer", "dryer"] },
   dishwasher: { accent: "active", threshold: 10, heating_power: 1000, fields: CYCLE_FIELDS,
     keys: ["lave_vaisselle", "lavevaisselle", "dishwasher"] },

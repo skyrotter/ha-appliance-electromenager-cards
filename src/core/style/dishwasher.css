@@ -28,3 +28,67 @@
 .door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
 .dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+
+/* Bosch opaque fronts: a state glyph outside the product is a symbolic report,
+   not a claimed built-in floor-light or a running pump. */
+.bosch-dw .bdw-door {transform-box:view-box;transform-origin:60px var(--bdw-hinge);transition:transform .32s ease;}
+.bosch-dw .bdw-symbol,.bosch-dw .bdw-hidden-controls,.bosch-dw .bdw-open-door,.bosch-dw .bdw-lock {opacity:0;}
+.bdw-locked .bosch-dw .bdw-lock {opacity:1;}
+.bdw-open .bosch-dw .bdw-door {transform:scaleY(.08);}
+.bdw-open .bosch-dw .bdw-open-door,.bdw-open .bosch-dw .bdw-hidden-controls {opacity:1;}
+.bdw-running .bosch-dw .bdw-symbol {opacity:1;}
+.bdw-running .bosch-dw .bdw-symbol circle {transform-box:fill-box;transform-origin:center;animation:bdw-cycle 1.7s linear infinite;}
+.bdw-reported.st-error .bosch-dw .bdw-symbol,.bdw-reported.st-attention .bosch-dw .bdw-symbol,.bdw-reported.st-finished .bosch-dw .bdw-symbol,.bdw-reported.st-paused .bosch-dw .bdw-symbol {opacity:1;}
+.bdw-reported.st-error .bosch-dw .bdw-symbol circle{stroke:#e65d5b;stroke-dasharray:none;}
+.bdw-reported.st-attention .bosch-dw .bdw-symbol circle,.bdw-reported.st-paused .bosch-dw .bdw-symbol circle{stroke:#d7a553;stroke-dasharray:none;}
+.bdw-reported.st-finished .bosch-dw .bdw-symbol circle{stroke:#63b88b;stroke-dasharray:none;}
+@keyframes bdw-cycle {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bosch-dw *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-dw *{animation:none!important;transition:none!important;}
+
+/* Siemens exact hardware fronts: generic physical components are never shown. */
+.sdw-door { transition:transform .55s cubic-bezier(.3,.7,.3,1); }
+.sdw-open .sdw-door { transform:scaleY(.065); }
+.sdw-open-top,.sdw-cycle,.sdw-lock { opacity:0; transition:opacity .25s; }
+.sdw-open .sdw-open-top,.sdw-locked .sdw-lock { opacity:1; }
+.sdw-running .sdw-cycle { opacity:1; animation:sdw-cycle 2s linear infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes sdw-cycle { from { stroke-dashoffset:0; } to { stroke-dashoffset:-10; } }
+.no-anim .siemens-dw * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .siemens-dw * { animation:none!important; transition:none!important; } }
+
+/* Integrated AEG/Electrolux: symbolic UI badge, independent of physical floor beam, spray arms and door travel. */
+.elux-dish .elux-dw-lcd{font-size:4.8px;fill:#f1f5f7!important}.elux-dish[data-operation="running"] .elux-dw-cycle{fill:#3fc5d7}.elux-dish[data-operation="running"]:not([data-door="open"]) .elux-dw-cycle{animation:ac-pulse 1.75s ease-in-out infinite}.elux-dish[data-operation="running"][data-phase="prewash"] .elux-dw-cycle{fill:#8dbce8}.elux-dish[data-operation="running"][data-phase="wash"] .elux-dw-cycle{fill:#42a5f5}.elux-dish[data-operation="running"][data-phase="rinse"] .elux-dw-cycle{fill:#23c7d7}.elux-dish[data-operation="running"][data-phase="dry"] .elux-dw-cycle{fill:#e4a744}.elux-dish[data-operation="paused"] .elux-dw-cycle{fill:#b9956a}.elux-dish[data-operation="finished"] .elux-dw-cycle{fill:#48c88b}.elux-dish[data-operation="error"] .elux-dw-cycle{fill:#e95d64}.elux-dish[data-door="open"] .elux-dw-door,.elux-dish[data-salt="true"] .elux-dw-salt,.elux-dish[data-rinse="true"] .elux-dw-rinse{opacity:1}
+.no-anim .elux-dw-cycle{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .elux-dw-cycle{animation:none!important}}
+
+.hon-dish[data-operation="running"]:not([data-door="open"]) .hon-dish-dot{fill:#79d8d2;animation:ac-pulse 2s ease-in-out infinite}.hon-dish[data-operation="error"] .hon-dish-dot{fill:#e96b60}.hon-dish[data-operation="unknown"] .hon-dish-dot{fill:#e4b361}.hon-dish[data-door="open"] .hon-dish-door{opacity:1}.hon-dish[data-door="open"] .hon-dish-dot{fill:#ffcf89}.no-anim .hon-dish-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-dish-dot{animation:none!important}}
+
+/* Exact Miele closed front: symbolic operation badge, never simulated wash-arm/heat/AutoDos. */
+.miele-dw[data-operation="in_use"][data-fault="false"]:not([data-door="open"]) .miele-dw-dot{fill:#6ee4dc;animation:ac-pulse 2s ease-in-out infinite}
+.miele-dw[data-operation="program_ended"] .miele-dw-dot{fill:#7dbf83}
+.miele-dw[data-operation="unknown"] .miele-dw-dot,.miele-dw[data-door="open"] .miele-dw-dot{fill:#e4b361}
+.miele-dw[data-door="open"] .miele-dw-door{opacity:1}
+.miele-dw[data-fault="true"] .miele-dw-dot{fill:#eb6f63;animation:none}
+.miele-dw[data-operation="unavailable"] .miele-dw-dot{opacity:.42}
+.no-anim .miele-dw-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .miele-dw-dot{animation:none!important}}
+
+/* Exact Gaggenau Home Connect fronts, shared across the four existing categories. */
+.wrap:has(.gaggenau-front) .illus { background:var(--ac-illus-bg,none); }
+.wrap:not(.layout-split):has(.gaggenau-front) .illus { width:calc(var(--appliance-illustration-size,154px) * var(--illus-scale,1)); max-width:calc(100% - 8px); }
+.wrap:has(.gaggenau-front) .tile .val,.wrap:has(.gaggenau-front) .tile .lbl {white-space:normal;overflow-wrap:anywhere}
+.gaggenau-front .gg-phase {fill:none;stroke:#81919a;stroke-width:1.35;stroke-linecap:round;opacity:.3}
+.st-running .gaggenau-front .gg-phase {opacity:1;stroke:#43baf4;stroke-dasharray:9 7;animation:gg-program 2s linear infinite}
+.st-in_use .gaggenau-front .gg-phase {opacity:1;stroke:#69b9dd;stroke-dasharray:4 10;animation:gg-interaction 1.8s linear infinite}
+.st-ready .gaggenau-front .gg-phase,.st-finished .gaggenau-front .gg-phase {opacity:1;stroke:#4bc08a}
+.st-paused .gaggenau-front .gg-phase,.st-delayed .gaggenau-front .gg-phase {opacity:1;stroke:#ecaf52;stroke-dasharray:3 8}
+.st-error .gaggenau-front .gg-phase {opacity:1;stroke:#ef6566}
+.st-unavailable .gaggenau-front .gg-phase {opacity:.6;stroke:#a6aeb4;stroke-dasharray:2 7}
+.gaggenau-front .gg-dw-open {display:none}
+.gg-door-open .gaggenau-front .gg-dw-shut {display:none}
+.gg-door-open .gaggenau-front .gg-dw-open {display:inline}
+@keyframes gg-program {to{stroke-dashoffset:-32}}
+@keyframes gg-interaction {to{stroke-dashoffset:-28}}
+@container(max-width:240px){.wrap:not(.layout-split):has(.gaggenau-front) .stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wrap:has(.gaggenau-front),.wrap:has(.gaggenau-front) *{animation:none!important;transition:none!important}}
+.wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
+.wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
+.wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
