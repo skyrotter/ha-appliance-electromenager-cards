@@ -229,9 +229,27 @@ ${fridgeFood(62, 7, 43, 120)}
 </g>`,
 };
 
+// Exact OEM ThinQ fridge model geometry. Door report is aggregate; no guessed leaf opening,
+// compressor, measured temperature, ice dispensing or working mode.
+const LG_EXACT_FRIDGE=Object.freeze({
+  lg_gbv5150dpy:{label:"LG GBV5150DPY · Prime Silver",w:595,h:1860,finish:"prime_silver",body:"combi"},
+  lg_gfd708bsl:{label:"LG GF-D708BSL · Black Stainless Steel",w:912,h:1797,finish:"black_stainless_steel",body:"four_door"}
+});
+const lgExactFridge=c=>Object.hasOwn(LG_EXACT_FRIDGE,c?.model)?LG_EXACT_FRIDGE[c.model]:null;
+const lgExactDoor=(id,e)=>!id?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(id)!=="binary_sensor"||e.attributes?.device_class!=="door"?"unknown":e.state==="on"?"open":e.state==="off"?"closed":"unknown";
+const lgExactTarget=(id,e)=>{const raw=String(e?.state??"").trim(),u=e?.attributes?.unit_of_measurement;return domainOf(id)==="number"&&["°C","°F"].includes(u)&&/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Number.isFinite(Number(raw))?{id,value:Number(raw),unit:u}:null;};
+const lgExactFridgeView=(c,m)=>{
+ const h=126,w=h*m.w/m.h,x=60-w/2,y=4,mid=y+h*(m.body==="combi"?.572:.528),bottom=y+h,fill=m.body==="combi"?"url(#ID-lg-silver)":"url(#ID-lg-black)";
+ const leaf=(n,xx,yy,ww,hh)=>`<rect class="lg-exact-leaf" data-panel="${n}" x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".25" fill="${fill}" stroke="#555c60" stroke-width=".3"/>`;
+ let front=m.body==="combi"?leaf("fridge",x,y,w,mid-y-1.6)+leaf("freezer",x,mid+1.6,w,bottom-mid-1.6)+`<rect x="${x}" y="${mid-1.6}" width="${w}" height="3.2" fill="#282b2d"/><rect class="lg-exact-panel" x="58.4" y="${y+h*.108}" width="3.2" height="13" rx=".3" fill="#a5a9ab" stroke="#84888a" stroke-width=".3"/><path d="M59.1 ${y+h*.111+2}h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8" stroke="#646b70" stroke-width=".3"/>`:
+ leaf("fridge-left",x,y,w/2-.44,mid-y-1.1)+leaf("fridge-right",60+.44,y,w/2-.44,mid-y-1.1)+leaf("freezer-left",x,mid+2,w/2-.44,bottom-mid-2)+leaf("freezer-right",60+.44,mid+2,w/2-.44,bottom-mid-2)+`<rect x="${x}" y="${mid-1.1}" width="${w}" height="3.1" fill="#121416"/><path d="M${x+1} ${mid+1}h${w/2-2}m2 0h${w/2-2}" stroke="#c2c2be" stroke-width=".55"/><g class="lg-exact-dispenser"><rect x="${x+w*.11}" y="${y+h*.28}" width="${w*.31}" height="${h*.214}" rx=".35" fill="#242728" stroke="#7f8383" stroke-width=".45"/><rect x="${x+w*.145}" y="${y+h*.277}" width="${w*.24}" height="${h*.062}" rx=".6" fill="#969a99"/><path d="M${x+w*.18} ${y+h*.297}h${w*.17}" stroke="#545a5b" stroke-width=".5" stroke-dasharray="1 1.2"/><rect x="${x+w*.22}" y="${y+h*.34}" width="${w*.115}" height="${h*.15}" fill="#383b3c" stroke="#17191b" stroke-width=".45"/><rect x="${x+w*.22}" y="${y+h*.35}" width="${w*.115}" height="2" fill="#a0a4a2"/></g>`;
+ return `<defs>${DEFS}<linearGradient id="ID-lg-silver"><stop stop-color="#9d9fa0"/><stop offset=".58" stop-color="#d2d4d3"/><stop offset="1" stop-color="#9c9d9c"/></linearGradient><linearGradient id="ID-lg-black"><stop stop-color="#2b2d2e"/><stop offset=".59" stop-color="#696a67"/><stop offset="1" stop-color="#353637"/></linearGradient></defs><g class="lg-exact-fridge" data-model="${c.model}" data-view="front" data-finish="${m.finish}" data-body="${m.body}" data-width="${m.w}" data-height="${m.h}" data-door="unmapped"><ellipse cx="60" cy="133" rx="${w/2}" ry="3.4" fill="url(#ID-shadow)"/><rect class="lg-exact-chassis" x="${x}" y="${y}" width="${w}" height="${h}" fill="#272a2c"/>${front}<text x="${m.body==='combi'?x+3:x+w-4}" y="${y+4}" text-anchor="${m.body==='combi'?'start':'end'}" font-size="2.7" fill="${m.body==='combi'?'#858b8c':'#c7cbc9'}">LG</text><path d="M${x+2} ${bottom}v1.1m${w-4} -1.1v1.1" stroke="#252729" stroke-width="1.7"/><g class="lg-exact-door-badge" transform="translate(${x+w+6} 67)"><circle class="lg-exact-door-dot" cx="0" cy="0" r="2.2" fill="#727980"/><path class="lg-exact-door-icon" d="M5 -3v6h3v-6z" stroke="#f1be74" fill="none" stroke-width=".7" opacity="0"/></g></g>`;
+};
+
 // finition des portes (option finish) : inox (défaut), blanc ou noir
 const fridgeFinish = (c) => ({ white: "fwhite", blanc: "fwhite", black: "fblack", noir: "fblack" }[String(c?.finish || "").toLowerCase()] || "");
 SVG.fridge = (c) => {
+  const exact=lgExactFridge(c);if(exact)return lgExactFridgeView(c,exact);
   const f = fridgeFinish(c), body = FRIDGE[fridgeStyle(c)](!!(c && c.flex_temperature));
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };

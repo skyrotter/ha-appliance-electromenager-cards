@@ -122,6 +122,16 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind==="fridge"&&lgExactFridge(c)){
+    const manual=this._cfgIn||c;
+    const doorId=manual.door||manual.entity,door=lgExactDoor(doorId,S(doorId));
+    m.lgExactFridge={door,fridge:lgExactTarget(manual.target_temperature,S(manual.target_temperature)),freezer:lgExactTarget(manual.freezer_target_temperature,S(manual.freezer_target_temperature))};
+    m.status=["open","closed"].includes(door)||m.lgExactFridge.fridge||m.lgExactFridge.freezer?"idle":"unavailable";
+    if(door==="open")m.alerts.push("door_open");
+    // Targets are read-only reports of requested values, never measured compartment temperatures.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null;m.temp=m.ftemp=m.flex=null;m.door=m.fdoor=null;m.remaining=null;m.program=null;
+    return m;
+  }
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])

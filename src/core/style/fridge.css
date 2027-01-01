@@ -40,3 +40,10 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+/* Exact LG native door-contact report. Aggregate door state only: no simulated physical opening. */
+.lg-exact-fridge[data-door="open"] .lg-exact-door-dot{fill:#ffbf70;animation:ac-pulse 1.8s ease-in-out infinite}
+.lg-exact-fridge[data-door="open"] .lg-exact-door-icon{opacity:1}
+.lg-exact-fridge[data-door="unknown"] .lg-exact-door-dot{fill:#d1a761}
+.lg-exact-fridge[data-door="unavailable"] .lg-exact-door-dot,.lg-exact-fridge[data-door="unmapped"] .lg-exact-door-dot{opacity:.35}
+.no-anim .lg-exact-door-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .lg-exact-door-dot{animation:none!important}}
