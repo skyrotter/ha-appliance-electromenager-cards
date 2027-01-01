@@ -3,6 +3,8 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "dishwasher_salt_alert": "Bulaşık makinesi tuz uyarısı",
+    "dishwasher_rinse_aid_alert": "Bulaşık makinesi parlatıcı uyarısı",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",

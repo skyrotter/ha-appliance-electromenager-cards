@@ -3,6 +3,8 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "dishwasher_salt_alert": "Alarm for opvaskemaskinesalt",
+    "dishwasher_rinse_aid_alert": "Alarm for afspændingsmiddel",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",

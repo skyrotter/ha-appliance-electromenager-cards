@@ -3,6 +3,8 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "dishwasher_salt_alert": "Alertă sare mașină de spălat vase",
+    "dishwasher_rinse_aid_alert": "Alertă agent de clătire mașină de spălat vase",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",

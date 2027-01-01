@@ -1,5 +1,50 @@
+// Exact 60 cm integrated AEG/Electrolux units. Cabinet panel is furnished by the kitchen owner.
+// The status plaque is a symbolic UI annotation outside the appliance, not a floor projection or physical control.
+const ELUX_DISH = Object.freeze({
+  aeg_fsk83828p: {pnc:"911434654",controls:"quickselect",mechanism:"comfortlift",floor:"beam",height:818},
+  electrolux_eeg68600w: {pnc:"911434834",controls:"quickselect",mechanism:"standard",floor:"timebeam",height:818},
+  electrolux_eeg88520w: {pnc:"911438465",controls:"quickselect",mechanism:"standard",floor:"timebeam",height:818},
+  aeg_gi7210b2sn: {pnc:"911472038",controls:"smartselect",mechanism:"standard",floor:"light",height:815},
+  aeg_gi8200a2tn: {pnc:"911473025",controls:"smartselect",mechanism:"standard",floor:"light",height:815},
+  aeg_fse76738p: {pnc:"911434829",controls:"quickselect",mechanism:"standard",floor:"timebeam",height:818},
+  electrolux_eem69410w: {pnc:"911434689",controls:"quickselect",mechanism:"standard",floor:"beam",height:818},
+  electrolux_eeg69410w: {pnc:"911434682",controls:"quickselect",mechanism:"standard",floor:"beam",height:818},
+  electrolux_kegb9300w: {pnc:"911434683",controls:"quickselect",mechanism:"standard",floor:"beam",height:818},
+  aeg_fss96828p: {pnc:"911437406",controls:"quickselect",mechanism:"comfortlift",floor:"beam",height:818},
+  aeg_fsk96838p: {pnc:"911437407",controls:"quickselect",mechanism:"comfortlift",floor:"timebeam",height:818},
+  aeg_gi8210x2pn: {pnc:"911473024",controls:"smartselect",mechanism:"push2open",floor:"time_on_floor",height:815},
+  aeg_gi8200x5tn: {pnc:"911474018",controls:"smartselect",mechanism:"comfortlift",floor:"time_on_floor",height:815},
+});
+const eluxDishModel = (c) => Object.hasOwn(ELUX_DISH, c?.model) ? ELUX_DISH[c.model] : null;
+const eluxDishState = (c, entity) => {
+  const word=String(entity?.state ?? "").trim().toLowerCase();
+  if (!entity || word === "unavailable") return "unavailable";
+  if (domainOf(c.entity) === "binary_sensor" && entity.attributes?.device_class === "running") return word === "on" ? "running" : word === "off" ? "idle" : "unknown";
+  if (domainOf(c.entity) !== "sensor") return "unknown";
+  const states = { running:"running",run:"running",idle:"idle",ready:"ready",ready_to_start:"ready",on:"idle",power_on:"idle",off:"off",power_off:"off",standby:"standby",paused:"paused",pause:"paused",delayed:"delayed",delay_start:"delayed",delayed_start:"delayed",scheduled:"delayed",finished:"finished",end_of_cycle:"finished",complete:"finished",error:"error",alarm:"error",fault:"error" };
+  return Object.hasOwn(states,word) ? states[word] : "unknown";
+};
+const eluxDishPhase = (s) => { const phases={ prewash:"prewash",mainwash:"wash",wash:"wash",coldrinse:"rinse",hotrinse:"rinse",extrarinse:"rinse",rinse:"rinse",drying:"dry",ado_drying:"dry" },word=String(s?.state ?? "").trim().toLowerCase(); return Object.hasOwn(phases,word)?phases[word]:"unknown"; };
+const eluxDishNumeric = (entity) => { const raw=String(entity?.state ?? "").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Number.isFinite(Number(raw))?Number(raw):null; };
+const eluxDishView = (c) => {
+ const m=eluxDishModel(c);if(!m)return "";
+ // All are fully integrated; exact physical width/height are close, the customer-supplied furniture front has no OEM colour.
+ const h=110*m.height/818;
+ return `<defs>${DEFS}<linearGradient id="ID-eluxdwpanel" x2=".8" y2="1"><stop stop-color="#f4f0e9"/><stop offset=".55" stop-color="#e4e0d8"/><stop offset="1" stop-color="#d6d3cd"/></linearGradient></defs>
+ <g class="elux-dish" data-model="${c.model}" data-pnc="${m.pnc}" data-view="front" data-installation="integrated" data-finish="cabinet-supplied" data-controls="${m.controls}" data-mechanism="${m.mechanism}" data-floor="${m.floor}">
+ <ellipse cx="60" cy="121" rx="44" ry="3" fill="url(#ID-shadow)"/><rect x="20" y="9" width="80" height="${h}" rx="1.2" fill="#62646a"/>
+ <rect x="20" y="9" width="80" height="${h-9}" rx=".4" fill="url(#ID-eluxdwpanel)" stroke="#a5a29e" stroke-width=".5"/>
+ <path d="M21 10h78" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/><path d="M21 ${h-1}h78" stroke="#aba7a0" stroke-width=".45"/><rect x="20" y="${h}" width="80" height="9" fill="#bab5ad"/>
+ <g class="elux-dw-status-ui"><rect x="15" y="126" width="90" height="11" rx="4" fill="#172b39"/>
+ <circle class="elux-dw-cycle" cx="23" cy="131.5" r="2.2" fill="#8398a8"/>
+ <text x="60" y="131.9" class="lcd elux-dw-lcd" font-size="4.8" text-anchor="middle" dominant-baseline="central" fill="#f2f4f5"></text>
+ <text x="89" y="131.9" class="elux-dw-salt" font-size="3.6" text-anchor="middle" dominant-baseline="central" fill="#ffc36b" opacity="0">S!</text><text x="98" y="131.9" class="elux-dw-rinse" font-size="3.6" text-anchor="middle" dominant-baseline="central" fill="#ffc36b" opacity="0">R!</text>
+ <g class="elux-dw-door" opacity="0" fill="none" stroke="#ffc36b" stroke-width=".7"><rect x="29" y="128.5" width="4.5" height="5.5"/><path d="M29 128.5l-2 1v5l2-.5"/></g>
+ </g></g>`;
+};
+
 /* Porte rabattable (#1085) : dw-f = porte fermée (façade autour de la fenêtre), dw-b = porte ouverte à plat devant la cuve. */
-SVG.dishwasher = () => `
+SVG.dishwasher = (c) => eluxDishView(c) || `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="38" width="76" height="76" rx="4"/></clipPath>
 <clipPath id="ID-dwd"><path clip-rule="evenodd" d="M13 23H107V118H13ZM26 38H94a4 4 0 0 1 4 4V110a4 4 0 0 1 -4 4H26a4 4 0 0 1 -4 -4V42a4 4 0 0 1 4 -4Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient></defs>

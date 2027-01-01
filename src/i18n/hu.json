@@ -3,6 +3,8 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "dishwasher_salt_alert": "Mosogatógép sóriasztás",
+    "dishwasher_rinse_aid_alert": "Mosogatógép öblítőszer-riasztás",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",

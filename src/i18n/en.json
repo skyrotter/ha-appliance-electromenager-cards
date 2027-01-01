@@ -3,6 +3,8 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "dishwasher_salt_alert": "Dishwasher salt alert",
+    "dishwasher_rinse_aid_alert": "Dishwasher rinse aid alert",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",

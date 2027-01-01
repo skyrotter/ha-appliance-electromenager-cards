@@ -3,6 +3,8 @@
     "retry": "Caricamento non riuscito. Riprova"
   },
   "common": {
+    "dishwasher_salt_alert": "Avviso sale lavastoviglie",
+    "dishwasher_rinse_aid_alert": "Avviso brillantante lavastoviglie",
     "wm_weighing": "Pesatura del carico",
     "wm_detergent": "Dosaggio del detersivo",
     "wm_draining": "Scarico dell'acqua",

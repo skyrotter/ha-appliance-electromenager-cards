@@ -3,6 +3,8 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "dishwasher_salt_alert": "Geschirrspüler Salz-Warnung",
+    "dishwasher_rinse_aid_alert": "Geschirrspüler Klarspüler-Warnung",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",

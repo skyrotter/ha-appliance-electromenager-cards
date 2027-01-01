@@ -229,9 +229,48 @@ ${fridgeFood(62, 7, 43, 120)}
 </g>`,
 };
 
+// Exact Electrolux EHE6899 SmartSplit 609 L family. The narrow display recess
+// is static hardware; independent symbolic report badges are outside the cabinet.
+const ELUX_FRIDGE = Object.freeze({ electrolux_ehe6899sa: "natural_stainless", electrolux_ehe6899ba: "dark_stainless" });
+const eluxFridgeModel = (c) => Object.hasOwn(ELUX_FRIDGE, c?.model) ? ELUX_FRIDGE[c.model] : "";
+const eluxFridgeOperation = (id, e) => {
+  if (!id) return "unmapped";
+  if (!e || e.state === "unavailable") return "unavailable";
+  const word=String(e.state).trim().toLowerCase(), dc=e.attributes?.device_class;
+  if (domainOf(id)==="binary_sensor" && dc==="running") return word==="on"?"running":word==="off"?"off":"unknown";
+  if (domainOf(id)==="sensor") return ["running","off","paused","idle"].includes(word) ? word : ["error","alarm","fault"].includes(word) ? "error" : "unknown";
+  return "unknown";
+};
+const eluxFridgeDoor = (id, e) => !id ? "unmapped" : !e || e.state === "unavailable" ? "unavailable" : domainOf(id)==="binary_sensor" && e.attributes?.device_class==="door" ? e.state==="on"?"open":e.state==="off"?"closed":"unknown" : "unknown";
+const eluxFridgeTarget = (id, e, explicitUnit) => {
+  if (!["number","select","sensor"].includes(domainOf(id)) || !e) return null;
+  const raw=String(e.state).trim(), unit=e.attributes?.unit_of_measurement || (explicitUnit==="C" ? "°C" : explicitUnit==="F" ? "°F" : null);
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) && Number.isFinite(Number(raw)) && ["°C","°F"].includes(unit) ? { value:Number(raw),unit,id } : null;
+};
+const eluxFridgeView = (c, finish) => {
+  const dark=finish==="dark_stainless", metal=dark?"url(#ID-eldark)":"url(#ID-ellight)";
+  const badge=(z,y,lab)=>`<g class="elux-fridge-badge" data-zone="${z}" data-operation="unmapped" data-door="unmapped"><rect x="98" y="${y}" width="20" height="11" rx="1.4" fill="#15191e" stroke="#69737f" stroke-width=".5"/><circle class="elux-fridge-dot" cx="101" cy="${y+7.7}" r="1.1"/><text x="108" y="${y+3.7}" text-anchor="middle" font-size="2.9" fill="#cbd5df">${lab}</text><text class="elux-fridge-state" x="110" y="${y+8.7}" text-anchor="middle" font-size="3.3" fill="#d8e2e9">--</text><path class="elux-fridge-door" d="M114 ${y+6}v3h2v-3z" fill="none" stroke="#ffbd78" stroke-width=".5"/></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-ellight" x1="0" x2="1"><stop stop-color="#a8aaa9"/><stop offset=".5" stop-color="#e0e1e0"/><stop offset="1" stop-color="#b4b8b6"/></linearGradient><linearGradient id="ID-eldark" x1="0" x2="1"><stop stop-color="#383b3d"/><stop offset=".6" stop-color="#777b7e"/><stop offset="1" stop-color="#45484b"/></linearGradient><linearGradient id="ID-elrecess" x2="1" y2="1"><stop stop-color="#26292b"/><stop offset=".5" stop-color="#66696b"/><stop offset="1" stop-color="#1d1f21"/></linearGradient></defs>
+  <g class="elux-fridge" data-model="${c.model}" data-view="front" data-finish="${finish}" data-physical-width="913" data-physical-height="1782" data-compartments="3">
+    <ellipse cx="60" cy="134" rx="35" ry="3.8" fill="url(#ID-shadow)"/><rect class="elux-fridge-chassis" x="27.5" y="4" width="65" height="127" rx=".55" fill="#292a2c"/>
+    <rect class="elux-fridge-left" x="27.8" y="4.3" width="26.1" height="72.5" rx=".3" fill="${metal}"/><rect class="elux-fridge-right" x="54.6" y="4.3" width="37.6" height="72.5" rx=".3" fill="${metal}"/>
+    <rect x="32.2" y="35" width="17.1" height="27.7" rx="1" fill="#565a5d" stroke="#55595b" stroke-width=".45"/>
+    <rect class="elux-fridge-dispenser" x="33" y="43.2" width="15.5" height="18.5" rx=".6" fill="url(#ID-elrecess)"/>
+    <rect x="33" y="35.7" width="15.5" height="7.3" fill="${dark?'#7b7f82':'#a3a6a6'}"/><path d="M35 38h2m1.6 0h2m1.6 0h2m1.6 0h1.2" stroke="#f3f4f5" stroke-width=".45"/>
+    <rect x="38.7" y="46" width="4.5" height="13.5" rx=".7" fill="#919698" stroke="#555b60" stroke-width=".5"/><rect x="39.4" y="46.5" width="3.1" height="9.6" rx=".3" fill="#b6b9bb" stroke="#777d80" stroke-width=".4"/>
+    <path d="M34 61h13" stroke="#111416" stroke-width="1"/>
+    <text x="74" y="12" text-anchor="middle" fill="${dark?'#d3d5d6':'#f4f4f5'}" font-size="2.5" font-weight="600">Electrolux</text>
+    <path d="M28 78.3h64" stroke="#101214" stroke-width="2.1"/><rect class="elux-fridge-flex" x="27.8" y="79.9" width="64.4" height="16.3" rx=".4" fill="${metal}"/>
+    <path d="M28 97.6h64" stroke="#101214" stroke-width="2.1"/><rect class="elux-fridge-freezer" x="27.8" y="99" width="64.4" height="31.5" rx=".4" fill="${metal}"/>
+    <path d="M28 79.5h64M28 98.6h64" stroke="${dark?'#b4b8bb':'#eee'}" stroke-opacity=".72" stroke-width=".7"/>
+    ${badge('fridge',19,'FR')}${badge('flex',82,'FLEX')}${badge('freezer',110,'FZ')}
+  </g>`;
+};
+
 // finition des portes (option finish) : inox (défaut), blanc ou noir
 const fridgeFinish = (c) => ({ white: "fwhite", blanc: "fwhite", black: "fblack", noir: "fblack" }[String(c?.finish || "").toLowerCase()] || "");
 SVG.fridge = (c) => {
+  const elux=eluxFridgeModel(c); if(elux) return eluxFridgeView(c,elux);
   const f = fridgeFinish(c), body = FRIDGE[fridgeStyle(c)](!!(c && c.flex_temperature));
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };

@@ -3,6 +3,8 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "dishwasher_salt_alert": "Varsel om oppvaskmaskinsalt",
+    "dishwasher_rinse_aid_alert": "Varsel om glansemiddel",
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",
     "wm_draining": "Tømmer ut vann",

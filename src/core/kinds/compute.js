@@ -91,7 +91,14 @@ ApplianceCardBase.prototype._compute = function () {
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
-  if (kind === "oven" && Number(c.cavities) === 2) {
+  if (kind === "oven" && eluxOvenModel(c)) {
+    m.eluxOven = eluxOvenState(c, main);
+    m.tempVal = eluxOvenNumeric(S(c.temperature)); m.targetVal = eluxOvenNumeric(S(c.target_temperature));
+    if (eluxOvenNumeric(S(c.remaining)) == null || eluxOvenNumeric(S(c.remaining)) < 0) m.remaining = null;
+    // An aggregate actual door contact is merely a static symbol. Unknown is not closed.
+    m.eluxDoor = domainOf(c.door) === "binary_sensor" && S(c.door)?.state === "on";
+  }
+  if (kind === "oven" && !eluxOvenModel(c) && Number(c.cavities) === 2) {
     m.dual = true; m.st2 = S(c.status_2);
     m.temp2 = num(S(c.temperature_2)); m.target2 = num(S(c.target_temperature_2)); m.remaining2 = parseRemaining(S(c.remaining_2));
     const raw2 = m.st2 ? String(m.st2.state).toLowerCase() : "";
@@ -120,6 +127,40 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.nozzles.length) {
     const t = m.nozzles.map((i) => num(S(i))).filter((v) => v != null);
     if (t.length) m.tempVal = Math.max(...t);
+  }
+
+  if (kind === "fridge" && eluxFridgeModel(c)) {
+    const manual=this._cfgIn || c; // never treat generic device-picker fallback as exact compartment mapping
+    const zones = [["fridge",manual.entity,manual.door,manual.target_temperature],["freezer",manual.freezer_operation,manual.freezer_door,manual.freezer_target_temperature],["flex",manual.flex_operation,manual.flex_door,manual.flex_target_temperature]];
+    m.eluxFridge=Object.fromEntries(zones.map(([zone,op,door,target])=>[zone,{ operation:eluxFridgeOperation(op,S(op)),door:eluxFridgeDoor(door,S(door)),target:eluxFridgeTarget(target,S(target),c.temperature_unit) }]));
+    const reports=Object.values(m.eluxFridge), ops=reports.map(z=>z.operation).filter(x=>x!=="unmapped");
+    m.status=ops.includes("error")?"error":ops.includes("running")?"running":ops.includes("paused")?"paused":ops.includes("idle")?"idle":ops.length&&ops.every(x=>x==="off")?"off":"unavailable";
+    m.eluxFridgeUnknown=m.status==="unavailable"&&ops.includes("unknown");
+    if(m.status==="error") m.alerts.push("error");
+    if(reports.some(z=>z.door==="open")) m.alerts.unshift("door_open");
+    // Existing automatic generic temperature slots may contain number setpoints.
+    // Named portraits only use explicit target fields; no measured or inferred values.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null; m.door=m.fdoor=null; m.remaining=null; m.program=null;
+    return m;
+  }
+
+  if (kind === "dishwasher" && eluxDishModel(c)) {
+    m.eluxDish = eluxDishState(c, main);
+    m.status = m.eluxDish === "unknown" ? "unavailable" : m.eluxDish;
+    const door = S(c.door);
+    m.eluxDoor = domainOf(c.door) === "binary_sensor" ? door?.state === "on" ? "open" : door?.state === "off" ? "closed" : "unknown" : "unknown";
+    m.eluxPhase = m.status === "running" && domainOf(c.phase) === "sensor" ? eluxDishPhase(S(c.phase)) : "none";
+    if (m.eluxPhase !== "unknown" && m.eluxPhase !== "none") m.phase = m.eluxPhase === "prewash" ? "wash" : m.eluxPhase;
+    const reported = !["unknown", "unavailable"].includes(m.eluxDish);
+    const actualAlert = (id) => reported && domainOf(id) === "binary_sensor" && S(id)?.state === "on" && S(id)?.attributes?.device_class === "problem";
+    m.eluxSalt = actualAlert(c.salt_alert); m.eluxRinse = actualAlert(c.rinse_aid_alert);
+    if (m.eluxSalt) m.alerts.push("dishwasher_salt_alert"); if (m.eluxRinse) m.alerts.push("dishwasher_rinse_aid_alert");
+    if (m.status === "error") m.alerts.push("error"); if (m.eluxDoor === "open") m.alerts.unshift("door_open");
+    const duration=eluxDishNumeric(S(c.remaining)), progress=eluxDishNumeric(S(c.progress));
+    if (duration == null || duration < 0 || !["running","paused","delayed"].includes(m.status)) m.remaining=null;
+    m.progress = progress != null && progress >= 0 && progress <= 100 && ["running","paused"].includes(m.status) ? progress : null;
+    // Never infer state/phase from watts or selected program, even if generic cycle estimation is configured.
+    return m;
   }
 
   const ref = main || sw;
@@ -192,6 +233,9 @@ ApplianceCardBase.prototype._compute = function () {
     if (base === "off" || base === "unavailable") m.status = base;
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
+  } else if (kind === "oven" && m.eluxOven) {
+    m.status = m.eluxOven === "unknown" ? "unavailable" : m.eluxOven;
+    if (m.status === "error") m.alerts.push("error");
   } else if (kind === "oven") {
     if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
     else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";

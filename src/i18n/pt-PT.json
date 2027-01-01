@@ -3,6 +3,8 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "dishwasher_salt_alert": "Alerta de sal da máquina de lavar loiça",
+    "dishwasher_rinse_aid_alert": "Alerta de abrilhantador da máquina de lavar loiça",
     "wm_weighing": "A pesar a carga",
     "wm_detergent": "A medir o detergente",
     "wm_draining": "A escoar a água",

@@ -3,6 +3,8 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "dishwasher_salt_alert": "Alarm soli zmywarki",
+    "dishwasher_rinse_aid_alert": "Alarm nabłyszczacza zmywarki",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",

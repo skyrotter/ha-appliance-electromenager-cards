@@ -40,3 +40,11 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+/* Named Electrolux fridge: these are abstract report badges, not physical motion. */
+.elux-fridge-badge .elux-fridge-dot{fill:#737b83;opacity:.6}.elux-fridge-badge[data-operation="running"] .elux-fridge-dot{fill:#7ee6d0;opacity:1;animation:ac-pulse 2s ease-in-out infinite}.elux-fridge-badge[data-operation="error"] .elux-fridge-dot{fill:#ed766c;opacity:1}.elux-fridge-badge[data-door="open"] .elux-fridge-dot{fill:#ffbd78;opacity:1;animation:none}.elux-fridge-badge[data-operation="unknown"] .elux-fridge-dot{fill:#f4cc7a}.elux-fridge-badge[data-operation="unmapped"]{opacity:.55}.elux-fridge-door{opacity:0}.elux-fridge-badge[data-door="open"] .elux-fridge-door{opacity:1}
+.no-anim .elux-fridge-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .elux-fridge-dot{animation:none!important}}
+
+/* Report labels must remain accessible at ordinary and compact widths. A door/fault
+   warns the status label, not the independently reported temperature setpoint. */
+.elux-fridge-report .lbl,.elux-fridge-report[data-k$="_operation"] .val{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.2}.elux-fridge-report .lbl ha-icon{display:inline-block;vertical-align:middle;margin-inline-end:3px}.elux-fridge-alert .lbl,.elux-fridge-alert[data-k$="_operation"] .val{color:var(--ac-alert)}

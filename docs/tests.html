@@ -1087,6 +1087,28 @@ c=card('water-heater',{entity:'water_heater.x'},[mk('water_heater.x','eco',{curr
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to'},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater outlet probe: tag on the pipe + Sortie tile, gauge keeps the heating probe (#933)',c.sr.querySelector('.hw-out').textContent==='48°'&&c.sr.querySelector('.gauge-txt').textContent==='62°'&&/48,4 °C\s*Sortie/.test(c.sr.textContent.replace(/\s+/g,' ')),c.sr.querySelector('.hw-out')?.textContent+' | '+c.sr.textContent.replace(/\s+/g,' '));
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to',show_outlet_temperature:false},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater show_outlet_temperature: false hides tag and tile',!c.sr.querySelector('.hw-out')&&!/Sortie/.test(c.sr.textContent),'');
 
+// AEG/Electrolux integrated dishwasher exact PNC fronts with actual lifecycle, phase and independent alert mappings.
+{
+ const models={aeg_fsk83828p:'911434654',electrolux_eeg68600w:'911434834',electrolux_eeg88520w:'911438465',aeg_gi7210b2sn:'911472038',aeg_gi8200a2tn:'911473025',aeg_fse76738p:'911434829',electrolux_eem69410w:'911434689',electrolux_eeg69410w:'911434682',electrolux_kegb9300w:'911434683',aeg_fss96828p:'911437406',aeg_fsk96838p:'911437407',aeg_gi8210x2pn:'911473024',aeg_gi8200x5tn:'911474018'};
+ const motion=a=>getComputedStyle(a.sr.querySelector('.elux-dw-cycle')).animationName!=='none',reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const st=(word,phase='MAINWASH',door='off',salt='off',rinse='off',remain='1200',prog='120_MIN')=>[mk('sensor.dw_appliance_state',word),mk('sensor.dw_cycle_phase',phase),mk('sensor.dw_program',prog),mk('sensor.dw_power',1200,W),mk('sensor.dw_remaining',remain,{unit_of_measurement:'s'}),mk('sensor.dw_progress','25',{unit_of_measurement:'%'}),mk('binary_sensor.dw_door',door,{device_class:'door'}),mk('binary_sensor.dw_salt',salt,{device_class:'problem'}),mk('binary_sensor.dw_rinse',rinse,{device_class:'problem'})];
+ for(const [model,pnc] of Object.entries(models)){
+  const cfg={model,view:'side',entity:'sensor.dw_appliance_state',phase:'sensor.dw_cycle_phase',program:'sensor.dw_program',power:'sensor.dw_power',remaining:'sensor.dw_remaining',progress:'sensor.dw_progress',door:'binary_sensor.dw_door',salt_alert:'binary_sensor.dw_salt',rinse_aid_alert:'binary_sensor.dw_rinse',estimate:true,typical_duration:100};
+  const a=card('dishwasher',cfg,st('IDLE')),g=a.sr.querySelector('.elux-dish'),datum=()=>a.sr.querySelector('.elux-dish');
+  ok(model+' exact PNC integrated front neutral cabinet',g?.dataset.pnc===pnc&&g.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish==='cabinet-supplied'&&g.dataset.installation==='integrated');
+  ok(model+' no false control floor beam or physical spray',!g.querySelector('.floorlight,.arm,.jets,.drops,.steam-in,.dw-f,.dw-b'));
+  for(const [raw,expect,lcd] of [['OFF','off','OFF'],['IDLE','idle','READY'],['READY_TO_START','ready','READY'],['DELAYED_START','delayed','WAIT'],['ON','idle','READY'],['PAUSED','paused','PAUSE'],['END_OF_CYCLE','finished','END'],['ERROR','error','ERR'],['ALARM','error','ERR'],['unknown','unknown','?'],['unavailable','unavailable','--'],['constructor','unknown','?']]){a.el.hass=hassOf(st(raw));ok(model+' state '+raw,g.dataset.operation===expect&&g.dataset.phase==='none'&&a.lcd()===lcd&&!motion(a)&&!has(a,'active'));}
+  for(const [phase,expect,lcd] of [['PREWASH','prewash','PRE'],['MAINWASH','wash','WASH'],['COLDRINSE','rinse','RINSE'],['HOTRINSE','rinse','RINSE'],['EXTRARINSE','rinse','RINSE'],['DRYING','dry','DRY'],['ADO_DRYING','dry','DRY'],['unavailable','unknown','RUN'],['constructor','unknown','RUN']]){a.el.hass=hassOf(st('RUNNING',phase));ok(model+' actual report '+phase,g.dataset.operation==='running'&&g.dataset.phase===expect&&a.lcd()===lcd&&motion(a)===!reduced&&has(a,'active'));}
+  a.el.hass=hassOf(st('RUNNING','DRYING','on'));ok(model+' actual door symbol no guessed movement',g.dataset.door==='open'&&!motion(a)&&getComputedStyle(g.querySelector('.elux-dw-door')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','on','off'));ok(model+' independent true salt alert',g.dataset.salt==='true'&&g.dataset.rinse==='false'&&getComputedStyle(g.querySelector('.elux-dw-salt')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','off','on'));ok(model+' independent true rinse alert',g.dataset.salt==='false'&&g.dataset.rinse==='true'&&getComputedStyle(g.querySelector('.elux-dw-rinse')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','on','on'));ok(model+' simultaneous actual PNC fixture alerts',g.dataset.salt==='true'&&g.dataset.rinse==='true');
+  a.el.hass=hassOf(st('unavailable','MAINWASH','unknown','on','on'));ok(model+' unavailable not stale cycle or maintenance',g.dataset.salt==='false'&&g.dataset.rinse==='false'&&g.dataset.door==='unknown'&&!motion(a));
+  a.el.hass=hassOf(st('RUNNING','unknown','off','unknown','unknown','-1','DRYING'));ok(model+' unknown phase not inferred from selected program or power',g.dataset.phase==='unknown'&&a.lcd()==='RUN'&&a.el._compute().remaining==null);
+  a.el.setConfig({...cfg,layout:'split',animations:false});a.el.hass=hassOf(st('RUNNING','MAINWASH'));ok(model+' split front no animations',a.sr.getElementById('wrap').classList.contains('layout-split')&&datum()?.dataset.view==='front'&&!motion(a));
+  a.el.setConfig({...cfg,entity:'sensor.dw_program'});a.el.hass=hassOf(st('RUNNING'));ok(model+' selected program entity not actual operation',datum()?.dataset.operation==='unknown'&&!motion(a));a.el.remove();
+ }
+}
 // Front panels keep the existing oven state machine and alternative views.
 {
  for(const model of ['bosch_hbg7741b1b','siemens_hb776g1b1b','neff_b54cr71n0b']){
@@ -1101,6 +1123,35 @@ c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperatu
    a.el.setConfig({...cfg,...change});
    ok(model+' fallback '+JSON.stringify(change),a.sr.querySelector('svg .lcd')&&!a.sr.querySelector('.built-in'));
   }
+  a.el.remove();
+ }
+}
+// AEG / Electrolux connected ovens (actual operation only; exact front, no inferred heater/steam/fan).
+{
+ const models={ aeg_bpe558370m:'stainless_frame:knobs',aeg_bbs6402b:'black:knobs',aeg_bpk748380b:'black:excite',aeg_tp9sb83fab:'black:touch8',aeg_po7000pt:'matt_black:touch4',aeg_po8000st:'matt_black:touch4',aeg_nbe7p731at:'matt_black:touch4',aeg_nbt9p831ab:'black:touch8',aeg_nbp9s831ab:'black:touch8',aeg_po9000st:'matt_black:touch8',aeg_tr7pb731sb:'black:touch4',aeg_tr7pb731st:'matt_black:touch4',aeg_nbr7p731sb:'black:touch4',aeg_tt9pb831ab:'black:touch8',aeg_po9000pt:'matt_black:touch8',aeg_nbr7p731st:'matt_black:touch4',aeg_tt9pb831at:'matt_black:touch8',aeg_nbe7p731ab:'black:touch4',aeg_te7pb731at:'matt_black:touch4',aeg_te7pb731ab:'black:touch4',aeg_po7001spt:'matt_black:touch4',electrolux_eod6p77wz:'black:explore',electrolux_eod6p77wx:'stainless_trim:explore',electrolux_koddp77wx:'stainless_top_bottom:knobs',aeg_bse999330m:'stainless_frame:rotary',aeg_bse788380m:'stainless_frame:excite',aeg_kmk965090t:'matt_black:rotary',aeg_oe7p621ab:'black:four_knobs',aeg_bs7800b:'black:cooksmart',aeg_cm7600b:'black:cooksmart',aeg_ksk998230t:'matt_black:rotary' };
+ const physical={"aeg_nbt9p831ab":["none","black","false"],"aeg_nbp9s831ab":["square","black","false"],"aeg_po9000st":["square","black","false"],"aeg_tr7pb731sb":["round","black","true"],"aeg_tr7pb731st":["round","silver","true"],"aeg_nbr7p731sb":["round","black","false"],"aeg_tt9pb831ab":["none","black","true"],"aeg_po9000pt":["none","black","false"],"aeg_bpe558370m":["none","silver","false"],"aeg_bbs6402b":["round","black","false"],"aeg_bpk748380b":["none","black","false"],"aeg_tp9sb83fab":["square","black","true"],"aeg_po7000pt":["none","black","false"],"aeg_po8000st":["square","black","false"],"aeg_nbe7p731at":["none","black","false"],"aeg_nbr7p731st":["round","black","false"],"aeg_tt9pb831at":["none","silver","true"],"aeg_nbe7p731ab":["none","black","false"],"aeg_te7pb731at":["none","silver","true"],"aeg_te7pb731ab":["none","black","true"],"aeg_po7001spt":["round","black","false"],"electrolux_eod6p77wz":["none","black","false"],"electrolux_eod6p77wx":["none","silver","false"],"electrolux_koddp77wx":["none","silver","false"]};
+ Object.assign(physical,{"aeg_bse999330m": ["square", "silver", "false"], "aeg_bse788380m": ["small_square", "silver", "false"], "aeg_kmk965090t": ["none", "black", "false"], "aeg_oe7p621ab": ["none", "silver", "true"], "aeg_bs7800b": ["small_square", "black", "false"], "aeg_cm7600b": ["none", "black", "false"], "aeg_ksk998230t": ["square", "black", "false"]});
+ const diagnostic={"aeg_bse999330m": ["full60", 1], "aeg_bse788380m": ["full60", 0], "aeg_kmk965090t": ["compact45", 1], "aeg_oe7p621ab": ["full60", 4], "aeg_bs7800b": ["full60", 0], "aeg_cm7600b": ["compact45", 0], "aeg_ksk998230t": ["compact45", 1]};
+ const motion=(a)=>!!a.sr.querySelector('.elux-cycle')&&getComputedStyle(a.sr.querySelector('.elux-cycle')).animationName!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,appearance] of Object.entries(models)){
+  const [finish,panel]=appearance.split(':'), cfg={model,entity:'sensor.ov_appliance_state',power:'sensor.ov_power',temperature:'sensor.ov_temp',target_temperature:'number.ov_target',remaining:'sensor.ov_time',program:'sensor.ov_program',door:'binary_sensor.ov_door',view:'side',cavities:2};
+  const states=(word,door='off',temp='140',sec='1800')=>[mk('sensor.ov_appliance_state',word),mk('sensor.ov_power',2500,W),mk('sensor.ov_temp',temp,T),mk('number.ov_target',220,T),mk('sensor.ov_time',sec,{unit_of_measurement:'s'}),mk('sensor.ov_program','selected_program'),mk('binary_sensor.ov_door',door,{device_class:'door'})];
+  const a=card('oven',cfg,states('READY')),g=a.sr.querySelector('.elux-oven');
+  ok(model+' exact front one cavity',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.cavities==='1'&&g.dataset.finish===finish&&g.dataset.panel===panel&&!has(a,'dual'));
+  ok(model+' actual trim/water cover/handle geometry',[g?.dataset.water,g?.dataset.handle,g?.dataset.upperTrim].join(':')===physical[model].join(':'));
+  if(diagnostic[model]){const [size,knobs]=diagnostic[model],face=g.querySelector('.elux-physical-face');ok(model+' true 45/60 cm physical aspect ratio',g.dataset.chassis===size&&Math.abs(Number(face.getAttribute('height'))/Number(face.getAttribute('width'))-(size==='compact45'?455/595:594/595))<.014);ok(model+' confirmed real physical knob count',g.querySelectorAll('.elux-panel-knob').length===knobs);}
+  ok(model+' selected program/temperature/power not running',g.dataset.operation==='ready'&&!motion(a)&&!has(a,'active'));
+  ok(model+' no fictional element steam or moving fan',!g.querySelector('.element,.haze,.ilight,.fan'));
+  for(const [raw,expect,active] of [['RUNNING','running',true],['HEATING','heating',true],['PREHEATING','preheating',true],['ON','idle',false],['READY_TO_START','ready',false],['DELAYED_START','delayed',false],['OFF','off',false],['PAUSED','paused',false],['FINISHED','finished',false],['END_OF_CYCLE','finished',false],['ERROR','error',false],['ALARM','error',false],['unknown','unknown',false],['unavailable','unavailable',false],['SELECTED_PROGRAM','unknown',false]]){
+   a.el.hass=hassOf(states(raw));ok(model+' actual '+raw,g.dataset.operation===expect&&motion(a)===(active&&!reduced)&&has(a,'active')===active);
+   ok(model+' display '+raw,active?a.lcd()==='140°':raw==='unknown'||raw==='SELECTED_PROGRAM'?a.lcd()==='?':raw==='unavailable'?a.lcd()==='--':true);
+  }
+  a.el.hass=hassOf(states('RUNNING','on'));ok(model+' actual door symbol pauses repeating motion',g.dataset.door==='open'&&getComputedStyle(g.querySelector('.elux-symbol-door')).opacity==='1'&&!motion(a));
+  a.el.hass=hassOf(states('RUNNING','off','140no','1800x'));ok(model+' malformed telemetry never guessed',a.lcd()==='RUN');
+  a.el.hass=hassOf(states('ERROR'));ok(model+' static fault indicator',getComputedStyle(g.querySelector('.elux-symbol-error')).opacity==='1'&&!motion(a));
+  a.el.setConfig({...cfg,layout:'split',animations:false});a.el.hass=hassOf(states('RUNNING'));ok(model+' split and animations disabled',a.sr.getElementById('wrap').classList.contains('layout-split')&&!motion(a)&&a.sr.querySelector('.elux-oven')?.dataset.view==='front');
+  a.el.setConfig({...cfg,entity:'sensor.ov_program'});a.el.hass=hassOf(states('RUNNING'));ok(model+' program entity does not imply activity',a.sr.querySelector('.elux-oven')?.dataset.operation==='unknown'&&!motion(a));
   a.el.remove();
  }
 }
@@ -2441,6 +2492,35 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// Electrolux EHE6899 exact French-door variants, explicit reported compartment states and setpoints.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cfg={entity:'binary_sensor.fr',freezer_operation:'sensor.fz',flex_operation:'binary_sensor.fx',door:'binary_sensor.fr_door',freezer_door:'binary_sensor.fz_door',flex_door:'binary_sensor.fx_door',target_temperature:'number.fr_target',freezer_target_temperature:'number.fz_target',flex_target_temperature:'select.fx_target',temperature:'number.fr_target',freezer_temperature:'number.fz_target',flex_temperature:'select.fx_target',temperature_unit:'C',power:'sensor.power',max_temperature:0,freezer_max_temperature:-22,flex_max_temperature:-5,view:'side',style:'american',finish:'white',switch:'switch.manual'};
+ const run={device_class:'running'},door={device_class:'door'};
+ const states=(fr='on',fz='RUNNING',fx='on',fd='off',zd='off',xd='off',target='4',flex='0.5',rclass=run)=>[mk('binary_sensor.fr',fr,rclass),mk('sensor.fz',fz),mk('binary_sensor.fx',fx,run),mk('binary_sensor.fr_door',fd,door),mk('binary_sensor.fz_door',zd,door),mk('binary_sensor.fx_door',xd,door),mk('number.fr_target',target,T),mk('number.fz_target','-18',T),mk('select.fx_target',flex),mk('sensor.power',170,W),mk('switch.manual','on')];
+ for(const [model,finish] of [['electrolux_ehe6899sa','natural_stainless'],['electrolux_ehe6899ba','dark_stainless']]){
+  let a=card('fridge',{...cfg,model},states(),'en'),g=a.sr.querySelector('.elux-fridge');
+  const badge=z=>g.querySelector(`[data-zone="${z}"]`),motion=z=>getComputedStyle(badge(z).querySelector('.elux-fridge-dot')).animationName!=='none';
+  const update=(...xs)=>{a.h=hassOf(states(...xs),'en');a.el.hass=a.h;};
+  ok(model+' actual front and finish, stale side/generic override cannot forge other model',g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.compartments==='3');
+  const ch=g.querySelector('.elux-fridge-chassis');ok(model+' physical exact tall ratio',Math.abs(+ch.getAttribute('height')/+ch.getAttribute('width')-1782/913)<.015);
+  ok(model+' genuine left door narrower than right and two drawers with static dispenser',+g.querySelector('.elux-fridge-left').getAttribute('width')<+g.querySelector('.elux-fridge-right').getAttribute('width')&&!!g.querySelector('.elux-fridge-flex')&&!!g.querySelector('.elux-fridge-freezer')&&!!g.querySelector('.elux-fridge-dispenser')&&!g.querySelector('.ib-drop,.mist,.fr-door,.fz-door'));
+  ok(model+' independent actual running reports', ['fridge','freezer','flex'].every(z=>badge(z).dataset.operation==='running'&&motion(z)===!reduced));
+  const tiles=a.sr.getElementById('stats');ok(model+' three explicitly labelled targets and accessible running reports, no measured-temperature alarms',tiles.querySelectorAll('[data-k$="target_temperature"]').length===3&&/Target/.test(tiles.textContent)&&[...tiles.querySelectorAll('[data-k$="target_temperature"]')].every(t=>/Running/.test(t.textContent))&&!has(a,'warm')&&!has(a,'alert'));
+  ok(model+' no accidental smart plug controls or calls',!a.sr.querySelector('#actions .toggle')&&a.h.calls.length===0);
+  update('off','RUNNING','off');ok(model+' independent off freezer running only',badge('fridge').dataset.operation==='off'&&!motion('fridge')&&badge('freezer').dataset.operation==='running'&&motion('freezer')===!reduced&&badge('flex').dataset.operation==='off'&&!motion('flex'));
+  update('on','RUNNING','on','on');ok(model+' aggregate fridge contact symbolic warning only and readable door report',/Door open/.test(tiles.querySelector('[data-k="fridge_target_temperature"]').textContent)&&badge('fridge').dataset.door==='open'&&!motion('fridge')&&getComputedStyle(badge('fridge').querySelector('.elux-fridge-door')).opacity==='1'&&!g.querySelector('.fr-door')&&has(a,'alert'));
+  update('on','RUNNING','on','off','on','on');ok(model+' independent actual freezer/flex open no movement',badge('freezer').dataset.door==='open'&&!motion('freezer')&&badge('flex').dataset.door==='open'&&!motion('flex'));
+  update('off','OFF','off');ok(model+' high power cannot infer cooling or compressor',has(a,'st-off')&&!has(a,'active')&&['fridge','freezer','flex'].every(z=>!motion(z)));
+  update('on','ALARM','off');ok(model+' static real fault distinguishable from off',badge('freezer').dataset.operation==='error'&&!motion('freezer')&&has(a,'alert'));
+  update('unknown','nonsense','unknown','unknown','unavailable','off','malformed','bad');ok(model+' unknown not off, unknown door not closed and invalid setpoints omitted',badge('fridge').dataset.operation==='unknown'&&badge('fridge').dataset.door==='unknown'&&badge('freezer').dataset.door==='unavailable'&&!tiles.querySelector('[data-k="fridge_target_temperature"]')&&!tiles.querySelector('[data-k="flex_target_temperature"]')&&!has(a,'active'));
+  update('unavailable','unavailable','unavailable');ok(model+' unavailable still',has(a,'st-unavailable')&&['fridge','freezer','flex'].every(z=>badge(z).dataset.operation==='unavailable'&&!motion(z)));
+  update('on','OFF','off','off','off','off','4','0.5',{device_class:'power'});ok(model+' wrong binary device class not operation',badge('fridge').dataset.operation==='unknown'&&!motion('fridge'));
+  a.el.setConfig({...cfg,model,layout:'split',animations:false});g=a.sr.querySelector('.elux-fridge');update();ok(model+' split front still and user animation disable',a.sr.getElementById('wrap').classList.contains('layout-split')&&g.dataset.view==='front'&&['fridge','freezer','flex'].every(z=>!motion(z)));
+  a.el.setConfig({model,freezer_operation:'sensor.fz'});g=a.sr.querySelector('.elux-fridge');update();ok(model+' independent compartment-only config and missing reports not off',badge('fridge').dataset.operation==='unmapped'&&badge('flex').dataset.operation==='unmapped'&&badge('freezer').dataset.operation==='running');ok(model+' no guessed targets when not mapped',!a.sr.getElementById('stats').querySelector('[data-k$="target_temperature"]'));
+  a.el.remove();
+ }
+}
 // #838 : BBQ — LED rouge clignotante à la cible, consigne réglable (number / input_number)
 {const IN=(id,v)=>mk(id,v,{min:40,max:90,step:5});
  c=card('bbq-thermometer',{entity:'sensor.p',target:'input_number.t'},[mk('sensor.p',62,T),IN('input_number.t',60)],'en');

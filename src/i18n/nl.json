@@ -3,6 +3,8 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "dishwasher_salt_alert": "Zoutwaarschuwing vaatwasser",
+    "dishwasher_rinse_aid_alert": "Glansspoelmiddelwaarschuwing vaatwasser",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",

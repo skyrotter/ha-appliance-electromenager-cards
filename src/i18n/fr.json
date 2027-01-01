@@ -3,6 +3,8 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "dishwasher_salt_alert": "Alerte sel du lave-vaisselle",
+    "dishwasher_rinse_aid_alert": "Alerte liquide de rinçage du lave-vaisselle",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",

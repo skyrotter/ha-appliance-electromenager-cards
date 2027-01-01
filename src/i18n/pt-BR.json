@@ -3,6 +3,8 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "dishwasher_salt_alert": "Alerta de sal da lava-louças",
+    "dishwasher_rinse_aid_alert": "Alerta de líquido secante da lava-louças",
     "wm_weighing": "Pesando a carga",
     "wm_detergent": "Medindo o detergente",
     "wm_draining": "Drenando",

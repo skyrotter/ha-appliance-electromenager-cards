@@ -3,6 +3,8 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "dishwasher_salt_alert": "Aviso de sal del lavavajillas",
+    "dishwasher_rinse_aid_alert": "Aviso de abrillantador del lavavajillas",
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",
     "wm_draining": "Desaguando",
