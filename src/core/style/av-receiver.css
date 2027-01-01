@@ -36,3 +36,14 @@
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* External symbols are reported HA playback, never decoder/zone LEDs or signal level. */
+.avr-exact .avr-display-light,.avr-exact .avr-play-cue,.avr-exact .avr-pause-cue,.avr-exact .avr-buffer-cue { opacity:0; }
+.avr-reported:is(.avr-scene-on,.avr-scene-idle,.avr-scene-playing,.avr-scene-paused,.avr-scene-buffering) .avr-display-light { opacity:.5; }
+.avr-reported .avr-exact .avr-reported-lcd { fill:#a8d8ba; }
+.avr-reported.avr-muted .avr-reported-lcd { fill:#f5ad7d; }
+.avr-scene-playing .avr-play-cue,.avr-scene-paused .avr-pause-cue,.avr-scene-buffering .avr-buffer-cue { opacity:1; }
+.avr-scene-playing .avr-play-wave { animation:avr-signal 1.4s ease-in-out infinite alternate; }
+.avr-scene-buffering .avr-buffer-cue { transform-box:fill-box;transform-origin:center;animation:avr-buffer 1.2s linear infinite; }
+@keyframes avr-signal { from {opacity:.25} to {opacity:1} }
+@keyframes avr-buffer { to {transform:rotate(360deg)} }

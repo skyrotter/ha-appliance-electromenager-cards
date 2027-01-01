@@ -5,7 +5,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
   if (m.air) return m.air.lcd;
-  if (m.status === "unavailable") return "- - -";
+  if (m.status === "unavailable") return kind === "av_receiver" && exactAvFront(c) ? "" : "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
   if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind)) return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 0)}°` : "--°";
   if (kind === "towel_dryer") {
@@ -82,6 +82,13 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 1)}°` : m.status === "cooling" ? "COLD" : "READY";
   }
   if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      if (!m.reportedAvScene || ["off","standby","unavailable"].includes(m.reportedAvScene)) return "";
+      if (m.reportedAvMuted) return "MUTE";
+      if (m.reportedAvScene === "paused") return "PAUSE";
+      if (m.source && c.show_source !== false) return m.source.toUpperCase().slice(0, 9);
+      return "ON";
+    }
     if (["off", "unavailable", "standby"].includes(m.status)) return "";
     if (m.status === "muted") return "MUTE";
     if (m.status === "paused") return "PAUSE";

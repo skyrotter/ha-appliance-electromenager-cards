@@ -598,6 +598,62 @@ SVG.airbowl = () => `
   </g>
 `;
 
+// OEM front dimension profiles, including feet. Rear depth is deliberately not drawn.
+const AV_FRONT = {
+ yamaha_rx_v485: ["Yamaha RX-V485","yamaha",435,161,"yclassic"],
+ yamaha_rx_v585: ["Yamaha RX-V585","yamaha",435,161,"yclassic"],
+ yamaha_rx_a1080: ["Yamaha RX-A1080","yamaha",435,182,"yav","titanium"],
+ yamaha_rx_a2080: ["Yamaha RX-A2080","yamaha",435,192,"yav","titanium"],
+ yamaha_rx_a3080: ["Yamaha RX-A3080","yamaha",435,192,"yav","titanium"],
+ onkyo_tx_nr676e: ["Onkyo TX-NR676E","onkyo",435,173.5,"nrclassic",true],
+ onkyo_tx_nr696: ["Onkyo TX-NR696","onkyo",435,173.5,"nrclassic",true],
+ denon_avc_x2850h: ["Denon AVC-X2850H","denon",434,167,"dxopen"],
+ denon_avc_x3900h: ["Denon AVC-X3900H","denon",434.3,167.6,"dxopen"],
+ denon_avc_a10h: ["Denon AVC-A10H","denon",434,195,"dflag",true],
+ denon_avc_a1h: ["Denon AVC-A1H","denon",434,195,"dflag",true],
+ denon_avr_x8500h: ["Denon AVR-X8500H","denon",434,195,"dflag",true],
+ denon_avc_x8500ha: ["Denon AVC-X8500HA","denon",434,195,"dflag",true],
+ yamaha_rx_v4a: ["Yamaha RX-V4A","yamaha",435,171,"yx"],
+ yamaha_rx_v6a: ["Yamaha RX-V6A","yamaha",435,171,"yx"],
+ yamaha_rx_a2a: ["Yamaha RX-A2A","yamaha",435,171,"ya"],
+ yamaha_rx_a4a: ["Yamaha RX-A4A","yamaha",435,191,"ya"],
+ yamaha_rx_a6a: ["Yamaha RX-A6A","yamaha",435,192,"ya"],
+ yamaha_rx_a8a: ["Yamaha RX-A8A","yamaha",435,192,"ya"],
+ onkyo_tx_nr5100: ["Onkyo TX-NR5100","onkyo",435,160,"nr"],
+ onkyo_tx_nr6100: ["Onkyo TX-NR6100","onkyo",435,173.5,"nr",true],
+ onkyo_tx_nr7100: ["Onkyo TX-NR7100","onkyo",435,173.5,"nr"],
+ onkyo_tx_rz30: ["Onkyo TX-RZ30","onkyo",435,177.5,"rz30"],
+ onkyo_tx_rz50: ["Onkyo TX-RZ50","onkyo",435,201.5,"rz",true],
+ onkyo_tx_rz70: ["Onkyo TX-RZ70","onkyo",435,201.5,"rz"],
+ denon_avr_x4800h: ["Denon AVC-X4800H","denon",434,167,"dx",true],
+ denon_avr_x6800h: ["Denon AVC-X6800H","denon",434,167,"dx",true],
+ denon_avr_s670h: ["Denon AVC-S670H","denon",434,151,"ds"],
+ denon_avr_s770h: ["Denon AVR-S770H","denon",434,151,"ds"],
+ denon_avr_s970h: ["Denon AVR-S970H","denon",434,167,"ds"],
+};
+const exactAvFront = c => Object.hasOwn(AV_FRONT,c?.model) ? AV_FRONT[c.model]:null;
+const exactAvView = c => {
+ const data=exactAvFront(c); if(!data)return "";
+ const [name,brand,w,height,panel,supportsSilver]=data;
+ const titanium=supportsSilver==="titanium"&&c.finish==="titanium", silver=supportsSilver===true&&c.finish==="silver", finish=titanium?"titanium":silver?"silver":"black", metallic=silver||titanium;
+ const y=94-114*height/w,h=90-y,ink=metallic?"#282a2c":"#b8bec0", knob=metallic?"#dddfe0":"#282a2d";
+ const dot=(x,v,r=.65)=>`<circle cx="${x}" cy="${v}" r="${r}" fill="#202225" stroke="${ink}" stroke-opacity=".6" stroke-width=".23"/>`;
+ const row=(x,v,n,step)=>Array.from({length:n},(_,i)=>dot(x+i*step,v)).join("");
+ const dial=(x,v,r)=>`<circle cx="${x}" cy="${v}" r="${r+.5}" fill="#090a0a"/><circle cx="${x}" cy="${v}" r="${r}" fill="${knob}" stroke="${ink}" stroke-opacity=".45" stroke-width=".3"/><circle cx="${x}" cy="${v}" r="${r-.8}" fill="url(#ID-avexactdial)" opacity=".7"/>`;
+ const display=(x,v,ww,hh)=>`<rect class="avr-display" x="${x}" y="${v}" width="${ww}" height="${hh}" rx=".4" fill="#070909"/><rect class="avr-display-light" x="${x+1}" y="${v+1}" width="${ww-2}" height="${hh-2}" rx=".3" fill="#17392b"/><text class="lcd avr-reported-lcd" x="${x+ww/2}" y="${v+hh/2+1}" text-anchor="middle" font-size="2.9"></text>`;
+ let face;
+ if(panel==="yclassic") face=`<rect x="4" y="${y+1}" width="112" height="${h*.43}" rx=".4" fill="url(#ID-avglass)"/>${display(42,y+4,40,h*.22)}${dot(10,y+9,1.9)}${dot(18,y+9,.8)}${row(38,y+h*.39,8,5.9)}<path d="M4 ${y+h*.44}h112" stroke="#acafb1" stroke-width=".8"/>${dial(104,y+h*.72,8.5)}${row(48,y+h*.59,4,6.7)}${dot(10,y+h*.84,1.5)}${row(31,y+h*.83,3,6)}<rect x="62" y="${y+h*.79}" width="14" height="2.7" rx="1.1" fill="#141619"/><path d="M81 ${y+h*.84}h5" stroke="#797c7e" stroke-width="1.3"/>`;
+ else if(panel==="yav") face=`<rect x="4" y="${y+1}" width="112" height="${h*.39}" rx=".4" fill="url(#ID-avglass)"/>${display(39,y+4,50,h*.23)}${dot(12,y+10,1.7)}${dot(108,y+10,.9)}<path d="M4 ${y+h*.41}h112" stroke="#929497" stroke-width=".7"/>${dial(15,y+h*.68,7.2)}${dial(105,y+h*.68,8.5)}<rect x="28" y="${y+h*.435}" width="64" height="${h*.51}" rx=".3" fill="url(#ID-avexactbody)" stroke="#111315" stroke-width=".65"/><path d="M29 ${y+h*.46}h62" stroke="#b3b5b6" stroke-opacity=".35" stroke-width=".55"/><path d="M55 90h10l-3 4h-4z" fill="#16191b"/>`;
+ else if(panel==="nrclassic") face=`<rect x="28" y="${y+4}" width="63" height="${h*.34}" rx=".4" fill="#101415"/>${display(32,y+5,45,h*.24)}${dial(84,y+h*.21,3.1)}${dial(105,y+h*.28,8.4)}${dot(10,y+9,2.3)}${dot(10,y+16,.9)}${row(31,y+h*.43,12,5)}${dot(10,y+h*.68,.8)}${dot(21,y+h*.68,.8)}${dial(10,y+h*.83,3.1)}${dial(21,y+h*.83,3.1)}${dot(32,y+h*.83,1.3)}<rect x="96" y="${y+h*.80}" width="16" height="4" rx=".5" fill="#35393b"/>${dot(99,y+h*.85,.8)}${dot(103,y+h*.85,.8)}<path d="M107 ${y+h*.85}h4" stroke="#959a9d" stroke-width="1.1"/>`;
+ else if(panel==="dflag") face=`<rect x="28" y="${y+4}" width="64" height="${h*.37}" fill="${metallic?"#bbbfc1":"#303336"}" stroke="#17191b" stroke-width=".6"/>${display(30,y+6,60,h*.25)}${dial(16,y+h*.28,7.3)}${dial(105,y+h*.28,8.8)}${dot(16,y+h*.84,1.9)}<rect x="28" y="${y+h*.405}" width="64" height="${h*.56}" rx=".2" fill="url(#ID-avexactbody)" stroke="#151719" stroke-width=".6"/><path d="M29 ${y+h*.43}h62" stroke="#b6b9ba" stroke-opacity=".45" stroke-width=".7"/>`;
+ else if(panel==="dxopen") face=`${display(29,y+5,63,h*.35)}${dial(15,y+h*.29,6.7)}${dial(105,y+h*.29,8.2)}${dot(15,y+h*.84,1.9)}<path d="M29 ${y+h*.43}h63" stroke="#a3a6a8" stroke-width="1.1" stroke-dasharray="5.5 .6"/>${dot(35,y+h*.84,1.5)}${dot(42,y+h*.84,.8)}<path d="M84 ${y+h*.84}h5" stroke="#888" stroke-width="1.2"/>`;
+ else if(brand==="yamaha") face=`<rect x="4" y="${y+4}" width="112" height="${h-10}" rx="1" fill="url(#ID-avglass)"/>${dial(59,y+h*.54,10)}${display(73,y+h*.38-3,26,9)}${dial(108,y+h*.38+2,4.6)}${dot(10,y+7,2.05)}${row(77,y+h*.72,7,5)}${dot(12,y+h*.8,1.15)}${dot(18,y+h*.8,1.1)}<path d="M22 ${y+h*.8}h5" stroke="${ink}" stroke-width="1.2"/>`;
+ else if(brand==="onkyo") face=panel.startsWith("rz")?`${display(30,y+8,60,15)}${panel==="rz30"?`<path d="M30 ${y+20}h60" stroke="#888" stroke-width=".6"/>${dot(36,y+h*.82,1.3)}<rect x="72" y="${y+h*.82-.7}" width="4" height="1.4" rx=".2" stroke="${ink}" stroke-width=".25"/>${dot(84,y+h*.82)}`:`<rect x="30" y="${y+23}" width="60" height="${h-27}" rx=".3" fill="url(#ID-avexactbody)" stroke="#070808" stroke-width=".7"/>`}${dot(11,y+10,2.6)}${dot(11,y+17,.7)}${dial(11,y+h*.8,3.2)}${dial(21,y+h*.8,3.2)}${dial(104,y+h*.7,9.2)}${row(95,y+8,5,4)}${row(95,y+12,5,4)}${row(95,y+16,5,4)}`:`${display(24,y+7,65,12)}${dot(11,y+9,2.3)}${dial(103,y+h*.56,8.5)}${row(25,y+23,12,5.4)}${row(24,y+h*.78,9,5.9)}${dot(11,y+h*.8,1.6)}<path d="M79 ${y+h*.82}h5" stroke="${ink}" stroke-width="1.2"/>`;
+ else face=`${display(30,y+7,60,12)}${dial(16,y+h*.47,7)}${dial(104,y+h*.47,8.5)}${dot(16,y+h*.84,2.2)}${panel==="dx"?`<rect x="30" y="${y+20}" width="60" height="${h-24}" rx=".3" fill="url(#ID-avexactbody)" stroke="#101113" stroke-width=".6"/><path d="M56 ${y+22}h8" stroke="${ink}" stroke-opacity=".35" stroke-width=".6"/>`:`${row(32,y+22,11,5)}${dot(34,y+h*.84,1.4)}${row(54,y+h*.84,6,5)}<path d="M84 ${y+h*.84}h4" stroke="${ink}" stroke-width="1.1"/>`}`;
+ return `<defs>${DEFS}<linearGradient id="ID-avexactbody" x2="0" y2="1"><stop stop-color="${titanium?"#d3d0cb":silver?"#e7e7e9":"#343639"}"/><stop offset=".48" stop-color="${titanium?"#9f9c97":silver?"#aaaeb0":"#202225"}"/><stop offset="1" stop-color="${titanium?"#b0ada7":silver?"#bfc0c3":"#1a1b1e"}"/></linearGradient><linearGradient id="ID-avglass" x2="0" y2="1"><stop stop-color="#3c484f"/><stop offset=".35" stop-color="#11171b"/><stop offset="1" stop-color="#06090c"/></linearGradient><linearGradient id="ID-avexactdial" x2="1" y2="1"><stop stop-color="#75797d"/><stop offset=".45" stop-color="#191c20"/><stop offset=".55" stop-color="#7c8085"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient></defs>
+ <g class="avr-exact view-front m-${c.model} f-${finish} family-${panel}" data-oem-size="${w}x${height}"><title>${name}, straight-on schematic in ${finish}</title><ellipse cx="60" cy="95" rx="58" ry="3" fill="url(#ID-shadow)"/><rect x="9" y="89" width="12" height="5" rx="1" fill="${knob}"/><rect x="99" y="89" width="12" height="5" rx="1" fill="${knob}"/><rect class="avr-face" x="3" y="${y}" width="114" height="${h}" rx=".6" fill="url(#ID-avexactbody)" stroke="#0b0c0e" stroke-width=".5"/><path d="M4 ${y+1}h112" stroke="#fff" stroke-width=".4" opacity=".2"/>${face}<text x="7" y="${y+3.2}" font-size="2.6" font-weight="600" fill="${ink}">${brand.toUpperCase()}</text><text x="113" y="88" text-anchor="end" font-size="2.1" fill="${ink}">${name.split(" ").slice(1).join(" ")}</text>
+ <g class="avr-play-cue" fill="none" stroke="#91d9b0" stroke-width=".75" stroke-linecap="round"><path d="M58 ${y-4}l5-3v6z"/><path d="M66 ${y-8}q3 4 0 8" class="avr-play-wave"/></g><g class="avr-pause-cue" fill="#91d9b0"><path d="M58 ${y-8}h1.5v7H58zM62 ${y-8}h1.5v7H62z"/></g><circle class="avr-buffer-cue" cx="60" cy="${y-4}" r="3" fill="none" stroke="#91d9b0" stroke-width=".8" stroke-dasharray="4 3"/></g>`;
+};
 // Vue de face. Les barres représentent l'activité audio, pas les niveaux de chaque canal.
 const denonView = (model) => {
   const index = ["denon_avr_x1800h", "denon_avr_x2800h", "denon_avr_x3800h"].indexOf(model);
@@ -636,7 +692,7 @@ const denonView = (model) => {
   </g>`;
 };
 
-SVG.av_receiver = (c) => denonView(c?.model) || `
+SVG.av_receiver = (c) => exactAvView(c) || denonView(c?.model) || `
 <defs>${DEFS}
 <linearGradient id="ID-avb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".15" stop-color="#1d2126"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
 <radialGradient id="ID-ring" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#38d9ff" stop-opacity="0"/><stop offset=".85" stop-color="#38d9ff" stop-opacity=".9"/><stop offset="1" stop-color="#38d9ff" stop-opacity="0"/></radialGradient></defs>
@@ -5559,11 +5615,51 @@ const SPK_FINISH = {
   unifi_poweramp: ["white", "black"], unifi_audio_port: ["white", "black"], // Ubiquiti: drawings, see UNIFI_SPK
   nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight", "yellow"],
 };
+// Source-checked straight-on reference fronts, dimensions in mm.
+const HOME_SPK = {
+ denon_heos_1_hs2:["Denon HEOS 1 HS2",129,189,"heos1",["black","white"]],
+ denon_heos_3_hs2_horizontal:["Denon HEOS 3 HS2 horizontal",275,128,"heos3h",["black","white"]],
+ denon_heos_3_hs2_vertical:["Denon HEOS 3 HS2 vertical",130,272,"heos3v",["black","white"]],
+ denon_heos_5_hs2:["Denon HEOS 5 HS2",294,209,"heos5",["black","white"]],
+ denon_heos_7_hs2:["Denon HEOS 7 HS2",479,203,"heos7",["black","white"]],
+ yamaha_musiccast_wx010:["Yamaha MusicCast WX-010",120,160,"ym010",["black","white"]],
+ yamaha_musiccast_wx030:["Yamaha MusicCast WX-030",243,157,"ym030",["black","white"]],
+ denon_home_150:["Denon Home 150",120,187,"old",["black","white"]],
+ denon_home_150_nv:["Denon Home 150 NV",120,187,"old",["black","white"]],
+ denon_home_250:["Denon Home 250",295,216,"old",["black","white"]],
+ denon_home_350:["Denon Home 350",380,225,"old",["black","white"]],
+ denon_home_200:["Denon Home 200",140,216,"new",["black","silver"]],
+ denon_home_400:["Denon Home 400",300,219,"new",["black","silver"]],
+ denon_home_600:["Denon Home 600",451,226,"new",["black","silver"]],
+ yamaha_musiccast_20:["Yamaha MusicCast 20",150,186,"ym20",["black","white"]],
+ yamaha_musiccast_50:["Yamaha MusicCast 50",400,123,"ym50",["black","white"]],
+};
+const homeSpk = c => Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : null;
+const homeSpkSvg = c => {
+ const d=homeSpk(c); if(!d)return "";
+ const [name,w,h,family,finishes]=d, finish=finishes.includes(c.finish)?c.finish:finishes[0];
+ const s=Math.min(110/w,100/h), W=w*s,H=h*s,x=60-W/2,y=130-H;
+ const modern=family==="new", yamaha=family.startsWith("ym"), light=finish!=="black", ink=light?"#30343a":"#c9cbce";
+ const base=modern?H*.19:yamaha?H*.10:H*.055, edge=yamaha?Math.min(W,H)*.12:Math.min(W,H)*.055;
+ const fascia=finish==="silver"?"#aaa9a6":finish==="white"?"#dadbd9":"#222426", grille=finish==="silver"?"#8e9090":finish==="white"?"#c0c3c4":"#35383a";
+ const heos=family.startsWith("heos"), plainWX=family==="ym010"||family==="ym030";
+ const hp=family==="heos1"?`M${x+W*.06} ${y+H*.035}Q60 ${y-H*.025} ${x+W*.94} ${y+H*.035}Q${x+W*1.01} ${y+H*.50} ${x+W*.98} 128Q60 132 ${x+W*.02} 128Q${x-W*.01} ${y+H*.5} ${x+W*.06} ${y+H*.035}Z`:
+  family==="heos3h"?`M${x+W*.08} ${y+H*.04}Q${x+W*.48} ${y-H*.03} ${x+W*.98} ${y+H*.03}L${x+W*.96} 128Q${x+W*.47} 132 ${x+W*.12} 128Q${x-W*.08} ${y+H*.58} ${x+W*.08} ${y+H*.04}Z`:
+  family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
+  `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
+ const cabinet=heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+  plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
+  `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
+ return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
+ <g class="home-spk view-front m-${c.model} f-${finish} family-${family}" data-oem-size="${w}x${h}"><title>${name} front, ${finish}</title><ellipse cx="60" cy="133" rx="${W*.52}" ry="3" fill="url(#ID-shadow)"/>${cabinet}
+ <g class="home-spk-playing" stroke="#8cc9aa" fill="none" stroke-width=".9"><path d="M55 ${y-4}l5-3v6z"/><path class="home-spk-wave" d="M63 ${y-8}q3 4 0 8"/></g><g class="home-spk-paused" fill="#8cc9aa"><path d="M57 ${y-8}h1.5v7H57zM61 ${y-8}h1.5v7H61z"/></g><circle class="home-spk-buffer" cx="60" cy="${y-4}" r="3" fill="none" stroke="#8cc9aa" stroke-width=".8" stroke-dasharray="4 3"/></g>`;
+};
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
+  if (Object.hasOwn(HOME_SPK,raw)) return raw;
   if (SPK_MODELS.includes(raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
@@ -5654,6 +5750,7 @@ function unifiSpkShow(hass, c, m, wrap) {
   return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
 }
 SVG.smart_speaker = (c) => {
+  if (homeSpk(c)) return homeSpkSvg(c);
   if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée
@@ -7770,6 +7867,33 @@ const OFFSCREEN_OBSERVER = (typeof IntersectionObserver !== "undefined")
       }
     }, { rootMargin: "100px" })
   : null;
+// Strict normalized media state/capabilities for the newly sourced audio model ranges only.
+const sourcedAudio = (kind,c) => kind==="av_receiver" ? !!exactAvFront(c) : kind==="smart_speaker" ? !!homeSpk(c) : false;
+const sourcedAudioHas = (a,bit) => Number.isSafeInteger(a?.supported_features) && a.supported_features>=0 && !!(a.supported_features&bit);
+const sourcedAudioVol = a => typeof a?.volume_level==="number" && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1;
+const sourcedAudioList = (a,key) => Array.isArray(a?.[key]) ? [...new Set(a[key].filter(x=>typeof x==="string"&&x.trim()))] : [];
+const sourcedAudioLive = (st,hass,c) => ["on","idle","playing","paused","buffering"].includes(st?.state) && hass.states[c.switch]?.state!=="off";
+const sourcedAudioAction = (kind,c,hass,key,requestedVolume) => {
+ const id=c.entity,st=hass.states[id],a=st?.attributes||{},state=st?.state,off=["off","standby"].includes(state),has=bit=>sourcedAudioHas(a,bit);
+ if(!sourcedAudio(kind,c)||!/^media_player\./.test(id||"")||c.show_controls===false||!["on","idle","playing","paused","buffering","off","standby"].includes(state))return null;
+ const call=(svc,data={})=>[svc,{entity_id:id,...data}];
+ if(key==="power")return has(off?128:256)?call(off?"turn_on":"turn_off"):null;
+ if(!sourcedAudioLive(st,hass,c))return null;
+ if(key==="play_pause")return state==="playing"&&has(1)?call("media_pause"):state==="paused"&&has(16384)?call("media_play"):null;
+ if(key==="prev_track"||key==="next_track")return has(key==="prev_track"?16:32)?call(key==="prev_track"?"media_previous_track":"media_next_track"):null;
+ if(key==="mute")return has(8)&&typeof a.is_volume_muted==="boolean"?call("volume_mute",{is_volume_muted:!a.is_volume_muted}):null;
+ if(key==="source"||key==="sound_mode"){
+  if(kind!=="av_receiver")return null;
+  const source=key==="source",list=sourcedAudioList(a,source?"source_list":"sound_mode_list"),current=a[source?"source":"sound_mode"];
+  return has(source?2048:65536)&&list.length>1?call(source?"select_source":"select_sound_mode",{[source?"source":"sound_mode"]:list[(list.indexOf(current)+1)%list.length]}):null;
+ }
+ if(key==="volume_set")return has(4)&&sourcedAudioVol(a)&&typeof requestedVolume==="number"&&Number.isFinite(requestedVolume)&&requestedVolume>=0&&requestedVolume<=1&&c.show_volume_slider!==false?call("volume_set",{volume_level:requestedVolume}):null;
+ if(key==="vol_up"||key==="vol_down"){
+  const n=Number(c.volume_step), step=Number.isFinite(n)&&n>0&&n<=1?n:.05,up=key==="vol_up";
+  return has(4)&&sourcedAudioVol(a)?call("volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,a.volume_level+(up?step:-step)))*100)/100}):has(1024)?call(up?"volume_up":"volume_down"):null;
+ }
+ return null;
+};
 class ApplianceCardBase extends HTMLElement {
   static get kind() { return "washer"; }
   static getConfigForm() { return buildForm(this.kind); }
@@ -8349,7 +8473,11 @@ class ApplianceCardBase extends HTMLElement {
       if (!s) return "x";
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
-      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
+      // Sourced audio controls depend on typed capabilities, values and lists as well as state.
+      // Simulated / imported entities may not carry last_updated; retain type distinctions.
+      const audio = sourcedAudio(this._kind,this._config) && i===this._config.entity
+        ? JSON.stringify([a.supported_features,a.volume_level,a.is_volume_muted,a.source_list,a.sound_mode_list,a.media_artist,a.entity_picture,a.entity_picture_local]) : "";
+      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}|${audio}`;
     }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
@@ -8548,6 +8676,7 @@ class ApplianceCardBase extends HTMLElement {
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
+    if(sourcedAudio(this._kind,this._config)){const job=sourcedAudioAction(this._kind,this._config,hass,key);if(job)call(...job);return;}
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
@@ -9166,6 +9295,15 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     if (m.keg != null && !m.kit && m.keg <= (c.keg_alert ?? 10) && m.status !== "off") m.alerts.push("keg_low");
   } else if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.reportedAvScene = scene;
+      m.status = ["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.reportedAvMuted = a.is_volume_muted === true && !["off","standby","unavailable"].includes(scene);
+      m.vol = sourcedAudioLive(main,hass,c) && sourcedAudioVol(a) ? a.volume_level : null;
+      m.source = sourcedAudioLive(main,hass,c) && typeof a.source === "string" && a.source.trim() ? a.source : null;
+    } else {
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
     if (isMp && !BAD.includes(ms)) m.status = ["on", "playing", "idle", "buffering"].includes(ms) ? "playing" : ms === "paused" ? "paused" : ms === "standby" ? "standby" : "off";
@@ -9178,7 +9316,18 @@ ApplianceCardBase.prototype._compute = function () {
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
+    }
   } else if (kind === "smart_speaker") {
+    if (homeSpk(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.homeSpkScene=scene;
+      m.status=["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
+      m.vol=sourcedAudioLive(main,hass,c) && sourcedAudioVol(a)?a.volume_level:null;
+      m.app=sourcedAudioLive(main,hass,c) && typeof a.source==="string" && a.source.trim()?a.source:null;
+      m.track=sourcedAudioLive(main,hass,c)?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+    } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
@@ -9193,6 +9342,7 @@ ApplianceCardBase.prototype._compute = function () {
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
     m.amp = m.vol != null ? m.vol : 0.5;
+    }
   } else if (kind === "tv") {
     const dom = main ? domainOf(c.entity) : null, ms = main ? String(main.state).toLowerCase() : "";
     if (dom === "media_player" && !BAD.includes(ms)) {
@@ -9640,7 +9790,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
   if (m.air) return m.air.lcd;
-  if (m.status === "unavailable") return "- - -";
+  if (m.status === "unavailable") return kind === "av_receiver" && exactAvFront(c) ? "" : "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
   if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind)) return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 0)}°` : "--°";
   if (kind === "towel_dryer") {
@@ -9717,6 +9867,13 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 1)}°` : m.status === "cooling" ? "COLD" : "READY";
   }
   if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      if (!m.reportedAvScene || ["off","standby","unavailable"].includes(m.reportedAvScene)) return "";
+      if (m.reportedAvMuted) return "MUTE";
+      if (m.reportedAvScene === "paused") return "PAUSE";
+      if (m.source && c.show_source !== false) return m.source.toUpperCase().slice(0, 9);
+      return "ON";
+    }
     if (["off", "unavailable", "standby"].includes(m.status)) return "";
     if (m.status === "muted") return "MUTE";
     if (m.status === "paused") return "PAUSE";
@@ -10348,6 +10505,10 @@ ApplianceCardBase.prototype._render = function (m) {
 
   // illustration dynamic parts
   if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      $("wrap").classList.add("avr-reported", "avr-scene-" + (m.reportedAvScene || "unavailable"));
+      $("wrap").classList.toggle("avr-muted", m.reportedAvMuted === true);
+    }
     // Only signal a change. A resting device stays still and a refresh does not replay it.
     const marker = $("wrap").querySelector(".denon .av-lcd");
     if (marker) {
@@ -10360,6 +10521,10 @@ ApplianceCardBase.prototype._render = function (m) {
     }
   }
   if (kind === "av_receiver") $("wrap").style.setProperty("--amp", (m.amp ?? .6).toFixed(2));
+  if (kind === "smart_speaker" && homeSpk(c)) {
+    $("wrap").classList.add("home-spk-reported", "home-spk-scene-"+(m.homeSpkScene||"unavailable"));
+    $("wrap").classList.toggle("home-spk-muted",m.muted===true);
+  }
   if (kind === "smart_speaker") $("wrap").style.setProperty("--amp", (m.amp ?? .5).toFixed(2));
   const ufText = kind === "smart_speaker" && UNIFI_SPK[spkModel(c)] ? unifiSpkShow(hass, c, m, $("wrap")) : ""; // UniFi PowerAmp, Audio Port
   // enceinte avec lampe (SYMFONISK) : entité light facultative, l'abat-jour suit son état et sa luminosité (sans entité : toujours allumé)
@@ -10957,14 +11122,15 @@ ApplianceCardBase.prototype._render = function (m) {
     // enceinte : marche / arrêt, volume −, lecture / pause, volume +, sourdine (selon les fonctions annoncées par l'entité)
     const sf = Number(hass.states[c.entity].attributes.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status), vol = has(4) || has(1024);
+    const exact=!!homeSpk(c), raw=String(hass.states[c.entity].state).toLowerCase(), attrs=hass.states[c.entity].attributes||{};
+    const has = (bit) => exact ? sourcedAudioHas(attrs,bit) : !Number.isFinite(sf) || (sf & bit) !== 0;
+    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status), vol = has(1024) || (has(4) && (!exact || m.vol!=null));
     const all = {
-      power: has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
+      power: (exact ? (["on","idle","playing","paused","buffering","off","standby"].includes(raw) && (!off || ["off","standby"].includes(raw)) && (off?has(128):has(256))) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !off] : null,
       vol_down: vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      play_pause: has(1) || has(16384) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
+      play_pause: (exact ? (raw==="playing" && has(1) || raw==="paused" && has(16384)) : has(1) || has(16384)) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
       vol_up: vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
-      mute: has(8) ? ["mute", m.muted ? "mdi:volume-off" : "mdi:volume-high", "mute", m.muted] : null,
+      mute: has(8) && (!exact || typeof attrs.is_volume_muted==="boolean") ? ["mute", m.muted ? "mdi:volume-off" : "mdi:volume-high", "mute", m.muted] : null,
       prev_track: has(16) ? ["prev_track", "mdi:skip-previous", "previous_track", null] : null,
       next_track: has(32) ? ["next_track", "mdi:skip-next", "next_track", null] : null,
     };
@@ -10974,7 +11140,7 @@ ApplianceCardBase.prototype._render = function (m) {
     // curseur de volume (volume_set) : dès que l'enceinte annonce VOLUME_SET et un volume ; pas = volume_step, sinon 1 %
     const sa = hass.states[c.entity].attributes || {};
     const stepPct = Math.max(1, Math.round((Number(c.volume_step) || 0.01) * 100)), vp = m.vol != null ? Math.round(m.vol * 100) : 0;
-    const slider = has(4) && c.show_volume_slider !== false && (sa.volume_level != null || UNIFI_SPK[spkModel(c)])
+    const slider = has(4) && c.show_volume_slider !== false && (exact ? m.vol!=null : sa.volume_level != null || UNIFI_SPK[spkModel(c)])
       ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off || m.vol == null ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
     // pas de reconstruction pendant que le curseur est tenu (sinon il saute sous le doigt)
     if (!this._avDrag) {
@@ -10988,7 +11154,7 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         ["click", "pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach((e) => rg.addEventListener(e, (ev) => ev.stopPropagation()));
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false; if(exact){const job=sourcedAudioAction(this._kind,this._config,this._hass,"volume_set",Number(rg.value)/100);if(job)this._hass.callService("media_player",...job);return;} hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -11012,29 +11178,29 @@ ApplianceCardBase.prototype._render = function (m) {
     // ampli : pochette et morceau en cours, curseur de volume, puis marche / arrêt, sourdine, volume −, volume +, piste précédente / suivante, source suivante, mode audio suivant (selon les fonctions annoncées par l'entité)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = ["off", "standby", "unavailable"].includes(m.status), muted = m.status === "muted" || !!a.is_volume_muted, vol = has(4) || has(1024);
+    const exact = !!exactAvFront(c), has = (bit) => exact ? sourcedAudioHas(a,bit) : !Number.isFinite(sf) || (sf & bit) !== 0;
+    const off = ["off", "standby", "unavailable"].includes(m.status), muted = exact ? m.reportedAvMuted : m.status === "muted" || !!a.is_volume_muted, vol = has(1024) || (has(4) && (!exact || m.vol != null));
     const ms = String(hass.states[c.entity].state).toLowerCase(), play = ms === "playing";
     const btns = [
       has(16) ? ["prev_track", "mdi:skip-previous", "previous_track", null] : null,
-      has(1) || has(16384) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
+      (exact ? (ms === "playing" && has(1) || ms === "paused" && has(16384)) : has(1) || has(16384)) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
       has(32) ? ["next_track", "mdi:skip-next", "next_track", null] : null,
-      has(8) ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
+      has(8) && (!exact || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
-      has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
-      has(2048) && Array.isArray(a.source_list) && a.source_list.length > 1 ? ["source", "mdi:import", "source_next", null] : null,
-      Array.isArray(a.sound_mode_list) && a.sound_mode_list.length > 1 ? ["sound_mode", "mdi:surround-sound", "sound_mode_next", null] : null,
+      (exact ? (["on","idle","playing","paused","buffering","off","standby"].includes(ms) && (!off || ["off","standby"].includes(ms)) && (off ? has(128) : has(256))) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !off] : null,
+      has(2048) && (exact?sourcedAudioList(a,"source_list").length>1:Array.isArray(a.source_list)&&a.source_list.length>1) ? ["source", "mdi:import", "source_next", null] : null,
+      (!exact || has(65536)) && (exact?sourcedAudioList(a,"sound_mode_list").length>1:Array.isArray(a.sound_mode_list)&&a.sound_mode_list.length>1) ? ["sound_mode", "mdi:surround-sound", "sound_mode_next", null] : null,
     ].filter(Boolean);
     // pochette (entity_picture, relative à HA ou absolue), artiste et titre
     const pic = a.entity_picture_local || a.entity_picture;
     const cover = pic && /^(https?:\/\/|\/)/.test(pic) && !off && c.show_media !== false ? (/^https?:/.test(pic) ? pic : typeof hass.hassUrl === "function" ? hass.hassUrl(pic) : pic) : "";
-    const title = a.media_title ? String(a.media_title) : "", artist = a.media_artist ? String(a.media_artist) : "";
+    const title = a.media_title && (!exact||typeof a.media_title==="string") ? String(a.media_title) : "", artist = a.media_artist && (!exact||typeof a.media_artist==="string") ? String(a.media_artist) : "";
     const media = c.show_media !== false && !off && (cover || title || artist)
       ? `<div class="av-media">${cover ? `<img class="av-cover" src="${esc(cover)}" alt="" loading="lazy">` : ""}<div class="av-track"><div class="av-title">${esc(title)}</div><div class="av-artist">${esc(artist)}</div></div></div>` : "";
     // curseur de volume (volume_set) : pas = volume_step si défini, sinon 1 %
     const stepPct = Math.max(1, Math.round((Number(c.volume_step) || 0.01) * 100)), vp = m.vol != null ? Math.round(m.vol * 100) : 0;
-    const slider = has(4) && c.show_volume_slider !== false && a.volume_level != null
+    const slider = has(4) && c.show_volume_slider !== false && (exact ? m.vol != null : a.volume_level != null)
       ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
     // pas de reconstruction pendant que le curseur est tenu (sinon il saute sous le doigt)
     if (!this._avDrag) {
@@ -11048,7 +11214,7 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         rg.onclick = (ev) => ev.stopPropagation();
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false; if(exact){const job=sourcedAudioAction(this._kind,this._config,this._hass,"volume_set",Number(rg.value)/100);if(job)this._hass.callService("media_player",...job);return;} hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -11297,8 +11463,8 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "av_receiver") {
     // ampli : source active et mode audio actuel (attributs `source` et `sound_mode` du media_player)
     const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, up = !["off", "standby", "unavailable"].includes(m.status);
-    if (up && a.source && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
-    if (up && a.sound_mode && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
+    if (up && a.source && (!exactAvFront(c)||typeof a.source==="string"&&a.source.trim()) && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
+    if (up && a.sound_mode && (!exactAvFront(c)||typeof a.sound_mode==="string"&&a.sound_mode.trim()) && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
   } else if (kind === "smart_speaker") {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
@@ -11862,7 +12028,9 @@ function buildForm(kind) {
               { value: "denon_avr_x1800h", label: "Denon AVR-X1800H" },
               { value: "denon_avr_x2800h", label: "Denon AVR-X2800H" },
               { value: "denon_avr_x3800h", label: "Denon AVR-X3800H" },
+              ...Object.entries(AV_FRONT).map(([value, data]) => ({value, label:data[0]})),
             ] } } },
+            { name: "finish", selector: { select: { mode: "dropdown", options: [{value:"black",label:"Black"},{value:"silver",label:"Silver (verified variants)"},{value:"titanium",label:"Titanium (verified Yamaha AVENTAGE)"}] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_source", selector: { boolean: {} }, default: true },
@@ -11893,12 +12061,13 @@ function buildForm(kind) {
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
               { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" },
+              ...Object.entries(HOME_SPK).map(([value, data]) => ({ value, label: data[0] })),
               { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" }] } } },
             // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
             { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
             // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
-              { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
+              { value: "silver", label: "Silver (Denon Home 200 / 400 / 600)" }, { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
               { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
               { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
@@ -13616,6 +13785,15 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.avr-exact .avr-display-light,.avr-exact .avr-play-cue,.avr-exact .avr-pause-cue,.avr-exact .avr-buffer-cue { opacity:0; }
+.avr-reported:is(.avr-scene-on,.avr-scene-idle,.avr-scene-playing,.avr-scene-paused,.avr-scene-buffering) .avr-display-light { opacity:.5; }
+.avr-reported .avr-exact .avr-reported-lcd { fill:#a8d8ba; }
+.avr-reported.avr-muted .avr-reported-lcd { fill:#f5ad7d; }
+.avr-scene-playing .avr-play-cue,.avr-scene-paused .avr-pause-cue,.avr-scene-buffering .avr-buffer-cue { opacity:1; }
+.avr-scene-playing .avr-play-wave { animation:avr-signal 1.4s ease-in-out infinite alternate; }
+.avr-scene-buffering .avr-buffer-cue { transform-box:fill-box;transform-origin:center;animation:avr-buffer 1.2s linear infinite; }
+@keyframes avr-signal { from {opacity:.25} to {opacity:1} }
+@keyframes avr-buffer { to {transform:rotate(360deg)} }
 .k-smart_speaker svg { overflow: visible; }
 .spk { --sp-wave: #2bb6f9; --sp-led: #1aa7ff; }
 .spk-nest { --sp-wave: #8ab4f8; }
@@ -13730,6 +13908,13 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .us-fail .us-lit { fill: #5a1512 !important; }
 @container (max-width: 320px) { .uf.k-smart_speaker .info .status { flex: 0 0 100% !important; max-width: none !important; } }
 @media (prefers-reduced-motion: reduce) { .spk-unifi * { animation: none !important; } }
+.home-spk-playing,.home-spk-paused,.home-spk-buffer { opacity:0; }
+.home-spk-scene-playing .home-spk-playing,.home-spk-scene-paused .home-spk-paused,.home-spk-scene-buffering .home-spk-buffer { opacity:1; }
+.home-spk-scene-playing .home-spk-wave { animation:home-spk-wave 1.4s ease-in-out infinite alternate; }
+.home-spk-scene-buffering .home-spk-buffer { transform-box:fill-box;transform-origin:center;animation:home-spk-buffer 1.2s linear infinite; }
+.home-spk-muted .home-spk-playing,.home-spk-muted .home-spk-paused { stroke:#f5ad7d; }
+@keyframes home-spk-wave { from {opacity:.25} to {opacity:1} }
+@keyframes home-spk-buffer { to {transform:rotate(360deg)} }
 .k-fan svg { overflow: visible; }
 .k-fan { --fspd: 1s; }
 .k-fan.st-fan_1 { --fspd: .55s; } .k-fan.st-fan_2 { --fspd: .28s; } .k-fan.st-fan_3 { --fspd: .16s; }

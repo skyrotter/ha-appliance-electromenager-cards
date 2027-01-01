@@ -156,11 +156,51 @@ const SPK_FINISH = {
   unifi_poweramp: ["white", "black"], unifi_audio_port: ["white", "black"], // Ubiquiti: drawings, see UNIFI_SPK
   nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight", "yellow"],
 };
+// Source-checked straight-on reference fronts, dimensions in mm.
+const HOME_SPK = {
+ denon_heos_1_hs2:["Denon HEOS 1 HS2",129,189,"heos1",["black","white"]],
+ denon_heos_3_hs2_horizontal:["Denon HEOS 3 HS2 horizontal",275,128,"heos3h",["black","white"]],
+ denon_heos_3_hs2_vertical:["Denon HEOS 3 HS2 vertical",130,272,"heos3v",["black","white"]],
+ denon_heos_5_hs2:["Denon HEOS 5 HS2",294,209,"heos5",["black","white"]],
+ denon_heos_7_hs2:["Denon HEOS 7 HS2",479,203,"heos7",["black","white"]],
+ yamaha_musiccast_wx010:["Yamaha MusicCast WX-010",120,160,"ym010",["black","white"]],
+ yamaha_musiccast_wx030:["Yamaha MusicCast WX-030",243,157,"ym030",["black","white"]],
+ denon_home_150:["Denon Home 150",120,187,"old",["black","white"]],
+ denon_home_150_nv:["Denon Home 150 NV",120,187,"old",["black","white"]],
+ denon_home_250:["Denon Home 250",295,216,"old",["black","white"]],
+ denon_home_350:["Denon Home 350",380,225,"old",["black","white"]],
+ denon_home_200:["Denon Home 200",140,216,"new",["black","silver"]],
+ denon_home_400:["Denon Home 400",300,219,"new",["black","silver"]],
+ denon_home_600:["Denon Home 600",451,226,"new",["black","silver"]],
+ yamaha_musiccast_20:["Yamaha MusicCast 20",150,186,"ym20",["black","white"]],
+ yamaha_musiccast_50:["Yamaha MusicCast 50",400,123,"ym50",["black","white"]],
+};
+const homeSpk = c => Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : null;
+const homeSpkSvg = c => {
+ const d=homeSpk(c); if(!d)return "";
+ const [name,w,h,family,finishes]=d, finish=finishes.includes(c.finish)?c.finish:finishes[0];
+ const s=Math.min(110/w,100/h), W=w*s,H=h*s,x=60-W/2,y=130-H;
+ const modern=family==="new", yamaha=family.startsWith("ym"), light=finish!=="black", ink=light?"#30343a":"#c9cbce";
+ const base=modern?H*.19:yamaha?H*.10:H*.055, edge=yamaha?Math.min(W,H)*.12:Math.min(W,H)*.055;
+ const fascia=finish==="silver"?"#aaa9a6":finish==="white"?"#dadbd9":"#222426", grille=finish==="silver"?"#8e9090":finish==="white"?"#c0c3c4":"#35383a";
+ const heos=family.startsWith("heos"), plainWX=family==="ym010"||family==="ym030";
+ const hp=family==="heos1"?`M${x+W*.06} ${y+H*.035}Q60 ${y-H*.025} ${x+W*.94} ${y+H*.035}Q${x+W*1.01} ${y+H*.50} ${x+W*.98} 128Q60 132 ${x+W*.02} 128Q${x-W*.01} ${y+H*.5} ${x+W*.06} ${y+H*.035}Z`:
+  family==="heos3h"?`M${x+W*.08} ${y+H*.04}Q${x+W*.48} ${y-H*.03} ${x+W*.98} ${y+H*.03}L${x+W*.96} 128Q${x+W*.47} 132 ${x+W*.12} 128Q${x-W*.08} ${y+H*.58} ${x+W*.08} ${y+H*.04}Z`:
+  family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
+  `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
+ const cabinet=heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+  plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
+  `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
+ return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
+ <g class="home-spk view-front m-${c.model} f-${finish} family-${family}" data-oem-size="${w}x${h}"><title>${name} front, ${finish}</title><ellipse cx="60" cy="133" rx="${W*.52}" ry="3" fill="url(#ID-shadow)"/>${cabinet}
+ <g class="home-spk-playing" stroke="#8cc9aa" fill="none" stroke-width=".9"><path d="M55 ${y-4}l5-3v6z"/><path class="home-spk-wave" d="M63 ${y-8}q3 4 0 8"/></g><g class="home-spk-paused" fill="#8cc9aa"><path d="M57 ${y-8}h1.5v7H57zM61 ${y-8}h1.5v7H61z"/></g><circle class="home-spk-buffer" cx="60" cy="${y-4}" r="3" fill="none" stroke="#8cc9aa" stroke-width=".8" stroke-dasharray="4 3"/></g>`;
+};
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
+  if (Object.hasOwn(HOME_SPK,raw)) return raw;
   if (SPK_MODELS.includes(raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
@@ -251,6 +291,7 @@ function unifiSpkShow(hass, c, m, wrap) {
   return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
 }
 SVG.smart_speaker = (c) => {
+  if (homeSpk(c)) return homeSpkSvg(c);
   if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée

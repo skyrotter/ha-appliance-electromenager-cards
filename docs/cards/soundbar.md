@@ -41,3 +41,5 @@ volume_step: 0.02        # optional
 **LG**: `model: lg_…` draws the LG soundbars with every state of the LG Soundbar integration: see [LG televisions and soundbars](lg-tv.md#soundbars). Without `model`, the Bose photos.
 
 [← All cards](../../README.md#the-cards)
+
+[Denon Home and Yamaha MusicCast model drawings](denon-yamaha-speakers.md).

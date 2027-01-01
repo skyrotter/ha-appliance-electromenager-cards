@@ -464,6 +464,15 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     if (m.keg != null && !m.kit && m.keg <= (c.keg_alert ?? 10) && m.status !== "off") m.alerts.push("keg_low");
   } else if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.reportedAvScene = scene;
+      m.status = ["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.reportedAvMuted = a.is_volume_muted === true && !["off","standby","unavailable"].includes(scene);
+      m.vol = sourcedAudioLive(main,hass,c) && sourcedAudioVol(a) ? a.volume_level : null;
+      m.source = sourcedAudioLive(main,hass,c) && typeof a.source === "string" && a.source.trim() ? a.source : null;
+    } else {
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
     if (isMp && !BAD.includes(ms)) m.status = ["on", "playing", "idle", "buffering"].includes(ms) ? "playing" : ms === "paused" ? "paused" : ms === "standby" ? "standby" : "off";
@@ -476,7 +485,18 @@ ApplianceCardBase.prototype._compute = function () {
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
+    }
   } else if (kind === "smart_speaker") {
+    if (homeSpk(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.homeSpkScene=scene;
+      m.status=["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
+      m.vol=sourcedAudioLive(main,hass,c) && sourcedAudioVol(a)?a.volume_level:null;
+      m.app=sourcedAudioLive(main,hass,c) && typeof a.source==="string" && a.source.trim()?a.source:null;
+      m.track=sourcedAudioLive(main,hass,c)?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+    } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
@@ -491,6 +511,7 @@ ApplianceCardBase.prototype._compute = function () {
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
     m.amp = m.vol != null ? m.vol : 0.5;
+    }
   } else if (kind === "tv") {
     const dom = main ? domainOf(c.entity) : null, ms = main ? String(main.state).toLowerCase() : "";
     if (dom === "media_player" && !BAD.includes(ms)) {
