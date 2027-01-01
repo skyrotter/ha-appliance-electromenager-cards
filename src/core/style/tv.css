@@ -177,9 +177,6 @@
 @keyframes sony-tv-flow { to { stroke-dashoffset: -46; } }
 @keyframes sony-tv-turn { to { transform: rotate(1turn); } }
 
-/* Exact Epson projector optical indication, not a measured lamp status. */
-.k-tv.no-anim .epson-optical-light { transition: none; }
-@media (prefers-reduced-motion: reduce) { .epson-optical-light { transition: none; } }
 
 /* Panasonic front: only an actual media_player state starts its display animation. */
 .panasonic-tv-play,.panasonic-tv-pause,.panasonic-tv-buffer,.panasonic-tv-mute { opacity: 0; }
