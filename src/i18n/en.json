@@ -3336,6 +3336,11 @@
     "no_cartridge": "No cartridge",
     "low": "Perfume almost empty",
     "f_low": "Low perfume alert below (%)",
+    "f_model": "Housing colour",
+    "black": "Black",
+    "gold": "Gold",
+    "pos_left": "Left",
+    "pos_right": "Right",
     "f_batt": "Low battery below (%)",
     "f_show": "Show: {v}"
   },

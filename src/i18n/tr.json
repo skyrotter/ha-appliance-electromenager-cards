@@ -3336,6 +3336,11 @@
     "no_cartridge": "Kartuş yok",
     "low": "Koku bitmek üzere",
     "f_low": "Düşük koku uyarısı altında (%)",
+    "f_model": "Gövde rengi",
+    "black": "Siyah",
+    "gold": "Altın",
+    "pos_left": "Solda",
+    "pos_right": "Sağda",
     "f_batt": "Düşük pil eşiği (%)",
     "f_show": "Göster: {v}"
   },

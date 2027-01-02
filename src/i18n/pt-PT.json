@@ -3308,6 +3308,11 @@
     "no_cartridge": "Sem cartucho",
     "low": "Perfume quase a acabar",
     "f_low": "Alerta de pouco perfume abaixo de (%)",
+    "f_model": "Cor da caixa",
+    "black": "Preto",
+    "gold": "Dourado",
+    "pos_left": "À esquerda",
+    "pos_right": "À direita",
     "f_batt": "Bateria fraca abaixo de (%)",
     "f_show": "Mostrar: {v}"
   },

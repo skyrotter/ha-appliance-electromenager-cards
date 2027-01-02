@@ -4175,6 +4175,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Duft nesten tom",
     "f_low": "Varsel om lite duft under (%)",
+    "f_model": "Farge på kabinettet",
+    "black": "Svart",
+    "gold": "Gull",
+    "pos_left": "Til venstre",
+    "pos_right": "Til høyre",
     "f_batt": "Lavt batteri under (%)",
     "f_show": "Vis: {v}"
   },
