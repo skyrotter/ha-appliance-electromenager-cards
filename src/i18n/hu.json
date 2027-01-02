@@ -820,6 +820,13 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "view": "Nézet",
+    "front_view": "Elölnézet",
+    "angle_view": "Háromnegyedes nézet",
+    "shark_dock": "Shark dokkoló (rajz)",
+    "shark_dock_none": "Csak a robot",
+    "shark_dock_standard": "Normál dokkoló",
+    "shark_dock_autoempty": "Önürítő dokkoló",
     "unknown": "Ismeretlen",
     "unavailable": "Nem elérhető",
     "name": "Robotporszívó",

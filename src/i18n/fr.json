@@ -820,6 +820,13 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "view": "Vue",
+    "front_view": "Vue de face",
+    "angle_view": "Vue de trois quarts",
+    "shark_dock": "Base Shark (dessin)",
+    "shark_dock_none": "Robot seul",
+    "shark_dock_standard": "Base standard",
+    "shark_dock_autoempty": "Base à vidage automatique",
     "unknown": "Inconnu",
     "unavailable": "Indisponible",
     "name": "Robot aspirateur",

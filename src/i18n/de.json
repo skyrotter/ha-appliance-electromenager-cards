@@ -820,6 +820,13 @@
     "charger_image": "Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)"
   },
   "robot_vacuum": {
+    "view": "Ansicht",
+    "front_view": "Frontansicht",
+    "angle_view": "Dreiviertelansicht",
+    "shark_dock": "Shark-Station (Zeichnung)",
+    "shark_dock_none": "Nur Roboter",
+    "shark_dock_standard": "Standardstation",
+    "shark_dock_autoempty": "Absaugstation",
     "unknown": "Unbekannt",
     "unavailable": "Nicht verfügbar",
     "name": "Saugroboter",

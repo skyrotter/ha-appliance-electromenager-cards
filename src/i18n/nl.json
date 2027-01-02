@@ -820,6 +820,13 @@
     "charger_image": "Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"
   },
   "robot_vacuum": {
+    "view": "Weergave",
+    "front_view": "Vooraanzicht",
+    "angle_view": "Driekwartaanzicht",
+    "shark_dock": "Shark-dock (illustratie)",
+    "shark_dock_none": "Alleen robot",
+    "shark_dock_standard": "Standaarddock",
+    "shark_dock_autoempty": "Zelflegende dock",
     "unknown": "Onbekend",
     "unavailable": "Niet beschikbaar",
     "name": "Robotstofzuiger",

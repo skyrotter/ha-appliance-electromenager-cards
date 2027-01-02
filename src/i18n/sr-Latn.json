@@ -820,6 +820,13 @@
     "charger_image": "Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"
   },
   "robot_vacuum": {
+    "view": "Prikaz",
+    "front_view": "Pogled spreda",
+    "angle_view": "Pogled iz tri četvrtine",
+    "shark_dock": "Shark stanica (ilustracija)",
+    "shark_dock_none": "Samo robot",
+    "shark_dock_standard": "Standardna stanica",
+    "shark_dock_autoempty": "Stanica za automatsko pražnjenje",
     "unknown": "Nepoznato",
     "unavailable": "Nedostupno",
     "name": "Robot usisivač",

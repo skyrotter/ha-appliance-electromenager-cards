@@ -820,6 +820,13 @@
     "charger_image": "Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)"
   },
   "robot_vacuum": {
+    "view": "Vedere",
+    "front_view": "Vedere din față",
+    "angle_view": "Vedere din trei sferturi",
+    "shark_dock": "Stație Shark (ilustrație)",
+    "shark_dock_none": "Doar robotul",
+    "shark_dock_standard": "Stație standard",
+    "shark_dock_autoempty": "Stație de golire automată",
     "unknown": "Necunoscut",
     "unavailable": "Indisponibil",
     "name": "Robot aspirator",

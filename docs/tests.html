@@ -5907,6 +5907,102 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
 }
 
+// Roborock US and German packages preserve direct vacuum reports and feature guards.
+{
+ const qrevo=["roborock_qrevo_s_black", "roborock_qrevo_s_white", "roborock_qrevo_edge_white", "roborock_qrevo_slim_black", "roborock_qrevo_maxv_white"];
+ const german=['roborock_q7_max_plus_black','roborock_q7_max_plus_white','roborock_s8_pro_ultra_white'];
+ const models=[...german,...qrevo,'roborock_q5_max_plus_black','roborock_q8_max_plus_black','roborock_q8_max_plus_white','roborock_s8_maxv_ultra_black','roborock_s8_maxv_ultra_white'];
+ const options=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options;
+ ok('Qrevo exact packages follow all 100 earlier choices',options.length===108&&options.slice(100,105).map(o=>o.value).join()===qrevo.join());
+ ok('German packages append after Qrevo',options.slice(105).map(o=>o.value).join()===german.join());
+ const data=(st,bits=8212,unit='%')=>[mk('vacuum.v',st,{supported_features:bits,status:'charging',battery_level:98}),mk('sensor.b','72',{unit_of_measurement:unit}),mk('binary_sensor.charge','on')];
+ for(const model of models) for(const layout of ['default','compact']){
+   const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.v',entity_battery:'sensor.b',entity_charging:'binary_sensor.charge',entity_emptying:'binary_sensor.charge'},data('idle'),'en');
+   const q=s=>c.sr.querySelector(s),svg=q('#svg'),art=svg.innerHTML,errors=[];
+   if(options.filter(x=>x.value===model).length!==1||q('.rrp-front')?.dataset.model!==model||!q('.rrp-station'))errors.push('selector');
+   if(german.includes(model)&&!q('.rr-de-robot'))errors.push('missing front');
+   if(qrevo.includes(model)){
+     if(!q('.qrv-robot')||!!q('.qrv-turret')===model.includes('slim'))errors.push('profile');
+     c.el.hass=hassOf(data('cleaning'),'en');
+     c.el.setAttribute('offscreen','');
+     if(getComputedStyle(q('.rrp-ring')).animationPlayState!=='paused')errors.push('offscreen');
+     c.el.removeAttribute('offscreen');
+   }
+   for(const [st,services] of Object.entries({idle:'start,return_to_base',cleaning:'pause,return_to_base',returning:'',paused:'start,return_to_base',docked:'start',charging:'',unknown:'',unavailable:'',error:''})){
+     c.el.hass=hassOf(data(st),'en');
+     if(!svg.matches('.rrp.'+st)||art!==svg.innerHTML||q('.rrp-front').getAnimations({subtree:true}).length)errors.push(st+' art');
+     const glyphs=[...svg.querySelectorAll('.rrp-status path')].filter(x=>getComputedStyle(x).display!=='none');
+     const color=({cleaning:'rgb(11, 152, 118)',returning:'rgb(35, 125, 217)',error:'rgb(218, 56, 76)'})[st]||'rgb(115, 129, 151)';
+     if(getComputedStyle(q('.rrp-status')).color!==color)errors.push(st+' color');
+     if(glyphs.length!==1||!glyphs[0].classList.contains('rrp-'+st))errors.push(st+' glyph');
+     const expected=matchMedia('(prefers-reduced-motion:no-preference)').matches&&({cleaning:'rrp-pulse',returning:'rrp-return'})[st];
+     if(getComputedStyle(q('.rrp-ring')).animationName!==(expected||'none'))errors.push(st+' motion');
+     if(q('#stats').textContent.includes('72')===['unknown','unavailable'].includes(st))errors.push(st+' battery');
+     for(const a of ['start','pause','dock']) c.el._call(a);
+     if(c.el._hass.calls.map(x=>x[1]).join(',')!==services)errors.push(st+' services');
+   }
+   c.el.hass=hassOf(data('idle',0,'V'),'en');
+   c.el._call('start');c.el._call('dock');
+   if(c.el._hass.calls.length||q('#stats').textContent.includes('72')||q('#stats').textContent.includes('98'))errors.push('features or unit');
+   if(german.includes(model)){
+     for(const attrs of [{restored:true},{assumed_state:true}]){
+       c.el.hass=hassOf([mk('vacuum.v','cleaning',{...attrs,supported_features:8212}),mk('sensor.b','72',{unit_of_measurement:'%'})],'en');
+       c.el._call('pause');
+       if(c.el._hass.calls.length||!svg.matches('.unavailable')||q('#stats').textContent.includes('72'))errors.push('stale');
+     }
+     for(const key of [qrevo[0],model]){
+       c.el.setConfig({type:'custom:appliance-robot-vacuum-solo-card',model:key,layout,entity:'vacuum.v',entity_battery:'sensor.b'});
+       c.el.hass=hassOf(data('paused'),'en');
+       if(c.el._config.layout!==layout||q('.rrp-front')?.dataset.model!==key||!q('#stats').textContent.includes('72'))errors.push('transition');
+     }
+   }
+   ok('Roborock package '+model+' '+layout,!errors.length,errors.join(', '));c.el.remove();
+ }
+}
+
+{
+ const still=card('robot-vacuum-solo',{model:'roborock_q5_max_plus_black',entity:'vacuum.v',animations:false},[mk('vacuum.v','cleaning')],'en');
+ ok('Roborock package animation disabled',getComputedStyle(still.sr.querySelector('.rrp-ring')).animationName==='none');still.el.remove();
+}
+
+// Shark Matrix Plus UK: front illustration, truthful vacuum telemetry, explicit dock artwork and guarded services.
+{
+ const model='shark_matrix_rv2620wkuk_black',entity='vacuum.shark',features=8192|4|16;
+ const C={entity,model,entity_battery:'sensor.shark_battery',entity_charging:'binary_sensor.shark_charging',entity_status:'sensor.stale',entity_emptying:'binary_sensor.emptying',entity_mop:'binary_sensor.mop'};
+ const data=(state,charge='off',battery='67',f=features)=>[mk(entity,state,{supported_features:f,battery_level:95}),mk(C.entity_battery,battery,{unit_of_measurement:'%'}),mk(C.entity_charging,charge),mk(C.entity_status,'emptying'),mk(C.entity_emptying,'on'),mk(C.entity_mop,'on')];
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ ok('Shark Matrix exact editor selector and optional dock',schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1&&schema.find(x=>x.name==='shark_dock').selector.select.options.map(x=>x.value).join(',')==='none,standard,autoempty');
+ for(const layout of ['default','compact']) for(const dock of ['none','standard','autoempty']) {
+   const c=card('robot-vacuum-solo',{...C,layout,shark_dock:dock},data('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),errors=[];
+   if(!!q('.sh-station')!==(dock!=='none')||svg.getAttribute('role')!=='img'||!svg.getAttribute('aria-label').includes('RV2620WKUK'))errors.push('visual');
+   const cases=[['idle',data('idle','on')],['cleaning',data('cleaning','on')],['paused',data('paused')],['returning',data('returning','on')],['docked',data('docked')],['charging',data('docked','on')],['error',data('error','on')],['unknown',data('bad','on')],['unavailable',data('unavailable','on')],['unavailable',[]]];
+   for(const [state,values] of cases) {
+     c.el.hass=hassOf(values,'en');
+     const icons=[...svg.querySelectorAll('.sh-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+     if(svg!==q('#svg')||!svg.matches('.shark.'+state)||icons.length!==1||!icons[0].matches('.sh-'+state))errors.push(state+' cue');
+     if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(state))errors.push(state+' label');
+     if((q('#sh-battery').style.display==='none')!==['unknown','unavailable'].includes(state))errors.push(state+' battery');
+     const motion=matchMedia('(prefers-reduced-motion:no-preference)').matches;
+     if((getComputedStyle(q('.sh-clean-track')).animationName!=='none')!==(motion&&state==='cleaning'))errors.push(state+' cleaning motion');
+     if((getComputedStyle(q('.sh-return-track')).animationName!=='none')!==(motion&&state==='returning'))errors.push(state+' returning motion');
+     if([...c.sr.querySelectorAll('.btn')].some(b=>b.hidden!==['unknown','unavailable'].includes(state)))errors.push(state+' actions');
+   }
+   for(const bad of ['unknown','unavailable','NaN','-3','101','20foo','']){c.el.hass=hassOf(data('idle','off',bad),'en');if(q('#sh-battery').style.display!=='none'||q('#stats').textContent.includes('NaN'))errors.push('invalid battery '+bad);}
+   c.el.hass=hassOf(data('idle','off','67',8192),'en');
+   for(const a of ['start','pause','dock']) q('.btn[data-a='+a+']').click();
+   c.el._call('pause');c.el._call('dock');
+   if(c.el._hass.calls.map(x=>x[1]).join(',')!=='start')errors.push('guard');
+   c.el.hass=hassOf(data('idle','off','67',undefined),'en');
+   c.el.hass=hassOf(data('idle','off','67',0),'en');
+   if([...c.sr.querySelectorAll('.btn')].some(b=>!b.hidden))errors.push('feature absent');
+   ok('Shark Matrix '+layout+' '+dock+' truth/controls',!errors.length,errors.join(', '));c.el.remove();
+ }
+ const override=card('robot-vacuum-solo',{...C,image:'/local/shark.png'},data('idle'),'en');
+ ok('Shark custom image takes precedence',!!override.sr.querySelector('image.uimg')&&!override.sr.querySelector('.sh-body'));override.el.remove();
+ const still=card('robot-vacuum-solo',{...C,animations:false},data('cleaning'),'en');
+ ok('Shark animation off',getComputedStyle(still.sr.querySelector('.sh-clean-track')).animationName==='none');still.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];
@@ -6969,6 +7065,263 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// iRobot exact station and state regressions
+{
+ const models=["roomba_670","roomba_671","roomba_671_homebase_4648035","roomba_675_black","roomba_675_black_homebase_4648035","roomba_675_white","roomba_675_white_homebase_4648035","roomba_676","roomba_676_homebase_4648035","roomba_677","roomba_677_homebase_4648035","roomba_690","roomba_690_homebase_4648035","roomba_695","roomba_695_homebase_4648035","roomba_960","roomba_960_homebase_4648035","roomba_980","roomba_980_homebase_4648035","roomba_985","roomba_985_homebase_4648035","roomba_e5","roomba_e5_homebase_4648035","roomba_e6","roomba_e6_homebase_4648035","roomba_i5_plus","roomba_i7_plus","roomba_s9_plus","roomba_j7_plus","roomba_j9_plus","roomba_combo_j7_plus","roomba_combo_10_max","braava_m6_white","braava_m6_black","braava_m6_graphite","roomba_105_combo_black","roomba_105_combo_white","roomba_105_combo_autoempty_black","roomba_105_vac_black","roomba_105_vac_autoempty_black","roomba_205_combo_white","roomba_205_combo_black","roomba_205_vac_black","roomba_205_vac_white","roomba_405_black","roomba_405_white","roomba_505_white","roomba_505_black","roomba_705_combo_white","roomba_705_combo_black","roomba_705_vac_black","roomba_705_vac_white"];
+ for (const model of models) for (const layout of ['default','compact']) for (const view of ['front','overhead']) {
+  const paired=!['roomba_671','roomba_675_black','roomba_675_white','roomba_676','roomba_677','roomba_690','roomba_695','roomba_960','roomba_980','roomba_985','roomba_e5','roomba_e6'].includes(model);
+  const states=(st,charge='off')=>[mk('vacuum.robot',st),mk('binary_sensor.charge',charge)];
+  const c=card('robot-vacuum-solo',{model,layout,view,entity:'vacuum.robot',entity_charging:'binary_sensor.charge'},states('idle'),'en');
+  const unit=c.sr.querySelector('.ir-unit'),base=c.sr.querySelector('.ir-base'),activity=c.sr.querySelector('.ir-activity');
+  ok(model+' '+layout+' valid unit transforms',!!unit&&[...unit.querySelectorAll('[transform]')].every(n=>n.transform.baseVal.numberOfItems>0));
+  if(model==='roomba_i5_plus'&&view==='overhead')ok('I555020 ribbed station '+layout,base?.dataset.station==='I555020'&&base.querySelectorAll('path').length>=78);
+  ok(model+' '+layout+' verified base only',!!unit&&!!base===paired);
+  const station=model==='roomba_670'?'integrated-home-base':model.endsWith('_homebase_4648035')?'4648035':model==='roomba_i7_plus'?'I755840':model.startsWith('roomba_105_')&&model.includes('_autoempty_')?'ADV-N2':model.startsWith('roomba_105_')?'ADU-N1':model.startsWith('roomba_205_')?'ADT-N1':model.startsWith('braava_')?'ADD-N1':null;
+  if(station)ok(model+' '+layout+' exact station code',!!base&&(base.dataset.station===station||!!base.querySelector('[data-station="'+station+'"]')));
+  const svg=c.sr.querySelector('#svg');ok(model+' '+layout+' '+view+' genuine selected view',svg.dataset.view===view&&(!!svg.querySelector('[data-elevation=front]')===(view==='front')));const ids=[...svg.querySelectorAll('[id]')].map(n=>n.id), refs=[...svg.innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(m=>m[1]);
+  ok(model+' '+layout+' SVG unique IDs and gradients',ids.length===new Set(ids).size&&refs.every(x=>ids.includes(x)));
+
+  for(const state of ['docked','cleaning','paused','returning','error','unavailable','unknown','idle','docked']){
+   const h=hassOf(states(state,'on'),'en');c.el.hass=h;
+   ok(model+' '+layout+' '+state+' position follows primary and is silent',
+    unit===c.sr.querySelector('.ir-unit')&&!h.calls.length&&
+    (!!base&&getComputedStyle(base).display!=='none')===(paired&&state==='docked')&&
+    (getComputedStyle(activity).display!=='none')===(state==='cleaning')&&getComputedStyle(unit).animationName==='none');
+  }
+  const dock=c.sr.querySelector('.btn[data-a=dock]');
+  const run=hassOf([mk('vacuum.robot','cleaning',{supported_features:16}),mk('vacuum.other','idle')],'en');
+  c.el.hass=run;dock.click();
+  ok(model+' '+layout+' explicit dock request only',run.calls.length===1&&run.calls[0][1]==='return_to_base'&&run.calls[0][2].entity_id==='vacuum.robot'&&!c.sr.querySelector('.ir-at-base'));
+  for (const st of ['unknown','unavailable','idle']) {
+   const blocked=hassOf([mk('vacuum.robot',st,{supported_features:st==='idle'?0:16})],'en');
+   c.el.hass=blocked;dock.click();
+   ok(model+' '+layout+' blocked '+st,dock.disabled&&!blocked.calls.length);
+  }
+  const absent=hassOf([],'en');c.el.hass=absent;ok(model+' '+layout+' missing entity is unavailable',svg.classList.contains('unavailable')&&!c.sr.querySelector('.ir-at-base')&&!absent.calls.length);
+  const stale=hassOf([mk('vacuum.robot','unavailable',{battery_level:88,supported_features:8192|4|16})],'en');c.el.hass=stale;ok(model+' '+layout+' stale battery hidden',getComputedStyle(c.sr.querySelector('#cc-level')).display==='none'&&!c.sr.textContent.includes('88 %'));
+  c.el.remove();
+ }
+}
+{
+ const models=['roomba_690','roomba_105_combo_white','roomba_105_combo_autoempty_black','roomba_i7_plus','braava_m6_graphite','roomba_205_combo_white'];
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ const options=schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);
+ ok('iRobot selectors listed; prior Roborock/DEEBOT preserved',models.every(x=>options.includes(x))&&options.filter(x=>/^(roomba_|braava_)/.test(x)).length===52&&options.includes('roborock_s7_white')&&options.includes('deebot_n8'));
+ const body=model=>{const c=card('robot-vacuum-solo',{entity:'vacuum.r',model,view:'overhead'},[mk('vacuum.r','idle')],'en');const art=c.sr.querySelector('.ir-unit').innerHTML;c.el.remove();return art;};
+ ok('iRobot 985 and 980 share exact OEM packout portrait',body('roomba_985')===body('roomba_980'));
+ ok('iRobot 671 and black classic 675 share the same visible body',body('roomba_671')===body('roomba_675_black'));
+ ok('iRobot black and white classic 675 use distinct genuine finishes',body('roomba_675_black')!==body('roomba_675_white'));
+ ok('iRobot 677 silver fascia verified separately, not same as classic 675',body('roomba_677')!==body('roomba_675_black')&&body('roomba_677')!==body('roomba_675_white')&&body('roomba_677')===body('roomba_677_homebase_4648035'));
+ ok('iRobot 105 Vac and Combo differ in visible module',body('roomba_105_vac_black')!==body('roomba_105_combo_black'));
+ ok('iRobot 205 Vac and Combo differ in visible lower module',body('roomba_205_vac_black')!==body('roomba_205_combo_black'));
+
+ const config={entity:'vacuum.robot',model:'roomba_105_combo_white'};
+ const c=card('robot-vacuum-solo',{...config,animations:false},[mk('vacuum.robot','cleaning')],'en');
+ ok('iRobot animations off',getComputedStyle(c.sr.querySelector('.ir-activity')).animationName==='none');c.el.remove();
+ const x=card('robot-vacuum-solo',{...config,image:'/local/robot.png'},[mk('vacuum.robot','cleaning')],'en');
+ ok('iRobot custom image wins',!!x.sr.querySelector('image.uimg')&&!x.sr.querySelector('.cc-model'));x.el.remove();
+}
+
+// iRobot stale secondary telemetry, feature bits with custom art, and explicit motion policy.
+for(const layout of ['default','compact'])for(const image of [undefined,'/local/custom-robot.png']){
+ const cfg={entity:'vacuum.r',model:'roomba_677',name:'Roomba 677 Silver with optional Home Base 4648035 and an unusually long room label',layout,image,animations:false,entity_battery:'sensor.bat',entity_area:'sensor.area',entity_time:'sensor.time',entity_fan:'select.fan',entity_filter:'sensor.filter',entity_brush:'sensor.brush',entity_charging:'binary_sensor.charging',entity_emptying:'binary_sensor.emptying',entity_mop:'binary_sensor.mop'};
+ const data=(state,b=81,features=8192|4|16)=>[mk('vacuum.r',state,{supported_features:features,battery_level:92,fan_speed:'Turbo'}),mk('sensor.bat',b),mk('sensor.area',71),mk('sensor.time',72,{unit_of_measurement:'min'}),mk('select.fan','Turbo',{options:['Turbo','Quiet']}),mk('sensor.filter',73),mk('sensor.brush',74),mk('binary_sensor.charging','on'),mk('binary_sensor.emptying','on'),mk('binary_sensor.mop','on')];
+ const x=card('robot-vacuum-solo',cfg,data('docked'),'en'), q=s=>x.sr.querySelector(s), vals=()=>q('#stats').textContent, set=(rows)=>{const h=hassOf(rows,'en');x.el.hass=h;return h;};
+ const check=(name,want)=>ok('iRobot 677 '+layout+' '+(image?'custom ':'')+name,want);
+ check('mapped telemetry visible while available',vals().includes('81 %')&&vals().includes('71 m²')&&vals().includes('72 min')&&vals().includes('Turbo')&&vals().includes('73 %')&&vals().includes('74 %'));
+ check('reported dock and optional emptying are distinct',q('#svg').classList.contains('emptying')&&(image?!!q('image.uimg'):q('#svg').classList.contains('ir-at-base')));
+ for(const state of ['unavailable','unknown','missing']){
+  const rows=data(state);const h=set(state==='missing'?rows.slice(1):rows);check('stale primary '+state, q('#svg').classList.contains(state==='missing'?'unavailable':state)&&!['81 %','92 %','71 m²','72 min','Turbo','73 %','74 %'].some(v=>vals().includes(v))&&(!q('.cc-mop')||getComputedStyle(q('.cc-mop')).display==='none')&&[...x.sr.querySelectorAll('.btn')].every(b=>b.disabled)&&!h.calls.length);
+  x.sr.querySelectorAll('.btn').forEach(b=>b.click());check('blocked stale controls '+state,!h.calls.length);
+ }
+ const idle=set(data('idle'));const before=q('ha-card').getBoundingClientRect();const h=set(data('error'));const after=q('ha-card').getBoundingClientRect();if(layout==='default')check('long name and fault badge keep normal height',Math.abs(before.height-after.height)<1);check('fault remains despite secondary emptying/charging',q('#svg').classList.contains('error')&&getComputedStyle(q('#err')).animationName==='none'&&!h.calls.length);
+ const no=set(data('idle',81,0));x.sr.querySelectorAll('.btn').forEach(b=>b.click());check('feature bitmask enforced',!no.calls.length&&[...x.sr.querySelectorAll('.btn')].every(b=>b.disabled));
+ const yes=set(data('idle',81,8192));q('.btn[data-a=start]').click();q('.btn[data-a=pause]').click();q('.btn[data-a=dock]').click();check('start only when advertised',yes.calls.length===1&&yes.calls[0][1]==='start'&&yes.calls[0][2].entity_id==='vacuum.r');
+ set(data('idle',105));check('invalid battery is not displayed',!vals().includes('105 %')&&(image||getComputedStyle(q('#cc-level')).display==='none'));
+ x.el.remove();
+ const y=card('robot-vacuum-solo',{...cfg,entity:'sensor.fake'},[mk('sensor.fake','idle',{supported_features:8192})],'en');y.sr.querySelector('.btn[data-a=start]').click();check('invalid non-vacuum entity cannot invoke service',!y.h.calls.length&&y.sr.querySelector('#svg').classList.contains('unavailable'));y.el.remove();
+}
+
+{const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema,models=schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value).filter(x=>/^(roomba_|braava_)/.test(x));
+ ok('iRobot 52 exact keys, front and preserved overhead editor choices',models.length===52&&schema.find(x=>x.name==='view').selector.select.options.map(x=>x.value).join()==='front,overhead');
+ for(const model of models)for(const layout of ['default','compact']){const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.r',animations:false},[mk('vacuum.r','cleaning',{supported_features:8192|16})],'en'),svg=c.sr.querySelector('#svg');ok(model+' '+layout+' default true orthographic front',svg.dataset.view==='front'&&!!svg.querySelector('.ir-front-unit[data-elevation=front]')&&!svg.querySelector('.ir-front-unit ellipse[cy="-9"]')&&getComputedStyle(svg.querySelector('.ir-activity')).animationName==='none');c.el.remove();}}
+// SwitchBot robot vacuum model variants, precise HA state and command boundaries.
+{
+ const names=['switchbot_k10_plus','switchbot_k10_plus_pro','switchbot_s10','switchbot_s20','switchbot_s20_auto_fill'], cfg={entity:'vacuum.sb',entity_battery:'sensor.sb_battery',entity_status:'sensor.sb_status',entity_charging:'binary_sensor.sb_charge',entity_emptying:'binary_sensor.sb_empty',entity_mop:'binary_sensor.sb_mop'};
+ const HA=(state,extra={})=>[
+   mk('vacuum.sb',state,{supported_features:extra.features??(8192|16),battery_level:62}),
+   mk('sensor.sb_battery',extra.battery??58),
+   mk('sensor.sb_status',extra.status??'none'),
+   mk('binary_sensor.sb_charge',extra.charge??'off'),mk('binary_sensor.sb_empty',extra.empty??'off'),
+   mk('binary_sensor.sb_mop',extra.mop??'off'),mk('switch.sb_empty','on')];
+ const form=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema, opts=form.find(o=>o.name==='model').selector.select.options.map(o=>o.value);
+ ok('SwitchBot: five package keys and all existing LG, Roborock & DEEBOT choices in one model picker',names.every(m=>opts.includes(m))&&['lg_roni','lg_roboking','lg_r9','lg_r7','lg_r5','lg_m9','roborock_s7_white','deebot_x1_omni'].every(m=>opts.includes(m))&&form.filter(o=>o.name==='model').length===1&&new Set(opts).size===opts.length,opts.join());
+ for(const model of names)for(const layout of ['default','compact'])for(const view of ['front','overhead']){
+  const k=card('robot-vacuum-solo',{...cfg,model,layout,view,animations:true},HA('idle'),'en');k.el.style.cssText='display:block;width:300px';
+  const svg=k.sr.querySelector('#svg');ok(model+' '+layout+' '+view+' genuine selected view',svg.dataset.view===view&&(!!svg.querySelector('[data-elevation=front]')===(view==='front')));const q=s=>k.sr.querySelector(s),button=a=>q('.btn[data-a="'+a+'"]'),bad=[];
+  const cases=[
+    ['idle','idle',{}],['cleaning','cleaning',{}],['returning','returning',{}],['paused','paused',{charge:'on',empty:'on'}],
+    ['docked','docked',{}],['docked','charging',{charge:'on'}],['docked','emptying',{empty:'on'}],
+    ['docked','charging',{charge:'unknown',status:'charging'}],['docked','docked',{charge:'off',status:'charging'}],
+    ['error','error',{charge:'on',empty:'on'}],['unknown','unknown',{charge:'on',empty:'on',mop:'on'}],
+    ['unavailable','unavailable',{charge:'on',empty:'on',mop:'on'}]];
+  for(const [state,key,extra] of cases){
+   k.el.hass=hassOf(HA(state,extra),'en');
+   const signs=[...svg.querySelectorAll('.sb-sign path')].filter(e=>getComputedStyle(e).display!=='none');
+   const base=getComputedStyle(q('.sb-base')).display!=='none', halo=q('.sb-activity'), anim=getComputedStyle(halo).animationName;
+   if(svg!==q('#svg')||!svg.classList.contains(key)||signs.length!==1||!signs[0].classList.contains('sb-'+key))bad.push(key+':state');
+   if(base!==(state==='docked'))bad.push(key+':base');
+   if((getComputedStyle(halo).display!=='none')!==(state==='cleaning'))bad.push(key+':halo');
+   if((anim!=='none')!==(state==='cleaning'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))bad.push(key+':animation');
+   if((q('#sb-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+':battery');
+   if(['unknown','error','unavailable'].includes(key)&&[...k.sr.querySelectorAll('.btn')].some(b=>!b.disabled))bad.push(key+':controls');
+   if(button('pause').disabled!==true)bad.push(key+':BLE pause');
+  }
+  ok('SwitchBot '+model+' '+layout+' '+view+': HA states, no phantom base, safe motion',!bad.length,bad.join(';'));
+  const h=hassOf(HA('cleaning',{features:8192|16|4,mop:'on'}),'en');k.el.hass=h;
+  ok(model+' '+layout+': explicit mop and Cloud pause command only',svg.classList.contains('mop-attached')&&!button('pause').disabled&&h.calls.length===0);
+  button('pause').click();ok(model+' '+layout+': manual pause calls exactly one supported service',JSON.stringify(h.calls)==='[["vacuum","pause",{"entity_id":"vacuum.sb"}]]',JSON.stringify(h.calls));
+  const h2=hassOf(HA('cleaning'),'en');k.el.hass=h2;button('pause').click();button('start').click();button('dock').click();
+  ok(model+' '+layout+': unsupported BLE pause does not call, start and return are explicit',h2.calls.map(x=>x[1]).join()==='start,return_to_base',JSON.stringify(h2.calls));
+  k.el.hass=hassOf([],'en');ok(model+' '+layout+': absent primary is unavailable, no base/battery/controls',svg.classList.contains('unavailable')&&q('#sb-level').style.display==='none'&&getComputedStyle(q('.sb-base')).display==='none'&&[...k.sr.querySelectorAll('.btn')].every(b=>b.disabled));
+  k.el.remove();
+ }
+ const views=new Set(names.map(model=>{const k=card('robot-vacuum-solo',{...cfg,model,view:'overhead'},HA('docked'),'en'),v=k.sr.querySelector('.sb-base').innerHTML;k.el.remove();return v;}));
+ ok('SwitchBot: each bundle uses its own dock silhouette',views.size===names.length,views.size);
+ const body=new Set(names.slice(0,4).map(model=>{const k=card('robot-vacuum-solo',{...cfg,model,view:'overhead'},HA('cleaning'),'en'),v=k.sr.querySelector('.sb-unit').innerHTML;k.el.remove();return v;}));
+ ok('SwitchBot: each robot has a distinguishable body, S20 dock packages share robot',body.size===4,body.size);
+ const k=card('robot-vacuum-solo',{...cfg,model:names[0],animations:false,entity_emptying:'switch.sb_empty'},HA('docked'),'en');
+ ok('SwitchBot: a command switch is not station activity',k.sr.querySelector('#svg').classList.contains('docked'));
+ k.el.hass=hassOf(HA('cleaning'),'en');ok('SwitchBot: animations false still displays mission cue, but it does not move',getComputedStyle(k.sr.querySelector('.sb-activity')).animationName==='none');k.el.remove();
+ const cleared=card('robot-vacuum-solo',{...cfg,model:names[0],entity_emptying:false,entity_charging:false,entity_mop:false},HA('docked',{empty:'on',charge:'on',mop:'on'}),'en');ok('SwitchBot: explicit false clears optional entities safely',cleared.sr.querySelector('#svg').classList.contains('docked')&&!cleared.sr.querySelector('#svg').classList.contains('mop-attached'));cleared.el.remove();
+ const im=card('robot-vacuum-solo',{...cfg,model:names[0],image:'/local/override.svg'},HA('cleaning'),'en');
+ ok('SwitchBot: custom image precedence, capability safety retained',!!im.sr.querySelector('image.uimg')&&!im.sr.querySelector('.sb-body')&&im.sr.querySelector('.btn[data-a="pause"]').disabled);im.el.remove();
+ const missing=card('robot-vacuum-solo',{...cfg,model:names[1]},[mk('vacuum.sb','docked')],'en');ok('SwitchBot: missing features deny commands rather than guess',Array.from(missing.sr.querySelectorAll('.btn')).every(b=>b.disabled));missing.el.remove();
+ // Previous LG model must render in its own current lazy loaded drawing, then release it upon a SwitchBot selection.
+ const lg=card('robot-vacuum-solo',{entity:'vacuum.sb',model:'lg_r7'},HA('docked'),'en');
+ for(let i=0;i<100&&!lg.sr.querySelector('.lgbox');i++) await new Promise(r=>setTimeout(r,20));
+ ok('Existing LG card still renders by the original model key',!!lg.sr.querySelector('.lgown .lgbox'));
+ lg.el.setConfig({entity:'vacuum.sb',model:names[0]});lg.el.hass=hassOf(HA('cleaning'),'en');
+ ok('SwitchBot selection releases prior LG drawing and state renderer',!!lg.sr.querySelector('.sb-unit')&&!lg.sr.querySelector('.lgown')&&!lg.el._lgOwn);
+ lg.el.setConfig({entity:'vacuum.sb',model:'roborock_s7_white'});lg.el.hass=hassOf(HA('docked'),'en');
+ ok('Existing Roborock model still selectable after SwitchBot',!!lg.sr.querySelector('svg.roborock')&&!lg.sr.querySelector('.sb-unit'));lg.el.remove();
+ const u=card('robot-vacuum-solo',{entity:'vacuum.sb',model:names[0]},[mk('vacuum.sb','docked',{battery_level:'unknown'})],'en');ok('SwitchBot: invalid battery never becomes 0 or NaN',u.sr.querySelector('#sb-level').style.display==='none'&&!u.sr.querySelector('#stats').textContent.includes('NaN'));u.el.remove();
+}
+
+
+{const names=['switchbot_k10_plus','switchbot_k10_plus_pro','switchbot_s10','switchbot_s20','switchbot_s20_auto_fill'];
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;ok('SwitchBot front and preserved overhead editor options',schema.find(x=>x.name==='view').selector.select.options.map(x=>x.value).join()==='front,overhead');
+ for(const model of names)for(const layout of ['default','compact']){const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.sb',animations:false},[mk('vacuum.sb','cleaning',{supported_features:8192|16})],'en'),svg=c.sr.querySelector('#svg');ok(model+' '+layout+' default true orthographic front',svg.dataset.view==='front'&&!!svg.querySelector('.sb-front-unit[data-elevation=front]')&&!svg.querySelector('.sb-front-unit ellipse[cy="-9"]')&&getComputedStyle(svg.querySelector('.sb-activity')).animationName==='none');c.el.remove();}}
+
+// Eufy Clean exact robot/dock native front + optional three-quarter; actual telemetry only.
+{const models=['eufy_x10_pro_omni_black','eufy_x10_pro_omni_white','eufy_c28_omni_black','eufy_c28_omni_white','eufy_s1_pro_black','eufy_e25_omni_black','eufy_e25_omni_white','eufy_e28_omni_black'];const form=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm(),opts=form.schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value),views=form.schema.find(x=>x.name==='view').selector.select.options;
+ ok('Eufy editor eight exact model keys, front default, angle and prior models preserved',models.every(k=>opts.includes(k))&&opts.includes('roborock_s7_white')&&opts.some(k=>k.startsWith('deebot_'))&&views.map(x=>x.value).join()==='front,overhead'&&form.schema.find(x=>x.name==='view').default==='front'&&form.schema.some(x=>x.name==='entity_dock_status'));
+ const conf={entity:'vacuum.r',entity_battery:'sensor.b',entity_status:'sensor.task',entity_dock_status:'sensor.dock',entity_charging:'binary_sensor.charging',entity_emptying:'binary_sensor.empty',entity_area:'sensor.a',entity_time:'sensor.t',entity_filter:'sensor.filter',animations:false};
+ const feed=(raw,b='75',charge='off',dock='Idle',empty='off',features=8192+4+16,bunit='%',status='Idle')=>[mk('vacuum.r',raw,{supported_features:features,battery_level:99}),mk('sensor.b',b,{unit_of_measurement:bunit}),mk('binary_sensor.charging',charge),mk('sensor.dock',dock),mk('binary_sensor.empty',empty),mk('sensor.task',status),mk('sensor.a','24',{unit_of_measurement:'m²'}),mk('sensor.t','18',{unit_of_measurement:'min'}),mk('sensor.filter','50',{unit_of_measurement:'h'})];
+ const S=c=>c.sr.getElementById('svg'),vis=(c,q)=>getComputedStyle(c.sr.querySelector(q)).display!=='none',cls=c=>S(c).classList,put=(c,...st)=>{const h=hassOf(feed(...st),'en');c.el.hass=h;return h},viewModel=(model,view,layout)=>card('robot-vacuum-solo',{...conf,model,view,layout},feed('idle'),'en');
+ for(const model of models){const d=card('robot-vacuum-solo',{...conf,model},feed('idle'),'en');ok(model+' default is front',!!d.sr.querySelector('.efc-front-machine')&&!d.sr.querySelector('.efc-angle-machine'));d.el.remove();
+  for(const view of ['front','overhead'])for(const layout of ['default','compact']){const c=viewModel(model,view,layout),machine=c.sr.querySelector('.efc-machine'),shape=machine.outerHTML,svg=S(c),dock=c.sr.querySelector('.efc-dock');ok(model+' '+view+' '+layout+' exact front or angle and idle no dock',machine.dataset.model===model&&machine.classList.contains(view==='front'?'efc-front-machine':'efc-angle-machine')&&cls(c).contains('idle')&&!vis(c,'.efc-dock'));
+   put(c,'cleaning','75','on','Washing','on',8192);ok(model+' cleaning ignores stale dock/charge, phase hidden',cls(c).contains('cleaning')&&!vis(c,'.efc-dock')&&vis(c,'.efc-wave')&&!vis(c,'.efc-phase.efc-washing')&&machine.outerHTML===shape&&c.sr.querySelector('[data-a=pause]').disabled);
+   put(c,'returning','75','on','Emptying dust','on');ok(model+' returning is NOT docked even if charge bit stale',cls(c).contains('returning')&&!vis(c,'.efc-dock')&&vis(c,'.efc-s-returning'));
+   put(c,'paused','75','on','Drying','on');ok(model+' paused no fake station/active waves',cls(c).contains('paused')&&!vis(c,'.efc-dock')&&!vis(c,'.efc-wave')&&vis(c,'.efc-s-paused'));
+   put(c,'docked','75','off','Idle','off');ok(model+' real docked only, no fake charging or station activity',cls(c).contains('docked')&&vis(c,'.efc-dock')&&!vis(c,'.efc-phase.efc-charging')&&!vis(c,'.efc-phase.efc-empty'));if(view==='front'){const M=machine.getBoundingClientRect(),D=dock.getBoundingClientRect(),ratio=M.height/D.height;ok(model+' front docked physical silhouette proportions',M.width/D.width>.65&&M.width/D.width<1.02&&(model.includes('s1_pro')?ratio>.10&&ratio<.21:ratio>.17&&ratio<.34),ratio);}
+   put(c,'docked','75','on','Idle','off');ok(model+' measured charging while physically docked',cls(c).contains('charging')&&vis(c,'.efc-dock')&&vis(c,'.efc-phase.efc-charging'));
+   put(c,'docked','75','on','Washing','off');ok(model+' actual dock wash shown; not charging icon overlaid',cls(c).contains('efc-washing_mop')&&vis(c,'.efc-phase.efc-washing')&&!vis(c,'.efc-phase.efc-charging'));
+   put(c,'docked','75','off','Drying','off');ok(model+' actual dock dry shown',cls(c).contains('efc-drying_mop')&&vis(c,'.efc-phase.efc-drying'));
+   put(c,'docked','75','off','Emptying dust','off');ok(model+' actual dock emptying shown',cls(c).contains('emptying')&&vis(c,'.efc-phase.efc-empty'));
+   put(c,'docked','75','off','Idle','off',8192+4+16,'%','self-clean');ok(model+' task self-clean not inferred dock emptying',cls(c).contains('docked')&&!vis(c,'.efc-phase.efc-empty'));
+   put(c,'error','75','on','Drying','on');ok(model+' error no fake dock',cls(c).contains('error')&&vis(c,'.efc-s-error')&&!vis(c,'.efc-dock'));
+   put(c,'unknown','75','on','Washing','on');ok(model+' unknown distinct, no false battery/dock',cls(c).contains('unknown')&&vis(c,'.efc-s-unknown')&&!vis(c,'.efc-dock')&&!vis(c,'.efc-battery')&&c.sr.querySelector('[data-a=start]').disabled);
+   put(c,'unavailable','75','on','Washing','on');ok(model+' unavailable distinct, no false battery/dock',cls(c).contains('unavailable')&&vis(c,'.efc-s-unavailable')&&!vis(c,'.efc-dock')&&!vis(c,'.efc-battery'));
+   put(c,'idle','75','off','Idle','off');ok(model+' valid explicit battery ring and actual 75%',vis(c,'.efc-battery')&&c.sr.getElementById('efc-level').getAttribute('stroke-dasharray')==='75 100');
+   put(c,'idle','3.1','off','Idle','off',8192,'V');ok(model+' wrong or unavailable mapped battery not replaced by stale attribute',!vis(c,'.efc-battery')&&!c.sr.getElementById('stats').textContent.includes('99 %')&&!c.sr.getElementById('stats').textContent.includes('50 %'));
+   const h=put(c,'idle','unknown','off','Idle','off',8192);c.sr.querySelector('[data-a=pause]').click();c.el._call('dock');c.sr.querySelector('[data-a=start]').click();ok(model+' controls only actual supported_features, no commands unless clicked',h.calls.length===1&&h.calls[0][0]==='vacuum'&&h.calls[0][1]==='start'&&!vis(c,'.efc-battery'));
+   ok(model+' disabled animations still and drawing not rebuilt',svg===S(c)&&[...c.sr.getElementById('card').querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.style.width=layout==='compact'?'260px':'190px';const b=svg.getBoundingClientRect(),w=c.sr.getElementById('card').getBoundingClientRect();ok(model+' narrow geometry contained',b.width>20&&b.left>=w.left-1&&b.right<=w.right+1);c.el.remove();}
+  const n=card('robot-vacuum-solo',{model,entity:'vacuum.r',entity_dock_status:'sensor.dock'},feed('idle'),'en'),wave=n.sr.querySelector('.efc-wave');ok(model+' resting native art motionless',getComputedStyle(wave).animationName==='none');n.el.hass=hassOf(feed('cleaning'),'en');ok(model+' only actual activity pulse',getComputedStyle(wave).animationName!=='none');n.el.hass=hassOf(feed('paused'),'en');ok(model+' paused pulse stopped',getComputedStyle(wave).animationName==='none');n.el.remove();}
+ const sw=card('robot-vacuum-solo',{model:models[0],entity:'vacuum.r',entity_emptying:'switch.autodust',animations:false},[mk('vacuum.r','docked'),mk('switch.autodust','on')],'en');ok('Eufy auto-empty configuration switch is not active emptying',S(sw).classList.contains('docked')&&!vis(sw,'.efc-phase.efc-empty'));sw.el.remove();
+ const custom=card('robot-vacuum-solo',{model:models[0],entity:'vacuum.r',image:'/local/eufy.png',show_buttons:false},[mk('vacuum.r','idle',{supported_features:8192})],'en');custom.el._call('start');ok('Eufy manual image wins and disabled buttons do not actuate',!!custom.sr.querySelector('image.uimg')&&!custom.sr.querySelector('.efc-machine')&&!custom.h.calls.length);custom.el.remove();
+ for(const model of ['default','roborock_s7_white','deebot_x1_omni']){const q=card('robot-vacuum-solo',{model,entity:'vacuum.r'},[mk('vacuum.r','cleaning')],'en');ok('legacy robot model '+model+' remains with original drawing',S(q).classList.contains('cleaning')&&!q.sr.querySelector('.efc-machine'));q.el.remove();}}
+// Exact eufy G30 low profile; its simple charge-only dock cannot wash, dry or self-empty.
+{const models=['eufy_g30_black','eufy_g30_edge_black','eufy_g30_verge_black','eufy_g30_hybrid_black'],form=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm(),opts=form.schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value),trims=[];
+ ok('eufy G30 exact four picker IDs preserve existing Omni models',models.every(k=>opts.includes(k))&&opts.includes('eufy_e28_omni_black'));
+ const data=(raw,charge='off',phase='Idle',empty='off',battery='64',features=8212)=>[mk('vacuum.r',raw,{supported_features:features,battery_level:98}),mk('binary_sensor.charging',charge),mk('sensor.dock',phase),mk('binary_sensor.empty',empty),mk('sensor.b',battery,{unit_of_measurement:'%'})];
+ for(const model of models)for(const view of ['front','overhead'])for(const layout of ['default','compact']){const c=card('robot-vacuum-solo',{model,view,layout,entity:'vacuum.r',entity_charging:'binary_sensor.charging',entity_dock_status:'sensor.dock',entity_emptying:'binary_sensor.empty',entity_battery:'sensor.b',animations:false},data('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),v=s=>getComputedStyle(q(s)).display!=='none',put=(...args)=>{const h=hassOf(data(...args),'en');c.el.hass=h;return h;},st=s=>svg.classList.contains(s);
+  ok(model+' '+view+' '+layout+' native low profile and no fake station while idle',svg.dataset.family==='g30'&&q('.efc-g30-body')&&q('.efc-g30-ir')&&q(view==='front'?'.efc-front-machine':'.efc-angle-machine')&&st('idle')&&!v('.efc-dock')&&!v('.efc-wave'));
+  if(view==='front'){const b=q('.efc-g30-body').getBBox();ok(model+' low front physical aspect ratio within OEM proportion',b.height/b.width>.19&&b.height/b.width<.26);}
+  if(view==='overhead'&&layout==='default')trims.push(q('.efc-g30-trim').getAttribute('stroke'));
+  put('cleaning','on','Washing','on');ok(model+' active cleaning ignores stale dock and charge',st('cleaning')&&v('.efc-wave')&&!v('.efc-dock'));
+  put('returning','on','Emptying dust','on');ok(model+' returning never implies a dock',st('returning')&&!v('.efc-dock')&&v('.efc-s-returning'));
+  put('paused','on','Drying','on');ok(model+' actual paused static',st('paused')&&!v('.efc-dock')&&!v('.efc-wave'));
+  put('docked','off','Idle');const b=q('.efc-g30-body').getBoundingClientRect(),d=q('.efc-g30-charge-base').getBoundingClientRect();ok(model+' exact low simple dock visible only docked, narrower than robot',st('docked')&&v('.efc-dock')&&!v('.efc-phase.efc-charging')&&b.width>d.width*1.5&&(view!=='front'||d.height/b.height>1.0&&d.height/b.height<1.25));
+  put('docked','on','Washing','on');ok(model+' charging pulse only, cannot invent wash/empty on charge base',st('charging')&&v('.efc-phase.efc-charging')&&!v('.efc-phase.efc-washing')&&!v('.efc-phase.efc-empty')&&!v('.efc-phase.efc-drying'));
+  put('docked','off','Drying','on');ok(model+' no unsupported dry/empty state even if custom map stale',st('docked')&&!v('.efc-phase.efc-drying')&&!v('.efc-phase.efc-empty'));
+  put('unknown','on','Washing','on');ok(model+' unknown distinct and battery/dock omitted',st('unknown')&&v('.efc-s-unknown')&&!v('.efc-dock')&&!v('.efc-battery'));
+  put('unavailable','on','Drying','on');ok(model+' unavailable distinct and battery/dock omitted',st('unavailable')&&v('.efc-s-unavailable')&&!v('.efc-dock')&&!v('.efc-battery'));
+  put('error','on','Emptying dust','on');ok(model+' error no fake docking',st('error')&&v('.efc-s-error')&&!v('.efc-dock'));
+  const h=put('idle','off','Idle','off','64',8192);c.el._call('dock');q('[data-a=start]').click();ok(model+' actual capability controls and actual battery only',h.calls.length===1&&h.calls[0][1]==='start'&&q('#efc-level').getAttribute('stroke-dasharray')==='64 100'&&[...svg.querySelectorAll('*')].every(x=>getComputedStyle(x).animationName==='none'));c.el.remove();}
+ ok('G30 exact top cosmetic ring choices not hardware behavior',trims.length===4&&new Set(trims).size===4);}
+// Exact L60 plain/SES variants: same real robot front, physically different charge/empty dock.
+{const models=['eufy_l60_black','eufy_l60_hybrid_black','eufy_l60_ses_black','eufy_l60_hybrid_ses_black'],form=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm(),opts=form.schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('eufy L60 exact four IDs and existing G30/Omni preserved',models.every(k=>opts.includes(k))&&opts.includes('eufy_g30_black')&&opts.includes('eufy_x10_pro_omni_white'));
+ const data=(raw,charge='off',phase='Idle',empty='off',battery='64',features=8212)=>[mk('vacuum.r',raw,{supported_features:features,battery_level:98}),mk('binary_sensor.charging',charge),mk('sensor.dock',phase),mk('binary_sensor.empty',empty),mk('sensor.b',battery,{unit_of_measurement:'%'})];
+ for(const model of models)for(const view of ['front','overhead'])for(const layout of ['default','compact']){const ses=model.includes('_ses_'),c=card('robot-vacuum-solo',{model,view,layout,entity:'vacuum.r',entity_charging:'binary_sensor.charging',entity_dock_status:'sensor.dock',entity_emptying:'binary_sensor.empty',entity_battery:'sensor.b',animations:false},data('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),vis=s=>getComputedStyle(q(s)).display!=='none',put=(...args)=>{const h=hassOf(data(...args),'en');c.el.hass=h;return h;},st=s=>svg.classList.contains(s);
+  ok(model+' '+view+' '+layout+' exact native front/angle geometry and genuine dock type',svg.dataset.family==='l60'&&q('.efc-l60-body')&&q('.efc-l60-ir')&&q(view==='front'?'.efc-front-machine':'.efc-angle-machine')&&!!q('.efc-l60-ses')===ses&&!!q('.efc-l60-charge')===!ses&&st('idle')&&!vis('.efc-dock')&&!vis('.efc-wave'));
+  put('cleaning','on','Emptying dust','on');ok(model+' cleaning animation without invented dock',st('cleaning')&&vis('.efc-wave')&&!vis('.efc-dock'));
+  put('returning','on','Emptying dust','on');ok(model+' returning is not docked',st('returning')&&!vis('.efc-dock')&&vis('.efc-s-returning'));
+  put('paused','on','Drying','on');ok(model+' pause stays still without station',st('paused')&&!vis('.efc-dock')&&!vis('.efc-wave'));
+  put('docked','off','Idle');ok(model+' actual dock shown, charges only with authoritative sensor',st('docked')&&vis('.efc-dock')&&!vis('.efc-phase.efc-charging')&&!vis('.efc-phase.efc-empty'));
+  if(view==='front'){const m=q('.efc-machine').getBoundingClientRect(),d=q(ses?'.efc-l60-ses':'.efc-l60-charge').getBoundingClientRect();ok(model+' true front charge base or SES proportion',ses?d.width/m.width>.9&&d.width/m.width<1.15&&d.height/m.height>2.6:d.width/m.width>.35&&d.width/m.width<.55&&d.height/m.height>.50&&d.height/m.height<.85);}
+  put('docked','on','Washing');ok(model+' actual charging, never invent mop wash on L60',st('charging')&&vis('.efc-phase.efc-charging')&&!vis('.efc-phase.efc-washing'));
+  put('docked','off','Drying');ok(model+' no L60 automatic drying',st('docked')&&!vis('.efc-phase.efc-drying'));
+  put('docked','off','Emptying dust');ok(model+' actual emptying only on physical SES',st(ses?'emptying':'docked')&&vis('.efc-phase.efc-empty')===ses);
+  put('docked','off','Idle','on');ok(model+' explicit actual emptying binary likewise limited to SES',st(ses?'emptying':'docked')&&vis('.efc-phase.efc-empty')===ses);
+  put('unavailable','on','Emptying dust','on');ok(model+' offline hides charge/empty/battery and no false state',st('unavailable')&&vis('.efc-s-unavailable')&&!vis('.efc-dock')&&!vis('.efc-battery'));
+  const h=put('idle','off','Idle','off','64',8192);c.el._call('dock');q('[data-a=start]').click();ok(model+' no unsupported action and actual battery',h.calls.length===1&&h.calls[0][1]==='start'&&q('#efc-level').getAttribute('stroke-dasharray')==='64 100'&&[...svg.querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();}}
+// E35/X9/C20/X8 exact supported physical station capabilities.
+{const models={eufy_e35_omni_black:'e35',eufy_x9_pro_black:'x9',eufy_c20_omni_black:'c20',eufy_x8_pro_ses_black:'x8'},opts=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('eufy four exact new options and prior 16 retained',Object.keys(models).every(k=>opts.includes(k))&&opts.includes('eufy_l60_hybrid_ses_black')&&opts.includes('eufy_x10_pro_omni_white'));
+ const data=(raw,charge='off',phase='Idle',empty='off',bat='64',mask=8212)=>[mk('vacuum.r',raw,{supported_features:mask,battery_level:98}),mk('binary_sensor.c',charge),mk('sensor.d',phase),mk('binary_sensor.e',empty),mk('sensor.b',bat,{unit_of_measurement:'%'})];
+ for(const [model,f] of Object.entries(models))for(const view of ['front','overhead'])for(const layout of ['default','compact']){const c=card('robot-vacuum-solo',{model,view,layout,entity:'vacuum.r',entity_charging:'binary_sensor.c',entity_dock_status:'sensor.d',entity_emptying:'binary_sensor.e',entity_battery:'sensor.b',animations:false},data('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),vis=s=>getComputedStyle(q(s)).display!=='none',state=s=>svg.classList.contains(s),put=(...args)=>{const h=hassOf(data(...args),'en');c.el.hass=h;return h;};
+ ok(model+' '+view+' '+layout+' native art, no idle dock',svg.dataset.family===f&&q('.efc-'+f+'-station')&&q(view==='front'?'.efc-front-machine':'.efc-angle-machine')&&state('idle')&&!vis('.efc-dock')&&!vis('.efc-wave'));
+ for(const raw of ['cleaning','returning','paused','error','unknown','unavailable']){put(raw,'on','Washing','on');ok(model+' '+raw+' no inferred dock, stable native SVG',svg===q('#svg')&&state(raw)&&!vis('.efc-dock')&&vis('.efc-wave')===['cleaning','returning'].includes(raw));}
+ put('docked','off','Idle');ok(model+' base only from actual docked, no fake charge/dock phase',state('docked')&&vis('.efc-dock')&&!vis('.efc-charging')&&!vis('.efc-empty'));
+ put('docked','on','Idle');ok(model+' only actual charge',state('charging')&&vis('.efc-charging'));
+ for(const [phase,cls] of [['Washing','washing'],['Drying','drying'],['Emptying dust','empty']]){put('docked','off',phase);const supports=cls==='empty'?f!=='x9':f!=='x8';ok(model+' explicit '+phase+' physically supported only',vis('.efc-'+cls)===supports&&vis('.efc-dock'));}
+ put('docked','off','Idle','on');ok(model+' hard gate explicit empty binary',vis('.efc-empty')===(f!=='x9'));
+ const h=put('idle','off','Idle','off','64',8192);c.el._call('dock');q('[data-a=start]').click();ok(model+' real feature guards and percentage, animations disabled',h.calls.length===1&&h.calls[0][1]==='start'&&q('#efc-level').getAttribute('stroke-dasharray')==='64 100'&&[...svg.querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();}}
+
+
+// Consolidated robot-vacuum picker and isolated native feature/state guards across families.
+{
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema, opts=schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('robot-vacuum consolidated picker retains all unique families and legacy models',opts.length>=94&&new Set(opts).size===opts.length&&['roomba_670','switchbot_s20_auto_fill','eufy_l60_hybrid_ses_black','roborock_s7_white','deebot_x1_omni','lg_roni','default'].every(x=>opts.includes(x)));
+ const rr=['roomba_670','switchbot_s20_auto_fill','eufy_l60_hybrid_ses_black'];
+ const feed=(st,mask=8192,bat='62',unit='%')=>[mk('vacuum.r',st,{battery_level:99,supported_features:mask}),mk('sensor.b',bat,{unit_of_measurement:unit}),mk('binary_sensor.e','on'),mk('sensor.d','Washing')];
+ for(const model of rr){
+  const a=card('robot-vacuum-solo',{entity:'vacuum.r',model,layout:'compact',entity_battery:'sensor.b',entity_dock_status:'sensor.d',entity_emptying:'binary_sensor.e',animations:false},feed('cleaning'),'en');a.el.style.cssText='display:block;width:116px';
+  await new Promise(requestAnimationFrame);const s=a.sr;const hc=s.querySelector('#card'),svg=s.querySelector('#svg'),box=hc.getBoundingClientRect(),pic=svg.getBoundingClientRect();ok('robot-vacuum consolidated narrow entire front and controls fit '+model,pic.left>=box.left-1&&pic.right<=box.right+1&&[...s.querySelectorAll('.btn')].every(b=>b.getBoundingClientRect().right<=box.right+1)&&hc.scrollWidth<=hc.clientWidth+1);ok('robot-vacuum consolidated brand isolation '+model,s.querySelector('#svg').classList.contains('cleaning')&&!s.querySelector('#svg').classList.contains('efc-docked')&&s.querySelector('[data-a=start]').disabled===false&&s.querySelector('[data-a=pause]').disabled&&s.querySelector('[data-a=dock]').disabled);
+  a.el._call('pause');a.el._call('dock');a.el._call('start');ok('robot-vacuum consolidated feature guard '+model,a.h.calls.length===1&&a.h.calls[0][1]==='start');
+  a.el.hass=hassOf(feed('unavailable'),'en');ok('robot-vacuum consolidated unavailable hides stale battery and buttons '+model,[...s.querySelectorAll('.btn')].every(b=>b.disabled)&&!s.querySelector('#stats').textContent.includes('62 %'));
+  a.el.hass=hassOf(feed('idle',8192,'3.1','V'),'en');ok('robot-vacuum consolidated invalid mapped battery is not replaced '+model,!s.querySelector('#stats').textContent.includes('99 %')&&!s.querySelector('#stats').textContent.includes('3 %'));a.el.remove();
+ }
+}
+
+
+// robot-vacuum consolidated eufy phase animation: no invisible phase timer while paused or away from station.
+{
+ const mm=['eufy_e35_omni_black','eufy_x9_pro_black','eufy_c20_omni_black','eufy_x8_pro_ses_black'];
+ const data=(raw,dock)=>[mk('vacuum.r',raw,{supported_features:8192|16,battery_level:65}),mk('sensor.dock',dock)];
+ const pulse=c=>c.sr.getAnimations().some(a=>a.animationName==='efcPulse'&&a.effect?.getTiming()?.iterations===Infinity);
+ for(const model of mm){
+  const c=card('robot-vacuum-solo',{model,entity:'vacuum.r',entity_dock_status:'sensor.dock',animations:true},data('paused','Washing'),'en');
+  await new Promise(requestAnimationFrame);
+  ok('robot-vacuum consolidated eufy no hidden dock phase animation '+model,!pulse(c));
+  c.el.hass=hassOf(data('docked',model.includes('_x8_')?'Emptying dust':'Washing'),'en');await new Promise(requestAnimationFrame);
+  ok('robot-vacuum consolidated eufy actual permitted phase motion '+model,pulse(c)===!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

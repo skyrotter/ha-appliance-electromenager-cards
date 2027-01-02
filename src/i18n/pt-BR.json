@@ -820,6 +820,13 @@
     "charger_image": "Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"
   },
   "robot_vacuum": {
+    "view": "Vista",
+    "front_view": "Vista frontal",
+    "angle_view": "Vista em três quartos",
+    "shark_dock": "Base Shark (ilustração)",
+    "shark_dock_none": "Somente robô",
+    "shark_dock_standard": "Base padrão",
+    "shark_dock_autoempty": "Base de esvaziamento automático",
     "unknown": "Desconhecido",
     "unavailable": "Indisponível",
     "name": "Robô aspirador",

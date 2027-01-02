@@ -820,6 +820,13 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "view": "Visning",
+    "front_view": "Set forfra",
+    "angle_view": "Skrå visning",
+    "shark_dock": "Shark-dock (illustration)",
+    "shark_dock_none": "Kun robot",
+    "shark_dock_standard": "Standarddock",
+    "shark_dock_autoempty": "Selvtømmende dock",
     "unknown": "Ukendt",
     "unavailable": "Utilgængelig",
     "name": "Robotstøvsuger",
