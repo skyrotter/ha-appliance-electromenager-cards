@@ -54,8 +54,8 @@ const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
   const x90=x90Model(c), vieraPower=vieraPowerModel(c);
-  const c5=lgC5Model(c);
-  if(c5){
+  const evo=lgEvoModel(c);
+  if(evo){
     const reg=hass.entities?.[c.entity],device=hass.devices?.[reg?.device_id],a=m.main?.attributes;
     if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||reg?.platform!=="webostv"||
        !reg.device_id||device?.manufacturer!=="LG"||(device.model_id||device.model)!==c.model.slice(3).toUpperCase()||
@@ -87,7 +87,7 @@ function readOnlyTvReport(m,c,hass) {
   const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
   const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
   const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
-  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:c5||x90||vieraPower?null:txt(a.app_name),title:!c5&&["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:evo||x90||vieraPower?null:txt(a.app_name),title:!evo&&["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
   if (!x90&&!vieraPower&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
   // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
   m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;

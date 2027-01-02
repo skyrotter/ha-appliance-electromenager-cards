@@ -1,6 +1,6 @@
 # LG webOS televisions by model number
 
-For the six UK OLED evo C5 models, see the [C54LA guide](lg-c54la.md). It describes the exact registry checks, pedestal heights and playback symbols. The eight earlier models below keep their own options.
+For UK OLED evo sets, see the [C44LA guide](lg-c44la.md) and [C54LA guide](lg-c54la.md). They describe the exact registry checks, pedestal heights and playback symbols. The eight earlier models below keep their own options.
 
 Use the [television card](tv-category-models.md) with an explicit [LG webOS TV](https://www.home-assistant.io/integrations/webostv/) media player. The [existing LG family drawings](lg-tv.md) keep their original keys and behavior.
 

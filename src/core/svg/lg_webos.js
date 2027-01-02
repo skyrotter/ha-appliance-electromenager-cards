@@ -19,22 +19,40 @@ const LG_C54LA=Object.freeze({
   lg_oled77c54la:[1711,982,1035,520],
   lg_oled83c54la:[1842,1055,1096,460,1144]
 });
-const lgC5Model=c=>Object.hasOwn(LG_C54LA,c?.model)?LG_C54LA[c.model]:null;
-function lgC5Front(c,[w,h,total,span,raised]){
-  const feet=c.model==="lg_oled42c54la";
+// UK C44LA uses a different 48-inch cabinet and a fixed low 83-inch plinth.
+const LG_C44LA=Object.freeze({
+  lg_oled42c44la:[932,540,577,718],
+  lg_oled48c44la:[1071,620,675,470],
+  lg_oled55c44la:[1222,703,757,470],
+  lg_oled65c44la:[1441,826,880,470],
+  lg_oled77c44la:[1711,982,1035,520],
+  lg_oled83c44la:[1851,1062,1092,1199]
+});
+const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA});
+const lgEvoModel=c=>Object.hasOwn(LG_EVO,c?.model)?LG_EVO[c.model]:null;
+function lgEvoFront(c,[w,h,total,span,raised]){
+  const c4=Object.hasOwn(LG_C44LA,c.model);
+  const feet=c.model==="lg_oled42c54la"||c.model==="lg_oled42c44la";
   const mount=["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
   const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
-  const support=feet?`<rect x="${-half}" width="1.1" height="${rise}"/><rect x="${half-1.1}" width="1.1" height="${rise}"/>`
+  const support=c4&&feet
+    ? [-1,1].map(side=>`<path transform="scale(${side} 1)" d="M${half-4.2} 0H${half-2.7}L${half} ${rise-.65}V${rise}L${half-4.2} 1.3Z"/>`).join("")
+    :c4&&w===1851
+    ? `<path d="M-${half} 0H${half}L${half-1.8} ${rise}H${1.8-half}Z"/>`
+    :c4
+    ? `<path d="M-${half} 0H${half}V${rise}H-${half}Z"/><path d="M-${half} ${rise-.45}H${half}" stroke="#343234" stroke-width=".48"/>`
+    :feet?`<rect x="${-half}" width="1.1" height="${rise}"/><rect x="${half-1.1}" width="1.1" height="${rise}"/>`
     :`<rect x="${-half*.77}" width="${half*1.54}" height="${rise}" fill="#25282c"/>
       <path d="M-${half} ${rise}l.55 -${Math.min(3,rise)}H${half-.55}L${half} ${rise}Z"/>`;
   return `<defs>
    <linearGradient id="ID-c5-metal"><stop stop-color="#3b3b40"/><stop offset=".48" stop-color="#73757e"/><stop offset="1" stop-color="#404045"/></linearGradient>
+   ${c4?`<linearGradient id="ID-c4-metal"><stop stop-color="#272627"/><stop offset=".54" stop-color="#625d5b"/><stop offset="1" stop-color="#292728"/></linearGradient>`:""}
    <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
   </defs>
-  <g class="lgfit lg-exact c5" data-model="${c.model}" data-view="front" data-mount="${mount}">
+  <g class="lgfit lg-exact c5${c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
    <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
    <g transform="translate(60 34)">
-    ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-c5-metal)">${support}</g>`}
+    ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-${c4?"c4":"c5"}-metal)">${support}</g>`}
     <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="#47484e" stroke-width=".26"/>
     <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="#080a0e"/>
     <g class="c5-active">
@@ -52,13 +70,13 @@ function lgC5Front(c,[w,h,total,span,raised]){
   </g>`;
 }
 function lgExactTvModel(c) {
-  if(lgC5Model(c))return LG_C54LA[c.model];
+  if(lgEvoModel(c))return LG_EVO[c.model];
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
 function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
-  if(lgC5Model(c))return lgC5Front(c,LG_C54LA[c.model]);
+  if(lgEvoModel(c))return lgEvoFront(c,LG_EVO[c.model]);
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
   const H=112*h/w, rise=112*(total-h)/w, arm=56*span, depth=36*d/w;
   const edge=base==="silver"?"#b3bac2":"#42464a";
