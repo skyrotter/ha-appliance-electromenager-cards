@@ -1,8 +1,109 @@
 """Run from repo root with Python Playwright and Chromium. All readings are synthetic."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from pathlib import Path
+import sys
 from shutil import which
 from playwright.sync_api import sync_playwright
+
+def capture_review(page):
+    """Capture the built picker with a fixed synthetic clock, no upstream data."""
+    from io import BytesIO
+    from PIL import Image
+
+    page.emulate_media(reduced_motion="no-preference")
+    page.clock.install(time="2026-01-01T11:59:50Z")
+    page.clock.pause_at("2026-01-01T12:00:00Z")
+    page.add_style_tag(content="""
+        body {margin:0;display:block}
+        main {width:700px;padding:26px 28px;background:#eef3f7}
+        header {font:700 24px Arial;letter-spacing:-.5px}
+        header small {float:right;font:700 12px Arial;letter-spacing:1px;
+            background:#dbe6ef;border-radius:16px;padding:7px 12px}
+        section {display:flex;gap:20px;align-items:flex-start}
+        article {display:grid;gap:9px;text-align:center}
+        h3 {font:600 14px Arial;color:#476075;margin:18px 0 10px}
+        appliance-card {box-shadow:0 2px 5px #2838550c}
+        main.pair {width:520px;min-height:442px}
+    """)
+    page.evaluate("""() => {
+      document.body.innerHTML = '<main><header>Nightscout<small>SYNTHETIC DATA</small></header></main>';
+      const main = document.querySelector('main');
+      window.row = (caption, models, width, age=60000) => {
+        const label=document.createElement('h3');
+        label.textContent=caption;
+        const group=document.createElement('section');
+        main.append(label,group);
+        return models.map((model,i)=>{
+          const x=make('nightscout',model,width,age);
+          const sample=x.h.states['sensor.g'];
+          if(i%2 || model==='FreeStyle Libre 3 Plus'){
+            sample.state='5.9';
+            sample.attributes.unit_of_measurement='mmol/L';
+            x.update();
+          }
+          const box=document.createElement('article');
+          box.append(x.card);group.append(box);
+          return x;
+        });
+      };
+      row('340 px   /   Manual artwork', ['Dexcom G6','Dexcom G7'],340);
+      row('160 px   /   Manual artwork', ['FreeStyle Libre 2','FreeStyle Libre 2 Plus',
+           'FreeStyle Libre 3','FreeStyle Libre 3 Plus'],160);
+    }""")
+    def shot():
+        return page.screenshot(clip=page.locator("main").bounding_box())
+
+    Path("docs/glucose-monitor.png").write_bytes(shot())
+    page.evaluate("""() => {
+      const main=document.querySelector('main');
+      main.className='pair';
+      main.querySelectorAll('section,h3').forEach(e=>e.remove());
+      window.wide=row('340 px   /   Source time expires', ['Dexcom G7'],340,599000)[0];
+      window.narrow=row('160 px   /   Unavailable', ['FreeStyle Libre 3 Plus'],160)[0];
+      const [a,b]=main.querySelectorAll('section');
+      const [l,r]=main.querySelectorAll('h3');
+      a.firstChild.prepend(l);b.firstChild.prepend(r);
+      a.append(b.firstChild);b.remove();
+    }""")
+    values=page.locator('strong')
+    assert values.all_text_contents()==['106','5.9']
+    frames=[Image.open(BytesIO(shot()))]
+    # Advance the timer only. No HA update is sent to the wide card.
+    page.evaluate("""() => {
+      window.freezeOpacity = x => {
+        const svg = x.card.firstElementChild.shadowRoot.querySelector('svg');
+        const fade = svg.getAnimations().find(a=>a.transitionProperty==='opacity');
+        if(!fade) throw Error('Missing opacity transition');
+        fade.pause();
+        fade.currentTime=0;
+        return fade;
+      };
+    }""")
+    page.clock.run_for(1001)
+    page.evaluate("window.fades=[freezeOpacity(wide)]")
+    assert values.all_text_contents()==['—','5.9']
+    page.evaluate("""() => {
+      narrow.h.states['sensor.g'].state='unavailable';
+      narrow.update();
+      fades.push(freezeOpacity(narrow));
+    }""")
+    assert values.all_text_contents()==['—','—']
+    assert page.locator('time').all_text_contents()==['','']
+    assert page.locator('span').all_text_contents()==['No current reading']*2
+    # Sample Chromium's own opacity transitions at fixed times.
+    for ms in (0, 55, 110, 165, 220):
+        page.evaluate("""ms => {
+          for(const anim of fades){
+            anim.pause();anim.currentTime=ms;
+          }
+        }""",ms)
+        frames.append(Image.open(BytesIO(shot())))
+    assert len({frame.size for frame in frames})==1
+    frames[0].save("docs/glucose-monitor.gif", save_all=True, append_images=frames[1:],
+                   duration=[2400,50,60,50,60,2600],loop=0)
+    print("Captured synthetic picker evidence in docs/glucose-monitor.{png,gif}")
+
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -13,7 +114,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 base = "http://127.0.0.1:%s" % server.server_port
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    p = browser.new_page(viewport={"width": 1100, "height": 960})
+    p = browser.new_page(locale="en-GB", timezone_id="UTC", viewport={"width": 1100, "height": 960})
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     remote = []
@@ -146,7 +247,11 @@ with sync_playwright() as pw:
     assert p.locator("svg").first.evaluate("e=>getComputedStyle(e).transitionDuration") == "0s"
     p.add_style_tag(content="appliance-card > * {height:auto!important}")
     p.screenshot(path="/tmp/glucose.png", full_page=True)
+    if "--media" in sys.argv:
+        capture_review(p)
     assert not remote, remote
+    if "--media" in sys.argv:
+        p.clock.resume()
     p.goto(base + "/docs/demo.html", wait_until="domcontentloaded")
     demo = p.locator("appliance-glucose-monitor-card strong").first
     assert demo.text_content(timeout=30000) == "5.7"

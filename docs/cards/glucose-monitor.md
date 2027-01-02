@@ -2,6 +2,10 @@
 
 **Secondary display only. Use the manufacturer’s app or monitor for clinical decisions and alerts.** Dashboard data may be delayed, incomplete or missing. This card shows a reading, its original unit and the source time in browser local time. It has no alarms, controls, thresholds, recommendations or account settings.
 
+**Nightscout is the only supported data source.** The generic illustration is the default. The six manually selected sensor designs are visual options only. Selecting a Dexcom or FreeStyle Libre illustration does not enable a direct connection.
+
+<p align="center"><img src="../glucose-monitor.png" width="756" alt="Synthetic Nightscout readings in both units with six manual sensor illustrations at 340 and 160 pixels"></p>
+
 Select **Glucose monitor** in the Home category of the single card, or use the standalone type below. Select Nightscout and manually map its Blood Sugar sensor. The entity in this example is synthetic. Model selection affects only the artwork.
 
 ```yaml
@@ -16,6 +20,15 @@ model: Dexcom G7  # optional
 [Nightscout](https://www.home-assistant.io/integrations/nightscout/) exposes the glucose value, source date and optional direction on **one entity**. In Core 2026.12.4 the [coordinator](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/coordinator.py) selects the first SGV and the [sensor](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/sensor.py) takes all three fields from that reading. [py-nightscout 1.2.2](https://pypi.org/project/py-nightscout/1.2.2/) parses dateString into a datetime when present. The card accepts the serialized date attribute with an explicit zone, for example `2026-12-01T12:30:00+00:00` or `2026-12-01T12:30:00.000Z`. It rejects numeric dates, naive times and missing dates.
 
 The card requires a registry platform of nightscout and the blood glucose concentration device class. It does not require a device, which the Blood Sugar sensor need not have. It displays the positive decimal state unchanged in mg/dL or mmol/L. It omits unrecognized directions. Unavailable, restored, invalid, future and out-of-order readings are hidden. It tracks the latest accepted timestamp in memory for the current mapping only. The display expires ten minutes after the source time. A timer and visibility check handle expiry between events. Browser suspension can delay this check. Polling the same old sample never extends its lifetime.
+
+The wide card below reaches the ten-minute display limit without another Home Assistant event. The compact card receives an unavailable state. Both remove the value, unit, trend and time immediately while keeping the secondary-display notice visible. The animation uses a simulated clock and synthetic data.
+
+<details>
+<summary>Watch the expiry and unavailable states</summary>
+
+<p align="center"><img src="../glucose-monitor.gif" width="576" alt="Synthetic readings disappear when the wide card expires and the compact sensor becomes unavailable"></p>
+
+</details>
 
 ## Using an existing Nightscout feed
 
@@ -51,4 +64,29 @@ A future Core change could expose a timezone-aware `measurement_timestamp` attri
 
 The default is generic. The optional model affects only the drawing. Local SVG front views reference the [Dexcom G6 and G7 comparison](https://www.dexcom.com/en-GB/blog/dexcom-g6-vs-dexcom-g7), [Abbott UK Libre 2](https://www.freestyle.abbott/uk-en/products/freestyle-libre-2.html) and [Libre 3](https://www.freestyle.abbott/uk-en/products/freestyle-libre-3.html). FreeStyle Libre 2 and FreeStyle Libre 2 Plus share one illustration, as do FreeStyle Libre 3 and FreeStyle Libre 3 Plus. See Abbott’s [2 family](https://pro.freestyle.abbott/uk-en/help-support/faq/question-answer.html?q=FreeStyle+Libre+2+Systemquestion-7) and [3 family](https://pro.freestyle.abbott/uk-en/help-support/faq/question-answer.html?q=FreeStyle+Libre+3+Systemquestion-8) comparisons. Drawings are illustrative and scaled to fit. Reduced motion disables the opacity transition.
 
-Open the [demo](../demo.html) for a synthetic Nightscout example. Run `python tests/glucose.py` from the repository root with Playwright and Chromium to exercise the built picker, editor schema, synthetic sources, expiry and demo. The render sheet is written to `/tmp/glucose.png`.
+### Reproduce the demo and captures
+
+From the repository root, build with Node.js 24 and serve the checkout locally.
+
+```sh
+node build.js
+node build.js --check
+python3 -m http.server 8124 --bind 127.0.0.1
+```
+
+Open [the local demo](http://127.0.0.1:8124/docs/demo.html), search for `glucose-monitor` and look for **Glycémie (simulation)**. It starts at 5.7 mmol/L with a synthetic source time. Leave the page open for ten minutes to see the reading disappear. Reload to reset the simulation.
+
+For automated checks, use Python 3 with Playwright, Pillow for GIF encoding, and a Chromium executable named `chromium` on PATH or Playwright’s installed Chromium. The test starts its own loopback server and uses the built dashboard resource and single-card picker. No Home Assistant instance or external glucose service is needed.
+
+```sh
+python3 -m venv /tmp/glucose-review
+/tmp/glucose-review/bin/python -m pip install playwright pillow
+/tmp/glucose-review/bin/python -m playwright install chromium
+/tmp/glucose-review/bin/python tests/glucose.py
+/tmp/glucose-review/bin/python tests/glucose.py --media
+node tests/portuguese.cjs
+node tests/i18n.cjs
+for part in 1 2 3 4; do node tests/browser.cjs --part "$part/4" || exit 1; done
+```
+
+The default test writes a render sheet to `/tmp/glucose.png` and checks both widths, reduced motion, the editor and the demo. The optional `--media` run also regenerates `docs/glucose-monitor.png` and `docs/glucose-monitor.gif` with a fixed UTC clock. The repository browser shards require a system browser on PATH or `CHROME_BIN` set to its executable.
