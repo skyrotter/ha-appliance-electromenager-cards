@@ -2,6 +2,7 @@
  * Pensée pour le Rituals Perfume Genie 3.0 (intégration officielle rituals_perfume_genie, photo détourée) mais utilisable avec tout diffuseur
  * branché sur un switch / fan / humidifier.
  * Dessin : le diffuseur, une brume parfumée qui sort du col ; plus l'intensité est forte, plus elle est dense, haute et rapide.
+ * Boîtier noir ou doré (model: gold) ; illustration_position left / right : diffuseur réduit d'un côté, nom, état et boutons de l'autre (#1254).
  * Commandes : marche / arrêt, intensité (boutons 1 / 2 / 3 pour un number de quelques crans ou un select, sinon curseur).
  * Alertes : cartouche absente (plus de brume), parfum presque vide (low_level), batterie faible (battery_low).
  */
@@ -18,7 +19,7 @@
   const CSS = `
 :host{display:block;height:100%} ha-card{display:block;height:100%;box-sizing:border-box;padding:10px 12px 12px;overflow:hidden;--pd-c:217,178,124;--pd-i:.6;--pd-t:5.4s;--pd-warn:var(--appliance-warning-color,#ffa31a)}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
-.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:var(--ac-title-size,14px);line-height:1.3;font-weight:var(--ac-title-weight,500);color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .on .badge{background:rgba(var(--pd-c),.3);color:var(--primary-text-color)}
 .alert{display:none;margin-top:4px;font-size:11px;font-weight:600;text-align:center;color:var(--pd-warn)}.alert.on{display:block}
@@ -33,14 +34,14 @@ svg{display:block;width:100%;max-width:calc(290px * var(--illus-scale,1));height
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:6px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
-.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
+.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:var(--ac-tile-label-size,10px);line-height:1.4;color:var(--secondary-text-color);min-width:0}
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .l ha-icon{--mdc-icon-size:13px;flex:none}
-.tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-size:var(--ac-tile-value-size,14px);line-height:1.3;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}
 .tile{position:relative}.tile .bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w,0%);background:rgb(var(--pd-c));transition:width .8s}
-.tile[data-k="perfume"] .v{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.tile[data-k="perfume"] .v{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:var(--ac-tile-value-size,13px);line-height:1.2;overflow-wrap:anywhere}
 .tile.bad .v{color:var(--pd-warn)}.tile.bad .bar{background:var(--pd-warn)}
 /* tuiles à droite ou à gauche : les commandes se rangent avec elles, à côté du diffuseur */
 :host([tiles-pos="right"]) ha-card.ac-tp>.ac-ill,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-ill{grid-row:2/4}
@@ -48,6 +49,17 @@ svg{display:block;width:100%;max-width:calc(290px * var(--illus-scale,1));height
 :host([tiles-pos="right"]) ha-card.ac-tp>.ac-tl,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-tl{grid-row:3;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
 :host([tiles-pos="right"]) .seg,:host([tiles-pos="left"]) .seg{flex:1 1 100%;min-width:0;justify-content:center}
 :host([tiles-pos="right"]) .seg button,:host([tiles-pos="left"]) .seg button{flex:1 1 0;min-width:0;max-width:48px;padding:0 4px}
+/* ---- illustration_position left / right : diffuseur d'un côté, nom, état et commandes de l'autre ; tuiles dessous, en pleine largeur (#1254) ---- */
+ha-card.side{--side-w:min(42%,120px * var(--illus-scale,1));display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);column-gap:10px;grid-template-rows:1fr auto 1fr;align-content:start}.side .glow{rx:82px}
+:host([illus-pos="right"]) ha-card.side{grid-template-columns:minmax(0,1fr) var(--side-w)}
+.side>*{grid-column:1/-1;min-width:0}
+.side>svg{grid-column:1;grid-row:1/span 3;align-self:center;max-width:none;height:auto;margin:0}
+.side>.head{grid-column:2;grid-row:1;align-self:end;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center}
+.side>.alert{grid-column:2;grid-row:2;text-align:left}
+.side>.ctl{grid-column:2;grid-row:3;align-self:start;justify-content:flex-start;gap:6px}
+:host([illus-pos="right"]) .side>svg{grid-column:2}:host([illus-pos="right"]) .side>.head,:host([illus-pos="right"]) .side>.alert,:host([illus-pos="right"]) .side>.ctl{grid-column:1}
+.side .title{flex:none;min-width:0;max-width:100%}
+.side .seg{flex:1 1 104px;min-width:0}.side .seg button{flex:1 1 0;min-width:0;max-width:56px;padding:0 4px}
 /* ---- illustration ---- */
 .mist{opacity:0;transition:opacity 1.6s ease}
 .on.flow .mist{opacity:calc(.35 + var(--pd-i) * .65)}
@@ -70,10 +82,10 @@ svg{display:block;width:100%;max-width:calc(290px * var(--illus-scale,1));height
 .empty{display:none}.nocart .empty{display:inline}
 .noanim *{animation:none!important}
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
-.compact .head{flex:none}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
+.compact .head{flex:none}.compact .title{font-size:var(--ac-title-size,12px);line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
 .compact svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1,var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
 .compact .ctl{margin-top:4px}.compact .ctl button{height:24px;font-size:10px;--mdc-icon-size:14px}
-.compact .tiles{margin-top:4px;gap:4px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px}
+.compact .tiles{margin-top:4px;gap:4px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:var(--ac-tile-value-size,12px);line-height:1.25}
 .compact .seg button{min-width:30px;padding:0 6px}
 `;
 
@@ -81,7 +93,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const PUFFS = [[-21,10,0.0],[22,9,0.6],[-28,12,1.2],[-12,13,1.9],[17,14,2.5],[-22,14,3.1],[24,13,3.7],[-12,15,4.3],[-15,9,5.0],[18,13,5.6],[24,15,6.2],[24,12,6.8]];
   const WISPS = ['M150 70 C140 56 160 46 150 32 S142 14 152 2', 'M150 70 C162 54 144 44 158 30 S170 14 162 4', 'M150 70 C138 58 150 42 138 32 S128 16 136 4'];
   const lvl = (i) => (i % 3 ? ` l${i % 3 + 1}` : '');
-  const SVG = (label) => `<svg viewBox="0 0 300 210" role="img" aria-label="${label}">
+  const SVG = (label, gold) => `<svg viewBox="0 0 300 210" role="img" aria-label="${label}">
  <defs><radialGradient id="pd-glow"><stop offset="0" style="stop-color:rgb(var(--pd-c))" stop-opacity=".45"/><stop offset="1" style="stop-color:rgb(var(--pd-c))" stop-opacity="0"/></radialGradient>
  <radialGradient id="pd-sh"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
  <ellipse class="glow" cx="150" cy="120" rx="135" ry="92" fill="url(#pd-glow)"/>
@@ -89,8 +101,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <g class="mist">${PUFFS.map(([x, r, d], i) => `<circle class="puff${lvl(i)}" cx="150" cy="66" r="${r}" style="--dx:${x}px;animation-delay:-${d}s"/>`).join('')}
  ${WISPS.map((d, i) => `<path class="wisp${lvl(i)}" d="${d}" style="animation-delay:-${i * 1.3}s"/>`).join('')}
  ${[-34, 28, -16, 40, 12, -44].map((x, i) => `<circle class="dot${lvl(i)}" cx="150" cy="62" r="1.3" style="--dx:${x}px;animation-delay:-${(i * 0.8).toFixed(1)}s"/>`).join('')}</g>
- <image class="photo" href="${IMG.img}" x="91" y="68" width="118" height="137"/>
- <circle class="led" cx="150" cy="181.1" r="1.5"/>
+ <image class="photo" href="${gold ? IMG.gold : IMG.img}" x="91" y="68" width="118" height="137"/>
+ <circle class="led" cx="150" cy="${gold ? 182 : 181.1}" r="1.5"/>
  <g class="empty"><circle cx="196" cy="100" r="11" fill="#ff8a00"/><path d="M196 94v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="196" cy="105.4" r="1.6" fill="#fff"/></g>
 </svg>`;
 
@@ -169,7 +181,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="pdtitle"></div><div class="badge" id="pdbadge"></div></div>
-        ${SVG(esc(c.name || this._t('name')))}
+        ${SVG(esc(c.name || this._t('name')), c.model === 'gold')}
         <div class="alert" id="pdalert"></div>
         <div class="ctl" id="pdctl"><button id="pdpw" type="button"><ha-icon icon="mdi:power"></ha-icon></button><div class="seg hide" id="pdseg" role="group" aria-label="${esc(this._l('intensity'))}"></div><input id="pdrng" class="hide" type="range" aria-label="${esc(this._l('intensity'))}"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div>${k === 'level' ? '<i class="bar"></i>' : ''}</div>`).join('')}</div>
@@ -197,6 +209,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (this._pend && this._st(c.entity_intensity) && String(Number(this._st(c.entity_intensity).state)) === this._pend.v) this._pend = null;
       const rel = it && isFinite(it.rel) ? Math.max(0, Math.min(1, it.rel)) : 0.67, n = rel <= 0.34 ? 1 : rel <= 0.67 ? 2 : 3;
       card.className = `${st} i${n}${st === 'on' && !nocart ? ' flow' : ''}${nocart ? ' nocart' : ''}${low || blow ? ' warn' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${card.classList.contains('ac-tp') ? ' ac-tp' : ''}`;
+      // attribut illus-pos posé par applianceSize (tiles_position l'emporte) ; compact garde sa disposition ; dessin recadré sur le diffuseur
+      const side = this.hasAttribute('illus-pos') && c.compact !== true;
+      card.classList.toggle('side', side); r.querySelector('svg').setAttribute('viewBox', side ? '80 0 140 210' : '0 0 300 210');
       const col = this._css(c.color) || [217, 178, 124];
       card.style.setProperty('--pd-c', col.join(',')); card.style.setProperty('--pd-ink', col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11 > 120 ? '#1b1b1b' : '#fff');
       card.style.setProperty('--pd-i', rel.toFixed(2)); card.style.setProperty('--pd-t', `${(7.4 - rel * 3).toFixed(1)}s`);
@@ -207,8 +222,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // commandes
       const pw = r.getElementById('pdpw'), no = st === 'unavailable', seg = r.getElementById('pdseg'), rg = r.getElementById('pdrng');
-      r.getElementById('pdctl').classList.toggle('hide', c.show_controls === false || !s);
-      pw.classList.toggle('hide', /^(sensor|binary_sensor)$/.test(this._dom(c.entity)));
+            pw.classList.toggle('hide', c.show_power_buttons === false || /^(sensor|binary_sensor)$/.test(this._dom(c.entity)));
       pw.classList.toggle('on', st === 'on'); pw.setAttribute('aria-pressed', String(st === 'on')); pw.disabled = no; pw.title = this._t(st === 'on' ? 'turn_off' : 'turn_on'); pw.setAttribute('aria-label', pw.title);
       seg.classList.toggle('hide', !it || !it.opts.length);
       if (it && it.opts.length) {
@@ -218,6 +232,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const slide = !!it && !it.opts.length && isFinite(it.min); rg.classList.toggle('hide', !slide);
       if (slide) { rg.min = it.min; rg.max = it.max; rg.step = it.step; if (!this._dragging) rg.value = it.cur; rg.disabled = no; }
+      r.getElementById('pdctl').classList.toggle('hide', c.show_controls === false || !s || [pw, seg, rg].every((e) => e.classList.contains('hide')));
 
       // tuiles
       const txt = (id) => { const x = this._st(id); return x && !BAD_RE.test(String(x.state)) ? String(x.state) : '--'; }, V = {
@@ -257,11 +272,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const num = (name, min, max, unit) => ({ name, selector: { number: { min, max, step: 1, mode: 'box', unit_of_measurement: unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
+      // libellés : ceux de la carte quand le nom d'option a un autre sens dans l'éditeur commun
+      const L = T[window.applianceLang(T, this._c, this._hass)] || T.en, t = (k) => L[k] ?? T.en[k];
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: ['black', 'gold'].map((value) => ({ value, label: t(value) })) } } },
+        { name: 'illustration_position', selector: { select: { mode: 'dropdown', options: [{ value: 'center', label: window.applianceEditorLabel('illus_pos_center', this._hass) },
+          { value: 'left', label: t('pos_left') }, { value: 'right', label: t('pos_right') }] } } },
+        num('title_size', 10, 28, 'px'), { name: 'title_bold', selector: { boolean: {} } }, num('tile_size', 8, 32, 'px'),
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
@@ -272,11 +293,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'color', selector: { text: {} } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), bool('show_power_buttons'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
-      // libellés : ceux de la carte quand le nom d'option a un autre sens dans l'éditeur commun
-      const L = T[window.applianceLang(T, this._c, this._hass)] || T.en, t = (k) => L[k] ?? T.en[k];
-      const OWN = { entity_intensity: 'intensity', entity_perfume: 'perfume', entity_level: 'level', low_level: 'f_low', entity_cartridge: 'cartridge', entity_room_size: 'room', entity_battery: 'battery', battery_low: 'f_batt', entity_charging: 'charging' };
+      const OWN = { model: 'f_model', entity_intensity: 'intensity', entity_perfume: 'perfume', entity_level: 'level', low_level: 'f_low', entity_cartridge: 'cartridge', entity_room_size: 'room', entity_battery: 'battery', battery_low: 'f_batt', entity_charging: 'charging' };
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const x = TILES.find(([, , o]) => o === s.name); return x ? t('f_show').replace('{v}', t(x[0])) : OWN[s.name] ? t(OWN[s.name]) : window.applianceEditorLabel(s.name, this._hass); };
     }

@@ -3333,6 +3333,11 @@
     "no_cartridge": "Cartouche absente",
     "low": "Parfum presque vide",
     "f_low": "Alerte parfum bas sous (%)",
+    "f_model": "Couleur du boîtier",
+    "black": "Noir",
+    "gold": "Doré",
+    "pos_left": "À gauche",
+    "pos_right": "À droite",
     "f_batt": "Batterie faible sous (%)",
     "f_show": "Afficher : {v}"
   },

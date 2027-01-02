@@ -4023,6 +4023,11 @@
     "no_cartridge": "Brak wkładu",
     "low": "Zapach prawie się skończył",
     "f_low": "Alert o małej ilości zapachu poniżej (%)",
+    "f_model": "Kolor obudowy",
+    "black": "Czarny",
+    "gold": "Złoty",
+    "pos_left": "Po lewej",
+    "pos_right": "Po prawej",
     "f_batt": "Niski poziom baterii poniżej (%)",
     "f_show": "Pokaż: {v}"
   },

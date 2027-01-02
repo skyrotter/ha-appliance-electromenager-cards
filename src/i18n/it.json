@@ -4226,6 +4226,11 @@
     "no_cartridge": "Cartuccia assente",
     "low": "Profumo quasi finito",
     "f_low": "Avviso profumo basso sotto (%)",
+    "f_model": "Colore della scocca",
+    "black": "Nero",
+    "gold": "Oro",
+    "pos_left": "A sinistra",
+    "pos_right": "A destra",
     "f_batt": "Batteria scarica sotto (%)",
     "f_show": "Mostra: {v}"
   },
