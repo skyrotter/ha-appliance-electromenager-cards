@@ -7690,9 +7690,10 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   }
  }
 }
-// Bosch SMI4 Home Connect: reports only, never activate an appliance.
+// Bosch SMI4 and Bosch SMI6 Home Connect: reports only, never activate an appliance.
 {
- const models=['SMI4HBS00D', 'SMI4HBS02D', 'SMI4HBS19E', 'SMI4HUS00D', 'SMI4HVS32E'];
+ const models=['SMI4HBS00D', 'SMI4HBS02D', 'SMI4HBS19E', 'SMI4HUS00D', 'SMI4HVS32E',
+   'SMI6ECS57E', 'SMI6ZBS01D', 'SMI6ZBS02D', 'SMI6ZCS00E', 'SMI6ZCS13E', 'SMI6ZCS16E', 'SMI6ZCS49E', 'SMI6ZDS16E'];
  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
  const opts=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
  const cfg={entity:'sensor.neff_operation',door:'sensor.neff_door',online:'binary_sensor.neff_link',progress:'sensor.neff_progress',
@@ -7702,8 +7703,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   const model='bosch_'+sku.toLowerCase();
   ok(sku+' unique model',opts.filter(o=>o.value===model).length===1);
   const c=card('dishwasher',{...cfg,model},states(),'en'),q=s=>c.sr.querySelector(s);
-  const art=q('.smi4-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
-  ok(sku+' steel fascia, static front',art?.dataset.model===sku&&art.dataset.view==='front'&&art.dataset.finish===(sku==='SMI4HVS32E'?'stainless-steel':'brushed-steel')&&!q('.arm,.jets,.drops,.steam-in,.lcd'));
+  const art=q(sku.startsWith('SMI6')?'.smi6-dw':'.smi4-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
+  ok(sku+' steel fascia, static front',art?.dataset.model===sku&&art.dataset.view==='front'&&art.dataset.finish===(['SMI4HVS32E','SMI6ZBS02D'].includes(sku)?'stainless-steel':'brushed-steel')&&!q('.arm,.jets,.drops,.steam-in,.lcd'));
   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
   for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
    update(op);
@@ -7724,7 +7725,24 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   ok(sku+' rejects unrelated platform',has(c,'st-unavailable')&&cue()==='none');
   update();let actions=0;c.el.addEventListener('hass-action',()=>actions++);q('.illus').click();
   ok(sku+' recovery, read only',cue()==='ndw-cycle'&&!c.el._sw&&!c.el._hass.calls.length&&!actions&&!c.el._config.extra_controls.length&&!c.el._config.power);
-  c.el.remove();
+  const linked=hassOf(states(),'en');
+  linked.entities={[cfg.entity]:{platform:'home_connect',device_id:'a',translation_key:'operation_state'},[cfg.progress]:{device_id:'b'},[cfg.door]:{translation_key:'operation_state'}};
+  linked.states[cfg.door].state='open';
+  c.el.hass=linked;
+  ok(sku+' ignores mismatched companions',cue()==='ndw-cycle'&&!has(c,'neff-door-open')&&q('#bar').style.display==='none');
+  for(const flag of ['assumed_state','restored']){
+   const stale=hassOf(states(),'en');stale.states[cfg.entity].attributes[flag]=true;c.el.hass=stale;
+   ok(sku+' '+flag,has(c,'st-unavailable')&&cue()==='none');
+  }
+  update();c.el.setAttribute('offscreen','');
+  ok(sku+' offscreen',getComputedStyle(q('.ndw-cycle')).animationPlayState==='paused');
+  const ed=document.createElement('appliance-card-editor');
+  ed.hass=c.h;ed.setConfig({...cfg,layout:'compact',type:'custom:appliance-card',appliance:'appliance-dishwasher-card'});document.getElementById('g').appendChild(ed);
+  const sub=(ed._impl||ed)._sub;let saved;
+  ed.addEventListener('config-changed',e=>saved=e.detail.config);
+  sub.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...sub.data,model,name:'Kitchen'}}}));
+  ok(model+' editor round trip',saved?.type==='custom:appliance-card'&&saved.appliance==='appliance-dishwasher-card'&&saved.layout==='compact'&&saved.model===model&&saved.name==='Kitchen'&&saved.entity===cfg.entity&&saved.progress===cfg.progress&&saved.door===cfg.door&&saved.online===cfg.online);
+  ed.remove();c.el.remove();
   for(const entity of [cfg.entity,cfg.switch,undefined]){
    const x=card('dishwasher',{...cfg,model,entity,animations:false},states(),'en');
    ok(sku+' no animation or assumed status '+entity,has(x,entity===cfg.entity?'st-running':'st-unavailable')&&getComputedStyle(x.sr.querySelector('.ndw-cycle')).animationName==='none');x.el.remove();

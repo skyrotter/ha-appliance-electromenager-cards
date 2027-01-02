@@ -7,6 +7,7 @@ This single kitchen-appliance contribution integrates connected ovens, refrigera
 - [Oven models](oven-category-consolidation.md)
 - [Laundry and dishwasher models](laundry-category-consolidation.md)
 - [Bosch Serie 4 SMI4 semi-integrated dishwashers](bosch-smi4.md)
+- [Bosch Serie 6 SMI6 semi-integrated dishwashers](bosch-smi6.md)
 - [NEFF S145 semi-integrated dishwashers](neff-s145.md)
 - [Refrigerator models](fridge-category-models.md)
 - [Drawer freezer models](drawer-freezer-category-models.md)
@@ -20,8 +21,8 @@ The original current five mixed donor PRs #1172, #1175, #1179, #1184, #1185 cont
 
 ## Exact selector inventory
 
-548 total picker keys across ten actual card kinds, including 481 verified native keys and 67 retained generic/legacy choices. The two NEFF Flex models each have four exact trim colours, contributing six additional selectable configurations (487 verified native configurations total). Independent stage inventories and original 197 donor model keys were checked against the combined compiled picker with no missing or duplicate keys.
+556 total picker keys across ten actual card kinds, including 489 verified native keys and 67 retained generic/legacy choices. The two NEFF Flex models each have four exact trim colours, contributing six additional selectable configurations (495 verified native configurations total). Independent stage inventories and original 197 donor model keys were checked against the combined compiled picker with no missing or duplicate keys.
 
 [Model ledger](../kitchen-history/original-model-ledger.json) · [Integrated model inventory](../kitchen-history/integrated-model-inventory.json) · [Original localized labels parity](../kitchen-history/original-locale-parity.json).
 
-The separate BBQ thermometer picker retains nine keys, including six native additions (four INKBIRD finishes, SONOFF BMT01 and Ninja OG901UK). Including those six brings the combined native model and finish count to 493. See the [coffee styles](coffee-maker.md) and [BBQ models](bbq-thermometer.md).
+The separate BBQ thermometer picker retains nine keys, including six native additions (four INKBIRD finishes, SONOFF BMT01 and Ninja OG901UK). Including those six brings the combined native model and finish count to 501. See the [coffee styles](coffee-maker.md) and [BBQ models](bbq-thermometer.md).

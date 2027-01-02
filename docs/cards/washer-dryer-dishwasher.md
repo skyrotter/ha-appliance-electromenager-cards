@@ -1,6 +1,6 @@
 # Smart plug + cycle detection (recommended for washer, dryer, dishwasher)
 
-For [Bosch SMI4](bosch-smi4.md) and [NEFF S145 Home Connect dishwashers](neff-s145.md), select the exact model and map its Operation State sensor. These read-only models ignore smart plug estimates.
+For [Bosch SMI4](bosch-smi4.md), [Bosch SMI6](bosch-smi6.md) and [NEFF S145 Home Connect dishwashers](neff-s145.md), select the exact model and map its Operation State sensor. These read-only models ignore smart plug estimates.
 
 ## Quick start: a smart plug is enough
 

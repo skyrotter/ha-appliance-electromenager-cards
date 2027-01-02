@@ -1427,6 +1427,38 @@
     {
       "value": "bosch_smi4hvs32e",
       "label": "Bosch SMI4HVS32E · 598 mm · Edelstahl"
+    },
+    {
+      "value": "bosch_smi6ecs57e",
+      "label": "Bosch SMI6ECS57E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zbs01d",
+      "label": "Bosch SMI6ZBS01D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zbs02d",
+      "label": "Bosch SMI6ZBS02D · 598 mm · Edelstahl"
+    },
+    {
+      "value": "bosch_smi6zcs00e",
+      "label": "Bosch SMI6ZCS00E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs13e",
+      "label": "Bosch SMI6ZCS13E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs16e",
+      "label": "Bosch SMI6ZCS16E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs49e",
+      "label": "Bosch SMI6ZCS49E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zds16e",
+      "label": "Bosch SMI6ZDS16E · 598 mm · Gebürsteter Stahl"
     }
   ],
   "fridge": [
