@@ -2,7 +2,7 @@
 
 See [IKEA STARKVIND floor and table models](ikea-starkvind.md) for read-only ZHA fan reports.
 
-For Blueair cloud fans, see [Blue Max UK models and textile options](blue-max.md).
+For Blueair cloud fans, see [Classic Pro CP7i and CP9i](classic-pro.md) and [Blue Max UK models and textile options](blue-max.md).
 
 For the community WINIX integration, see [T500 and T800 WiFi](winix-towers.md).
 

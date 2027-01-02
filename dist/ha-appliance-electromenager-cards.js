@@ -1051,10 +1051,38 @@ const blueMax = (() => {
         registry:"Blueair Blue Pure "+family+" Max ("+code+")"});
     }
   }
-  const title=m=>"Blueair Blue Max "+m.code;
+  for(const [code,sku,height] of [["CP7i","111762",599],["CP9i","111763",900]]){
+    models.set("blueair_classic_pro_"+code.toLowerCase()+"_white",{
+      code,sku,height,finish:"White",registry:"Blueair Classic Pro "+code
+    });
+  }
+  function classicFront(m,angled){
+    const width=150*500/m.height,depth=angled?22:0,left=(220-width-depth)/2;
+    const band=m.code==="CP7i"?22:16;
+    const vents=Array.from({length:39},(_,i)=>
+      `<path d="M4 ${12+i*3.3}h16" stroke="#79828a" stroke-width="1.3"/>`).join("");
+    return `<svg class="classic-pro" data-model="${m.code}" data-finish="${m.finish}" data-view="${angled?"angled":"front"}" role="img" aria-label="${m.registry} · White" viewBox="0 0 220 176">
+      <defs>
+        <linearGradient id="cp-shell" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f1f0ee"/><stop offset="1" stop-color="#dadcdd"/></linearGradient>
+        <linearGradient id="cp-glass"><stop stop-color="#17171b"/><stop offset=".6" stop-color="#37373a"/><stop offset="1" stop-color="#131418"/></linearGradient>
+      </defs>
+      <g transform="translate(${left} 10)">
+        <ellipse cx="${(width+depth)/2}" cy="154" rx="${width*.58}" ry="4" opacity=".18"/>
+        ${angled?`<rect width="${width+depth}" height="150" rx="11" fill="#cdced0"/><g transform="skewY(8)">${vents}</g>`:""}
+        <g transform="translate(${depth} 0) skewY(${angled?-2:0})">
+          <rect width="${width}" height="150" rx="11" fill="url(#cp-glass)"/>
+          <rect y="${band}" width="${width}" height="${150-band}" rx="10" fill="url(#cp-shell)" stroke="#ccccce" stroke-width=".6"/>
+          <rect x="${width/2-1}" y="${band+5}" width="2" height="5" rx="1" fill="#cdd3d8"/>
+          ${[.2,.8].map(x=>`<path d="M${width*x-4} 148h8l1 7h-10Z" fill="${m.code==="CP7i"?"#252529":"#858588"}"/>`).join("")}
+        </g>
+      </g>
+    </svg>`;
+  }
+  const title=m=>m.height?m.registry:"Blueair Blue Max "+m.code;
   const options=()=>Array.from(models,([value,m])=>({value,label:title(m)+" · "+m.finish}));
   const profile=c=>models.get(c?.model);
   function art(m,angled){
+    if(m.height)return classicFront(m,angled);
     const r=angled?10:1,y=9+r,b=165-r,h=b-y,w=h*m.ratio/2,t=w*.935;
     const seam=y+h*(m.code==="3450i" ? .206 : .222);
     const arc=(v,radius)=>`M${110-radius} ${v}q${radius} ${2*r} ${2*radius} 0`;
