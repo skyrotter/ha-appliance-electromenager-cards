@@ -232,10 +232,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     hue_tube_915005987901:{sku:'915005987901',finish:'White',tube:'Compact'},
     hue_tube_915005988001:{sku:'915005988001',finish:'Black',tube:'Compact'},
     hue_tube_915005988101:{sku:'915005988101',finish:'White',tube:'Large'},
-    hue_tube_915005988201:{sku:'915005988201',finish:'Black',tube:'Large'}
+    hue_tube_915005988201:{sku:'915005988201',finish:'Black',tube:'Large'},
+    hue_play_strip_929002422801:{sku:'929002422801',finish:'Black',tv:65,bridge:'LCX002'},
+    hue_play_strip_929002422901:{sku:'929002422901',finish:'Black',tv:75,bridge:'LCX003'}
   };
   const huePlay=c=>Object.hasOwn(HUE_PLAY,c?.model)?HUE_PLAY[c.model]:null;
-  const playName=m=>'Hue Play · '+(m.tube?'Gradient tube · '+m.tube+' · ':'')+m.finish;
+  const pointFixture=m=>!!(m?.tube||m?.tv);
+  const playName=m=>'Hue Play · '+(m.tv?'Gradient strip · '+m.tv+'″ · ':m.tube?'Gradient tube · '+m.tube+' · ':'')+m.finish;
   // Diffuser facing forwards between the two fixed end supports.
   function tubeFront(m){
     const large=m.tube==='Large',width=large?254:212,x=(270-width)/2,cap=large?11:15;
@@ -250,24 +253,47 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       </g>`).join('')}
     </g>`;
   }
+  // Face of the diffuser, illustrated in a three-sided mounting layout. No TV state.
+  function tvStripFront(m){
+    const path=m.tv===65?'M44 107V34Q44 15 63 15H207Q226 15 226 34V107':
+      'M26 125V34Q26 15 45 15H225Q244 15 244 34V125';
+    return `<g class="tv-strip" data-size="${m.tv}" fill="none" stroke-linejoin="round">
+      <path d="${path}" stroke="#50545b" stroke-width="13" stroke-linecap="round"/>
+      <path d="${path}" stroke="#111318" stroke-width="11" stroke-linecap="round"/>
+      <path d="${path}" stroke="#c9cbd0" stroke-width="7" pathLength="1"/>
+      <g class="strip-reports" stroke-width="7"></g>
+    </g>`;
+  }
+  function drawStripReports(track,samples){
+    const face=track.previousElementSibling;
+    track.replaceChildren(...samples.map(({color,level},i)=>{
+      const band=face.cloneNode(false);
+      band.style.color='rgb('+color.join(',')+')';
+      band.setAttribute('stroke','currentColor');
+      band.setAttribute('opacity',level);
+      band.setAttribute('stroke-dasharray',(1/samples.length)+' 1');
+      band.setAttribute('stroke-dashoffset',-i/samples.length);
+      return band;
+    }));
+  }
   function buildPlay(root,m){
     const white=m.finish==='White';
     root.innerHTML=`<style>${CSS}
       .play .title{display:block;white-space:normal;overflow-wrap:anywhere}
       ha-card.play svg{flex:1 1 auto;cursor:default;height:auto;min-height:52px}
       .play [hidden]{display:none}
-      .play .tube-light rect{filter:drop-shadow(0 0 4px currentColor)}
+      .play .tube-light rect,.play .strip-reports path{filter:drop-shadow(0 0 4px currentColor)}
       .play output{font-size:12px;text-align:center}
       @keyframes play-report{50%{box-shadow:0 0 0 3px rgba(var(--ls-c),.25)}}
       @media(prefers-reduced-motion:no-preference){.play.on:not(.noanim) .badge{animation:play-report 2.4s ease-in-out infinite}}
       </style><ha-card>
       <div class="head"><div class="title"></div><div class="badge"></div></div>
-      <svg class="play-front" viewBox="0 0 270 108" data-view="front" data-sku="${m.sku}" role="img" aria-label="${playName(m)}">
+      <svg class="play-front" viewBox="0 0 270 ${m.tv?142:108}" data-view="front" data-sku="${m.sku}" role="img" aria-label="${playName(m)}">
         <defs><linearGradient id="play-shell" x2="0" y2="1">
           <stop stop-color="${white?'#fff':'#51525b'}"/><stop offset=".44" stop-color="${white?'#eceef2':'#1e2026'}"/>
           <stop offset="1" stop-color="${white?'#b6bcc5':'#090a0c'}"/>
         </linearGradient></defs>
-        ${m.tube?tubeFront(m):`<rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
+        ${m.tv?tvStripFront(m):m.tube?tubeFront(m):`<rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
         <rect x="17" y="36" width="236" height="36" rx="18" fill="#c6cbd1"/>
         <rect class="play-emitter" x="17" y="36" width="236" height="36" rx="18" fill="rgb(var(--ls-c))"/>`}
       </svg><output></output></ha-card>`;
@@ -280,8 +306,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ['room','zone','service_group'].includes(a.hue_type)||reg?.translation_key==='hue_grouped_light'||
       device?.entry_type==='service'||['Room','Zone','Service Group'].includes(device?.model);
     const segment=reg?.translation_key==='gradient_segment'||/_segment_\d+$/.test(reg?.unique_id||'');
-    const tubeOK=!m.tube||(reg?.platform==='hue'&&reg.device_id&&(!device?.model_id||device.model_id===m.sku));
-    const valid=tubeOK&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
+    const fixtureOK=!pointFixture(m)||(reg?.platform==='hue'&&reg.device_id&&(!device?.model_id||device.model_id===m.sku||device.model_id===m.bridge));
+    const valid=fixtureOK&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
       !a.assumed_state&&!a.restored&&!s.restored&&!grouped&&!segment;
     const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
     const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
@@ -289,14 +315,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const color=level!==null&&level>0&&!a.gradient&&(!a.dynamics||a.dynamics==='none')&&(!a.effect||/^(none|off|no_effect)$/i.test(a.effect))&&
       (!ct||sfStripValid(a.color_temp_kelvin,2000,6500))?goveeColor(s):null;
     // Hue point lights can mirror parent XY. Reuse the conservative read-only sample gate.
-    const points=m.tube&&c.segment_entities!=null&&(!Array.isArray(c.segment_entities)||c.segment_entities.length>0);
+    const points=pointFixture(m)&&c.segment_entities!=null&&(!Array.isArray(c.segment_entities)||c.segment_entities.length>0);
     const safe=color&&!a.segments&&(!a.mode||a.mode==='normal')&&(ct||a.color_mode==='xy');
-    const samples=!m.tube||!safe?[]:points&&!ct?segmentSamples(c,h):[{color,level:level/255}];
-    const tint=m.tube?(samples.length===1?samples[0].color:null):color;
+    const samples=!pointFixture(m)||!safe?[]:points&&!ct?segmentSamples(c,h):[{color,level:level/255}];
+    const tint=pointFixture(m)?(samples.length===1?samples[0].color:null):color;
     const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
     card.className='play '+state+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
     card.style.setProperty('--ls-c',(tint||[155,163,177]).join(','));
-    if(m.tube){
+    if(m.tv)drawStripReports(card.querySelector('.strip-reports'),samples);
+    else if(m.tube){
       const track=card.querySelector('.tube-light');
       const width=Number(track.previousElementSibling.getAttribute('width'))/(samples.length||1);
       track.replaceChildren(...samples.map(({color,level},i)=>{
@@ -543,7 +570,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if(manualLight(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
         ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness',
           'layout','grid_options','view_layout','illustration_size','transparent','title_layout','show_tiles',
-          ...(huePlay(c)?.tube?['segment_entities']:[]),
+          ...(pointFixture(huePlay(c))?['segment_entities']:[]),
           'labels','tile_background','tile_color','text_color','label_color','card_mod','visibility'].includes(key)));
       this._built = false; // reconstruit aussi le dessin quand `shape` change
       if (this._hass) this._render();
@@ -755,7 +782,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ];
       if(manualLight(this._c))this._form.schema=[
         this._form.schema.find(f=>f.name==='model'),{...ent('entity','light'),required:true},
-        ...(huePlay(this._c)?.tube?[{name:'segment_entities',selector:{entity:{domain:'light',multiple:true}}}]:[]),
+        ...(pointFixture(huePlay(this._c))?[{name:'segment_entities',selector:{entity:{domain:'light',multiple:true}}}]:[]),
         ...this._form.schema.filter(f=>['name','illustration_size','transparent'].includes(f.name)),
         window.applianceLanguageField(T),bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations')
       ];
