@@ -1,6 +1,6 @@
 # Verified air-care category
 
-32 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four Rabbit Air, four Levoit Core, two Levoit Vital, four Philips PureProtect and four IKEA STARKVIND options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
+36 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four Rabbit Air, four Levoit Core, two Levoit Vital, eight Philips PureProtect and four IKEA STARKVIND options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
 
 | Card | New native choices | Default and optional view |
 | --- | ---: | --- |
@@ -10,6 +10,7 @@
 | [Levoit Core purifier](levoit-core.md) | 4 Levoit | White front, reported VeSync fan state |
 | [Levoit Vital purifier](levoit-vital.md) | 2 Levoit | White front, reported VeSync fan state |
 | [Philips PureProtect](philips-pureprotect.md) | 4 Philips | Front and angled, reported CoAP fan state |
+| [Philips PureProtect Mini and Quiet](philips-mini-quiet.md) | 4 Philips | Front and angled, reported CoAP fan state |
 | [IKEA STARKVIND](ikea-starkvind.md) | 4 IKEA | Floor and table fronts, manually mapped ZHA fan |
 | [Humidifier](switchbot-humidifier-models.md) | 3 SwitchBot | Actual front; optional retained perspective |
 

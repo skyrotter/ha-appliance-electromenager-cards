@@ -1,15 +1,45 @@
-// Philips PureProtect 3200 and Pro 4200. Static enclosure and read-only CoAP fan reports.
+// Philips PureProtect Mini 900, Quiet 2200, 3200 and Pro 4200. Static enclosure and read-only CoAP fan reports.
 const pureProtect = (() => {
   const models = {
     philips_ac3220_10: {code:"AC3220/10", finish:"Silver / Arctic White", lid:"#f1f3f5", rim:"#e2e5e6", rib:"#ced0d0", foot:"#d7dadd"},
     philips_ac3221_13: {code:"AC3221/13", finish:"Dark Grey", lid:"#35363a", rim:"#535559", rib:"#85878b", foot:"#4a4c50"},
     philips_ac4220_12: {code:"AC4220/12", finish:"Supernova Silver", lid:"#bfc1c3", rim:"#d9dcde", rib:"#e2e4e5", foot:"#b4b7bc"},
-    philips_ac4221_11: {code:"AC4221/11", finish:"Metallic Black", lid:"#232427", rim:"#4b4c50", rib:"#66676a", foot:"#26272b"}
+    philips_ac4221_11: {code:"AC4221/11", finish:"Metallic Black", lid:"#232427", rim:"#4b4c50", rib:"#66676a", foot:"#26272b"},
+    philips_ac0950_10: {code:"AC0950/10",series:900,finish:"Arctic White",body:"#f7f7f6",ink:"#74777b"},
+    philips_ac0951_13: {code:"AC0951/13",series:900,finish:"Charcoal Grey",body:"#47474a",ink:"#d3d3d5"},
+    philips_ac2210_10: {code:"AC2210/10",series:2200,finish:"Arctic White",body:"#f7f7f6",ink:"#74777b"},
+    philips_ac2220_10: {code:"AC2220/10",series:2200,finish:"Arctic White",body:"#f7f7f6",ink:"#74777b"}
   };
   const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
   const title=m=>"Philips "+m.code;
-  const options=()=>Object.entries(models).map(([value,m])=>({value,label:title(m)+" · "+m.finish}));
+  const options=(compactRange=false)=>Object.entries(models).filter(([,m])=>!!m.series===compactRange).map(([value,m])=>({value,label:title(m)+" · "+m.finish}));
+  function compactFront(m,angled){
+    const mini=m.series===900, radius=mini?50:44, x=110-radius, ry=angled?11:1;
+    const top=9+ry, bottom=165-ry, seam=top+(bottom-top)*(mini ? .47 : .37);
+    const bend=y=>`M${x} ${y}q${radius} ${2*ry} ${2*radius} 0`;
+    const ribs=Array.from({length:mini?36:42},(_,i)=>{
+      const theta=(i+.5)*Math.PI/(mini?36:42), k=Math.sin(theta);
+      return `<path d="M${110-radius*Math.cos(theta)} ${seam+k*ry}V${bottom-5+k*ry}" stroke="${m.body}" stroke-width="${k*(mini?2.65:1.8)}"/>`;
+    }).join("");
+    return `<svg class="pp-front" viewBox="0 0 220 176" role="img" aria-label="${title(m)}" data-view="${angled?"angled":"front"}" data-model="${m.code}" data-series="${m.series}">
+      <defs>
+        <linearGradient id="pp-shell"><stop stop-color="#0c1117" stop-opacity=".28"/><stop offset=".26" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#06080d" stop-opacity=".35"/></linearGradient>
+        <radialGradient id="pp-top"><stop stop-color="#36383c"/><stop offset="1" stop-color="#808287"/></radialGradient>
+      </defs>
+      <ellipse cx="110" cy="166" rx="${radius}" ry="4" opacity=".14"/>
+      <rect x="${x}" y="${top}" width="${radius*2}" height="${bottom-top}" rx="${mini?9:4}" fill="${m.body}" stroke="#898b91" stroke-width=".5"/>
+      <ellipse cx="110" cy="${bottom-2}" rx="${radius-3}" ry="${ry+2}" fill="${m.body}"/>
+      <path d="${bend(seam)}V${bottom-5}q-${radius} ${2*ry} -${2*radius} 0Z" fill="#1d2024"/>
+      ${ribs}
+      <rect x="${x}" y="${top}" width="${radius*2}" height="${bottom-top}" rx="${mini?9:4}" fill="url(#pp-shell)"/>
+      <ellipse cx="110" cy="${top+1}" rx="${radius-4}" ry="${ry}" fill="url(#pp-top)" stroke="${m.body}" stroke-width="1.5"/>
+      ${angled?`<g stroke="#202328" stroke-width=".8">${Array.from({length:48},(_,i)=>`<path transform="translate(110 ${top+1}) scale(1 .25) rotate(${i*7.5})" d="M0 23V${radius-7}"/>`).join("")}</g>
+      <ellipse cx="110" cy="${top+1}" rx="21" ry="5" fill="${m.body}"/>`:""}
+      <text x="110" y="${top+ry+(mini?36:29)}" fill="${m.ink}" font-weight="bold" font-size="4.5" text-anchor="middle">PHILIPS</text>
+    </svg>`;
+  }
   function art(m,angled){
+    if(m.series)return compactFront(m,angled);
     const r=angled?10:1, y=10+r, bottom=166-r;
     // Project equally spaced vertical fins around the 285 × 520 mm cylinder.
     const fins=Array.from({length:43},(_,i)=>{
@@ -59,9 +89,10 @@ const pureProtect = (() => {
     const root=card.shadowRoot, q=s=>root.querySelector(s), m=profile(c), id=c.entity;
     const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
     const matches=code=>!code||code===m.code||code===m.code.slice(0,6);
-    const valid=typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+    const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+    const valid=(!m.series||!devices.length||(devices.length===1&&devices[0]===reg?.device_id))&&typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
       (!reg?.platform||reg.platform==="philips_airpurifier_coap")&&matches(h.devices?.[reg?.device_id]?.model)&&matches(a.model_id);
-    const state=!valid||s.state==="unavailable"?"unavailable":a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
+    const state=!valid||s.state==="unavailable"?"unavailable":s.assumed_state||s.restored||a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
     const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
     const panel=q("ha-card");
     panel.dataset.state=state;
@@ -71,11 +102,14 @@ const pureProtect = (() => {
     q("strong").textContent=c.name||title(m);
     q("span").hidden=c.show_status===false;
     q("span").textContent=t(on?"powered":state);
-    // NEW2_MODE_B reports either one preset or one of five discrete speeds.
+    // Mini sleep, medium and turbo can report a matching preset and percentage together.
     const speed=a.percentage, preset=a.preset_mode;
     const feature=bit=>a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&bit)!==0);
-    const showSpeed=on&&feature(1)&&preset==null&&[20,40,60,80,100].includes(speed);
-    const showPreset=on&&feature(8)&&speed==null&&["auto","medium","turbo","sleep"].includes(preset)&&
+    const mini=m.series===900;
+    const pairs={sleep:33,medium:66,turbo:100};
+    const paired=mini&&typeof preset==="string"&&Object.hasOwn(pairs,preset)&&pairs[preset]===speed;
+    const showSpeed=on&&feature(1)&&(preset==null||paired)&&(mini?[33,66,100]:[20,40,60,80,100]).includes(speed);
+    const showPreset=on&&feature(8)&&(speed==null||paired)&&["auto","medium","turbo","sleep"].includes(preset)&&
       (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
     function tile(k,v){
       const el=q(".pp-"+k);
