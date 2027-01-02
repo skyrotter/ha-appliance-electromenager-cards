@@ -21,6 +21,7 @@
 .on .badge{background:rgba(var(--ls-c),.28);color:var(--primary-text-color)}
 svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height:var(--appliance-illustration-height,auto);margin:2px auto 0;overflow:visible;cursor:pointer}
 .ctl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+ha-card:has(svg.samples) .ctl{flex-wrap:wrap}
 .ctl.hide{display:none}
 .ctl button{display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:18px;height:34px;min-width:34px;padding:0 10px;cursor:pointer;background:var(--secondary-background-color,rgba(127,127,127,.18));color:var(--primary-text-color);font:600 12px var(--paper-font-body1_-_font-family,Roboto,sans-serif);--mdc-icon-size:18px}
 .ctl button.on{background:rgb(var(--ls-c));color:#1b1b1b;box-shadow:0 0 12px rgba(var(--ls-c),.55)}
@@ -85,7 +86,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 .govee-bars .gv-halo{opacity:calc(.65 * var(--gv-level,0))}
 .gv .ctl{flex-wrap:wrap}
 .gv .tile .v{white-space:normal;overflow-wrap:anywhere}
-.compact svg.govee-bars{flex:1 1 auto;height:auto}
+.compact svg.samples,.compact svg.govee-bars{flex:1 1 auto;height:auto}
 @media(prefers-reduced-motion:no-preference){.gv.on:not(.noanim) .gv-light{transition:opacity .3s,fill .3s}}
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
@@ -297,6 +298,60 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const peak=Math.max(...linear);
     return linear.map(v=>Math.max(0,v/peak)).map(v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)));
   }
+  // Explicit, read-only colour samples. The existing controls still target c.entity alone.
+  const mapped=c=>!c?.model&&c?.segment_entities!=null&&(!Array.isArray(c.segment_entities)||c.segment_entities.length>0);
+  const sampleArt='<svg class="samples" viewBox="0 0 270 88" role="img"><rect x="6" y="27" width="258" height="34" rx="10" fill="#242a34" stroke="#919aaa"/><g/></svg>';
+  function segmentSamples(c,h){
+    const ids=c.segment_entities,id=c.entity,reg=h.entities?.[id],parent=h.states[id],a=parent?.attributes;
+    const hue=reg?.platform==='hue',wled=reg?.platform==='wled';
+    const valid=(key,s,b=s?.attributes)=>typeof key==='string'&&/^light\.[a-z0-9_]+$/.test(key)&&
+      s?.entity_id===key&&s.state==='on'&&!s.restored&&b&&!b.assumed_state&&!b.restored&&
+      sfStripValid(b.brightness,1,255)&&!b.gradient&&!b.segments&&(!b.dynamics||b.dynamics==='none');
+    if(!Array.isArray(ids)||ids.length<2||ids.length>8||!ids.every(k=>typeof k==='string'))return [];
+    if(!valid(id,parent)||!reg?.device_id||(!hue&&!wled)||h.devices?.[reg.device_id]?.entry_type==='service'||
+       (a.effect!=null&&!(hue&&a.effect==='off'))||new Set(ids).size!==ids.length||ids.includes(id))return [];
+    if(wled&&(a.color_mode!=='brightness'||(reg.translation_key&&reg.translation_key!=='main')))return [];
+    if(hue&&(a.color_mode!=='xy'||a.entity_id||a.lights||a.is_hue_group||
+       ['room','zone','service_group'].includes(a.hue_type)||['hue_grouped_light','gradient_segment'].includes(reg.translation_key)||
+       /_segment_\d+$/.test(reg.unique_id||'')||!goveeColor(parent)))return [];
+    const samples=[],seen=new Set();
+    let resource=reg.unique_id;
+    for(const key of ids){
+      const r=h.entities[key],s=h.states[key],b=s?.attributes;
+      if(!valid(key,s)||r?.device_id!==reg.device_id||r.platform!==reg.platform||b.entity_id||b.lights)return [];
+      const uid=r.unique_id;
+      if(uid){
+        if(typeof uid!=='string'||seen.has(uid))return [];
+        seen.add(uid);
+        const suffix=hue?/_segment_[1-9]\d*$/:/_\d+$/;
+        const base=uid.replace(suffix,'');
+        if(!base||base===uid||(resource&&resource!==base))return [];
+        resource=base;
+      }
+      if(hue){
+        if(b.color_mode!=='xy'||b.is_hue_group||b.effect||b.brightness!==a.brightness||
+           (r.translation_key&&r.translation_key!=='gradient_segment')||
+           (!uid&&r.translation_key!=='gradient_segment'))return [];
+      }else if(b.color_mode!=='rgb'||b.effect!=='Solid'||(r.translation_key&&r.translation_key!=='segment'))return [];
+      const color=goveeColor(s);
+      if(!color)return [];
+      samples.push({color,level:b.brightness/255,xy:b.xy_color});
+    }
+    // HA supplies the parent's xy for absent points. Suppress ambiguous mixed sets.
+    if(hue&&samples.some(p=>p.xy.every((v,i)=>v===a.xy_color[i])))
+      return [{color:goveeColor(parent),level:a.brightness/255}];
+    return samples.every(p=>p.level===samples[0].level&&String(p.color)===String(samples[0].color))?[samples[0]]:samples;
+  }
+  function drawSamples(svg,samples){
+    const width=248/(samples.length||1);
+    const cells=samples.map(({color,level},i)=>{
+      const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      for(const [key,value] of Object.entries({x:12+i*width,y:32,width:width-2,height:24,rx:5,fill:'rgb('+color.join(',')+')',opacity:level}))
+        rect.setAttribute(key,value);
+      return rect;
+    });
+    svg.querySelector('g').replaceChildren(...cells);
+  }
   const nativeStrip=c=>shNoluStrip(c)||sfStrip(c)||govee(c);
   const nativeStripCaps=(c,s)=>shNoluStrip(c)?shNoluStripCaps(s):sfStripCaps(s);
   const nativeStripColor=(c,s)=>shNoluStrip(c)?shNoluStripColor(s):sfStripColor(s);
@@ -456,7 +511,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
     set hass(h) {
       const changed=this._c&&window.applianceChanged(this,h,this._c);
-      const metadata=manualLight(this._c)&&this._hass?.devices!==h.devices;
+      const metadata=(manualLight(this._c)||mapped(this._c))&&this._hass?.devices!==h.devices;
       this._hass=h;
       if((changed||metadata)&&!this._dragging)this._render();
     }
@@ -490,7 +545,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lstitle"></div><div class="badge" id="lsbadge"></div></div>
-        ${govee(c)?goveeArt(govee(c)):shNoluStrip(c)?shNoluStripArt(shNoluStrip(c)):sfStrip(c)?sfStripArt(sfStrip(c)):SVG((c.name || this._t('name')).replace(/"/g, ''), c.shape)}
+        ${mapped(c)?sampleArt:govee(c)?goveeArt(govee(c)):shNoluStrip(c)?shNoluStripArt(shNoluStrip(c)):sfStrip(c)?sfStripArt(sfStrip(c)):SVG((c.name || this._t('name')).replace(/"/g, ''), c.shape)}
         <div class="ctl" id="lsctl"><button id="lspw" aria-pressed="false"><ha-icon icon="mdi:power"></ha-icon></button><input id="lsbr" class="hide" type="range" min="1" max="100" step="1" aria-label="${this._t('brightness')}"><button id="lsfx" class="hide"><ha-icon icon="mdi:palette-swatch-variant"></ha-icon></button><button id="lscol" class="hide"><ha-icon icon="mdi:palette"></ha-icon></button></div>
         <div class="pal" id="lspal"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -552,9 +607,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         card.classList.add('gv');
         card.style.setProperty('--gv-level',String(reported?bri:0));
       }
-      const col = gv?(reported||[180,185,194]):shNolu?nativeStripColor(c,s):this._color(a);
+      const samples=mapped(c)?segmentSamples(c,this._hass):null;
+      if(samples){
+        const svg=r.querySelector('.samples');
+        svg.setAttribute('aria-label',window.applianceEditorLabel('segment_entities',this._hass));
+        drawSamples(svg,samples);
+        card.classList.remove('fx');
+      }
+      const col = samples?(samples.length===1?samples[0].color:[155,163,177]):gv?(reported||[180,185,194]):shNolu?nativeStripColor(c,s):this._color(a);
       card.style.setProperty('--ls-c', col.join(','));
-      card.style.setProperty('--ls-c2', (shNolu?col:(this._css(c.color2) || shiftHue(col, 150))).join(',')); // barres TV : 2e couleur du mur
+      card.style.setProperty('--ls-c2', (shNolu||samples?col:(this._css(c.color2) || shiftHue(col, 150))).join(',')); // barres TV : 2e couleur du mur
       card.style.setProperty('--ls-b', (st === 'on' ? (shNolu?bri:Math.max(0.15, bri)) : 0).toFixed(2));
       r.getElementById('lstitle').textContent = c.name || (s && s.attributes && s.attributes.friendly_name) || (gv?goveeName(gv):this._t('name'));
       const badge = r.getElementById('lsbadge'); badge.textContent = this._t(shNolu && s?.state==='unknown'?'unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
@@ -623,8 +685,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           const switching=Object.hasOwn(next,'model')&&next.model!==previous.model;
           const manual=manualLight(previous)||manualLight(next);
           // HA forms may return only their visible fields. Keep the surrounding Lovelace config.
-          this._c=manual?{...previous,...next,type:previous.type||next.type||'custom:'+TAG}:next;
-          if(switching&&manual)this._draw();
+          const mapping=Object.hasOwn(next,'segment_entities')&&Object.keys(next).length===1;
+          this._c=manual||switching||mapping?{...previous,...next,type:previous.type||next.type||'custom:'+TAG}:next;
+          if(switching)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -644,6 +707,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)})),...Object.entries(SHAPES).map(([value,m])=>({value,label:shapesName(m)}))]}}},
         { name: 'shape', selector: { select: { mode: 'dropdown', options: [{ value: 'strip', label: window.applianceEditorLabel('shape_strip', this._hass) }, { value: 'bars', label: window.applianceEditorLabel('shape_bars', this._hass) }] } } },
         ent('entity', ['light', 'switch', 'input_boolean']), { name: 'color', selector: { text: {} } }, { name: 'color2', selector: { text: {} } },
+        ...(!this._c.model?[{name:'segment_entities',selector:{entity:{domain:'light',multiple:true}}}]:[]),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'presets', selector: { object: {} } },
         ...window.applianceActionFields,

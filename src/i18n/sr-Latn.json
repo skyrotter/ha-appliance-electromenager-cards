@@ -1549,6 +1549,7 @@
     "handle_white": "Bela",
     "handle_grey": "Siva",
     "shape": "Oblik",
+    "segment_entities": "Svetla segmenata (2–8, samo za čitanje)",
     "color2": "Druga boja (svetlosne trake za TV)",
     "shape_strip": "Savitljiva traka",
     "shape_bars": "Svetlosne trake za TV",

@@ -1549,6 +1549,7 @@
     "handle_white": "Vit",
     "handle_grey": "Grå",
     "shape": "Form",
+    "segment_entities": "Segmentlampor (2–8, skrivskyddade)",
     "color2": "Andra färgen (TV-ljuslister)",
     "shape_strip": "Flexibel list",
     "shape_bars": "TV-ljuslister",

@@ -1549,6 +1549,7 @@
     "handle_white": "Hvit",
     "handle_grey": "Grå",
     "shape": "Form",
+    "segment_entities": "Segmentlys (2–8, skrivebeskyttet)",
     "color2": "Andre farge (TV-lysstaver)",
     "shape_strip": "Fleksibel stripe",
     "shape_bars": "TV-lysstaver",

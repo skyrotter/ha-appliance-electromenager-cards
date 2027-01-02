@@ -1549,6 +1549,7 @@
     "handle_white": "Bianco",
     "handle_grey": "Grigio",
     "shape": "Forma",
+    "segment_entities": "Luci dei segmenti (2–8, sola lettura)",
     "color2": "Secondo colore (barre luminose TV)",
     "shape_strip": "Striscia flessibile",
     "shape_bars": "Barre luminose TV",

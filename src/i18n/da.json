@@ -1549,6 +1549,7 @@
     "handle_white": "Hvid",
     "handle_grey": "Grå",
     "shape": "Form",
+    "segment_entities": "Segmentlys (2–8, skrivebeskyttet)",
     "color2": "Anden farve (TV-lysbjælker)",
     "shape_strip": "Fleksibel strimmel",
     "shape_bars": "TV-lysbjælker",

@@ -1549,6 +1549,7 @@
     "handle_white": "Blanco",
     "handle_grey": "Gris",
     "shape": "Forma",
+    "segment_entities": "Luces de segmentos (2–8, solo lectura)",
     "color2": "Segundo color (barras de luz de TV)",
     "shape_strip": "Tira flexible",
     "shape_bars": "Barras de luz de TV",

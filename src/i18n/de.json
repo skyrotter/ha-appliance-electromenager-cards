@@ -1549,6 +1549,7 @@
     "handle_white": "Weiß",
     "handle_grey": "Grau",
     "shape": "Form",
+    "segment_entities": "Segmentleuchten (2–8, nur Anzeige)",
     "color2": "Zweite Farbe (TV-Lichtleisten)",
     "shape_strip": "Flexibler Streifen",
     "shape_bars": "TV-Lichtleisten",

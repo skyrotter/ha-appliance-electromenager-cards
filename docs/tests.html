@@ -7291,6 +7291,59 @@ for(const sku of ['7820130P7','7820131P7']){
  }
 }
 
+// Mapped strip samples: separate WLED lights and Hue XY fallback. Never send sample commands.
+{
+ const type='custom:appliance-led-strip-card',entity='light.controller',keys=['light.a','light.b','light.c'];
+ for(const hue of [false,true])for(const compact of [false,true]){
+  const cfg={type,entity,segment_entities:keys,compact,color:'#ffc000',color2:'#009000',shape:'bars'};
+  const {el,sr}=card('led-strip',cfg,[],'en'),cells=()=>[...sr.querySelectorAll('.samples g rect')];
+  const name=(hue?'Hue ':'WLED ')+(compact?'compact ':'normal ');
+  const colors=hue?[[.62,.31],[.18,.65],[.16,.1]]:[[244,32,11],[12,255,160],[24,80,255]];
+  const field=hue?'xy_color':'rgb_color',parentXY=[.32,.34];
+  const set=(edit=()=>{})=>{
+   const parent={brightness:210,color_mode:hue?'xy':'brightness',supported_color_modes:hue?['xy','color_temp']:['brightness'],...(hue?{effect:'off',dynamics:'none',xy_color:parentXY}:{})};
+   const h=hassOf([mk(entity,'on',parent),...keys.map((id,i)=>mk(id,'on',{brightness:210,color_mode:hue?'xy':'rgb',supported_color_modes:[hue?'xy':'rgb'],[field]:colors[i],effect:hue?null:'Solid'}))],'en');
+   const meta={platform:hue?'hue':'wled',device_id:'unit'};
+   h.entities={[entity]:{...meta,unique_id:'ctrl'}};
+   keys.forEach((id,i)=>h.entities[id]={...meta,translation_key:hue?'gradient_segment':'segment',unique_id:'ctrl'+(hue?'_segment_':'_')+(i+1)});
+   edit(h,h.states[keys[1]].attributes,h.entities[keys[1]]);
+   el.hass=h;ok(name+'no service on report',h.calls.length===0);return h;
+  };
+  const original=set(),fills=()=>cells().map(n=>n.getAttribute('fill')),initial=fills();
+  ok(name+'ordered colours',new Set(fills()).size===3&&(hue||fills()[1]==='rgb(12,255,160)'));
+  const next={...original,states:{...original.states,[keys[1]]:mk(keys[1],'unavailable')}};
+  el.hass=next;ok(name+'child alone clears stale colours',!cells().length);
+  for(const change of [h=>delete h.states[keys[0]],h=>h.states[entity].state='off',h=>h.states[keys[1]].state='unknown',
+   h=>h.states[keys[1]].restored=true,(_,a)=>a.restored=true,(_,a)=>a.assumed_state=true,(_,a)=>a.brightness=0,(_,a)=>a.effect='Rainbow',
+   (_,a)=>a[field]=[999,42],(_,a)=>a.entity_id=keys,(_,a,r)=>r.device_id='other',(_,a,r)=>r.platform='group',(_,a,r)=>r.unique_id='another_2',
+   h=>h.entities={},h=>h.states[entity].attributes.effect='Ocean']){
+   set(change);ok(name+'neutral '+change,!cells().length);
+  }
+  set(h=>keys.forEach(k=>h.states[k].attributes[field]=colors[0]));ok(name+'same samples collapse',cells().length===1);
+  if(hue){
+   set((_,a)=>a.xy_color=parentXY);const mixed=fills();
+   set(h=>keys.forEach(k=>h.states[k].attributes.xy_color=parentXY));
+   ok(name+'absent or partial Hue points yield uniform parent only',mixed.length===1&&cells().length===1&&mixed[0]===fills()[0]);
+   set(h=>h.states[entity].attributes.dynamics='dynamic_palette');ok(name+'no dynamic scene',!cells().length);
+  }
+  set(h=>Object.values(h.entities).forEach(r=>delete r.unique_id));ok(name+'frontend registry without unique ids',cells().length===3);
+  el.setConfig({...cfg,segment_entities:[keys[0],keys[0]]});ok(name+'duplicates suppressed',!cells().length);
+  el.setConfig({...cfg,segment_entities:[...keys].reverse()});const h=set();
+  ok(name+'order follows mapping',fills().join()===initial.reverse().join());
+  sr.querySelector('#lspw').click();ok(name+'parent control only',h.calls.length===1&&h.calls[0][2].entity_id===entity);
+  el.setConfig({...cfg,model:'nanoleaf_nl59_k_0002lw_9pk_uk'});ok(name+'native art retained',!sr.querySelector('.samples')&&sr.querySelectorAll('.nl-bar').length===9);
+  el.remove();
+  const ed=document.createElement('appliance-led-strip-card-editor');ed.hass=h;ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form'),fieldOf=()=>f.schema.find(x=>x.name==='segment_entities'),pick=model=>f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model}}}));
+  ok(name+'light selector',fieldOf().selector.entity.multiple&&fieldOf().selector.entity.domain==='light');
+  f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{segment_entities:keys.slice(0,2)}}}));
+  ok(name+'edit mapping only',ed._c.type===type&&ed._c.entity===entity&&ed._c.segment_entities.length===2);
+  f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{segment_entities:keys}}}));
+  pick('nanoleaf_nl59_k_0002lw_9pk_uk');ok(name+'hidden on native',!fieldOf());
+  pick('');ok(name+'mapping round trip',fieldOf()&&f.data.type===type&&f.data.entity===entity&&f.data.segment_entities.join()===keys.join());
+ }
+}
+
 // Nanoleaf Shapes NL42, NL47 and NL48 UK nine-panel kits and NL59 Lines. One controller, no inferred layout, no commands.
 {
  const id='light.shapes',type='custom:appliance-led-strip-card',a={brightness:204,color_mode:'hs',hs_color:[180,100],supported_color_modes:['hs','color_temp']};

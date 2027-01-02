@@ -1549,6 +1549,7 @@
     "handle_white": "Wit",
     "handle_grey": "Grijs",
     "shape": "Vorm",
+    "segment_entities": "Segmentlampen (2–8, alleen-lezen)",
     "color2": "Tweede kleur (TV-lichtbalken)",
     "shape_strip": "Flexibele strip",
     "shape_bars": "TV-lichtbalken",

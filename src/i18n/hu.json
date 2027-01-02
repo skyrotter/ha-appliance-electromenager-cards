@@ -2413,6 +2413,7 @@
     "handle_white": "Fehér",
     "handle_grey": "Szürke",
     "shape": "Forma",
+    "segment_entities": "Szegmensfények (2–8, csak olvasható)",
     "color2": "Második szín (TV fénysávok)",
     "shape_strip": "Rugalmas szalag",
     "shape_bars": "TV fénysávok",

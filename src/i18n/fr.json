@@ -1549,6 +1549,7 @@
     "handle_white": "Blanc",
     "handle_grey": "Gris",
     "shape": "Forme",
+    "segment_entities": "Lumières des segments (2–8, lecture seule)",
     "color2": "Seconde couleur (barres TV)",
     "shape_strip": "Ruban souple",
     "shape_bars": "Barres lumineuses TV",

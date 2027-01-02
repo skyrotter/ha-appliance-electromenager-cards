@@ -1549,6 +1549,7 @@
     "handle_white": "Biały",
     "handle_grey": "Szary",
     "shape": "Kształt",
+    "segment_entities": "Światła segmentów (2–8, tylko odczyt)",
     "color2": "Drugi kolor (listwy świetlne TV)",
     "shape_strip": "Elastyczna taśma",
     "shape_bars": "Listwy świetlne TV",

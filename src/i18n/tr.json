@@ -1549,6 +1549,7 @@
     "handle_white": "Beyaz",
     "handle_grey": "Gri",
     "shape": "Şekil",
+    "segment_entities": "Segment ışıkları (2–8, salt okunur)",
     "color2": "İkinci renk (TV ışık çubukları)",
     "shape_strip": "Esnek şerit",
     "shape_bars": "TV ışık çubukları",

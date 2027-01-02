@@ -1549,6 +1549,7 @@
     "handle_white": "White",
     "handle_grey": "Grey",
     "shape": "Shape",
+    "segment_entities": "Segment lights (2–8, read-only)",
     "color2": "Second colour (TV light bars)",
     "shape_strip": "Flexible strip",
     "shape_bars": "TV light bars",

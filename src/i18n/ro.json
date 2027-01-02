@@ -1549,6 +1549,7 @@
     "handle_white": "Alb",
     "handle_grey": "Gri",
     "shape": "Formă",
+    "segment_entities": "Lumini de segment (2–8, doar citire)",
     "color2": "A doua culoare (bare luminoase TV)",
     "shape_strip": "Bandă flexibilă",
     "shape_bars": "Bare luminoase TV",
