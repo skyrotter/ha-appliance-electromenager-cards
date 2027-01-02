@@ -606,6 +606,13 @@ const piAvModels = {
   pioneer_vsx_lx505_silver: ["Pioneer", "VSX-LX505", true, 185],
   integra_drx_34: ["Integra", "DRX-3.4", false, 174],
   integra_drx_54: ["Integra", "DRX-5.4", false, 198],
+  pioneer_vsx_832_black: ["Pioneer", "VSX-832", false, 173, "vsx"],
+  pioneer_vsx_933_black: ["Pioneer", "VSX-933", false, 173, "vsx"],
+  pioneer_vsx_933_silver: ["Pioneer", "VSX-933", true, 173, "vsx"],
+  pioneer_vsx_935_black: ["Pioneer", "VSX-935", false, 173, "vsx"],
+  pioneer_vsx_935_silver: ["Pioneer", "VSX-935", true, 173, "vsx"],
+  pioneer_vsx_1131_black: ["Pioneer", "VSX-1131", false, 173, "vsx"],
+  pioneer_vsx_1131_silver: ["Pioneer", "VSX-1131", true, 173, "vsx"],
 };
 const piAvModel = (c) => Object.hasOwn(piAvModels, c?.model) ? piAvModels[c.model] : null;
 const piAvView = (c) => {
@@ -616,6 +623,23 @@ const piAvView = (c) => {
   const fg = silver ? "#303438" : "#c3c4c4", dial = (x, cy, r, metallic = silver) => `<circle cx="${x}" cy="${cy}" r="${r+.5}" fill="#08090a" stroke="${fg}" stroke-opacity=".5" stroke-width=".2"/><circle cx="${x}" cy="${cy}" r="${r-.3}" fill="url(#ID-${metallic ? "pi-silver" : "pi-dark"})"/><circle cx="${x}" cy="${cy}" r="${r-1.3}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".25"/>`;
   const buttons = (n,x,cy,step,r=.65) => Array.from({length:n},(_,i)=>`<circle cx="${x+i*step}" cy="${cy}" r="${r}" fill="url(#ID-pi-dark)" stroke="${fg}" stroke-opacity=".45" stroke-width=".2"/>`).join("");
   const port = (x,cy,r=1.15) => `<circle cx="${x}" cy="${cy}" r="${r}" fill="#0a0a0b" stroke="#9c8c63" stroke-width=".34"/>`;
+  const vsx = model[4] === "vsx", elevated = vsx && c.view === "elevated";
+  const vsxPanel = () => `<g class="pi-vsx" data-view="${elevated?"elevated":"front"}">
+    ${elevated ? `<path d="M3 ${y}l7 -6h100l7 6Z" fill="url(#ID-pi-body)" stroke="#555" stroke-width=".25"/>
+    ${Array.from({length:22},(_,i)=>`<path d="M${14+i*4.35} ${y-.8}l${(10.5-i)*.36} -4.3" stroke="#090b0c" opacity=".64" stroke-width="1.65"/>`).join("")}` : ""}
+    <path d="M29 ${y+5}v${h-5}M91 ${y+5}v${h-5}" stroke="#070809" stroke-width=".45" opacity=".7"/>
+    <rect x="29" y="${y+5}" width="62" height="14.2" rx=".4" fill="#090d10" stroke="#65696b" stroke-width=".35"/>
+    <path d="M30 ${y+5.5}h40l-17 13H30Z" fill="#fff" opacity=".05"/>
+    <text class="lcd" x="60" y="${y+14}" text-anchor="middle" font-size="3.65"></text>
+    ${dial(16,y+17,8.55)}${dial(104,y+17,8.55)}
+    ${buttons(5,46,y+24,7,.95)}
+    <path d="M40 ${y+21}h40" stroke="${fg}" stroke-width=".35" opacity=".5"/>
+    ${dial(10,b-7.8,2.45)}${port(19,b-7.8,1.3)}${port(24,b-7.8,.8)}
+    <rect x="94" y="${b-9.7}" width="18" height="4" rx=".4" fill="${silver?"#999":"#18191a"}" stroke="#75777a" stroke-width=".25"/>
+    <rect x="95.4" y="${b-8.6}" width="4.3" height="1.8" fill="#08090a" stroke="#777" stroke-width=".25"/>
+    ${port(102,b-7.8,.85)}
+    ${name==="VSX-1131"?`<path d="M105 ${b-8.8}h5v1.2l-.8.8h-3.4l-.8-.8Z" fill="#111"/>`:""}
+  </g>`;
   return `<defs>${DEFS}
     <linearGradient id="ID-pi-body" x2="0" y2="1"><stop stop-color="${silver?"#e0e1e2":"#35383a"}"/><stop offset=".12" stop-color="${silver?"#b4b5b6":"#202224"}"/><stop offset=".7" stop-color="${silver?"#d2d2d3":"#282a2b"}"/><stop offset="1" stop-color="${silver?"#95979a":"#111214"}"/></linearGradient>
     <linearGradient id="ID-pi-dark" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#0a0b0c"/><stop offset=".32" stop-color="#53575b"/><stop offset=".48" stop-color="#25282b"/><stop offset=".72" stop-color="#101315"/><stop offset="1" stop-color="#676a6d"/></linearGradient>
@@ -628,7 +652,7 @@ const piAvView = (c) => {
     <path d="M4 ${y+1}H116" stroke="#fff" stroke-opacity=".24" stroke-width=".4"/>
     <text x="7.5" y="${y+4.7}" font-size="2.6" font-weight="600" fill="${fg}">${brand}</text>
     <text x="112" y="${y+4.7}" font-size="1.65" fill="${fg}" text-anchor="end">${name}</text>
-    ${inte ? `<path d="M4 ${y+7}H116M4 ${b-8}H116" stroke="#0a0a0a" stroke-width=".7" opacity=".7"/><rect x="29" y="${y+7}" width="52" height="12" rx=".5" fill="#06080a"/><text class="lcd" x="53.5" y="${y+14.6}" text-anchor="middle" font-size="3.5"></text>
+    ${vsx ? vsxPanel() : inte ? `<path d="M4 ${y+7}H116M4 ${b-8}H116" stroke="#0a0a0a" stroke-width=".7" opacity=".7"/><rect x="29" y="${y+7}" width="52" height="12" rx=".5" fill="#06080a"/><text class="lcd" x="53.5" y="${y+14.6}" text-anchor="middle" font-size="3.5"></text>
       ${dial(88,y+13,4.3,false)}${dial(105,y+14,7.6,true)}
       ${dial(11,y+12,2.6,true)}<circle cx="11" cy="${y+12}" r="1.6" fill="#555" class="pi-ind"/>
       ${buttons(9,27,y+23,5.2,.62)}<path d="M42 ${y+21.5}h28" stroke="${fg}" stroke-width=".6" opacity=".35"/>
@@ -643,7 +667,7 @@ const piAvView = (c) => {
       `<path d="M29 ${y+19}H91v${h-20}M29 ${y+19}v${h-20}" fill="none" stroke="${fg}" stroke-opacity=".55" stroke-width=".35"/>${buttons(5,47,y+23.7,5.9,.73)}
       <rect x="96" y="${b-9}" width="17" height="3.8" rx=".4" fill="#161719" stroke="#777" stroke-width=".25"/><rect x="97" y="${b-8.3}" width="4" height="2" fill="#08090a" stroke="#777" stroke-width=".2"/>${port(104,b-7.3,.8)}<rect x="108" y="${b-8.3}" width="4" height="2" rx=".3" fill="#08090a" stroke="#777" stroke-width=".2"/>`}
       <circle cx="11" cy="${b-7}" r="2.5" fill="url(#ID-pi-dark)" stroke="#828589" stroke-width=".4"/><circle cx="11" cy="${b-7}" r="1.75" class="pi-ind" fill="#555"/>${name.endsWith("305") ? `${port(19,b-6.8,1.45)}${port(24,b-6.8,.9)}`:""}`}
-    <text class="pi-cue" x="60" y="${y-4}" text-anchor="middle" font-size="3.2">●</text>
+    <text class="pi-cue" x="60" y="${y-(elevated?10:4)}" text-anchor="middle" font-size="3.2">●</text>
    </g>`;
 };
 
@@ -12498,6 +12522,13 @@ function buildForm(kind) {
               { value: "pioneer_vsx_lx505_silver", label: edLabel("pioneer_vsx_lx505_silver") },
               { value: "integra_drx_34", label: edLabel("integra_drx_34") },
               { value: "integra_drx_54", label: edLabel("integra_drx_54") },
+              { value: "pioneer_vsx_832_black", label: "Pioneer VSX-832 (B)" },
+              { value: "pioneer_vsx_933_black", label: "Pioneer VSX-933 (B)" },
+              { value: "pioneer_vsx_933_silver", label: "Pioneer VSX-933 (S)" },
+              { value: "pioneer_vsx_935_black", label: "Pioneer VSX-935 (B)" },
+              { value: "pioneer_vsx_935_silver", label: "Pioneer VSX-935 (S)" },
+              { value: "pioneer_vsx_1131_black", label: "Pioneer VSX-1131 (B)" },
+              { value: "pioneer_vsx_1131_silver", label: "Pioneer VSX-1131 (S)" },
             ] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{value:"black",label:"Black"},{value:"silver",label:"Silver (verified variants)"},{value:"titanium",label:"Titanium (verified Yamaha AVENTAGE)"}] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },

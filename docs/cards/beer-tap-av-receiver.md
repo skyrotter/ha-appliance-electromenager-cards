@@ -38,6 +38,26 @@ volume_step: 0.02                      # optional
 On `custom:appliance-av-receiver-card` use `entity` with the `media_player` from [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/). Set `model` to `denon_avr_x1800h`, `denon_avr_x2800h` or `denon_avr_x3800h`. The front panel shows the card's source or state, with a volume dial and illustrative activity bars. These bars are not channel measurements. Omit `model` for the original receiver.
 
 [Marantz connected AV model guide](marantz-av-receiver.md): verified CINEMA, connected MODEL and STEREO fronts with actual native media status.
+## Pioneer VSX network receivers
+
+![Synthetic receiver status changes in front and elevated views](../pioneer-vsx-reports.gif)
+
+Choose the [Onkyo integration](https://www.home-assistant.io/integrations/onkyo/) main-zone media player manually. These network models use the 2016-and-later Pioneer family. Each linked Home Assistant report documents a real installation or configuration issue. Source selection, zone availability and reconnect behavior can vary with firmware. This read-only presentation sends no commands.
+
+| Pioneer specification and finish | Model | Home Assistant evidence |
+|---|---|---|
+| [VSX-832 black](https://nasaustralia.com.au/fileadmin/resources/nas_website/images/pioneer/VSX-832_B_S_MMP_170223_HR.pdf) | `pioneer_vsx_832_black` | [Core #18872](https://github.com/home-assistant/core/issues/18872) |
+| [VSX-933 black](https://www.studio-22.com/pdf/VSX-933.pdf) | `pioneer_vsx_933_black` | [Core #127404](https://github.com/home-assistant/core/issues/127404) |
+| [VSX-933 silver](https://www.studio-22.com/pdf/VSX-933.pdf) | `pioneer_vsx_933_silver` | [Core #127404](https://github.com/home-assistant/core/issues/127404) |
+| [VSX-935 black](https://doc.av-connection.com/Products/Pioneer/VSX935-EN.pdf) | `pioneer_vsx_935_black` | [Core #162862](https://github.com/home-assistant/core/issues/162862) |
+| [VSX-935 silver](https://doc.av-connection.com/Products/Pioneer/VSX935-EN.pdf) | `pioneer_vsx_935_silver` | [Core #162862](https://github.com/home-assistant/core/issues/162862) |
+| [VSX-1131 black](https://www.recordere.dk/wp-content/uploads/2016/03/VSX-1131.pdf) | `pioneer_vsx_1131_black` | [Core #134839](https://github.com/home-assistant/core/issues/134839) |
+| [VSX-1131 silver](https://www.recordere.dk/wp-content/uploads/2016/03/VSX-1131.pdf) | `pioneer_vsx_1131_silver` | [Core #134839](https://github.com/home-assistant/core/issues/134839) |
+
+Each 435 × 173 mm face defaults to a straight-on view. Set `view: elevated` in YAML to show the vented top. The model key selects the finish. The European silver VSX-832 is mentioned in the product sheet but its front is not pictured there, so only black is included. The LX305 and LX505 remain separate.
+
+The display summarizes reported state or source. It does not mirror the physical LCD. The dashboard dot pulses only for explicit playback or buffering, and stays still with reduced motion or `animations: false`. Power, volume and HDMI selection cannot establish playback. No speaker activity, dial position or LED state is inferred. The preview uses simulated states including capabilities that the native Onkyo player may never expose.
+
 ## Pioneer and Integra network receiver fronts
 
 <p align="center"><img src="../pioneer-integra-receivers.gif" width="720" alt="Pioneer and Integra receivers with simulated Onkyo state changes"></p>
@@ -79,7 +99,7 @@ See [verified exact receiver models, physical finishes and integration details](
 
 <p align="center"><img src="../av-receiver-verified-category.gif" width="864" alt="Actual receiver card renderings from six verified manufacturers across reported playback, pause and off states"></p>
 
-The category includes **54 added receiver selector keys**, corresponding to **67 exact model/finish selections**: Yamaha 11 models/14 finishes; Onkyo 8/12; Denon 11/17; Marantz 10 models/18 finish-specific keys; Pioneer 2 models/4 finish-specific keys; Integra 2 models/2 keys. The existing three Denon AVR-X1800H/X2800H/X3800H and generic receiver option remain byte-compatible in their existing renderer, with existing controls and config keys preserved. The separate beer-tap card is unchanged. Old candidate range names all overlap the later independently sourced exact profile ledger, so the later verified dimensions and factory finishes take precedence over older unverified art.
+The category includes **68 added receiver selector keys**, corresponding to **81 exact model/finish selections**: Yamaha 11 models/14 finishes; Onkyo 8/12; Denon 11/17; Marantz 17 models/25 finish-specific keys; Pioneer 6 models/11 finish-specific keys; Integra 2 models/2 keys. The existing three Denon AVR-X1800H/X2800H/X3800H and generic receiver option remain byte-compatible in their existing renderer, with existing controls and config keys preserved. The separate beer-tap card is unchanged. Old candidate range names all overlap the later independently sourced exact profile ledger, so the later verified dimensions and factory finishes take precedence over older unverified art.
 
 For the added models, reported media-player state is not inferred from source or watts, and playback/buffering or a change in reported state drives only the appropriate dashboard cue; no measured channel activity is invented. Yamaha/Onkyo/Denon and Marantz native controls use actual supported feature bits and current entity state, with invalid values and stale capability changes rejected. Pioneer/Integra remain read-only as in their verified original scope. The original generic control/configuration behavior is not changed; newer model support is bounded by actual integration capabilities and exact regional finishes in the linked guides. No physical appliance/real HA was accessed.
 

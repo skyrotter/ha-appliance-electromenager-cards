@@ -1308,7 +1308,7 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk(
 }
 // Pioneer / Integra native AV receiver portraits (Onkyo eISCP; real power state, no inferred audio output)
 {
- const models=['pioneer_vsx_lx305_black','pioneer_vsx_lx305_silver','pioneer_vsx_lx505_black','pioneer_vsx_lx505_silver','integra_drx_34','integra_drx_54'];
+ const models=['pioneer_vsx_lx305_black','pioneer_vsx_lx305_silver','pioneer_vsx_lx505_black','pioneer_vsx_lx505_silver','integra_drx_34','integra_drx_54','pioneer_vsx_832_black','pioneer_vsx_933_black','pioneer_vsx_933_silver','pioneer_vsx_935_black','pioneer_vsx_935_silver','pioneer_vsx_1131_black','pioneer_vsx_1131_silver'];
  for(const model of models){
   const cfg={model,entity:'media_player.pi',power:'sensor.w',switch:'switch.plug',show_controls:true};
   const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{volume_level:.45,source:'TV',sound_mode:'Stereo',supported_features:65535}),mk('sensor.w',650,W)]);
@@ -1324,6 +1324,12 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk(
   ok(model+' invalid attributes not fabricated',has(a,'st-powered')&&a.lcd()==='ON'&&!/80 %/.test(a.txt()));
   a.el.hass=hassOf([mk('sensor.w',999,W)]);
   ok(model+' missing source entity unavailable not plug inference',has(a,'st-unavailable')&&a.lcd()==='- - -');
+  if(/^pioneer_vsx_[0-9]/.test(model)){
+   ok(model+' default front without physical indicator',face.querySelector('.pi-vsx')?.dataset.view==='front'&&!face.querySelector('.pi-ind'));
+   a.el.setConfig({...cfg,view:'elevated'});
+   a.el.hass=hassOf([mk(cfg.entity,'on',{source:'TV',supported_features:65535})]);
+   ok(model+' elevated view read-only',a.sr.querySelector('.pi-vsx')?.dataset.view==='elevated'&&!a.sr.querySelector('[data-sp],.toggle,.av-vol'));
+  }
   a.el.setConfig({...cfg,model:'constructor'});
   ok(model+' unknown model keeps legacy receiver',!a.sr.querySelector('.pi-front')&&a.sr.querySelector('.av-waves'));
   a.el.remove();
