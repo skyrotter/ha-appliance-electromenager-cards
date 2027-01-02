@@ -3226,6 +3226,11 @@
     "no_cartridge": "Keine Kartusche",
     "low": "Duft fast leer",
     "f_low": "Warnung bei wenig Duft unter (%)",
+    "f_model": "Gehäusefarbe",
+    "black": "Schwarz",
+    "gold": "Gold",
+    "pos_left": "Links",
+    "pos_right": "Rechts",
     "f_batt": "Akku schwach unter (%)",
     "f_show": "Anzeigen: {v}"
   },

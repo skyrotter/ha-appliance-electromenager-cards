@@ -6090,7 +6090,23 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  c.el.remove();const hh=hassOf([mk('switch.genie','on'),mk('switch.genie_led','on'),mk('number.genie_amount',2),mk('sensor.genie_fill',50),mk('sensor.genie_perfume','x'),mk('binary_sensor.genie_cartridge','on'),mk('select.genie_room','30'),mk('sensor.genie_battery',50,{device_class:'battery'})]);
  const E=(t)=>({platform:'rituals_perfume_genie',translation_key:t,device_id:'d'});hh.entities={'switch.genie_led':E('standby_led'),'switch.genie':E('fan'),'number.genie_amount':E('perfume_amount'),'sensor.genie_fill':E('fill'),'sensor.genie_perfume':E('perfume'),'binary_sensor.genie_cartridge':E('cartridge'),'select.genie_room':E('room_size_square_meter'),'sensor.genie_battery':E(null)};
  const st=customElements.get('appliance-perfume-diffuser-card').getStubConfig(hh);
- ok('perfume diffuser: stub config from the Rituals integration (#1059)',st.entity==='switch.genie'&&st.entity_intensity==='number.genie_amount'&&st.entity_level==='sensor.genie_fill'&&st.entity_perfume==='sensor.genie_perfume'&&st.entity_cartridge==='binary_sensor.genie_cartridge'&&st.entity_room_size==='select.genie_room'&&st.entity_battery==='sensor.genie_battery',JSON.stringify(st));}
+ ok('perfume diffuser: stub config from the Rituals integration (#1059)',st.entity==='switch.genie'&&st.entity_intensity==='number.genie_amount'&&st.entity_level==='sensor.genie_fill'&&st.entity_perfume==='sensor.genie_perfume'&&st.entity_cartridge==='binary_sensor.genie_cartridge'&&st.entity_room_size==='select.genie_room'&&st.entity_battery==='sensor.genie_battery',JSON.stringify(st));
+ const img=c=>c.sr.querySelector('image.photo').getAttribute('href');
+ c.el.remove();c=card('perfume-diffuser',C,S('on',2,60,'on'));const black=img(c);
+ c.el.remove();c=card('perfume-diffuser',{...C,model:'gold',color:'#ff0000'},S('on',2,60,'on'));
+ ok('perfume diffuser: gold housing, mist colour kept apart (#1254)',img(c)!==black&&img(c).startsWith('data:image/webp')&&c.sr.querySelector('ha-card').style.getPropertyValue('--pd-c')==='255,0,0');
+ c.el.remove();c=card('perfume-diffuser',{...C,show_power_buttons:false},S('on',2,60,'on'));
+ ok('perfume diffuser: show_power_buttons false hides the power button only (#1254)',g(c,'pdpw').classList.contains('hide')&&!g(c,'pdseg').classList.contains('hide')&&!g(c,'pdctl').classList.contains('hide'));
+ c.el.remove();c=card('perfume-diffuser',{entity:'switch.g',show_power_buttons:false},[mk('switch.g','on')]);
+ ok('perfume diffuser: no empty control row without any button (#1254)',g(c,'pdctl').classList.contains('hide'));
+ for(const pos of ['left','right']){c.el.remove();c=card('perfume-diffuser',{...C,illustration_position:pos},S('on',2,60,'on'));c.el.style.cssText='display:block;width:350px';await new Promise(r=>setTimeout(r,80));
+  const A=c.sr.querySelector('ha-card').getBoundingClientRect(),I=c.sr.querySelector('svg').getBoundingClientRect(),B=g(c,'pdctl').getBoundingClientRect(),Z=c.sr.querySelector('.tiles').getBoundingClientRect(),L=g(c,'pdseg').lastElementChild.getBoundingClientRect();
+  ok(`perfume diffuser: illustration_position ${pos}, buttons beside the drawing, full-width tiles (#1254)`,H(c).contains('side')&&(pos==='left'?B.left>=I.right-1:B.right<=I.left+1)&&Z.top>=I.bottom-1&&Z.width>=A.width-28&&L.right<=A.right+.5&&L.width>=34,`${I.left}-${I.right} ${B.left}-${B.right} ${Z.width}/${A.width}`);}
+ c.el.remove();c=card('perfume-diffuser',{...C,illustration_position:'left',tiles_position:'right'},S('on',2,60,'on'));
+ ok('perfume diffuser: tiles_position wins over illustration_position (#1254)',!H(c).contains('side'));
+ c.el.remove();c=card('perfume-diffuser',{...C,title_size:20,title_bold:true,tile_size:18},S('on',2,60,'on'));
+ {const cs=e=>getComputedStyle(e),t=g(c,'pdtitle'),v=tl(c,'room').querySelector('.v');ok('perfume diffuser: title_size, title_bold, tile_size (#1254)',cs(t).fontSize==='20px'&&cs(t).fontWeight==='600'&&cs(v).fontSize==='18px',`${cs(t).fontSize} ${cs(t).fontWeight} ${cs(v).fontSize}`);}
+ c.el.remove();}
 // broyeur de déchets alimentaires, Dreame SF25 (#1059)
 {const H=c=>c.sr.querySelector('ha-card').classList,g=(c,i)=>c.sr.getElementById(i),tl=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"]`),B=(c,k)=>c.sr.querySelector(`[data-b="${k}"]`),vis=e=>!e.classList.contains('hide');
  const C={entity_status:'sensor.s',entity_running:'binary_sensor.r',entity_program:'select.p',entity_time:'sensor.t',entity_error:'sensor.e',entity_lid:'binary_sensor.l',entity_temperature:'sensor.c',entity_filter:'sensor.f',entity_filter_days:'sensor.d',entity_pause:'button.p',entity_resume:'button.r',entity_wake:'button.w',entity_open:'button.o',entity_child_lock:'switch.k'};

@@ -3333,6 +3333,11 @@
     "no_cartridge": "Nema kertridža",
     "low": "Parfem je skoro potrošen",
     "f_low": "Upozorenje na malo parfema ispod (%)",
+    "f_model": "Boja kućišta",
+    "black": "Crna",
+    "gold": "Zlatna",
+    "pos_left": "Levo",
+    "pos_right": "Desno",
     "f_batt": "Slaba baterija ispod (%)",
     "f_show": "Prikaži: {v}"
   },

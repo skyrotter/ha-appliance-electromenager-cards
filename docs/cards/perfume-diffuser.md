@@ -8,6 +8,8 @@
 
 With the official [Rituals Perfume Genie](https://www.home-assistant.io/integrations/rituals_perfume_genie/) integration, adding the card fills in the entities by itself.
 
+<p align="center"><img src="../1254-perfume-gold.gif" width="720" alt="Gold perfume diffuser cards: drawing on the left, drawing on the right, and centered; intensity 1, 2, 3 and off"></p>
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_power`, `entity_energy`, `entity`, `entity_intensity`, `entity_perfume`, `entity_level`, `entity_cartridge`, `entity_room_size`, `entity_charging`. Here the main entity can be the switch of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
@@ -20,13 +22,22 @@ With the official [Rituals Perfume Genie](https://www.home-assistant.io/integrat
 - `entity_room_size`: room size
 - `entity_battery`, `entity_charging`: for models with a battery. `battery_low` (default `15`): warning at or below this value, except while charging
 - `entity_power`, `entity_energy`: optional tiles
+- `model`: housing colour, `black` (default) or `gold`. It does not change `color`
 - `color`: colour of the mist and buttons (`#rrggbb` or a CSS name)
 - `tiles_position: right`: diffuser on the left, controls and tiles on the right
+- `illustration_position: left` or `right`: smaller diffuser on one side, name, state and buttons on the other, tiles below at full width. Ignored with `tiles_position` or `compact`
+- `show_power_buttons: false`: hides the power button and keeps the intensity buttons. Use it with `tap_action: { action: toggle }`, to switch the diffuser by tapping the drawing (by default a tap opens the details)
+- `title_size`, `title_bold`, `tile_size`: title and tile text, as on the other cards
 - `show_status`, `show_controls`, `show_perfume`, `show_level`, `show_room`, `show_battery`, `show_power`, `show_energy`
 - `compact`, `language`, `labels`, `extra_tiles`, `extra_controls`, `illustration_size`, `transparent`, `animations`, `tap_action`, `hold_action`
 
 ```yaml
 type: custom:appliance-perfume-diffuser-card
+model: gold
+illustration_position: left
+show_power_buttons: false
+tap_action:
+  action: toggle
 name: Perfume Genie
 entity: switch.genie
 entity_intensity: number.genie_perfume_amount
