@@ -216,6 +216,8 @@
   // sensor and its native work mode; do not bind site totals or physical lamps.
   const GOODWE=Object.freeze({
     goodwe_gw10k_et:{name:'GoodWe GW10K-ET',kind:'et',protocol:'et',width:415,height:516},
+    goodwe_gw5k_et:{name:'GoodWe GW5K-ET',kind:'et',protocol:'et',width:415,height:516},
+    goodwe_gw8k_et:{name:'GoodWe GW8K-ET',kind:'et',protocol:'et',width:415,height:516},
     goodwe_gw20k_et:{name:'GoodWe GW20K-ET',kind:'etlarge',protocol:'et',width:520,height:660},
     goodwe_gw25k_et:{name:'GoodWe GW25K-ET',kind:'etlarge',protocol:'et',width:520,height:660},
     goodwe_gw29_9k_et:{name:'GoodWe GW29.9K-ET',kind:'etlarge',protocol:'et',width:520,height:660},

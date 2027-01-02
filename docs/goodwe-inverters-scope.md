@@ -4,6 +4,8 @@ These exact model choices are original front drawings of the white OEM cabinet, 
 
 | Model key | Exact OEM model | Front W×H mm | Compatibility evidence |
 |---|---|---:|---|
+| goodwe_gw5k_et | GW5K-ET | 415×516 | HA ET family, confirm local sensors |
+| goodwe_gw8k_et | GW8K-ET | 415×516 | HA ET family and [owner PV readings](https://github.com/marcelblijleven/goodwe/issues/10) |
 | goodwe_gw10k_et | GW10K-ET | 415×516 | GoodWe library ET fixture |
 | goodwe_gw20k_et | GW20K-ET | 520×660 | ET fixture |
 | goodwe_gw25k_et | GW25K-ET | 520×660 | ET fixture |
@@ -18,6 +20,14 @@ These exact model choices are original front drawings of the white OEM cabinet, 
 | goodwe_gw3000_xs | GW3000-XS | 295×230 | XS family official HA support and [exact model local library owner report](https://github.com/marcelblijleven/goodwe/issues/140), not a model runtime fixture |
 
 Family silhouettes are deliberately shared where the manufacturer uses the same cabinet. Each title identifies the exact model. OEM marks ET PLUS+, EH, ES, EM, SDT G2 PLUS+, DNS and XS as phase-out products; these artwork options are intended for existing compatible installed inverters, not a claim of new stock, all regional models or every firmware. GW20K-SDT-20 includes an LCD artwork option; other undocumented front variants are held.
+
+## GW5K-ET and GW8K-ET
+
+Choose the white front matching the label on the inverter. The [GoodWe ET catalogue](https://emea.goodwe.com/et-plus-series-three-phase-hybrid-solar-inverter) lists both codes. The [original 5, 8 and 10 kW series](https://emea.goodwe.com/ie/compact-and-powerful-goodwe-et-series-delivers-independence-and-non-stop-energy) shares a 415 × 516 mm face, so all three use the same original drawing.
+
+[Home Assistant supports the ET family](https://www.home-assistant.io/integrations/goodwe/). Confirm that your inverter exposes [PV Power and Total Power](https://github.com/marcelblijleven/goodwe/blob/v0.4.10/goodwe/et.py#L37-L73) and [Work Mode](https://github.com/marcelblijleven/goodwe/blob/v0.4.10/goodwe/et.py#L140) before mapping the three fields below. Use `goodwe_gw5k_et` or `goodwe_gw8k_et` in place of the example model. Firmware and communication modules matter, as shown by an [older GW5K-ET connection report](https://github.com/mletenay/home-assistant-goodwe-inverter/issues/25). Neither rating was tested on physical hardware.
+
+![Chromium with reduced motion at 320 and 160 px, synthetic normal readings above and unavailable below](goodwe-et-fronts.png)
 
 ## Native measured entities
 
