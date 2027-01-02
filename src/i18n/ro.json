@@ -4134,6 +4134,11 @@
     "no_cartridge": "Cartuș lipsă",
     "low": "Parfum aproape gol",
     "f_low": "Alertă parfum scăzut sub (%)",
+    "f_model": "Culoarea carcasei",
+    "black": "Negru",
+    "gold": "Auriu",
+    "pos_left": "Stânga",
+    "pos_right": "Dreapta",
     "f_batt": "Baterie descărcată sub (%)",
     "f_show": "Afișează: {v}"
   },

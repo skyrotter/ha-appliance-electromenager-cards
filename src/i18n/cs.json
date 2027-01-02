@@ -4023,6 +4023,11 @@
     "no_cartridge": "Chybí náplň",
     "low": "Parfém téměř došel",
     "f_low": "Upozornit na málo parfému pod (%)",
+    "f_model": "Barva těla",
+    "black": "Černá",
+    "gold": "Zlatá",
+    "pos_left": "Vlevo",
+    "pos_right": "Vpravo",
     "f_batt": "Slabá baterie pod (%)",
     "f_show": "Zobrazit: {v}"
   },

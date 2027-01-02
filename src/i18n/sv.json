@@ -3333,6 +3333,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Doften nästan slut",
     "f_low": "Varning för lite doft under (%)",
+    "f_model": "Höljets färg",
+    "black": "Svart",
+    "gold": "Guld",
+    "pos_left": "Till vänster",
+    "pos_right": "Till höger",
     "f_batt": "Lågt batteri under (%)",
     "f_show": "Visa: {v}"
   },
