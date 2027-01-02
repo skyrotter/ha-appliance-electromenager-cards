@@ -2217,6 +2217,22 @@
     {
       "value": "siemens_tq907gb3",
       "label": "Siemens EQ900 TQ907GB3 · Stainless steel"
+    },
+    {
+      "value": "siemens_ti9555x1de",
+      "label": "Siemens EQ.9 plus connect s500 TI9555X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9558x1de",
+      "label": "Siemens EQ.9 plus connect s500 TI9558X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9575x1de",
+      "label": "Siemens EQ.9 plus connect s700 TI9575X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9578x1de",
+      "label": "Siemens EQ.9 plus connect s700 TI9578X1DE · Edelstahl"
     }
   ],
   "hob": [

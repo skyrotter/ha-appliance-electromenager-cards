@@ -7274,9 +7274,10 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
-// Siemens EQ900 UK and Germany, explicit Home Connect operation only.
+// Siemens EQ900 and EQ.9 plus connect UK and Germany, explicit Home Connect operation only.
 {
- const styles=[['TQ903D03','Edelstahl'],['TQ903D09','Schwarz'],['TQ905D03','Edelstahl'],['TQ907D03','Edelstahl'],['TQ907R03','Edelstahl'],['TQ907GB3','Stainless steel']];
+ const styles=[['TQ903D03','Edelstahl'],['TQ903D09','Schwarz'],['TQ905D03','Edelstahl'],['TQ907D03','Edelstahl'],['TQ907R03','Edelstahl'],['TQ907GB3','Stainless steel'],
+  ['TI9555X1DE','Edelstahl'],['TI9558X1DE','Edelstahl'],['TI9575X1DE','Edelstahl'],['TI9578X1DE','Edelstahl']];
  const flat=a=>a.flatMap(f=>f.schema?flat(f.schema):[f]),opts=flat(customElements.get('appliance-coffee-maker-card').getConfigForm().schema).find(f=>f.name==='style').selector.select.options;
  for(const [sku,finish] of styles)for(const view of [undefined,'side']){
   const style='siemens_'+sku.toLowerCase(),name=sku+' '+view;
@@ -7286,12 +7287,12 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   const names=flat(form.schema).map(f=>f.name);
   ok(name+' editor fields and type',['entity','online','progress','style','title_layout'].every(k=>names.includes(k))&&saved.layout===cfg.layout&&saved.type===cfg.type&&saved.style===style,names.join(','));
   const reports=(op='run',link='on',pct='38',unit='%')=>[mk(cfg.entity,op),mk(cfg.online,link,{device_class:'connectivity'}),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,1700,W),mk(cfg.switch,'on'),mk(cfg.program,'Latte')];
-  const c=card('coffee-maker',saved,reports(),'en'),q=s=>c.sr.querySelector(s),art=q('.eq900');
+  const c=card('coffee-maker',saved,reports(),'en'),q=s=>c.sr.querySelector(s),art=q(sku.startsWith('TI')?'.eq9-plus':'.eq900');
   ok(name+' saved mappings and layout',['type','layout','title_layout','name','entity','online','progress','style'].every(k=>c.el._config[k]===cfg[k]));
   const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
   const motion=()=>getComputedStyle(q('.ncf-cycle')).animationName!=='none';
-  ok(name+' unique option',opts.filter(x=>x.value===style&&x.label==='Siemens EQ900 '+sku+' · '+finish).length===1);
-  ok(name+' front and finish',art?.dataset.model===sku&&art.dataset.finish===finish&&art.dataset.view===(view||'front')&&art.dataset.hoppers===(sku.startsWith('TQ907')?'2':'1')&&!q('.cf-stream,.cf-steam,.cf-level,.lcd,.cup'));
+  ok(name+' unique option',opts.filter(x=>x.value===style&&x.label===(sku.startsWith('TI')?'Siemens EQ.9 plus connect '+(sku.startsWith('TI957')?'s700 ':'s500 '):'Siemens EQ900 ')+sku+' · '+finish).length===1);
+  ok(name+' front and finish',art?.dataset.model===sku&&art.dataset.finish===finish&&art.dataset.view===(sku.startsWith('TI')?'front':view||'front')&&art.dataset.hoppers===(sku.startsWith('TQ907')||sku.startsWith('TI957')?'2':'1')&&!q('.cf-stream,.cf-steam,.cf-level,.lcd,.cup'));
   const b=art.getBBox();ok(name+' inside frame',b.x>=0&&b.y>=0&&b.x+b.width<=120&&b.y+b.height<=140);
   for(const [op,status] of [['inactive','idle'],['ready','ready'],['run','running'],['delayedstart','idle'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['brewing','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
    const m=update(op);
@@ -7316,6 +7317,13 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
     c.el.hass=h;const m=c.el._compute();
     ok(name+' reject '+field+' '+bad,m.progress===null&&(field==='progress'?m.status==='running':m.status==='unavailable'&&!motion()));
    }
+  }
+  if(sku.startsWith('TI')){
+   const wrong=valid();wrong.states[cfg.entity].entity_id='sensor.other';c.el.hass=wrong;
+   ok(name+' mismatched entity',has(c,'st-unavailable')&&!motion());
+   c.el.hass=valid();c.el.setAttribute('offscreen','');
+   ok(name+' pause offscreen',getComputedStyle(q('.ncf-cycle')).animationPlayState==='paused');
+   c.el.removeAttribute('offscreen');
   }
   const otherLink=valid();otherLink.entities[cfg.online].device_id='other';c.el.hass=otherLink;
   ok(name+' unrelated connectivity',has(c,'st-unavailable')&&!motion());

@@ -237,7 +237,8 @@ const siemensEQReport=(c,m,hass)=>{
         (reg?.platform && reg.platform!=="home_connect") ||
         (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
-    if (EQ900.has(c.style)) {
+    if (EQ9_PLUS.has(c.style) && s.entity_id !== id) return null;
+    if (EQ900.has(c.style) || EQ9_PLUS.has(c.style)) {
       const attr=s.attributes||{};
       if (key==="operation_state" && (attr.unit_of_measurement || (attr.device_class && attr.device_class!=="enum"))) return null;
       if (key==="program_progress" && attr.device_class && attr.device_class!=="progress") return null;

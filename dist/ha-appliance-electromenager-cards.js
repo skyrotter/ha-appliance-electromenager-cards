@@ -10001,7 +10001,7 @@ const siemensEQConfig = c => {
     "animations","transparent","illustration_size","illustration_only","illustration_background",
     "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
   return {...Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])),
-    name:c.name||"Siemens "+siemensEQ(c.style).sku,view:c.view==="side"?"side":"front",
+    name:c.name||"Siemens "+siemensEQ(c.style).sku,view:!EQ9_PLUS.has(c.style)&&c.view==="side"?"side":"front",
     tap_action:{action:"more-info"},hold_action:false,double_tap_action:false,switch:false,extra_controls:[],estimate:false};
 };
 
@@ -10110,9 +10110,57 @@ const eq900Front = c => {
   </g>`;
 };
 
-const siemensEQ = style => EQ700.get(style) || EQ900.get(style);
+const siemensEQ = style => EQ700.get(style) || EQ900.get(style) || EQ9_PLUS.get(style);
 const beforeSiemensEQ = SVG.coffee_maker;
-SVG.coffee_maker=c=>EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
+SVG.coffee_maker=c=>EQ9_PLUS.has(c?.style)?eq9PlusFront(c.style):EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
+
+// German EQ.9 plus connect, 299 × 392 mm front. TI95 has a rotary dial below
+// the display. The hopper layout is fixed by the SKU, never by the program.
+const EQ9_PLUS = new Map(["TI9555X1DE","TI9558X1DE","TI9575X1DE","TI9578X1DE"].map(sku=>[
+  "siemens_"+sku.toLowerCase(),{sku,finish:"Edelstahl",dual:sku.startsWith("TI957")}
+]));
+
+function eq9PlusFront(style) {
+  const {sku,finish,dual}=EQ9_PLUS.get(style);
+  const metal="url(#ID-ti-metal)",glass="url(#ID-ti-glass)";
+  const hopper=x=>`<g transform="translate(${x} 11)">
+    <rect width="25" height="10" rx="2.5" fill="${glass}" stroke="#38383b" stroke-width=".5"/>
+    <path d="M1 3L4 0h17l3 3z" fill="${metal}"/>
+    <path d="M1 4h23" stroke="#909198" stroke-width=".45"/>
+  </g>`;
+  return `<defs>${DEFS}
+    <linearGradient id="ID-ti-metal">
+      <stop stop-color="#82858a"/><stop offset=".16" stop-color="#e1e1e1"/><stop offset=".47" stop-color="#b6b7ba"/>
+      <stop offset=".74" stop-color="#f1f1f2"/><stop offset="1" stop-color="#85868a"/>
+    </linearGradient>
+    <linearGradient id="ID-ti-glass" x2=".78" y2="1">
+      <stop stop-color="#18191d"/><stop offset=".47" stop-color="#30333b"/><stop offset=".52" stop-color="#272a31"/><stop offset="1" stop-color="#08090c"/>
+    </linearGradient>
+    <pattern id="ID-ti-tray" width="2.2" height="2" patternUnits="userSpaceOnUse"><path d="M0 1h1.6" stroke="#787b80" stroke-width=".6"/></pattern>
+  </defs>
+  <g class="siemens-coffee eq9-plus" data-model="${sku}" data-view="front" data-finish="${finish}" data-hoppers="${dual?2:1}" role="img" aria-label="Siemens EQ.9 plus connect ${sku}">
+    <ellipse cx="60" cy="122" rx="41" ry="3" fill="url(#ID-shadow)"/>
+    ${dual?hopper(37):""}${hopper(63)}
+    <rect x="24" y="20" width="72" height="97" rx="5" fill="${metal}" stroke="#71747a" stroke-width=".4"/>
+    <rect x="25.6" y="51" width="68.8" height="56" fill="${metal}"/>
+    <rect x="17" y="55" width="7" height="62" rx="1.6" fill="${metal}" stroke="#5d6064" stroke-width=".45"/>
+    <path d="M17 60l1-6h5l1 6Z" fill="${glass}"/><path d="M18 61v51" stroke="#fafafa" stroke-width=".7"/>
+    <rect x="47" y="51" width="26" height="17" rx="1" fill="${metal}" stroke="#85868a" stroke-width=".4"/>
+    <path d="M53 68h4v2h-4zm10 0h4v2h-4z" fill="#212226"/>
+    <text x="60" y="65" font-size="2.45" font-weight="bold" text-anchor="middle" fill="#242526">SIEMENS</text>
+    <rect x="25" y="23" width="70" height="34" rx="3" fill="${metal}" stroke="#828286" stroke-width=".6"/>
+    <rect x="36" y="23" width="48" height="34" rx=".7" fill="#101115"/>
+    <rect x="37" y="24" width="46" height="19" fill="${glass}"/>
+    <path d="M36 43h48" stroke="#696b70" stroke-width=".42"/>
+    <circle cx="60" cy="50" r="5.35" fill="${glass}" stroke="${metal}" stroke-width="1.2"/>
+    <text x="38" y="54.6" font-size="1.9" fill="#aaaeb4">EQ.9 plus</text>
+    <text x="82" y="54.6" text-anchor="end" font-size="1.9" fill="#aaaeb4">${dual?"s700":"s500"}</text>
+    <path d="M25 108h70l-5 13H30Z" fill="#18191c"/>
+    <path d="M27 107l5-10h56l5 10Z" fill="url(#ID-ti-tray)" stroke="#393b3d" stroke-width="1"/>
+    <path d="M25 109h70" stroke="${metal}" stroke-width="2.4"/>
+    <path class="ncf-cycle" d="M39 131H81" stroke="#43a9e5" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
+  </g>`;
+}
 
 // Gaggenau 200 series. Standard recirculation installation without optional flue.
 // Installation drawings show a 452 mm vertical projection of the angled glass.
@@ -12556,7 +12604,8 @@ const siemensEQReport=(c,m,hass)=>{
         (reg?.platform && reg.platform!=="home_connect") ||
         (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
-    if (EQ900.has(c.style)) {
+    if (EQ9_PLUS.has(c.style) && s.entity_id !== id) return null;
+    if (EQ900.has(c.style) || EQ9_PLUS.has(c.style)) {
       const attr=s.attributes||{};
       if (key==="operation_state" && (attr.unit_of_measurement || (attr.device_class && attr.device_class!=="enum"))) return null;
       if (key==="program_progress" && attr.device_class && attr.device_class!=="progress") return null;
@@ -16915,7 +16964,8 @@ function buildForm(kind) {
             { name: "style", selector: { select: { mode: "dropdown", options: [
               { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, ...Array.from(MELITTA_STYLES, ([value, label]) => ({ value, label })), { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind),
               ...Array.from(EQ700,([value,{sku,finish}])=>({value,label:`Siemens EQ700 ${sku} · ${finish}`})),
-              ...Array.from(EQ900,([value,{sku,finish}])=>({value,label:`Siemens EQ900 ${sku} · ${finish}`}))] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+              ...Array.from(EQ900,([value,{sku,finish}])=>({value,label:`Siemens EQ900 ${sku} · ${finish}`})),
+              ...Array.from(EQ9_PLUS,([value,{sku,finish,dual}])=>({value,label:`Siemens EQ.9 plus connect ${dual?"s700":"s500"} ${sku} · ${finish}`}))] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
             { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },

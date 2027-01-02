@@ -14,7 +14,7 @@ const siemensEQConfig = c => {
     "animations","transparent","illustration_size","illustration_only","illustration_background",
     "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
   return {...Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])),
-    name:c.name||"Siemens "+siemensEQ(c.style).sku,view:c.view==="side"?"side":"front",
+    name:c.name||"Siemens "+siemensEQ(c.style).sku,view:!EQ9_PLUS.has(c.style)&&c.view==="side"?"side":"front",
     tap_action:{action:"more-info"},hold_action:false,double_tap_action:false,switch:false,extra_controls:[],estimate:false};
 };
 
@@ -123,6 +123,6 @@ const eq900Front = c => {
   </g>`;
 };
 
-const siemensEQ = style => EQ700.get(style) || EQ900.get(style);
+const siemensEQ = style => EQ700.get(style) || EQ900.get(style) || EQ9_PLUS.get(style);
 const beforeSiemensEQ = SVG.coffee_maker;
-SVG.coffee_maker=c=>EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
+SVG.coffee_maker=c=>EQ9_PLUS.has(c?.style)?eq9PlusFront(c.style):EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
