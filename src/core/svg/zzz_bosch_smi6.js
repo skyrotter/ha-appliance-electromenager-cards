@@ -11,7 +11,7 @@ const BOSCH_SMI6 = new Map([
 ].map(([sku, badge, buttons, grip]) => ["bosch_" + sku.toLowerCase(), {
   sku, badge, buttons, grip, finish: sku === "SMI6ZBS02D" ? "Edelstahl" : "Gebürsteter Stahl"
 }]));
-const bshSemiModel = key => BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
+const bshDishProfile = key => BALAY_3VS.has(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
 
 const smi6Front = ({sku, badge, buttons, grip, finish}) => {
   const bank = x => Array.from({length:buttons ? 6 : 4}, (_,i) => `

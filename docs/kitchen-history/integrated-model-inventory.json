@@ -1543,6 +1543,22 @@
     {
       "value": "beko_bm4044i",
       "label": "Beko BM 4044 I · Leke Tutmayan İnoks"
+    },
+    {
+      "value": "balay_3vs5010bp",
+      "label": "Balay 3VS5010BP · Blanco"
+    },
+    {
+      "value": "balay_3vs5010ip",
+      "label": "Balay 3VS5010IP · Acero antihuellas"
+    },
+    {
+      "value": "balay_3vs5330bp",
+      "label": "Balay 3VS5330BP · Blanco"
+    },
+    {
+      "value": "balay_3vs5330ip",
+      "label": "Balay 3VS5330IP · Acero cepillado antihuellas"
     }
   ],
   "fridge": [

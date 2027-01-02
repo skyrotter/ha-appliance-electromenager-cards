@@ -8863,7 +8863,7 @@ const gagDishwasher = m => `${gagDefs(m)}<g class="gaggenau-front gg-dishwasher"
   <path class="gg-phase" d="M25 137h70"/>
   </g>`;
 
-const categoryDishModel = c => bekoProfile("dishwasher",c) || (NEFF_DW.has(c?.model) || bshSemiModel(c?.model)) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
+const categoryDishModel = c => bekoProfile("dishwasher",c) || (NEFF_DW.has(c?.model) || bshDishProfile(c?.model)) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
 const CATEGORY_DW_BASE = SVG.dishwasher;
 SVG.dishwasher = c => Object.hasOwn(BOSCH_DISHWASHERS,c?.model) ? boschDishwasher(c.model) : siemensDwModel(c) ? siemensDwFront(c) : eluxDishModel(c) ? eluxDishView(c) : honDishModel(c) ? honDishView(c,honDishModel(c)) : mieleDwModel(c) ? mieleDwView(c,mieleDwModel(c)) : gagModel("dishwasher",c) ? gagDishwasher(gagModel("dishwasher",c)) : CATEGORY_DW_BASE(c);
 
@@ -9707,6 +9707,13 @@ for (const kind of ["washer","dryer","washer_dryer"]) {
   SVG[kind] = c => mieleLaundry(kind,c) ? mieleLaundryDraw(kind,c) : previous(c);
 }
 
+const dishReportSymbols = `<g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
+      <path d="M29 135H81" stroke-dasharray="8 6"/>
+    </g>
+    <g class="ndw-lock" transform="translate(91 134)" fill="none" stroke="#64bade" stroke-width="1.2">
+      <rect x="-3" width="6" height="5" rx="1"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
+    </g>
+    <path class="ndw-open" d="M88 130h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#eeac47" stroke-width="1" fill="none"/>`;
 // S145: 598 x 815 mm. Only the brushed fascia belongs to the appliance.
 // The fitted door and plinth below it are neutral cabinetry.
 const NEFF_DW = new Map([
@@ -9758,17 +9765,57 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia, width = 598) => {
     <rect x="${x}" y="12" width="${w}" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
     <rect x="${width===598?17.5:x}" y="12" width="${width===598?85:w}" height="16.5" fill="url(#ID-ndw-brush)"/>
     ${fascia}
-    <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
-      <path d="M29 135H81" stroke-dasharray="8 6"/>
-    </g>
-    <g class="ndw-lock" transform="translate(91 134)" fill="none" stroke="#64bade" stroke-width="1.2">
-      <rect x="-3" width="6" height="5" rx="1"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
-    </g>
-    <path class="ndw-open" d="M88 130h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#eeac47" stroke-width="1" fill="none"/>
+    ${dishReportSymbols}
   </g>`;
 };
 const BEFORE_NEFF_DW = SVG.dishwasher;
 SVG.dishwasher = c => NEFF_DW.has(c.model) ? neffDwFront(NEFF_DW.get(c.model)) : BEFORE_NEFF_DW(c);
+
+// Spanish 60 cm freestanding models. The door finish extends down to the kick plate.
+const BALAY_3VS = new Map([
+  ["3VS5010BP","Blanco","white"],
+  ["3VS5010IP","Acero antihuellas","steel"],
+  ["3VS5330BP","Blanco","white"],
+  ["3VS5330IP","Acero cepillado antihuellas","brushed-steel"]
+].map(([sku,label,finish])=>["balay_"+sku.toLowerCase(),{sku,label,finish}]));
+
+function balayFront({sku,finish}) {
+  const white=finish==="white";
+  const keys=x=>Array.from({length:6},(_,i)=>`
+    <g transform="translate(${x+i*3.15} 20)">
+      <rect width="2.95" height="2" rx=".23" fill="${white?'#fff':'#e0e1e1'}" stroke="#959a9f" stroke-width=".12"/>
+      <path d="M1 1h1m-1.5 2h2" stroke="#71757a" stroke-width=".2"/>
+    </g>`).join("");
+  return `<defs>${DEFS}
+    <linearGradient id="ID-3vs-body" x2=".97" y2=".13">
+      <stop stop-color="${white?'#d8dde4':'#969696'}"/><stop offset=".45" stop-color="${white?'#f9fafd':'#f1f1f2'}"/>
+      <stop offset=".95" stop-color="${white?'#e3e8ee':'#acabad'}"/><stop offset="1" stop-color="${white?'#d1d5df':'#919192'}"/>
+    </linearGradient>
+    <linearGradient id="ID-3vs-grip" x2="0" y2="1">
+      <stop stop-color="${white?'#bbc1cb':'#232528'}"/><stop offset="1" stop-color="${white?'#edf0f4':'#e0dfdc'}"/>
+    </linearGradient>
+    <pattern id="ID-3vs-brush" width="2" height=".5" patternUnits="userSpaceOnUse">
+      <path d="M0 .1H2" stroke="#fff" stroke-opacity=".23" stroke-width=".12"/>
+    </pattern>
+  </defs>
+  <g class="balay-dw" data-model="${sku}" data-finish="${finish}" data-view="front" role="img" aria-label="Balay ${sku}">
+    <ellipse cx="60" cy="130" rx="44" ry="2.6" fill="url(#ID-shadow)"/>
+    <g fill="url(#ID-3vs-body)" stroke="${white?'#a0a7ae':'#686869'}" stroke-width=".35">
+      <rect x="19.5" y="117" width="81" height="11" rx="1"/>
+      <rect x="18.82" y="12" width="82.36" height="106" rx=".65"/>
+      <path d="M19 16h82M19 31h82" stroke-width=".25"/>
+    </g>
+    ${finish==="brushed-steel"?'<rect x="19" y="31" width="82" height="86" fill="url(#ID-3vs-brush)"/>':''}
+    <path d="M19 118h82" stroke="#34363a" stroke-width="1"/>
+    <text x="26" y="22.4" fill="#444951" font-size="2.9" font-weight="bold">Balay</text>
+    <rect x="55" y="19.6" width="10" height="3.2" rx=".25" fill="#23292f"/>
+    ${keys(35)}${keys(66)}
+    <path d="M49 25h22v2.5q0 1.6-2 1.6H51q-2 0-2-1.6Z" fill="url(#ID-3vs-grip)"/>
+    ${dishReportSymbols}
+  </g>`;
+}
+const beforeBalay=SVG.dishwasher;
+SVG.dishwasher=c=>BALAY_3VS.has(c.model)?balayFront(BALAY_3VS.get(c.model)):beforeBalay(c);
 
 // German E-Nrs. The circular fascia stays dark. Reported states appear below the door.
 const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764B1"].map(sku =>
@@ -9871,7 +9918,7 @@ const BOSCH_SMI6 = new Map([
 ].map(([sku, badge, buttons, grip]) => ["bosch_" + sku.toLowerCase(), {
   sku, badge, buttons, grip, finish: sku === "SMI6ZBS02D" ? "Edelstahl" : "Gebürsteter Stahl"
 }]));
-const bshSemiModel = key => BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
+const bshDishProfile = key => BALAY_3VS.has(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
 
 const smi6Front = ({sku, badge, buttons, grip, finish}) => {
   const bank = x => Array.from({length:buttons ? 6 : 4}, (_,i) => `
@@ -11258,7 +11305,7 @@ class ApplianceCardBase extends HTMLElement {
       config={...Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]])),hide_zero_power:false};
     }
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
-    if (nativeDish && (NEFF_DW.has(config.model) || bshSemiModel(config.model))) {
+    if (nativeDish && (NEFF_DW.has(config.model) || bshDishProfile(config.model))) {
       const fields = ["type","model","entity","door","progress","online","show_door_alert","name","language",
         "layout","animations","transparent","illustration_size","illustration_only","illustration_background",
         "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options","labels"];
@@ -11320,7 +11367,7 @@ class ApplianceCardBase extends HTMLElement {
       this._anSig = hass.entities; this._anDev = hass.devices;
       if (this._kind==="coffee_maker" && siemensEQ(this._cfgIn.style)) this._lastKey=null;
       if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
-      if (this._kind === "dishwasher" && bshSemiModel(this._cfgIn.model)) this._lastKey = null;
+      if (this._kind === "dishwasher" && bshDishProfile(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
       let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if(this._kind==="oven")nc=categoryOvenConfig(nc);
@@ -11871,7 +11918,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="oven"&&categoryOvenModel(this._config))ATTRS.push("device_class","unit_of_measurement","restored");
     if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
-    if (this._kind === "dishwasher" && bshSemiModel(this._config.model)) ATTRS.push("restored","assumed_state");
+    if (this._kind === "dishwasher" && bshDishProfile(this._config.model)) ATTRS.push("restored","assumed_state");
     if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
@@ -12579,10 +12626,12 @@ const semiIntegratedReport = (c, m, hass) => {
   const states = { inactive:"idle", ready:"ready", delayedstart:"idle", run:"running",
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
-    if (!bshSemiModel(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if (!bshDishProfile(c.model)) return true;
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || BALAY_3VS.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
+    if (BALAY_3VS.has(c.model) && attr?.device_class &&
+        attr.device_class !== (key==="program_progress" ? null : key ? "enum" : "connectivity")) return false;
     const device = hass.entities?.[c.entity]?.device_id;
     return !attr?.assumed_state && !attr?.restored &&
       (!reg?.platform || reg.platform === "home_connect") &&
@@ -12729,7 +12778,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (samLaundry(kind,c)) return samReadLaundry(kind,hass,this._cfgIn,m);
   if (siemensLaundryModel(kind,c)) return siemensLaundryReport(this._cfgIn,m,hass);
   if (whirlpoolModel(kind,c)) return whirlpoolReport(kind,this._cfgIn,m,hass);
-  if (kind === "dishwasher" && (NEFF_DW.has(c.model) || bshSemiModel(c.model))) return semiIntegratedReport(c,m,hass);
+  if (kind === "dishwasher" && (NEFF_DW.has(c.model) || bshDishProfile(c.model))) return semiIntegratedReport(c,m,hass);
   if (kind==="dishwasher"&&siemensDwModel(c)) return siemensDwReport(c,m,hass);
   if (mieleLaundry(kind, c)) {
     const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";
@@ -16423,7 +16472,8 @@ const lgKitchenForm = (kind) => {
       ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
-      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"}]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label}))]:[])] } } }]),
+      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
+      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -17624,11 +17674,11 @@ margin-top: 1.5px !important;
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
-:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
 .neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
-.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
 @keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
-@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) .ndw-cycle { animation:none!important; } }
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }

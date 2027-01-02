@@ -342,10 +342,12 @@ const semiIntegratedReport = (c, m, hass) => {
   const states = { inactive:"idle", ready:"ready", delayedstart:"idle", run:"running",
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
-    if (!bshSemiModel(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if (!bshDishProfile(c.model)) return true;
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || BALAY_3VS.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
+    if (BALAY_3VS.has(c.model) && attr?.device_class &&
+        attr.device_class !== (key==="program_progress" ? null : key ? "enum" : "connectivity")) return false;
     const device = hass.entities?.[c.entity]?.device_id;
     return !attr?.assumed_state && !attr?.restored &&
       (!reg?.platform || reg.platform === "home_connect") &&
@@ -492,7 +494,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (samLaundry(kind,c)) return samReadLaundry(kind,hass,this._cfgIn,m);
   if (siemensLaundryModel(kind,c)) return siemensLaundryReport(this._cfgIn,m,hass);
   if (whirlpoolModel(kind,c)) return whirlpoolReport(kind,this._cfgIn,m,hass);
-  if (kind === "dishwasher" && (NEFF_DW.has(c.model) || bshSemiModel(c.model))) return semiIntegratedReport(c,m,hass);
+  if (kind === "dishwasher" && (NEFF_DW.has(c.model) || bshDishProfile(c.model))) return semiIntegratedReport(c,m,hass);
   if (kind==="dishwasher"&&siemensDwModel(c)) return siemensDwReport(c,m,hass);
   if (mieleLaundry(kind, c)) {
     const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";

@@ -1,3 +1,10 @@
+const dishReportSymbols = `<g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
+      <path d="M29 135H81" stroke-dasharray="8 6"/>
+    </g>
+    <g class="ndw-lock" transform="translate(91 134)" fill="none" stroke="#64bade" stroke-width="1.2">
+      <rect x="-3" width="6" height="5" rx="1"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
+    </g>
+    <path class="ndw-open" d="M88 130h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#eeac47" stroke-width="1" fill="none"/>`;
 // S145: 598 x 815 mm. Only the brushed fascia belongs to the appliance.
 // The fitted door and plinth below it are neutral cabinetry.
 const NEFF_DW = new Map([
@@ -49,13 +56,7 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia, width = 598) => {
     <rect x="${x}" y="12" width="${w}" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
     <rect x="${width===598?17.5:x}" y="12" width="${width===598?85:w}" height="16.5" fill="url(#ID-ndw-brush)"/>
     ${fascia}
-    <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
-      <path d="M29 135H81" stroke-dasharray="8 6"/>
-    </g>
-    <g class="ndw-lock" transform="translate(91 134)" fill="none" stroke="#64bade" stroke-width="1.2">
-      <rect x="-3" width="6" height="5" rx="1"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
-    </g>
-    <path class="ndw-open" d="M88 130h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#eeac47" stroke-width="1" fill="none"/>
+    ${dishReportSymbols}
   </g>`;
 };
 const BEFORE_NEFF_DW = SVG.dishwasher;
