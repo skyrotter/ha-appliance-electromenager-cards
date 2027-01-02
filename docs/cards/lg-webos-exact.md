@@ -1,5 +1,7 @@
 # LG webOS televisions by model number
 
+For UK NanoCell TVs with two foot positions on selected sizes, see the [NANO90A6B guide](lg-nano90a6b.md).
+
 For the five US OLED evo G4 models with manual pedestal and wall choices, see the [G4 guide](lg-g4-us.md).
 
 For UK OLED evo sets, see the [C44LA guide](lg-c44la.md) and [C54LA guide](lg-c54la.md). They describe the exact registry checks, pedestal heights and playback symbols. The eight earlier models below keep their own options.

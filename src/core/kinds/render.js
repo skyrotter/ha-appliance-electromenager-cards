@@ -151,7 +151,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
-  if (m.readOnlyTv && lgEvoModel(c)) {
+  if (m.readOnlyTv && lgWebosProfile(c)) {
     const front=sr.querySelector(".c5");
     if(front)front.dataset.report=m.readOnlyTv.raw||"unavailable";
   }

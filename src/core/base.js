@@ -93,7 +93,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||vieraPowerModel(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (lgEvoModel(config)||vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
+      if (lgWebosProfile(config)||vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -668,7 +668,7 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config)||lgEvoModel(this._config));
+    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config)||lgWebosProfile(this._config));
     const player=exactDevice&&hass.entities?.[this._config.entity];
     const tvDevice=player&&hass.devices?.[player.device_id];
     const scopedRegistry=exactDevice

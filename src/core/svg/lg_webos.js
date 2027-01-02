@@ -37,15 +37,30 @@ const LG_G4_US=Object.freeze({
   lg_oled83g4wua:[72.7,41.6,43.9,19.7],
   lg_oled97g4wua:[84.8,48.8,48.8,0]
 });
-const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US});
-const lgEvoModel=c=>Object.hasOwn(LG_EVO,c?.model)?LG_EVO[c.model]:null;
-function lgEvoFront(c,[w,h,total,span,raised]){
+// UK NanoCell, mm. Width, panel height, fitted height, wide and optional narrow spans.
+const LG_NANO90A6B=Object.freeze({
+  lg_43nano90a6b:[968,565,633,845],
+  lg_50nano90a6b:[1123,652,720,941],
+  lg_55nano90a6b:[1236,716,783,1074],
+  lg_65nano90a6b:[1456,840,904,1167,425],
+  lg_75nano90a6b:[1677,965,1032,1349,524]
+});
+const LG_WEBOS_PROFILES=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US,...LG_NANO90A6B});
+const lgWebosProfile=c=>Object.hasOwn(LG_WEBOS_PROFILES,c?.model)?LG_WEBOS_PROFILES[c.model]:null;
+function lgWebosFront(c,[w,h,total,span,option]){
+  const nano=Object.hasOwn(LG_NANO90A6B,c.model);
+  const raised=nano?null:option,narrow=nano?option:null;
   const g4=Object.hasOwn(LG_G4_US,c.model),wallKit=g4&&c.model.endsWith("wua");
   const c4=Object.hasOwn(LG_C44LA,c.model);
   const feet=c.model==="lg_oled42c54la"||c.model==="lg_oled42c44la";
-  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
-  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
-  const support=g4
+  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":nano?(narrow&&c.style==="feet_narrow"?"feet_narrow":"feet"):feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=(mount==="feet_narrow"?narrow:span)*scale/2;
+  const support=nano
+    ? [-1,1].map(side=>`<g transform="scale(${side} 1) translate(${half} 0)">
+        <rect x="${-rise*.32}" width="${rise*.32}" height="${rise}" fill="#25252a"/>
+        <path d="M-.24 0V${rise-.28}" stroke="#56565a" stroke-width=".22"/>
+      </g>`).join("")
+    :g4
     ? wallKit
       ? `<rect x="${-half*.94}" width="${half*1.88}" height="${rise}" fill="#33363b"/>
          <path d="M-${half} ${rise}l.6 -1.45H${half-.6}L${half} ${rise}Z" fill="url(#ID-g4-alloy)"/>`
@@ -67,8 +82,8 @@ function lgEvoFront(c,[w,h,total,span,raised]){
    ${wallKit&&mount==="stand"?`<linearGradient id="ID-g4-alloy"><stop stop-color="#77787d"/><stop offset=".53" stop-color="#d1d3d9"/><stop offset="1" stop-color="#83848c"/></linearGradient>`:""}
    <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
   </defs>
-  <g class="lgfit lg-exact c5${g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
-   <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
+  <g class="lgfit lg-exact c5${nano?" lg-nano":g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
+   <title>LG ${nano?"NanoCell":"OLED evo"} ${c.model.slice(3).toUpperCase()}</title>
    <g transform="translate(60 34)">
     ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-${c4?"c4":"c5"}-metal)">${support}</g>`}
     <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="${g4?"#909194":"#47484e"}" stroke-width="${g4?".42":".26"}"/>
@@ -88,13 +103,13 @@ function lgEvoFront(c,[w,h,total,span,raised]){
   </g>`;
 }
 function lgExactTvModel(c) {
-  if(lgEvoModel(c))return LG_EVO[c.model];
+  if(lgWebosProfile(c))return LG_WEBOS_PROFILES[c.model];
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
 function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
-  if(lgEvoModel(c))return lgEvoFront(c,LG_EVO[c.model]);
+  if(lgWebosProfile(c))return lgWebosFront(c,LG_WEBOS_PROFILES[c.model]);
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
   const H=112*h/w, rise=112*(total-h)/w, arm=56*span, depth=36*d/w;
   const edge=base==="silver"?"#b3bac2":"#42464a";

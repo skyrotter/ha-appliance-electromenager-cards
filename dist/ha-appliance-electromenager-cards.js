@@ -2915,15 +2915,30 @@ const LG_G4_US=Object.freeze({
   lg_oled83g4wua:[72.7,41.6,43.9,19.7],
   lg_oled97g4wua:[84.8,48.8,48.8,0]
 });
-const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US});
-const lgEvoModel=c=>Object.hasOwn(LG_EVO,c?.model)?LG_EVO[c.model]:null;
-function lgEvoFront(c,[w,h,total,span,raised]){
+// UK NanoCell, mm. Width, panel height, fitted height, wide and optional narrow spans.
+const LG_NANO90A6B=Object.freeze({
+  lg_43nano90a6b:[968,565,633,845],
+  lg_50nano90a6b:[1123,652,720,941],
+  lg_55nano90a6b:[1236,716,783,1074],
+  lg_65nano90a6b:[1456,840,904,1167,425],
+  lg_75nano90a6b:[1677,965,1032,1349,524]
+});
+const LG_WEBOS_PROFILES=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US,...LG_NANO90A6B});
+const lgWebosProfile=c=>Object.hasOwn(LG_WEBOS_PROFILES,c?.model)?LG_WEBOS_PROFILES[c.model]:null;
+function lgWebosFront(c,[w,h,total,span,option]){
+  const nano=Object.hasOwn(LG_NANO90A6B,c.model);
+  const raised=nano?null:option,narrow=nano?option:null;
   const g4=Object.hasOwn(LG_G4_US,c.model),wallKit=g4&&c.model.endsWith("wua");
   const c4=Object.hasOwn(LG_C44LA,c.model);
   const feet=c.model==="lg_oled42c54la"||c.model==="lg_oled42c44la";
-  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
-  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
-  const support=g4
+  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":nano?(narrow&&c.style==="feet_narrow"?"feet_narrow":"feet"):feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=(mount==="feet_narrow"?narrow:span)*scale/2;
+  const support=nano
+    ? [-1,1].map(side=>`<g transform="scale(${side} 1) translate(${half} 0)">
+        <rect x="${-rise*.32}" width="${rise*.32}" height="${rise}" fill="#25252a"/>
+        <path d="M-.24 0V${rise-.28}" stroke="#56565a" stroke-width=".22"/>
+      </g>`).join("")
+    :g4
     ? wallKit
       ? `<rect x="${-half*.94}" width="${half*1.88}" height="${rise}" fill="#33363b"/>
          <path d="M-${half} ${rise}l.6 -1.45H${half-.6}L${half} ${rise}Z" fill="url(#ID-g4-alloy)"/>`
@@ -2945,8 +2960,8 @@ function lgEvoFront(c,[w,h,total,span,raised]){
    ${wallKit&&mount==="stand"?`<linearGradient id="ID-g4-alloy"><stop stop-color="#77787d"/><stop offset=".53" stop-color="#d1d3d9"/><stop offset="1" stop-color="#83848c"/></linearGradient>`:""}
    <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
   </defs>
-  <g class="lgfit lg-exact c5${g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
-   <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
+  <g class="lgfit lg-exact c5${nano?" lg-nano":g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
+   <title>LG ${nano?"NanoCell":"OLED evo"} ${c.model.slice(3).toUpperCase()}</title>
    <g transform="translate(60 34)">
     ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-${c4?"c4":"c5"}-metal)">${support}</g>`}
     <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="${g4?"#909194":"#47484e"}" stroke-width="${g4?".42":".26"}"/>
@@ -2966,13 +2981,13 @@ function lgEvoFront(c,[w,h,total,span,raised]){
   </g>`;
 }
 function lgExactTvModel(c) {
-  if(lgEvoModel(c))return LG_EVO[c.model];
+  if(lgWebosProfile(c))return LG_WEBOS_PROFILES[c.model];
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
 function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
-  if(lgEvoModel(c))return lgEvoFront(c,LG_EVO[c.model]);
+  if(lgWebosProfile(c))return lgWebosFront(c,LG_WEBOS_PROFILES[c.model]);
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
   const H=112*h/w, rise=112*(total-h)/w, arm=56*span, depth=36*d/w;
   const edge=base==="silver"?"#b3bac2":"#42464a";
@@ -9389,7 +9404,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||vieraPowerModel(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (lgEvoModel(config)||vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
+      if (lgWebosProfile(config)||vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -9964,7 +9979,7 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config)||lgEvoModel(this._config));
+    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config)||lgWebosProfile(this._config));
     const player=exactDevice&&hass.entities?.[this._config.entity];
     const tvDevice=player&&hass.devices?.[player.device_id];
     const scopedRegistry=exactDevice
@@ -10432,7 +10447,7 @@ const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
   const x90=x90Model(c), vieraPower=vieraPowerModel(c);
-  const evo=lgEvoModel(c);
+  const evo=lgWebosProfile(c);
   if(evo){
     const reg=hass.entities?.[c.entity],device=hass.devices?.[reg?.device_id],a=m.main?.attributes;
     if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||reg?.platform!=="webostv"||
@@ -12236,7 +12251,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
-  if (m.readOnlyTv && lgEvoModel(c)) {
+  if (m.readOnlyTv && lgWebosProfile(c)) {
     const front=sr.querySelector(".c5");
     if(front)front.dataset.report=m.readOnlyTv.raw||"unavailable";
   }
@@ -13707,7 +13722,7 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`})), ...Object.keys(LG_EVO).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS (${Object.hasOwn(LG_G4_US,value)?"US":"UK"})`}))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`})), ...Object.keys(LG_WEBOS_PROFILES).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS (${Object.hasOwn(LG_G4_US,value)?"US":"UK"})`}))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }, { value: "brown", label: "Brown" }, { value: "teak", label: "Teak" }, { value: "sand_gold", label: "Sand Gold" }, { value: "ivy_green", label: "Ivy Green" }, { value: "navy_blue", label: "Navy Blue" }, { value: "cotton_blue", label: "Cotton Blue" }, { value: "serif_dark_blue", label: "Serif Dark Blue" }, { value: "burgundy_red", label: "Burgundy Red" }, { value: "silver", label: "Carbon Silver" }, { value: "vivid_lemon", label: "Vivid Lemon (32-inch)" }, { value: "natural_pink", label: "Natural Pink (32-inch)" }, { value: "serif_red", label: "Serif Red" }, { value: "titan_black_hairline", label: "Titan Black (Hairline)" }, { value: "platinum_silver", label: "Platinum Silver" }, { value: "brick_red", label: "Brick Red (bevelled)" }, { value: "white_beveled", label: "Bevelled White" }, { value: "legacy_red", label: "Legacy Red" }, { value: "beige_wood", label: "Beige Wood" }, { value: "oak", label: "Oak" }] } } }, // Exact models limit their own palettes
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [

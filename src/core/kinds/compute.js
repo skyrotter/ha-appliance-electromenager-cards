@@ -54,7 +54,7 @@ const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
   const x90=x90Model(c), vieraPower=vieraPowerModel(c);
-  const evo=lgEvoModel(c);
+  const evo=lgWebosProfile(c);
   if(evo){
     const reg=hass.entities?.[c.entity],device=hass.devices?.[reg?.device_id],a=m.main?.attributes;
     if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||reg?.platform!=="webostv"||
