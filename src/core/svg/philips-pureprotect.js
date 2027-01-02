@@ -1,4 +1,4 @@
-// Philips PureProtect Mini 900, Quiet 2200, 3200 Pro 4200 and 2000i. Static enclosure and read-only CoAP fan reports.
+// Philips PureProtect Mini 900, Quiet 2200, 3200 Pro 4200, 2000i and 3000i. Static enclosure and read-only CoAP fan reports.
 const pureProtect = (() => {
   const models = {
     philips_ac3220_10: {code:"AC3220/10", finish:"Silver / Arctic White", lid:"#f1f3f5", rim:"#e2e5e6", rib:"#ced0d0", foot:"#d7dadd"},
@@ -10,7 +10,9 @@ const pureProtect = (() => {
     philips_ac2210_10: {code:"AC2210/10",series:2200,finish:"Arctic White",body:"#f7f7f6",ink:"#74777b"},
     philips_ac2220_10: {code:"AC2220/10",series:2200,finish:"Arctic White",body:"#f7f7f6",ink:"#74777b"},
     philips_ac2936_33: {code:"AC2936/33",series:2000,finish:"White / Grey"},
-    philips_ac2959_53: {code:"AC2959/53",series:2000,finish:"Medium Grey / Dark Grey"}
+    philips_ac2959_53: {code:"AC2959/53",series:2000,finish:"Medium Grey / Dark Grey"},
+    philips_ac3033_10: {code:"AC3033/10",series:3000,finish:"White / Grey",body:"#f9f9f8",fabric:"#868589",plate:"#48474c"},
+    philips_ac3039_10: {code:"AC3039/10",series:3000,finish:"Dark Grey",body:"#4c4c4e",fabric:"#39393b",plate:"#747478"}
   };
   const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
   const title=m=>"Philips "+m.code;
@@ -60,7 +62,35 @@ const pureProtect = (() => {
       <text x="110" y="${top+ry+30}" font-size="4.4" font-weight="bold" text-anchor="middle" fill="${panel?'white':'#17171a'}">PHILIPS</text>
     </svg>`;
   }
+  function series3000(m,angled){
+    const r=angled?9:1, y=10+r, end=163-r, seam=y+(end-y)*.38;
+    const arc=h=>`M76 ${h}q34 ${2*r} 68 0`;
+    return `<svg class="pp-front" viewBox="0 0 220 176" role="img" aria-label="${title(m)}" data-view="${angled?"angled":"front"}" data-model="${m.code}" data-series="3000">
+      <defs>
+        <linearGradient id="pp-round"><stop stop-opacity=".38"/><stop offset=".23" stop-color="white" stop-opacity=".21"/><stop offset=".71" stop-opacity=".14"/><stop offset="1" stop-opacity=".38"/></linearGradient>
+        <pattern id="pp-weave" width="2.5" height="2" patternUnits="userSpaceOnUse">
+          <path d="M0 1h2.5M1 0v2" stroke="white" opacity=".18" stroke-width=".32"/>
+          <path d="M0 0l2.5 2" stroke="black" opacity=".12" stroke-width=".45"/>
+        </pattern>
+        <pattern id="pp-mesh" width="3.4" height="3.4" patternUnits="userSpaceOnUse">
+          <circle cx=".85" cy=".85" r=".58"/><circle cx="2.55" cy="2.55" r=".58"/>
+        </pattern>
+      </defs>
+      <ellipse cx="110" cy="166" rx="36" ry="4" opacity=".14"/>
+      <ellipse cx="110" cy="${end}" rx="31" ry="${r+3}" fill="${m.body}" stroke="#888" stroke-width=".5"/>
+      <path d="${arc(y)}V${end-6}q0 6 -5 6q-29 ${2*r} -58 0q-5 0 -5 -6Z" fill="${m.body}"/>
+      <path d="${arc(seam+3)}V${end-9}q-34 ${2*r} -68 0Z" fill="url(#pp-mesh)" opacity=".77"/>
+      <path d="${arc(y)}V${seam}q-34 ${2*r} -68 0Z" fill="${m.fabric}"/>
+      <path d="${arc(y)}V${seam}q-34 ${2*r} -68 0Z" fill="url(#pp-weave)"/>
+      <path d="${arc(y)}V${end-6}q0 6 -5 6q-29 ${2*r} -58 0q-5 0 -5 -6Z" fill="url(#pp-round)"/>
+      <ellipse cx="110" cy="${y}" rx="33.8" ry="${r}" fill="${m.fabric}" stroke="#888" stroke-width=".45"/>
+      ${angled?'<ellipse cx="110" cy="19" rx="14" ry="4" fill="#17191d" stroke="#81838b"/>':""}
+      <g transform="translate(110 ${y+r+28})"><rect x="-8" y="-3.5" width="16" height="7" rx=".6" fill="${m.plate}"/>
+        <text text-anchor="middle" y="1.2" font-size="3.7" font-weight="bold" fill="#eee">PHILIPS</text></g>
+    </svg>`;
+  }
   function art(m,angled){
+    if(m.series===3000)return series3000(m,angled);
     if(m.series===2000)return series2000(m,angled);
     if(m.series)return compactFront(m,angled);
     const r=angled?10:1, y=10+r, bottom=166-r;
@@ -125,14 +155,17 @@ const pureProtect = (() => {
     q("strong").textContent=c.name||title(m);
     q("span").hidden=c.show_status===false;
     q("span").textContent=t(on?"powered":state);
-    // Mini sleep, medium and turbo can report a matching preset and percentage together.
+    // A paired preset and percentage must agree with the CoAP speed table.
     const speed=a.percentage, preset=a.preset_mode;
     const feature=bit=>a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&bit)!==0);
-    const classic=m.series===2000, threeSpeed=classic||m.series===900;
-    const pairs=classic?{sleep:33,gentle:66,turbo:100}:{sleep:33,medium:66,turbo:100};
-    const paired=threeSpeed&&typeof preset==="string"&&Object.hasOwn(pairs,preset)&&pairs[preset]===speed;
-    const showSpeed=on&&feature(1)&&(preset==null||paired)&&(threeSpeed?[33,66,100]:[20,40,60,80,100]).includes(speed);
-    const showPreset=on&&feature(8)&&(speed==null||paired)&&["auto",classic?"gentle":"medium","turbo","sleep"].includes(preset)&&
+    const pairs=m.series===3000?{sleep:25,speed_1:50,speed_2:75,turbo:100}:
+      m.series===2000?{sleep:33,gentle:66,turbo:100}:m.series===900?{sleep:33,medium:66,turbo:100}:null;
+    const speeds=pairs?Object.values(pairs):[20,40,60,80,100];
+    const presets=m.series===3000?["auto","sleep_allergy",...Object.keys(pairs)]:
+      ["auto",m.series===2000?"gentle":"medium","turbo","sleep"];
+    const paired=pairs&&typeof preset==="string"&&Object.hasOwn(pairs,preset)&&pairs[preset]===speed;
+    const showSpeed=on&&feature(1)&&(preset==null||paired)&&speeds.includes(speed);
+    const showPreset=on&&feature(8)&&(speed==null||paired)&&presets.includes(preset)&&
       (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
     function tile(k,v){
       const el=q(".pp-"+k);
