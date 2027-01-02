@@ -548,6 +548,10 @@ entity_temp: sensor.spa_temperature_eau
 
 **Moniteur de plante** (`custom:appliance-plant-monitor-card`) : capteur de plante BLE (Xiaomi Mi Flora, Parrot Flower Power…). Quatre illustrations au choix avec `style` : `plant` (plante panachée en SVG, par défaut), `sensor` (capteur planté dans la terre, SVG), `plant_photo` et `sensor_photo` (photos détourées). La terre s'assombrit avec l'humidité, les feuilles s'affaissent et une goutte appelle l'arrosage sous `min_moisture` (20 % par défaut) ; `min_temperature`, `min_brightness`, `min_conductivity` et `min_battery` (15 %) déclenchent une alerte. Tuiles : humidité, température, fertilité, luminosité, batterie, signal (`show_*` pour les masquer).
 
+La température doit être strictement inférieure à `min_temperature`. Le seuil utilise l’unité du capteur par défaut. Pour imposer une unité, choisissez `min_temperature_unit: °C` ou `°F`. Si la mesure manque et qu’aucune autre alerte n’est active, la carte indique que la donnée est indisponible.
+
+Avec `plant_image: /local/plantes/ficus.gif`, une vignette apparaît près du titre sans remplacer l’illustration. Les fichiers JPEG, PNG, WebP et GIF du dossier `www` sont accessibles sans authentification via `/local/`. En mode mouvement réduit ou avec `animations: false`, la vignette reste fixe.
+
 ```yaml
 type: custom:appliance-plant-monitor-card
 name: Schefflera

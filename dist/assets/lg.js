@@ -1310,7 +1310,7 @@ const lghMini = (finish) => {
 const LGH_GROW = [[/day_target|day_growth/, "day"], [/night_target|night_growth/, "night"], [/light_start|lights_on/, "start"], [/duration/, "hours"], [/brightness|intensity/, "lum"], [/wind/, "wind"], [/current_state|status/, "power"], [/growth_mode|_mode$/, "mode"], [/temperature/, "temp"]];
 LG_OWN.plant_monitor = {
   svg: ([model, finish]) => (model === "tiiun" ? lghTiiun : lghMini)(finish),
-  draw: (g, { hass, c, badge, known }) => {
+  draw: (g, { hass, c, badge, known, st }) => {
     const shelves = [...g.querySelectorAll(".lgh-shelf")], ids = [].concat(c.lamps || []), read = shelves.map(() => ({})), other = [];
     ids.forEach((id) => {
       const s = hass.states[id]; if (!s) return;
@@ -1337,8 +1337,8 @@ LG_OWN.plant_monitor = {
     });
     if (known && other.length) lgLampList(hass, { ...c, lamps: other }, lists[0], [], LGH_LAMPS);
     const unk = !known && lghUnknown(hass, ids), powers = read.map((r) => ok(r.power)).filter(Boolean), said = powers.find((s) => lgWordOf(s.state) !== "power_off") || powers[0];
-    if (!known) badge.textContent = tr(hass, unk ? "unknown" : "unavailable"); else if (said) badge.textContent = stateText(hass, said);
-    lghBadge(badge, !known || (said && lgWordOf(said.state) === "power_off") ? "" : "#35a864");
+    if (!known) badge.textContent = tr(hass, unk ? "unknown" : "unavailable"); else if (st === "ok" && said) badge.textContent = stateText(hass, said);
+    lghBadge(badge, known && st !== "ok" ? null : !known || (said && lgWordOf(said.state) === "power_off") ? "" : "#35a864");
     lghShow(g, !known, unk, lists.length > 1 ? lists : lists[0], {});
   },
 };
