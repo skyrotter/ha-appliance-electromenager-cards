@@ -1,5 +1,7 @@
 # Consolidated exact internet-box network equipment category
 
+The [MikroTik extension](mikrotik.md) adds ten front views and two optional, manually mapped percentage sensors. The original inventory follows.
+
 One independently tested category-only change on upstream `bb33a53b6a5d91c4eeb1e01039094c4a86b93262`, with original exact-source evidence from:
 
 | Manufacturer / range | Exact source PR head | Exact selections |

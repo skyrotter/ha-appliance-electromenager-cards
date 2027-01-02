@@ -964,6 +964,64 @@
   };
 
   // Original hardware only. Front-panel marks are fixed, never simulated telemetry.
+  // RouterOS diagnostics are independent of physical port activity.
+  const MIKROTIK = {
+    mikrotik_rb4011_rm: ['RB4011iGS+RM','4011','graphite'],
+    mikrotik_rb4011_wifi: ['RB4011iGS+5HacQ2HnD-IN','4011','graphite',4],
+    mikrotik_rb5009ug: ['RB5009UG+S+IN','5009','graphite'],
+    mikrotik_rb5009upr: ['RB5009UPr+S+IN','5009','graphite'],
+    mikrotik_l009_rm: ['L009UiGS-RM','l009','red'],
+    mikrotik_l009_wifi: ['L009UiGS-2HaxD-IN','l009','red',2],
+    mikrotik_hex_2024: ['E50UG','hex','white',0,'hEX (2024)'],
+    mikrotik_hex_s_2025: ['E60iUGS','hexs','grey',0,'hEX S (2025)'],
+    mikrotik_hap_ax2: ['C52iG-5HaxD2HaxD-TC','ax2','black',0,'hAP ax²'],
+    mikrotik_hap_ax3: ['C53UiG+5HPaxD2HPaxD','ax3','black',2,'hAP ax³']
+  };
+  const mikrotikModels=Object.fromEntries(Object.entries(MIKROTIK).map(([key,[code,shape,finish,antennas=0,name]])=>
+    [key,{label:'MikroTik '+(name||code),mikrotik:true,code,shape,finish,antennas}]));
+  function mikrotikFront({code,shape,finish,antennas,label}){
+    const rect=(x,y,w,h,fill,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+    const row=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+    const ink='#13171c',steel='#b3b6b8',edge='#50565a';
+    const jack=(x,y,w=20)=>`<g transform="translate(${x} ${y}) scale(${w/20})">
+      ${rect(0,0,20,16,steel,1)+rect(1,1,18,13,ink)+rect(6,12,8,4,ink)}
+      ${row(8,i=>rect(4+i*1.6,2,.8,3,'#b7a887'))}</g>`;
+    const socket=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${ink}" stroke="${edge}"/><circle cx="${x}" cy="${y}" r="1" fill="${steel}"/>`;
+    const sfp=(x,y)=>rect(x,y,23,13,edge)+rect(x+1,y+1,21,11,ink)+rect(x+5,y+10,13,1,steel);
+    const mark=(x,y,t,color=steel)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="5" fill="${color}">${t}</text>`;
+    const red=shape==='l009', light=shape==='hex', tall=shape==='ax2';
+    let art='';
+    if(antennas){
+      const xs=antennas===4?[55,119,181,245]:red?[39,261]:[73,227];
+      art+=xs.map(x=>`<path d="M${x} 112 l${(x-150)*(red ? .15 : .42)} -102" stroke="#333538" stroke-width="${red?15:7}" stroke-linecap="round"/>`).join('');
+    }
+    if(shape==='4011'){
+      art+=rect(20,103,260,30,'url(#mkHull)',2)+sfp(27,112)
+        +row(10,i=>jack(54+i*21+(i>=5?11:0),111,21))+mark(125,109,'MikroTik');
+    }else if(red||shape==='5009'){
+      art+=rect(14,107,272,23,ink,3)+rect(21,100,258,33,'url(#mkHull)',2)
+        +rect(14,109,14,6,red?'#ac3124':edge)+rect(272,109,14,6,red?'#ac3124':edge)
+        +socket(37,119)+sfp(46,113)+rect(74,115,16,8,ink)+rect(76,119,12,2,'#4687ac')
+        +row(8,i=>jack(95+i*21+(i>=4?3:0),108,21))+mark(32,108,'MikroTik')
+        +row(8,i=>mark(104+i*21+(i>=4?3:0),130,i+1));
+    }else if(light||shape==='hexs'){
+      art+=rect(38,79,224,53,light?'#e3e8ed':'#41484d',3)
+        +rect(41,82,218,46,light?'#96e0df':'#a0a9b0',2)+socket(54,105)
+        +(light?mark(67,108,'hEX',ink):sfp(65,101)+mark(67,95,'hEX S',ink))
+        +row(5,i=>jack(94+i*32,95,32)+mark(108+i*32,91,i+1,ink));
+    }else if(tall){
+      art+=rect(112,133,76,5,steel,2)+rect(128,5,44,128,'url(#mkHull)',5)
+        +row(5,i=>`<g transform="translate(151 ${10+20*i}) rotate(90)">${jack(0,0,19)}</g>`)
+        +row(18,i=>rect(157,10+i*6,9,3,ink,1))+socket(143,121);
+    }else{
+      art+=rect(62,104,176,27,'url(#mkHull)',5)+rect(66,116,168,3,ink,1)
+        +row(8,i=>rect(127+i*6,112,3,2,'#6e747a',1));
+    }
+    return `<svg class="mk-front" role="img" aria-label="${label}" data-code="${code}" data-finish="${finish}" viewBox="0 ${antennas||tall?0:52} 300 ${antennas||tall?144:92}">
+      <defs><linearGradient id="mkHull" x2="0" y2="1"><stop stop-color="${red?'#da5040':'#55585c'}"/><stop offset="1" stop-color="${red?'#8e241b':'#202226'}"/></linearGradient></defs>
+      ${art}</svg>`;
+  }
+
   const NETGEAR_MODELS = {
     netgear_r6300: {label:'NETGEAR R6300',netgear:true,code:'R6300'},
     netgear_wndr4500: {label:'NETGEAR WNDR4500',netgear:true,code:'WNDR4500'}
@@ -992,6 +1050,7 @@
   }
 
   const MODELS = {
+    ...mikrotikModels,
     ...NETGEAR_MODELS,
     ...FRITZ_MODELS,
     ...OMADA_MODELS,
@@ -1192,6 +1251,10 @@
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
+  for(const [key,m] of Object.entries(mikrotikModels)){
+    const code=m.code.toLowerCase().replace(/[^a-z0-9]/g,'');
+    ALIAS[code]=ALIAS['mikrotik'+code]=key;
+  }
   for(const [key,m] of Object.entries(NETGEAR_MODELS)){
     const code=m.code.toLowerCase();
     ALIAS[code]=ALIAS['netgear'+code]=key;
@@ -1337,6 +1400,13 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 /* Exact ASUS values retain units in narrow cards; compact cabinet remains legible. */
+.mikrotik .title,.mikrotik .tile .l span,.mikrotik .tile .v{display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.mikrotik .title{min-width:0}
+.mikrotik .mk-front,.mikrotik .tile{cursor:default}
+.mikrotik.compact>svg.mk-front{height:74px;flex:none}
+.mikrotik .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mikrotik .tile::after{content:"";display:block;height:3px;border-radius:2px;width:var(--load,0%);margin-top:4px;background:var(--primary-color,#168baf)}
+@media(prefers-reduced-motion:no-preference){.mikrotik:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
 .netgear .head{flex-wrap:wrap}
 .netgear .title,.netgear .tile .v,.netgear .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .netgear.compact>svg.ng-art{flex:0 0 auto;height:74px}
@@ -1553,6 +1623,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   const SVG = (label, m, drawing, c) => {
     if(m.fritz)return fritzArt(label,m,c);
     if(m.omada)return omadaArt(label,m,c);
+    if(m.mikrotik)return mikrotikFront(m);
     if(m.netgear)return netgearArt(m,label);
     if(m.deco)return decoArt(m,label,c.view);
     if(m.asus)return asusArt(m,label);
@@ -1656,6 +1727,13 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
         this._c={show_status:true,show_controls:false,show_download:true,show_upload:true,show_devices:true,...raw};
         for(const k of ['entity_reboot','entity_led','prefix','ports','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action'])delete this._c[k];
       }
+      if(MODELS[modelKey(c.model)].mikrotik){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['model','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_cpu','show_memory','compact','animations']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
+      }
       if(MODELS[modelKey(c.model)].netgear){
         const raw=this._dvIn||c;
         this._c={show_controls:false};
@@ -1677,7 +1755,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render(); else if (this._built && this._open) this._panel(); }
+    set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch || this._c && MODELS[modelKey(this._c.model)].mikrotik) this._render(); else if (this._built && this._open) this._panel(); }
     // airMAX radio: one of its entities is enough, the others are those of the same device. That entity is no state of its own
     _find(h) {
       if(this._own&&MODELS[modelKey(this._own.model)].omada){
@@ -1758,6 +1836,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
+      if(m.mikrotik){this._root=root;this._built=true;return;}
       const svg = root.querySelector('svg'); let port = '', more = '';
       if (m.rack) svg.addEventListener('click', (e) => { const x = e.target.closest('[data-more]'), g = !x && UF.near(svg, '.port', e, 14); more = x ? x.dataset.more : ''; port = g ? g.dataset.k : ''; }, true);
       window.applianceBindIllus(this, svg, () => {
@@ -1824,6 +1903,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
 
     _cmd(k) {
       const c = this._c, hass = this._hass; if (!hass) return; const native=MODELS[modelKey(c.model)];if(native.fritz||native.omada||native.asus)return;
+      if(native.mikrotik)return;
       if(native.netgear)return;
       if(native.deco)return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
@@ -2022,6 +2102,27 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         const t=r.querySelector('.tile[data-k="omada_wan"]'),description=this._l('omada_wan');t.querySelector('.lbl').textContent='WAN';t.title=description+': '+t.querySelector('.v').textContent;t.setAttribute('aria-label',t.title);
       }
     }
+    _renderMikrotik(){
+      const c=this._c,r=this._root,h=this._hass;
+      this._card.className='mikrotik'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      r.getElementById('ibbadge').hidden=true;
+      r.getElementById('ibctrls').classList.add('hide');
+      const a=h.entities?.[c.entity_cpu]?.device_id,b=h.entities?.[c.entity_memory]?.device_id;
+      for(const [k,key] of [['cpu','cpu_load'],['memory','memory_usage']]){
+        const id=c['entity_'+k],s=this._st(id),meta=h.entities?.[id],attrs=s?.attributes;
+        const valid=c.entity_cpu!==c.entity_memory&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
+          &&s?.entity_id===id&&(!meta?.platform||meta.platform==='mikrotik')&&(!meta?.translation_key||meta.translation_key===key)
+          &&attrs?.unit_of_measurement==='%'&&!attrs.device_class&&(!attrs.state_class||attrs.state_class==='measurement')
+          &&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number(s.state)<=100;
+        const tile=r.querySelector('.tile[data-k="'+k+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.lbl').textContent=this._l(k);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),2)+' %':'—';
+        tile.style.setProperty('--load',valid?s.state+'%':'0%');
+        tile.classList.toggle('measured',valid);
+      }
+    }
     _renderNetgear(){
       const c=this._c,r=this._root,h=this._hass;
       this._card.className='netgear'+(c.compact?' compact':'');
@@ -2097,6 +2198,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
       if(m.omada){this._renderOmada();return;}
+      if(m.mikrotik){this._renderMikrotik();return;}
       if(m.netgear){this._renderNetgear();return;}
       if(m.deco){this._renderDeco();return;}
       if(m.asus){this._renderAsus();return;}
@@ -2198,10 +2300,15 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, netgear, deco, shape } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, netgear, mikrotik, deco, shape } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
       if (omada) this._form.schema=[{name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},model,...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),ent('entity','sensor'),...(kind==='controller'?[]:[ent('entity_cpu','sensor'),ent('entity_memory','sensor')]),ent('entity_firmware','update'),...(kind==='gateway'?[{...ent('entity_wan','binary_sensor'),label:this._own('omada_wan','')}]:[]),{name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),{type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else if(mikrotik)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,ent('entity_cpu','sensor'),ent('entity_memory','sensor'),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('compact',false),bool('animations'),bool('show_cpu'),bool('show_memory')]}];
       else if(netgear)this._form.schema=[
         {name:'name',selector:{text:{}}},model,
         ...['data_received','data_sent'].map(k=>({...ent('entity_'+k,'sensor'),label:this._own(k,'')+' · '+this._own('today','')})),

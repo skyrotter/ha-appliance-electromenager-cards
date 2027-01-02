@@ -2,6 +2,8 @@
 
 `custom:appliance-internet-box-card`
 
+[MikroTik RouterOS](mikrotik.md) adds ten front views. Select the CPU load and memory usage sensors explicitly. These profiles show only measured percentages and offer no controls.
+
 See [NETGEAR Traffic Meter](netgear.md) for the original R6300 and WNDR4500 daily data counters.
 
 See [TP-Link Deco mesh nodes](deco-mesh.md) for the 14 read-only node profiles. The existing M4 and its aliases retain their original behaviour.

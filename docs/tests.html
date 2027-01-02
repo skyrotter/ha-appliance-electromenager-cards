@@ -6987,6 +6987,37 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('native status anchored lookup, firmware role, explicit false and no automatic WAN mapping',discovery._config.entity_cpu===cpu&&discovery._config.entity_firmware===fw&&!discovery._config.entity_memory&&!discovery._config.entity_wan);discovery.remove();
 }
 
+// MikroTik RouterOS manual CPU and memory percentages
+{
+ const models=[["mikrotik_rb4011_rm", "RB4011iGS+RM", "graphite"], ["mikrotik_rb4011_wifi", "RB4011iGS+5HacQ2HnD-IN", "graphite"], ["mikrotik_rb5009ug", "RB5009UG+S+IN", "graphite"], ["mikrotik_rb5009upr", "RB5009UPr+S+IN", "graphite"], ["mikrotik_l009_rm", "L009UiGS-RM", "red"], ["mikrotik_l009_wifi", "L009UiGS-2HaxD-IN", "red"], ["mikrotik_hex_2024", "E50UG", "white"], ["mikrotik_hex_s_2025", "E60iUGS", "grey"], ["mikrotik_hap_ax2", "C52iG-5HaxD2HaxD-TC", "black"], ["mikrotik_hap_ax3", "C53UiG+5HPaxD2HPaxD", "black"]];
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'mikrotik_hex_2024'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('MikroTik editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_memory')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
+ ok('MikroTik retains earlier ranges',options.includes('netgear_r6300')&&options.includes('tplink_deco_x90')&&options.filter(v=>v.startsWith('mikrotik_')).length===models.length);
+ for(const [key,code,finish] of models){
+  ok(key+' unique selector',options.filter(v=>v===key).length===1);
+  for(const model of [key,code,'MikroTik '+code]){
+   const cfg={model,compact:model===code,entity_cpu:'sensor.cpu',entity_memory:'sensor.mem',entity_reboot:'switch.test',entity:'binary_sensor.online',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+   const pct={unit_of_measurement:'%',state_class:'measurement'};
+   const states=(v,attrs={})=>[mk('sensor.cpu',v,{...pct,...attrs}),mk('sensor.mem','100',pct),mk('switch.test','on'),mk('binary_sensor.online','on')];
+   const c=card('internet-box',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent;
+   const art=q('.mk-front'),orig=art?.outerHTML;
+   ok(model+' front only',art?.dataset.code===code&&art.dataset.finish===finish&&tile('cpu')==='0 %'&&tile('memory')==='100 %'&&q('#ibbadge').hidden&&!q('button,img,.port'));
+   for(const [v,attrs] of [['45.25'],['unknown'],['unavailable'],['-1'],['101'],['2e1'],['12 %'],['12',{unit_of_measurement:'MB'}],['43',{device_class:'battery'}]]){
+    const h=hassOf(states(v,attrs),'en');c.el.hass=h;q('ha-card').click();
+    ok(model+' '+v,tile('cpu')===(v==='45.25'?'45.25 %':'—')&&tile('memory')==='100 %'&&art?.outerHTML===orig&&!h.calls.length);
+   }
+   for(const meta of [{platform:'other'},{device_id:'different'},{translation_key:'disk_usage'}]){
+    const h=hassOf(states('37'),'en');h.entities={'sensor.cpu':meta,'sensor.mem':{device_id:'router',platform:'mikrotik',translation_key:'memory_usage'}};
+    c.el.hass=h;ok(model+' metadata',tile('cpu')==='—');
+   }
+   c.el.setConfig({...cfg,entity_memory:'sensor.cpu'});c.el.hass=hassOf(states('23'),'en');ok(model+' duplicate',tile('cpu')==='—'&&tile('memory')==='—');
+   c.el.setConfig({model});c.el.hass=hassOf(states('1'),'en');ok(model+' unmapped',!q('.tile:not(.hide)'));
+   c.el.remove();
+  }
+ }
+}
+
 // NETGEAR Traffic Meter diagnostic counters, original hardware only.
 {
  const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'netgear_r6300'});ed.hass=hassOf([],'en');
