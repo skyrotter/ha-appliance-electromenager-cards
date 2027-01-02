@@ -506,7 +506,42 @@
     const k = String(state), key = [k, { on: 'true', off: 'false' }[k]].find((x) => x && Object.prototype.hasOwnProperty.call(map, x) && map[x] != null && map[x] !== '');
     return key ? String(map[key]) : null;
   };
-  // extra_tiles : liste { entity, name, icon, dropdown, state_labels } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
+  // stat_type / period d'une tuile extra_tiles (#1245) : valeur lue dans les statistiques longue durée de Home Assistant, même écriture que la carte
+  // Statistique native. Gardée sur la carte entre deux rendus ; relue au plus une fois par minute quand l'entité ou le jour change, sinon toutes les 5 min.
+  const STAT_TYPES = ['change', 'mean', 'min', 'max'], STAT_PERIODS = ['calendar', 'rolling_window', 'fixed_period'];
+  const statQuery = (item) => {
+    if (!item || (item.stat_type == null && item.period == null)) return null;
+    const type = item.stat_type == null ? 'change' : item.stat_type, p = item.period == null ? {} : item.period;
+    const keys = typeof p === 'object' ? Object.keys(p) : ['?'];
+    const ok = STAT_TYPES.includes(type) && keys.length <= 1 && keys.every((k) => STAT_PERIODS.includes(k) && p[k] && typeof p[k] === 'object');
+    return { id: item.entity, type, period: p, ok, key: JSON.stringify([item.entity, type, p]) };
+  };
+  const statRefresh = (card, hass) => {
+    const tiles = () => [...((card.shadowRoot && card.shadowRoot.querySelectorAll('.extra')) || [])].filter((el) => el._acStat);
+    const all = card._acStats || (card._acStats = new Map()), now = Date.now();
+    tiles().forEach((el) => {
+      const q = el._acStat, st = hass.states[q.id];
+      if (!q.ok || !st || typeof hass.callWS !== 'function') return;
+      const e = all.get(q.key) || { at: 0, value: null }, sig = `${st.state}|${new Date(now).toDateString()}`;
+      if (e.busy || (e.at && now - e.at < (sig === e.sig ? 300000 : 60000))) return;
+      Object.assign(e, { busy: true, at: now, sig }); all.set(q.key, e);
+      Promise.resolve().then(() => hass.callWS({ type: 'recorder/statistic_during_period', statistic_id: q.id, ...q.period, types: [q.type] }))
+        .then((r) => { e.value = r && Number.isFinite(r[q.type]) ? r[q.type] : null; })
+        .catch(() => { e.value = null; e.sig = null; }) // nouvel essai une minute plus tard
+        .finally(() => { e.busy = false; tiles().forEach((x) => { if (x._acStat.key === q.key) x._acStatDraw(e.value); }); });
+    });
+  };
+  // appareil à l'arrêt : sa carte n'est plus redessinée, une horloge commune relit donc les valeurs (minuit, 1er du mois…)
+  const statCards = new Set(); let statTimer = 0;
+  const statWatch = (card) => {
+    if (card._acStatRef) return;
+    card._acStatRef = new WeakRef(card); statCards.add(card._acStatRef);
+    if (!statTimer) statTimer = setInterval(() => {
+      statCards.forEach((ref) => { const c = ref.deref(); if (!c) statCards.delete(ref); else if (c.isConnected && c._hass) statRefresh(c, c._hass); });
+      if (!statCards.size) { clearInterval(statTimer); statTimer = 0; }
+    }, 60000);
+  };
+  // extra_tiles : liste { entity, name, icon, dropdown, state_labels, stat_type, period } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
   // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
   window.applianceExtraTiles = (card, container, list, hass, cfg) => {
     if (!container) return;
@@ -526,8 +561,16 @@
       if (ic) { const i = document.createElement('ha-icon'); i.setAttribute('icon', ic); l.appendChild(i); }
       const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = item.name || a.friendly_name || id; l.appendChild(lbl);
       const v = document.createElement('div'); v.className = 'v';
-      const own = window.applianceStateLabel(item.state_labels, st.state);
-      if (own !== null) v.textContent = own;
+      const stat = statQuery(item), own = window.applianceStateLabel(item.state_labels, st.state);
+      if (stat) {
+        el._acStat = stat;
+        el._acStatDraw = (x) => {
+          if (x === null) { v.textContent = '–'; return; }
+          const small = document.createElement('small'); small.textContent = unit;
+          v.replaceChildren(x.toLocaleString(loc, { maximumFractionDigits: 2 }), ...(unit ? [kind === 'tile' ? small : ` ${unit}`] : []));
+        };
+        const seen = card._acStats && card._acStats.get(stat.key); el._acStatDraw(seen ? seen.value : null);
+      } else if (own !== null) v.textContent = own;
       else if (unit && st.state !== '' && Number.isFinite(n)) {
         const small = document.createElement('small'); small.textContent = unit;
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
@@ -542,8 +585,9 @@
       }
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
-      if (item.dropdown === true) window.applianceTileMenu(card, el, id, hass, lbl.textContent, item.state_labels); // menu dans la tuile (#1067)
+      if (item.dropdown === true && !stat) window.applianceTileMenu(card, el, id, hass, lbl.textContent, item.state_labels); // menu dans la tuile (#1067)
     });
+    if ([...container.children].some((el) => el._acStat)) { statRefresh(card, hass); statWatch(card); }
     // grille au nombre de colonnes fixé par la carte : recomptée avec les tuiles ajoutées
     const n = container.children.length;
     if (kind === 'stat' && /^repeat\(\d+, *(1fr|minmax)/.test(container.style.gridTemplateColumns) && container.querySelector('.extra')) container.style.gridTemplateColumns = `repeat(${n > 4 ? Math.ceil(n / 2) : n}, minmax(0, 1fr))`;
