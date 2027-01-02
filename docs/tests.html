@@ -7152,13 +7152,13 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 
 
-// Room-climate native sensor category union: exact 42 options, all legacy variants, single device binding, false/manual override and safe model switching.
+// Room-climate native sensor category union: exact 45 options, all legacy variants, single device binding, false/manual override and safe model switching.
 {
- const nativeKeys=["xiaomi_lywsd03mmc_white", "xiaomi_mjwsd05mmc_white", "xiaomi_mjwsd06mmc_white", "xiaomi_lywsdcgq_white", "miaomiaoce_mho_c401_white", "qingping_cgg1_white", "qingping_cgdk2_white", "qingping_cgg3_white", "qingping_cgdk3_white", "inkbird_ibs_th1", "inkbird_ibs_th2", "inkbird_ibs_p01b", "inkbird_ith_12s", "inkbird_ith_11_b", "inkbird_ith_13_b", "inkbird_ith_21_b", "shelly_ht_white", "shelly_ht_black", "shelly_plus_ht", "shelly_ht_gen3_white", "shelly_ht_gen3_black", "shelly_ht_gen3_ivory", "shelly_ht_gen3_mocha", "shelly_blu_ht_ivory", "shelly_blu_ht_black", "shelly_blu_ht_mocha", "shelly_blu_ht_zb_ivory", "shelly_blu_ht_zb_black", "shelly_blu_ht_zb_mocha", "shelly_blu_ht_display_zb_white", "shelly_blu_ht_display_zb_black", "shelly_wave_ht", "ecobee_premium", "ecobee_enhanced", "ecobee3_lite", "ecobee_essential", "sonoff_tp_wgzba","govee_h5075_white","govee_h5104_white","govee_h5104_black","switchbot_meter_white","switchbot_meter_plus_white"];
+ const nativeKeys=["xiaomi_lywsd03mmc_white", "xiaomi_mjwsd05mmc_white", "xiaomi_mjwsd06mmc_white", "xiaomi_lywsdcgq_white", "miaomiaoce_mho_c401_white", "qingping_cgg1_white", "qingping_cgdk2_white", "qingping_cgg3_white", "qingping_cgdk3_white", "inkbird_ibs_th1", "inkbird_ibs_th2", "inkbird_ibs_p01b", "inkbird_ith_12s", "inkbird_ith_11_b", "inkbird_ith_13_b", "inkbird_ith_21_b", "shelly_ht_white", "shelly_ht_black", "shelly_plus_ht", "shelly_ht_gen3_white", "shelly_ht_gen3_black", "shelly_ht_gen3_ivory", "shelly_ht_gen3_mocha", "shelly_blu_ht_ivory", "shelly_blu_ht_black", "shelly_blu_ht_mocha", "shelly_blu_ht_zb_ivory", "shelly_blu_ht_zb_black", "shelly_blu_ht_zb_mocha", "shelly_blu_ht_display_zb_white", "shelly_blu_ht_display_zb_black", "shelly_wave_ht", "ecobee_premium", "ecobee_enhanced", "ecobee3_lite", "ecobee_essential", "sonoff_tp_wgzba","govee_h5075_white","govee_h5104_white","govee_h5104_black","switchbot_meter_white","switchbot_meter_plus_white","thermopro_tp357_white","thermopro_tp358_white_black","thermopro_tp359_white"];
  const old=['standard','gauge','gradient','minimal','lcd','tile','thermometer','gradient_ring','double_ring','dial','neon','bars','netatmo','shelly','tado_v3','tado_x','nest','display_rect','display_round','vaillant_sensocomfort'];
  const options=model=>{const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});const fs=ed.querySelector('ha-form').schema;return fs.flatMap(f=>f.schema||[f]).find(x=>x.name==='variant').selector.select.options.map(o=>o.value)};
  const all=options('standard');
- ok('room-climate category exact unique 42+20 legacy choices',all.length===62&&new Set(all).size===62&&[...old,...nativeKeys].every(k=>all.includes(k)),all.join(','));
+ ok('room-climate category exact unique 45+20 legacy choices',all.length===65&&new Set(all).size===65&&[...old,...nativeKeys].every(k=>all.includes(k)),all.join(','));
  for(const model of nativeKeys)ok('room-climate category full selector from '+model,options(model).join()===all.join());
  const sensors=[mk('sensor.a_temperature',20,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.a_humidity',42,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.a_battery',70,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.b_temperature',27,{device_class:'temperature',unit_of_measurement:'°C'}),mk('climate.bad','heat',{temperature:25}),mk('binary_sensor.bad','on')];
  const h=hassOf(sensors,'en');
@@ -8053,6 +8053,36 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   c.el.setConfig({...cfg,device:'one'});feed(23,42,77,{},'switchbot',model,'two');
   check('foreign temperature isolated',read('qtemp')==='--'&&read('qhum')==='42');
   feed(23,42,77,{},'switchbot_cloud');check('cloud excluded',!q('qstatus').hidden);
+  c.el.remove();
+ }
+}
+// ThermoPro Bluetooth room thermometers and independent reported readings
+{
+ for(const variant of ['thermopro_tp357_white','thermopro_tp358_white_black','thermopro_tp359_white']){
+  const model=variant.split('_')[1].toUpperCase(),cfg={variant,entity_temperature:'sensor.t',entity_humidity:'sensor.h',entity_battery:'sensor.b',entity_climate:'climate.bad',extra_controls:['switch.fake']};
+  const c=card('room-climate',cfg,[],'en'),q=k=>c.sr.getElementById(k),read=k=>q(k).dataset.reading,check=(n,v)=>ok(variant+' '+n,v);
+  const feed=(t=21.3,h=56,b=88,attrs={},platform='thermopro',code=model,device='one')=>{
+   const a=hassOf([mk('sensor.t',t,{...T,...attrs}),mk('sensor.h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.b',b,{device_class:'battery',unit_of_measurement:'%'})],'en');
+   a.entities=Object.fromEntries(Object.keys(a.states).map(id=>[id,{entity_id:id,platform,device_id:id==='sensor.t'?device:'one'}]));
+   a.devices={one:{manufacturer:'ThermoPro',model:code}};c.el.hass=a;return a;
+  };
+  const a=feed();check('front',c.sr.querySelector('.qfront')?.dataset.model===variant&&read('qtemp')==='21.3'&&read('qhum')==='56'&&q('qbattext').textContent==='88%');
+  check('read only',!c.el._c.entity_climate&&!c.el._c.extra_controls.length&&!a.calls.length&&!c.sr.querySelector('button,.clim,.face'));
+  for(const attrs of [{device_class:'humidity'},{device_class:null},{unit_of_measurement:'W'},{restored:true},{assumed_state:true}]){
+   feed(22,0,0,attrs);check('reject '+JSON.stringify(attrs),read('qtemp')==='--'&&read('qhum')==='0'&&q('qbattext').textContent.startsWith('0%'));
+  }
+  feed(-2.5,101,-1);check('bounds',read('qtemp')==='-2.5'&&read('qhum')==='--'&&q('qbattext').textContent==='--');
+  feed('unknown','unavailable','unknown');check('lost',!q('qstatus').hidden&&read('qtemp')==='--'&&read('qhum')==='--');
+  feed(21,52,70,{},'other');check('platform',!q('qstatus').hidden);
+  feed(21,52,70,{},'thermopro','TP357S');check('model',!q('qstatus').hidden);
+  feed(21,52,70,{},'thermopro',model,'two');check('mixed devices',!q('qstatus').hidden);
+  c.el.setConfig({...cfg,device:'one',temperature_unit:'F',animations:false});feed(20);
+  check('converted reading',read('qtemp')==='68.0'&&q('qunit').textContent==='°F'&&!c.el._qCue);
+  c.el.setConfig({variant,device:'one',entity_battery:false});feed();
+  check('single device and false override',read('qtemp')==='21.3'&&read('qhum')==='56'&&q('qbattery').hidden);
+  check('LCD row order',(+q('qtemp').dataset.y<+q('qhum').dataset.y)===(model==='TP357'));
+  c.el.setConfig({...cfg,device:'one'});feed(23,42,50,{},'thermopro',model,'two');
+  check('foreign temperature isolated',read('qtemp')==='--'&&read('qhum')==='42'&&q('qbattext').textContent==='50%');
   c.el.remove();
  }
 }

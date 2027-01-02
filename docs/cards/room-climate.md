@@ -6,7 +6,9 @@
 
 [SwitchBot Meter and Meter Plus](switchbot-meters.md) use temperature, humidity and optional battery reports from SwitchBot Bluetooth.
 
-**62 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
+[TempPro TP357, TP358 and TP359](thermopro-ble.md) use the native ThermoPro Bluetooth integration.
+
+**65 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
 
 | `variant` | Look |
 |---|---|
@@ -73,7 +75,7 @@
 | `history_popup_opacity` | opacity of the pop-up background, 0 to 100 (95 as soon as a colour is set; alone, it applies to the solid background colour of the theme, or to a neutral dark / light one when that colour is itself translucent) |
 | `history_days` | pop-up period when it opens: `1`, `7` (default) or `30` |
 | `history_mode` | pop-up graph when it opens: `both` (default), `temperature`, `humidity` |
-| `variant` | one of the 62 styles documented here (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
+| `variant` | one of the 65 styles documented here (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
 | `icon` | room icon (`mdi:sofa`, `mdi:bed`…) |
 | `lcd_color` | screen colour of the `lcd` style: `auto`, `green`, `blue`, `amber` |
 | `tap_action` | `history` (pop-up, default), `more-info`, `navigate` (with `navigation_path`), `none` |

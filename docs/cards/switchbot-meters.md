@@ -1,6 +1,6 @@
 # SwitchBot Meter and Meter Plus
 
-Choose the front that matches your device on the [room climate card](room-climate.md). The picker includes 62 styles, with 42 native choices. The SKUs below identify single packs on the international SwitchBot store.
+Choose the front that matches your device on the [room climate card](room-climate.md). The SKUs below identify single packs on the international SwitchBot store.
 
 | Product | Single-pack SKU | Finish and front reference | Bluetooth model | `variant` |
 |---|---|---|---|---|

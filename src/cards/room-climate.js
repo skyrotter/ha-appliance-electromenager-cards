@@ -574,7 +574,40 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     switchbot_meter_white:{label:'SwitchBot Meter · White',code:'WoSensorTH'},
     switchbot_meter_plus_white:{label:'SwitchBot Meter Plus · White',code:'WoMeterPlus',plus:true},
   });
-  const bleFront = key => GOVEE_FRONTS[key] || SWITCHBOT_METERS[key];
+  const THERMOPRO = Object.assign(Object.create(null), {
+    thermopro_tp357_white:{label:'TempPro TP357 · White',code:'TP357'},
+    thermopro_tp358_white_black:{label:'TempPro TP358 · White / Black',code:'TP358'},
+    thermopro_tp359_white:{label:'TempPro TP359 · White',code:'TP359'},
+  });
+  // Neutral LCD surfaces. No Bluetooth report indicates the physical backlight.
+  const thermoProSVG = (key,id,m) => {
+    const square=m.code==='TP357',black=m.code==='TP358';
+    const w=square?144:black?104:108,x=120-w/2,r=square?11:black?17:23;
+    const sx=x+(square?16:9),sw=240-2*sx,sy=square?28:black?30:26;
+    const tY=square?32:black?78:80,hY=square?77:32;
+    return `<svg class="qfront" data-view="front" data-model="${key}" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="${id}shell" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".83" stop-color="#eee"/><stop offset="1" stop-color="#c7c9ca"/></linearGradient>
+        <linearGradient id="${id}screen" x2=".3" y2="1"><stop stop-color="${square?'#c5d8ca':'#cccbbf'}"/><stop offset="1" stop-color="${square?'#a7bfaf':'#acaea2'}"/></linearGradient>
+      </defs>
+      <ellipse cx="120" cy="153" rx="${w*.45}" ry="4" opacity=".16"/>
+      <rect x="${x}" y="8" width="${w}" height="144" rx="${r}" fill="url(#${id}shell)" stroke="#b6b7b9"/>
+      ${black?`<path d="M88 16H99l4 7h34l4 -7h11q16 0 16 16v94q0 20 -17 20H89q-17 0 -17 -20V32q0 -16 16 -16Z" fill="#303033"/>
+        <g stroke="#eee" fill="none" stroke-width="1.1"><circle cx="120" cy="135" r="3.4"/><path d="M118 140h4m-3 2h2"/></g>`:''}
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${square?84:black?96:93}" rx="${square?6:9}" fill="url(#${id}screen)" stroke="#777c77"/>
+      ${square?`<rect x="${x+13}" y="25" width="${w-26}" height="90" rx="9" fill="none" stroke="#b5b7b7"/>`:''}
+      <path d="M${sx+4} ${square?72:69}h${sw-8}" stroke="#545850" stroke-width=".9"/>
+      ${black?'<path d="M81 114h78" stroke="#545850"/>':''}
+      ${!black&&!square?'<path d="M96 123v12m24 -12v12m24 -12v12" stroke="#c7c7c7"/><text x="84" y="132" font-size="6" text-anchor="middle" fill="#73777b">°F/°C</text><text x="155" y="132" font-size="5" text-anchor="middle" fill="#73777b">CLEAR</text>':''}
+      <text x="120" y="${square?138:19}" text-anchor="middle" font-size="${square?13:7}" font-weight="bold" font-style="italic" fill="#242425">Temp<tspan fill="#dc1738">Pro</tspan></text>
+      <g class="q-ink" id="qtemp" data-x="${square?153:148}" data-y="${tY}" data-h="${square?35:32}" data-w="${square?80:65}" data-digit="18"></g>
+      <text class="q-unit" id="qunit" x="${square?155:149}" y="${tY+31}"></text>
+      <g class="q-ink" id="qhum" data-x="${square?144:143}" data-y="${hY}" data-h="31" data-w="58" data-digit="17"></g>
+      <text class="q-unit" id="qhunit" x="147" y="${hY+30}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+    </svg>`;
+  };
+  const bleFront = key => GOVEE_FRONTS[key] || SWITCHBOT_METERS[key] || THERMOPRO[key];
   const meterSVG = (key,id,m) => {
     const plus=m.plus,w=plus?144*64.5/79:144,x=120-w/2,
       sw=plus?96:102,sx=120-sw/2,r=plus?11:2;
@@ -602,6 +635,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     ...inkOptions('room').map(o=>[o.value,{kind:'ink',p:inkModel(o.value,'room'),label:o.label,keys:inkModel(o.value,'room').keys}]),
     ...Object.entries(GOVEE_FRONTS).map(([key,p])=>[key,{kind:'govee',p,label:p.label,keys:['temperature','humidity','battery']}]),
     ...Object.entries(SWITCHBOT_METERS).map(([key,p])=>[key,{kind:'meter',p,label:p.label,keys:['temperature','humidity','battery']}]),
+    ...Object.entries(THERMOPRO).map(([key,p])=>[key,{kind:'thermopro',p,label:p.label,keys:['temperature','humidity','battery']}]),
   ]);
   const roomStyle = c => { if(waveHT(c))return 'shelly_wave_ht'; const v=STYLES.includes(c?.variant)?c.variant:STYLES.includes(c?.style)?c.style:c?.model;return STYLES.includes(v)?v:'standard'; };
   const roomProfile = c => ROOM_NATIVE.get(roomStyle(c));
@@ -933,6 +967,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
 @container(max-width:175px){.q-native .qtitle{font-size:12px}.q-native .qbattery{font-size:10px}}
 `;
   const sensorSVG = (key, id) => {
+    if(THERMOPRO[key])return thermoProSVG(key,id,THERMOPRO[key]);
     if(SWITCHBOT_METERS[key])return meterSVG(key,id,SWITCHBOT_METERS[key]);
     if(GOVEE_FRONTS[key])return goveeSVG(key,id,GOVEE_FRONTS[key]);
     const m = SENSOR_FRONTS[key], k=Math.min(162/m.w,144/m.h), w=m.w*k,h=m.h*k,x=(240-w)/2,y=8+(144-h)/2,
@@ -1438,14 +1473,16 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
       const e = typeof id==='string' && /^sensor[.]/.test(id) ? this._st(id) : null, raw = e?.state, a = e?.attributes || {};
       const key=this._style(),profile=bleFront(key);
       if(profile){
-        const meter=SWITCHBOT_METERS[key];
+        const meter=SWITCHBOT_METERS[key],tp=THERMOPRO[key];
+        const platform=tp?'thermopro':meter?'switchbot':'govee_ble';
+        const maker=tp?'ThermoPro':meter?'switchbot':'Govee';
         const h=this._hass,c=this._c,reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
         const selected=[].concat(c.device||[]).filter(Boolean);
         const ids=[c.entity_temperature,c.entity_humidity,c.entity_battery].filter(Boolean);
         const mapped=ids.map(k=>h.entities?.[k]?.device_id).filter(Boolean);
         if(!e||e.entity_id!==id||a.device_class!==kind||e.assumed_state||e.restored||a.assumed_state||a.restored||
-          (reg?.platform&&reg.platform!==(meter?'switchbot':'govee_ble'))||(device?.model&&device.model!==profile.code)||
-          (device?.manufacturer&&(meter?String(device.manufacturer).toLowerCase()!=='switchbot':device.manufacturer!=='Govee'))||
+          (reg?.platform&&reg.platform!==platform)||(device?.model&&device.model!==profile.code)||
+          (device?.manufacturer&&(meter?String(device.manufacturer).toLowerCase():device.manufacturer)!==maker)||
           (selected.length&&(selected.length!==1||reg?.device_id!==selected[0]))||
           (!selected.length&&new Set(mapped).size>1))return NaN;
       }
@@ -2321,7 +2358,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
-      if (['qingping','govee','meter'].includes(roomProfile(d)?.kind)) this._form.schema = [
+      if (['qingping','govee','meter','thermopro'].includes(roomProfile(d)?.kind)) this._form.schema = [
         {name:'device', selector:{device:{multiple:false}}}, sel('variant', STYLES.map(v=>[v,`st_${v}`])), {name:'name',selector:{text:{}}},
         ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),
         num('battery_low',1,100,1,'%',20), window.applianceTempField,window.applianceLanguageField(T),
