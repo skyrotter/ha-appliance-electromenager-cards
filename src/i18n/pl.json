@@ -4290,6 +4290,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Bezczynna",
+    "reported_streaming": "Transmisja",
     "name_camera": "Kamera",
     "name_nvr": "Rejestrator NVR",
     "idle": "Monitoring",

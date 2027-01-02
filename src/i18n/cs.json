@@ -4290,6 +4290,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Nečinná",
+    "reported_streaming": "Streamování",
     "name_camera": "Kamera",
     "name_nvr": "Záznamník NVR",
     "idle": "Hlídá",

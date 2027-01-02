@@ -6978,6 +6978,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('Eufy six additional real appearances differ from each other',new Set(art.values()).size===6);
  const bad=card('camera',{model:'eufy_tracklight_s1_black',entity_light:'switch.bad',entity_camera:'camera.e'},[mk('switch.bad','on'),mk('camera.e','streaming')],'en');ok('TrackLight wrong-domain light or unrelated camera never reports live/on',bad.sr.querySelector('ha-card').className.includes('unknown')&&!bad.sr.querySelector('ha-card').className.includes(' lit')&&!bad.el._c.entity_light&&!bad.el._c.entity_camera);bad.el.remove();
  const custom=card('camera',{model:'eufy_poe_e40',image:'/local/own.png',entity_motion:'binary_sensor.m'},[mk('binary_sensor.m','on')],'en');ok('Eufy limited native artwork does not override explicit custom image',!custom.sr.querySelector('.ec-closure')&&custom.el._c.entity_motion==='binary_sensor.m');custom.el.remove();}
+// Reported camera fronts for Tapo and Reolink
+{
+ const models='tapo_c100 tapo_c110 tapo_c120 tapo_c200 tapo_c210 tapo_c220 tapo_c225 tapo_c325wb tapo_c520ws reolink_e1_pro reolink_e1_zoom reolink_rlc_810a reolink_rlc_811a reolink_rlc_820a reolink_cx410'.split(' ');
+ for(const model of models){
+  const re=model.startsWith('reolink'),cfg={model,entity_camera:'camera.native',entity_motion:'binary_sensor.motion',entity_recording:'switch.record',image:'/should-not-load.png',tap_action:{action:'toggle'}};
+  const states=(raw,motion='on',dc='motion')=>[mk('camera.native',raw,{entity_picture:'/unused'}),mk('binary_sensor.motion',motion,{device_class:dc}),mk('switch.record','on')];
+  const c=card('camera',cfg,states('idle'),'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+' '+n,b);
+  ck('white front',q('.reported-front')?.dataset.model===model&&q('.reported-front').dataset.finish==='white'&&!q('img,video,button,iframe'));
+  for(const raw of ['idle','streaming','recording','on','off','unavailable','unknown','watching']){
+   const h=hassOf(states(raw),'en');c.el.hass=h;q('ha-card').click();
+   const want=raw==='watching'?'unknown':raw;
+   ck(raw,q('ha-card').dataset.state===want&&q('#cmbadge').textContent.toLowerCase()===want&&q('.reported-motion').hidden===!(re&&['idle','on','streaming','recording'].includes(raw))&&!h.calls.length);
+  }
+  for(const [motion,dc] of [['off','motion'],['unknown','motion'],['on','occupancy'],['detected','motion'],['unavailable','motion']]){
+   c.el.hass=hassOf(states('idle',motion,dc),'en');ck('ignore '+motion+dc,q('.reported-motion').hidden);
+  }
+  for(const sensor of [{device_id:'other'},{translation_key:'person'}]){
+   c.el.hass={...hassOf(states('idle'),'en'),entities:{'camera.native':{device_id:'cam'},'binary_sensor.motion':sensor}};
+   ck('reject unrelated motion',q('.reported-motion').hidden);
+  }
+  c.el.hass=hassOf([],'en');ck('missing',q('ha-card').dataset.state==='unavailable'&&q('.reported-motion').hidden);
+  const ed=document.createElement('appliance-camera-card-editor');ed.hass=c.h;ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),schema=form.schema;
+  ck('explicit fields',schema.some(f=>f.name==='entity_camera')&&schema.some(f=>f.name==='entity_motion')===re&&!schema.some(f=>['image','device','entity_recording','view','tap_action'].includes(f.name)));
+  ck('one selector',schema.find(f=>f.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  c.el.remove();
+ }
+}
+
 // Native Shelly RTSP cameras. Actual camera state, privacy and motion; no speculative flags or commands.
 {
  for(const [model,finish] of [['shelly_camera_white','white'],['shelly_camera_black','black'],['shelly_window_camera','white']])for(const view of ['front','side'])for(const compact of [false,true]){

@@ -42,6 +42,10 @@ entity_sd: sensor.garden_sd_free
 entity_night: switch.garden_ir
 ```
 
+### Tapo and Reolink
+
+These [15 white front views](../camera-reported-fronts.md) use explicit entity mapping. Choose the model and an existing camera entity in the editor. Reolink can also display the same camera’s motion binary sensor. These profiles have no video, device discovery, custom image, tap actions or camera controls.
+
 ### UniFi Protect cameras
 
 All UniFi devices with a drawing: [UniFi](../unifi.md).

@@ -1490,6 +1490,18 @@ const SCEN = [
   { kind: 'led-strip', title: 'Bandeau LED (barres)', lang: true,
     cfg: { name: 'Barres TV', shape: 'bars', entity: 'light.demo_led_bars', entity_power: 'sensor.demo_led_bars_power' },
     build(ctl) { lightCtl(ctl, 'light.demo_led_bars', 'sensor.demo_led_bars_power', { brightness: 200, rgb_color: [120, 90, 255], supported_color_modes: ['rgb'] }); } },
+  { kind: 'camera', title: 'Tapo C225', lang: true,
+    cfg: { model: 'tapo_c225', entity_camera: 'camera.demo_c225' },
+    build(ctl) {
+      select(ctl, 'État', 'camera.demo_c225', [['idle','Inactive'],['streaming','Diffusion'],['unknown','Inconnu'],['unavailable','Indisponible']], 'idle');
+    } },
+  { kind: 'camera', title: 'Reolink RLC-811A', lang: true,
+    cfg: { model: 'reolink_rlc_811a', entity_camera: 'camera.demo_811a', entity_motion: 'binary_sensor.demo_811a_motion' },
+    build(ctl) {
+      select(ctl, 'État', 'camera.demo_811a', [['idle','Inactive'],['recording','Enregistrement'],['off','Arrêt'],['unavailable','Indisponible']], 'idle');
+      select(ctl, 'Mouvement', 'binary_sensor.demo_811a_motion', [['on','Oui'],['off','Non'],['unknown','Inconnu']], 'on');
+      set('binary_sensor.demo_811a_motion', 'on', { device_class: 'motion' });
+    } },
   { kind: 'camera', title: 'Caméra (dome)', lang: true,
     cfg: { name: 'Entrée', model: 'dome', entity_camera: 'camera.demo_cam', entity_motion: 'binary_sensor.demo_cam_motion', entity_person: 'binary_sensor.demo_cam_person', entity_animal: 'binary_sensor.demo_cam_animal', entity_vehicle: 'binary_sensor.demo_cam_vehicle', entity_sd: 'sensor.demo_cam_sd', entity_night: 'switch.demo_cam_night' },
     build(ctl) {

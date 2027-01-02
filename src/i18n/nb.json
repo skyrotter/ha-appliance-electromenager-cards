@@ -4401,6 +4401,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inaktiv",
+    "reported_streaming": "Strømmer",
     "name_camera": "Kamera",
     "name_nvr": "NVR-opptaker",
     "idle": "Overvåker",

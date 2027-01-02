@@ -3600,6 +3600,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inaktiv",
+    "reported_streaming": "Strömmar",
     "name_camera": "Kamera",
     "name_nvr": "NVR-inspelare",
     "idle": "Övervakning",

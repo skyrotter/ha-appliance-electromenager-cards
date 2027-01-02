@@ -3600,6 +3600,8 @@
     "fan_auto": "Otomatik"
   },
   "camera": {
+    "reported_idle": "Boşta",
+    "reported_streaming": "Yayın yapılıyor",
     "name_camera": "Kamera",
     "name_nvr": "NVR kayıt cihazı",
     "idle": "İzliyor",

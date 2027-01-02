@@ -5,6 +5,7 @@ The earlier Eufy source and demo files are retained for provenance. The current 
 
 ## Current native profiles and demonstrations
 
+- [Tapo and Reolink front views, sources and entity mapping](camera-reported-fronts.md) · [Synthetic preview](camera-reported-fronts.png)
 - **camera**: [camera-native-category-sources.md](camera-native-category-sources.md), [camera-native-category.gif](camera-native-category.gif)
 - **video-doorbell**: [eufy-video-doorbell-native-category.gif](eufy-video-doorbell-native-category.gif), [video-doorbell-native-category-sources.md](video-doorbell-native-category-sources.md)
 - **door-sensor**: [door-sensor-native-category-sources.md](door-sensor-native-category-sources.md), [door-sensor-native-category.gif](door-sensor-native-category.gif)

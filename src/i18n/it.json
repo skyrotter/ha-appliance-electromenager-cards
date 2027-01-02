@@ -4455,6 +4455,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inattiva",
+    "reported_streaming": "Trasmissione in corso",
     "name_camera": "Telecamera",
     "name_nvr": "Videoregistratore NVR",
     "idle": "Sorveglianza",

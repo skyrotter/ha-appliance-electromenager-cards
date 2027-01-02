@@ -3526,6 +3526,8 @@
     "fan_auto": "Авто"
   },
   "camera": {
+    "reported_idle": "Бездействует",
+    "reported_streaming": "Трансляция",
     "name_camera": "Камера",
     "name_nvr": "Видеорегистратор NVR",
     "idle": "Наблюдение",

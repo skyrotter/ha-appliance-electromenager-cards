@@ -4290,6 +4290,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Tétlen",
+    "reported_streaming": "Közvetítés",
     "name_camera": "Kamera",
     "name_nvr": "NVR rögzítő",
     "idle": "Megfigyelés",

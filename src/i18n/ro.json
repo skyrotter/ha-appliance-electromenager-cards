@@ -4401,6 +4401,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inactivă",
+    "reported_streaming": "Transmisie",
     "name_camera": "Cameră",
     "name_nvr": "Recorder NVR",
     "idle": "Supraveghere",

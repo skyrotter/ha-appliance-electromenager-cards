@@ -3600,6 +3600,8 @@
     "fan_auto": "Automatski"
   },
   "camera": {
+    "reported_idle": "Neaktivna",
+    "reported_streaming": "Prenos",
     "name_camera": "Kamera",
     "name_nvr": "NVR snimač",
     "idle": "Nadzor",

@@ -3567,6 +3567,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inativa",
+    "reported_streaming": "Transmitindo",
     "name_camera": "Câmera",
     "name_nvr": "Gravador NVR",
     "idle": "Monitorando",

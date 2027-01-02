@@ -3600,6 +3600,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inactive",
+    "reported_streaming": "Diffusion en cours",
     "name_camera": "Caméra",
     "name_nvr": "Enregistreur NVR",
     "idle": "Surveillance",

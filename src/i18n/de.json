@@ -4765,6 +4765,8 @@
     "model_face": "Animiertes Gesicht (Standard)"
   },
   "camera": {
+    "reported_idle": "Inaktiv",
+    "reported_streaming": "Stream läuft",
     "name_camera": "Kamera",
     "name_nvr": "NVR-Rekorder",
     "idle": "Überwachung",
