@@ -139,3 +139,19 @@ Product photos belong to their respective brands (Amazon, Google, Sonos, Deviale
 ### Native Denon Home / HEOS and Yamaha MusicCast models
 
 [Exact fronts, finishes and HA evidence](native-smart-speaker-models.md) accompany the existing Sonos options. The soundbar card remains its own category.
+
+## Bose SoundTouch
+
+![Actual cards rendered with synthetic Home Assistant reports](../bose-soundtouch-reports.gif)
+
+Select a SoundTouch media player manually. Use `finish: black` (default) or `finish: white`. With no view specified the drawing faces forward. Choose `view: side` for a shallow angle. Both views keep the physical display and indicator strip inactive. The playback symbol above the cabinet belongs to the dashboard.
+
+| Model | Key | Black / white Bose SKU | HA installation report |
+|---|---|---|---|
+| SoundTouch 10 | `bose_soundtouch_10` | 731396-1100 / 731396-1200 | [Core #72456](https://github.com/home-assistant/core/issues/72456) |
+| SoundTouch 20 Series III | `bose_soundtouch_20_iii` | 738063-1100 / 738063-1200 | [Core #145099](https://github.com/home-assistant/core/issues/145099) |
+| SoundTouch 30 Series III | `bose_soundtouch_30_iii` | 738102-1100 / 738102-1200 | [Core #70101](https://github.com/home-assistant/core/issues/70101) |
+
+[Bose catalogue, printed page 8](https://outofthebox-co.com/wp-content/uploads/2017/10/bose2017.pdf#page=5) shows the three fronts and both finishes. The [Bose systems catalogue, printed pages 37–39](https://www.cepro.com/wp-content/uploads/2019/09/BCS_Catalog_FY19-2.pdf#page=19) supplies the order codes. The SoundTouch 10 drawing uses the former catalogue’s 8.34 × 5.56 inch proportions because the two publications disagree. The 20 and 30 drawings represent Series III specifically. The owner reports identify model families and include limitations with grouping, presets or playback. They do not independently establish every revision. The [SoundTouchPlus API notes](https://github.com/thlucas1/homeassistantcomponent_soundtouchplus/wiki/Services-Provided) identify all three exact devices separately.
+
+Use the [Home Assistant SoundTouch integration](https://www.home-assistant.io/integrations/soundtouch/) for a compatible local device. [Core](https://github.com/home-assistant/core/blob/dev/homeassistant/components/soundtouch/media_player.py) maps both playing and buffering to playing, and stop or standby to off. The card follows that reported state. A playback cue does not establish audible output. A separate buffering cue requires a player that actually reports buffering. Volume is the reported percentage, never measured loudness. Existing controls require the selected player's feature flags. No notification, grouping or preset commands are added. See [Bose’s service changes](https://www.bose.com/soundtouch-end-of-life) for discontinued online features. These choices exclude Bose Music, Smart Soundbar and earlier SoundTouch generations.

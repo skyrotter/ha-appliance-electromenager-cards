@@ -175,7 +175,34 @@ const HOME_SPK = {
  yamaha_musiccast_20:["Yamaha MusicCast 20",150,186,"ym20",["black","white"]],
  yamaha_musiccast_50:["Yamaha MusicCast 50",400,123,"ym50",["black","white"]],
 };
-const homeSpk = c => Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : null;
+const ST_SPEAKERS = {
+ bose_soundtouch_10:["Bose SoundTouch 10",141,212,"st10",["black","white"]],
+ bose_soundtouch_20_iii:["Bose SoundTouch 20 Series III",314,188,"st20",["black","white"]],
+ bose_soundtouch_30_iii:["Bose SoundTouch 30 Series III",435,247,"st30",["black","white"]],
+};
+const homeSpk = c => Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : Object.hasOwn(ST_SPEAKERS,c?.model) ? ST_SPEAKERS[c.model] : null;
+// The strip and display are inert. Playback cues belong to the dashboard.
+const soundTouchFace = (W,H,x,y,small,side,light,ink) => {
+ const depth=side?W*.11:0, w=W-depth, mid=x+w/2, top=side?H*.065:0, h=H-top;
+ const rim=light?"#c7c6c1":"#171819",cloth=light?"#e6e5e1":"#26272a",edge=light?"#aaa9a4":"#101113";
+ const shell=`M${x+1} ${y+top} Q${mid} ${y+top+1.5} ${x+w-1} ${y+top} q1 0 1 1 v${h-3} Q${mid} ${130+h*.022} ${x} 128 V${y+top+1}q0-1 1-1Z`;
+ return `<g class="st-cabinet">
+  ${side?`<path d="M${x} ${y+top}l${depth} -${top}h${w}l-${depth} ${top}Z" fill="${rim}"/>
+  <path d="M${x+w-.5} ${y+top}l${depth} -${top}v${h-2}l-${depth} ${top}Z" fill="${edge}"/>
+  <path d="M${mid+depth*.5-w*.16} ${y+top*.45}h${w*.32}" stroke="${ink}" stroke-width=".65" opacity=".5"/>`:""}
+  <path class="home-spk-case" d="${shell}" fill="${cloth}" stroke="${edge}" stroke-width=".55"/>
+  <path d="${shell}" fill="url(#ID-homecloth)"/>
+  <path d="${shell}" fill="url(#ID-st-sheen)" opacity=".32"/>
+  ${small?`<path d="M${x} ${y+top}h${w}v${h*.27}h-${w}Z" fill="${rim}"/>
+    <rect x="${x}" y="${y+top+h*.27}" width="${w}" height="${h*.036}" fill="#acaeae"/>
+    <path d="M${x+1} ${y+top+h*.27}h${w-2}" stroke="#eceeee" stroke-width=".5"/>
+    ${[-9,-3,3,9].map(dx=>`<circle cx="${mid+dx}" cy="${y+top+h*.09}" r=".64" fill="${edge}"/>`).join("")}`:
+    `<rect x="${mid-w*.086}" y="${y+top+h*.055}" width="${w*.172}" height="${h*.68}" rx="1" fill="#111418" stroke="${edge}" stroke-width=".45"/>
+    <path d="M${mid-w*.08} ${y+top+h*.07}h${w*.16}l-${w*.16} ${h*.31}Z" fill="#fff" opacity=".065"/>
+    <rect x="${mid-w*.086}" y="${y+top+h*.735}" width="${w*.172}" height="${h*.05}" fill="#b4b6b9"/>`}
+  <text x="${mid}" y="${y+top+h*(small ? .235 : .69)}" fill="${small?ink:'#dedede'}" text-anchor="middle" font-weight="700" font-size="2.85" font-style="italic">BOSE</text>
+ </g>`;
+};
 const homeSpkSvg = c => {
  const d=homeSpk(c); if(!d)return "";
  const [name,w,h,family,finishes]=d, finish=finishes.includes(c.finish)?c.finish:finishes[0];
@@ -188,11 +215,13 @@ const homeSpkSvg = c => {
   family==="heos3h"?`M${x+W*.08} ${y+H*.04}Q${x+W*.48} ${y-H*.03} ${x+W*.98} ${y+H*.03}L${x+W*.96} 128Q${x+W*.47} 132 ${x+W*.12} 128Q${x-W*.08} ${y+H*.58} ${x+W*.08} ${y+H*.04}Z`:
   family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
   `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
- const cabinet=heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+ const st=Object.hasOwn(ST_SPEAKERS,c.model), side=st && c.view==="side";
+ const cabinet=st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
   plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
   `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
  return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
- <g class="home-spk view-front m-${c.model} f-${finish} family-${family}" data-oem-size="${w}x${h}"><title>${name} front, ${finish}</title><ellipse cx="60" cy="133" rx="${W*.52}" ry="3" fill="url(#ID-shadow)"/>${cabinet}
+ ${st?`<defs><linearGradient id="ID-st-sheen"><stop stop-color="#000"/><stop offset=".15" stop-color="#777"/><stop offset=".48" stop-color="#fff" stop-opacity=".15"/><stop offset=".9" stop-color="#666"/><stop offset="1" stop-color="#000"/></linearGradient></defs>`:""}
+ <g class="home-spk view-${side?"side":"front"} m-${c.model} f-${finish} family-${family}" data-oem-size="${w}x${h}"><title>${name} ${side?"side":"front"}, ${finish}</title><ellipse cx="60" cy="133" rx="${W*.52}" ry="3" fill="url(#ID-shadow)"/>${cabinet}
  <g class="home-spk-playing" stroke="#8cc9aa" fill="none" stroke-width=".9"><path d="M55 ${y-4}l5-3v6z"/><path class="home-spk-wave" d="M63 ${y-8}q3 4 0 8"/></g><g class="home-spk-paused" fill="#8cc9aa"><path d="M57 ${y-8}h1.5v7H57zM61 ${y-8}h1.5v7H61z"/></g><circle class="home-spk-buffer" cx="60" cy="${y-4}" r="3" fill="none" stroke="#8cc9aa" stroke-width=".8" stroke-dasharray="4 3"/></g>`;
 };
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
@@ -200,7 +229,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
-  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw) || Object.hasOwn(HOME_SPK,raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw) || Object.hasOwn(HOME_SPK,raw) || Object.hasOwn(ST_SPEAKERS,raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";

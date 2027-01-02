@@ -159,3 +159,9 @@
 .home-spk-muted .home-spk-playing,.home-spk-muted .home-spk-paused { stroke:#f5ad7d; }
 @keyframes home-spk-wave { from {opacity:.25} to {opacity:1} }
 @keyframes home-spk-buffer { to {transform:rotate(360deg)} }
+
+/* Keep the SoundTouch cabinet and its separate playback cue visible together. */
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.st-cabinet) {
+  width: min(76cqi, calc(202px * var(--illus-scale, 1)));
+  max-width: 100%;
+}

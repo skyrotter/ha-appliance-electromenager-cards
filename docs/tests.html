@@ -7072,10 +7072,24 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok("Home speaker actual playback motion",getComputedStyle(feed("playing").querySelector(".home-spk-wave")).animationName===(reduced?"none":"home-spk-wave")&&getComputedStyle(feed("on").querySelector(".home-spk-wave")).animationName==="none");
  a.el.remove();
 }
+// SoundTouch speaker reports and optional cabinet angles
+{
+ const id='media_player.soundtouch';
+ for(const model of ['bose_soundtouch_10','bose_soundtouch_20_iii','bose_soundtouch_30_iii'])for(const finish of ['black','white'])for(const view of ['front','side']){
+  const a=card('smart-speaker',{entity:id,model,finish,view},[mk(id,'on',{source:'AUX'})],'en');
+  ok('SoundTouch cabinet '+model+finish+view,!!a.sr.querySelector('.home-spk.view-'+view+'.f-'+finish+' .st-cabinet')&&!a.sr.querySelector('[data-sp]'));
+  for(const [state,features,action] of [['playing',1,'media_pause'],['paused',16384,'media_play'],['off',1,null],['unavailable',1,null],['playing',0,null]]){
+   const h=hassOf([mk(id,state,{supported_features:features,volume_level:.35})],'en');a.el.hass=h;
+   a.el._spkCmd('play_pause');
+   ok('SoundTouch explicit controls '+model+state+features,action?h.calls.length===1&&h.calls[0][1]===action:h.calls.length===0);
+  }
+  a.el.remove();
+ }
+}
 // Extended exact receiver / HEOS and MusicCast cases, independently sourced actual finishes and current service guards.
 {
  const id='media_player.audio_range',sub='switch.real_subwoofer',flag=1|4|8|16|32|128|256|1024|2048|16384|65536;
- const speakers={denon_heos_1_hs2:['129x189',['black','white']],denon_heos_3_hs2_horizontal:['275x128',['black','white']],denon_heos_3_hs2_vertical:['130x272',['black','white']],denon_heos_5_hs2:['294x209',['black','white']],denon_heos_7_hs2:['479x203',['black','white']],yamaha_musiccast_wx010:['120x160',['black','white']],yamaha_musiccast_wx030:['243x157',['black','white']]};
+ const speakers={bose_soundtouch_10:['141x212',['black','white']],bose_soundtouch_20_iii:['314x188',['black','white']],bose_soundtouch_30_iii:['435x247',['black','white']],denon_heos_1_hs2:['129x189',['black','white']],denon_heos_3_hs2_horizontal:['275x128',['black','white']],denon_heos_3_hs2_vertical:['130x272',['black','white']],denon_heos_5_hs2:['294x209',['black','white']],denon_heos_7_hs2:['479x203',['black','white']],yamaha_musiccast_wx010:['120x160',['black','white']],yamaha_musiccast_wx030:['243x157',['black','white']]};
  for(const [kind,models] of [['smart-speaker',speakers]]){
   const form=kind==='soundbar'?null:JSON.stringify(await customElements.get('appliance-'+kind+'-card').getConfigForm());
   for(const [model,[size,finishes,subsize]] of Object.entries(models)){
