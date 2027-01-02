@@ -175,3 +175,28 @@ Chromium previews use synthetic Home Assistant states, from left to right, on, m
 
 ![Five original LSX finishes at 320 pixels](../kef-lsx-320.png)
 ![Five original LSX finishes in 160-pixel split cards](../kef-lsx-160.png)
+
+### KEF LS50 Wireless
+
+Select the original LS50 Wireless pair's [KEF media player](https://www.home-assistant.io/integrations/kef/) configured with type `LS50`. This front view shows one 200 × 300 mm cabinet. KEF's [archived information sheet](https://assets.kef.com/archive/ls50_wireless/ls50_wireless_infosheet.pdf) shows the curved front and three Uni-Q driver colour combinations on page 1 and the dimensions on page 2.
+
+| Cabinet and driver | `finish` |
+|---|---|
+| Titanium Grey / Red (default) | `titanium_red` |
+| Gloss Black / Blue | `gloss_black_blue` |
+| Gloss White / Copper | `gloss_white_copper` |
+
+```yaml
+type: custom:appliance-smart-speaker-card
+entity: media_player.living_room_ls50
+model: kef_ls50_wireless
+finish: gloss_black_blue
+```
+
+Replace the example entity with your own. [Home Assistant Core](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kef/media_player.py#L198-L222) reports power, availability, volume, mute and source. A dashboard halo pulses above the cabinet when powered on and stays still with reduced motion. Explicit mute shows a steady amber slash. Off is grey. Unknown, unavailable, restored, assumed and unsupported states show a dimmed slash. There is no playback or physical indicator inference. Controls continue to follow the media player's advertised features. Older units have [network wake restrictions](https://www.home-assistant.io/integrations/kef/). The passive LS50, Wireless II and special editions are outside this profile.
+
+Chromium captures with synthetic reports show power, mute, off and unavailability. The cone stays fixed.
+
+![Power and mute transitions](../kef-ls50-states.gif)
+
+[320 px cards](../kef-ls50-320.png) · [160 px split cards](../kef-ls50-160.png)

@@ -500,16 +500,16 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "smart_speaker") {
     if (homeSpk(c)) {
       const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
-      const lsx=c.model==="kef_lsx";
-      const scene = lsx ? (["on","off"].includes(raw) && !a.restored && !a.assumed_state ? raw : "unavailable") :
+      const kef=Object.hasOwn(KEF_SPEAKERS,c.model);
+      const scene = kef ? (["on","off"].includes(raw) && !a.restored && !a.assumed_state ? raw : "unavailable") :
         sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
       m.homeSpkScene=scene;
       m.status=scene==="idle" && homeSpk(c)[3].startsWith("pulse") ? "idle" : ["on","idle","buffering"].includes(scene) ? "powered" : scene;
       m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
-      const live=lsx?scene==="on":sourcedAudioLive(main,hass,c);
+      const live=kef?scene==="on":sourcedAudioLive(main,hass,c);
       m.vol=live && sourcedAudioVol(a)?a.volume_level:null;
       m.app=live && typeof a.source==="string" && a.source.trim()?a.source:null;
-      m.track=!lsx && live?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+      m.track=!kef && live?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
     } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";

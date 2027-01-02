@@ -183,7 +183,10 @@ const ST_SPEAKERS = {
  bose_soundtouch_20_iii:["Bose SoundTouch 20 Series III",314,188,"st20",["black","white"]],
  bose_soundtouch_30_iii:["Bose SoundTouch 30 Series III",435,247,"st30",["black","white"]],
 };
-const KEF_SPEAKERS = {kef_lsx:["KEF LSX",155,240,"lsx",["black","white","olive","maroon","blue"]]};
+const KEF_SPEAKERS = {
+ kef_lsx:["KEF LSX",155,240,"lsx",["black","white","olive","maroon","blue"]],
+ kef_ls50_wireless:["KEF LS50 Wireless",200,300,"ls50",["titanium_red","gloss_black_blue","gloss_white_copper"]]
+};
 const homeSpk = c => Object.hasOwn(KEF_SPEAKERS,c?.model) ? KEF_SPEAKERS[c.model] : Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : Object.hasOwn(ST_SPEAKERS,c?.model) ? ST_SPEAKERS[c.model] : null;
 // The strip and display are inert. Playback cues belong to the dashboard.
 const soundTouchFace = (W,H,x,y,small,side,light,ink) => {
@@ -229,6 +232,42 @@ const pulseFace = (W,H,x,y,family,light) => {
    <path d="M1.5 1H3.6A1.1 1.1 0 0 1 3.6 3.2H2.5A1.1 1.1 0 0 0 2.5 5.4H3.6A1.1 1.1 0 0 0 3.6 3.2" fill="none" stroke="${light?"#767a80":"#121416"}" stroke-width=".65"/></g>`}
  </g>`;
 };
+const kefPowerGlyph=` <g class="lsx-power" transform="translate(60 20)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+  <circle class="lsx-halo" r="7.6" stroke-width=".7"/>
+  <path d="M-2.6 -3.7a4.5 4.5 0 1 0 5.2 0M0 -5V0"/>
+  <path class="lsx-slash" d="M-6 -6L6 6"/>
+ </g>`;
+// Original LS50 Wireless. Bowed baffle, recessed Uni-Q and fixed lower receiver.
+const ls50WirelessFace=(x,y,W,finish)=>{
+ const [edge,face,cone,highlight]={
+  titanium_red:["#454145","#a6a2a4","#b10e20","#ff6658"],
+  gloss_black_blue:["#09090d","#30303a","#173c96","#639de4"],
+  gloss_white_copper:["#c1c6d1","#ffffff","#9e492c","#f2ac81"]
+ }[finish];
+ return `<g class="ls50-cabinet" transform="translate(${x} ${y}) scale(${W/200})">
+  <defs>
+   <radialGradient id="ID-ls50-shell" cx=".55" cy=".35" r=".75">
+    <stop stop-color="${face}"/><stop offset=".67" stop-color="${face}"/><stop offset="1" stop-color="${edge}"/>
+   </radialGradient>
+   <radialGradient id="ID-ls50-driver">
+    <stop stop-color="#090910"/><stop offset=".37" stop-color="${cone}"/><stop offset=".82" stop-color="${highlight}"/><stop offset="1" stop-color="${cone}"/>
+   </radialGradient>
+  </defs>
+  <rect width="200" height="300" rx="13" fill="${edge}"/>
+  <path class="home-spk-case" d="M14 0H186Q203 0 198 25Q181 150 198 275Q203 300 186 300H14Q-3 300 2 275Q19 150 2 25Q-3 0 14 0" fill="url(#ID-ls50-shell)"/>
+  <path d="M7 20Q100 -4 193 20" stroke="#fff" opacity=".19" stroke-width="3" fill="none"/>
+  <g transform="translate(100 150)">
+   <circle r="72" fill="#15151a" stroke="${edge}" stroke-width="3"/>
+   <circle r="66" fill="none" stroke="#39393e" stroke-width="5" stroke-dasharray="3 6.87"/>
+   <circle r="62" fill="url(#ID-ls50-driver)"/>
+   ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -19L-2 -58L2 -58Z" fill="#14141c" opacity=".32"/>`).join("")}
+   <circle r="22" fill="#15151a" stroke="${highlight}" stroke-width="2"/>
+   ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -4L-3 -18L3 -18Z" fill="${highlight}"/>`).join("")}
+   <circle r="5" fill="${cone}"/>
+  </g>
+  <circle cx="100" cy="233" r="3" fill="#15151a"/>
+ </g>${kefPowerGlyph}`;
+};
 // Original LSX, one cabinet of the stereo pair. Power is a separate dashboard symbol.
 const lsxFace=(x,y,W,finish)=>{
  const [shade,face,cone,hub]={
@@ -257,11 +296,7 @@ const lsxFace=(x,y,W,finish)=>{
  </g>
  <circle cx="77.5" cy="194" r="3.5" fill="#151519"/>
  </g>
- <g class="lsx-power" transform="translate(60 20)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-  <circle class="lsx-halo" r="7.6" stroke-width=".7"/>
-  <path d="M-2.6 -3.7a4.5 4.5 0 1 0 5.2 0M0 -5V0"/>
-  <path class="lsx-slash" d="M-6 -6L6 6"/>
- </g>`;
+${kefPowerGlyph}`;
 };
 const homeSpkSvg = c => {
  const d=homeSpk(c); if(!d)return "";
@@ -276,7 +311,7 @@ const homeSpkSvg = c => {
   family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
   `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
  const st=Object.hasOwn(ST_SPEAKERS,c.model), side=st && c.view==="side";
- const cabinet=family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+ const cabinet=family==="ls50"?ls50WirelessFace(x,y,W,finish):family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
   plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
   `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
  return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>

@@ -7094,6 +7094,28 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
  ok('KEF LSX distinct finishes',fronts.size===5);
 }
+// KEF LS50 Wireless original, reported power only
+{
+ const id='media_player.kef',model='kef_ls50_wireless',form=JSON.stringify(await customElements.get('appliance-smart-speaker-card').getConfigForm());
+ ok('KEF LS50 Wireless model and finish selector',form.includes(model)&&form.includes('titanium_red'));
+ const fronts=new Set();
+ for(const finish of ['titanium_red','gloss_black_blue','gloss_white_copper']){
+  const c=card('smart-speaker',{entity:id,model,finish,layout:'split'},[mk(id,'off')],'en'),q=k=>c.sr.querySelector(k);
+  c.el.style.width='160px';
+  const rect=q('.ls50-cabinet').getBoundingClientRect(),frame=q('.illus').getBoundingClientRect();
+  ok('KEF LS50 Wireless '+finish+' front',q('.home-spk.view-front.f-'+finish)?.dataset.oemSize==='200x300'&&rect.width>25&&rect.left>=frame.left&&rect.right<=frame.right&&rect.bottom<=frame.bottom);
+  const front=q('.ls50-cabinet').innerHTML;
+  fronts.add(q('.ls50-cabinet stop').getAttribute('stop-color'));
+  for(const [state,muted,extra={}] of [['on',false],['on',true],['off',true],['unknown',false],['playing',false],['on',false,{restored:true}],['unavailable',true],['on',false]]){
+   const h=hassOf([mk(id,state,{source:'Optical',volume_level:.42,is_volume_muted:muted,supported_features:0,...extra})],'en');
+   c.el.hass=h;c.el._spkCmd('play_pause');
+   const scene=['on','off'].includes(state)&&!extra.restored?state:'unavailable';
+   ok('KEF LS50 Wireless '+finish+' '+state+' '+muted,c.wrap.classList.contains('home-spk-scene-'+scene)&&c.wrap.classList.contains('home-spk-muted')===(scene==='on'&&muted)&&q('.ls50-cabinet').innerHTML===front&&!q('.ls50-cabinet animate,.lsx-cabinet')&&!!q('.lsx-power')&&!q('[data-sp]')&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+ ok('KEF LS50 Wireless distinct finishes',fronts.size===3);
+}
 // Bluesound PULSE 2i speakers, fixed fronts and independent dashboard playback glyphs.
 {
  const id='media_player.bluos',form=JSON.stringify(await customElements.get('appliance-smart-speaker-card').getConfigForm());
