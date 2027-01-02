@@ -1,4 +1,13 @@
 {
+  "glucose": {
+    "name": "Merač glukoze",
+    "missing": "Nema svežeg merenja",
+    "libre": "PTST tumači fabričko vreme kao UTC. Nezvanični API. Bez kliničke provere i provere proizvođača. Nije testirano na stvarnom uređaju.",
+    "notice": "Pomoćni prikaz. Za kliničke odluke i upozorenja koristite aplikaciju ili uređaj proizvođača.",
+    "source": "Izvor",
+    "entity": "Glukoza",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },

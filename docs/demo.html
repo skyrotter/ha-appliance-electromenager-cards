@@ -90,6 +90,7 @@ const cards = [];
 const log = (msg) => { const d = document.createElement('div'); d.textContent = `${new Date().toLocaleTimeString()} ${msg}`; document.getElementById('log').insertBefore(d, document.getElementById('log').children[1]); };
 
 const hass = () => ({
+  entities: { 'sensor.demo_glucose': { platform: 'nightscout' } },
   states: { ...states }, language: lang, locale: { language: lang }, config: {},
   // historique simulé (pop-up « Climat de la pièce ») : variation jour / nuit autour de la valeur actuelle
   callWS(msg) {
@@ -405,6 +406,9 @@ const SCEN = [
       range(ctl, 'Puissance', 'sensor.strip_power', 0, 500, 1, 62, 'W', W);
       checks(ctl, [['Prise 1', 'switch.strip_1', true], ['Prise 2', 'switch.strip_2', true], ['Prise 3', 'switch.strip_3', false], ['Prise 4', 'switch.strip_4', true]]);
     } },
+  { kind: 'glucose-monitor', title: 'Glycémie (simulation)',
+    cfg: { source: 'nightscout', entity: 'sensor.demo_glucose' },
+    build() { states['sensor.demo_glucose'] = { entity_id: 'sensor.demo_glucose', state: '5.7', attributes: { device_class: 'blood_glucose_concentration', unit_of_measurement: 'mmol/L', date: new Date().toISOString(), direction: 'Flat' } }; } },
   { kind: 'phone-charger', title: 'Chargeur de téléphone',
     cfg: { power: 'sensor.phone_charger_power', battery_level: 'sensor.phone_battery' },
     build(ctl) {

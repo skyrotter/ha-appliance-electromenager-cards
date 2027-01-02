@@ -1,4 +1,13 @@
 {
+  "glucose": {
+    "name": "Glukometr",
+    "missing": "Brak aktualnego odczytu",
+    "libre": "PTST odczytuje czas fabryczny jako UTC. Nieoficjalne API. Bez walidacji klinicznej ani producenta. Bez testów na rzeczywistym urządzeniu.",
+    "notice": "Ekran dodatkowy. Do decyzji klinicznych i alertów używaj aplikacji lub urządzenia producenta.",
+    "source": "Źródło",
+    "entity": "Glukoza",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },

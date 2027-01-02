@@ -1,4 +1,13 @@
 {
+  "glucose": {
+    "name": "Monitor de glicose",
+    "missing": "Sem leitura atual",
+    "libre": "A PTST interpreta a hora de fábrica como UTC. API não oficial. Sem validação clínica ou do fabricante. Sem testes em dispositivos reais.",
+    "notice": "Ecrã secundário. Para decisões clínicas e alertas, utilize a aplicação ou o monitor do fabricante.",
+    "source": "Fonte",
+    "entity": "Glicose",
+    "model": "Modelo"
+  },
   "loader": {
     "retry": "Falha ao carregar. Tentar novamente"
   },

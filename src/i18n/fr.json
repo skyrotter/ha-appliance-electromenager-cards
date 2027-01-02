@@ -1,4 +1,13 @@
 {
+  "glucose": {
+    "name": "Lecteur de glycémie",
+    "missing": "Mesure indisponible",
+    "libre": "PTST interprète l’heure d’usine en UTC. API non officielle. Aucune validation clinique ou du fabricant. Aucun essai sur appareil réel.",
+    "notice": "Affichage secondaire. Pour les décisions cliniques et les alertes, utilisez l’application ou le lecteur du fabricant.",
+    "source": "Source",
+    "entity": "Glycémie",
+    "model": "Modèle"
+  },
   "loader": {
     "retry": "Échec du chargement. Réessayer"
   },
