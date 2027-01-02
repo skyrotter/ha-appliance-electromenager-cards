@@ -493,7 +493,7 @@ function buildForm(kind) {
             { name: "water_low", selector: { number: { min: 0, max: 100, step: 5, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
           ...(kind === "air_fryer" ? [
-            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "cosori_turbo_tower", label: "Cosori Turbo Tower Pro Smart (blanc / white, photo)" }, { value: "cosori_turbo_tower_black", label: "Cosori Turbo Tower Pro Smart (noir / black, photo)" }] } } },
+            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "cosori_turbo_tower", label: "Cosori Turbo Tower Pro Smart (blanc / white, photo)" }, { value: "cosori_turbo_tower_black", label: "Cosori Turbo Tower Pro Smart (noir / black, photo)" }, { value: "cosori_twinfry", label: "Cosori Dual Blaze TwinFry 10 L (photo)" }] } } },
             // deux bacs : une ligne par bac (anciennes versions de Home Assistant : champ YAML)
             { name: "baskets", selector: { object: { multiple: true, label_field: "entity", fields: {
               name: { label: edLabel("f_name"), selector: { text: {} } }, entity: { label: edLabel("f_entity"), required: true, selector: { entity: { domain: ["sensor", "binary_sensor", "input_boolean", "select"] } } },
@@ -501,6 +501,8 @@ function buildForm(kind) {
               target_temperature: { label: edLabel("f_target_temperature"), selector: { entity: { domain: ["sensor", "number", "input_number"] } } }, duration: { label: edLabel("f_bk_duration"), selector: { entity: { domain: ["sensor", "number", "input_number"] } } },
               ...Object.fromEntries([["pause", "pause"], ["resume", "resume"], ["stop", "btn_stop"]].map(([k, l]) => [k, { label: tr(null, l), selector: { entity: { domain: ["button", "input_button", "script"] } } }])),
             } } } },
+            { name: "active_basket", selector: { entity: { domain: ["sensor", "select", "input_select"] } } },
+            { name: "sync", selector: { entity: { domain: ["binary_sensor", "switch", "input_boolean"] } } },
           ] : []),
           ...(kind === "microwave" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "samsung_ms23f301tak", label: "Samsung MS23F301TAK (photo)" }, ...lgKitchenModels(kind)] } } },

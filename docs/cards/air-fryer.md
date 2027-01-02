@@ -55,4 +55,34 @@ baskets:
 - `baskets` is a list of one or two items: the first one is the top (or left) basket. It is also in the visual editor.
 - The `model` also works with a simple smart plug, without `baskets`: both baskets then light up together.
 
+## Cosori Dual Blaze TwinFry 10 L
+
+<p align="center"><img src="../1247-cosori-twinfry.gif" width="760" alt="Cosori TwinFry air fryer: one zone cooking, two synced zones, then the grand zone"></p>
+
+`model: cosori_twinfry` shows the photo of the **Cosori Dual Blaze TwinFry 10 L** (black and rose gold): one drawer, with a divider that makes two zones of 5 L. Each half glows on its own, and the display shows the remaining time of each zone, as on the appliance.
+
+```yaml
+type: custom:appliance-air-fryer-card
+model: cosori_twinfry
+active_basket: sensor.air_fryer_active_basket     # optional: detects the grand zone
+sync: binary_sensor.air_fryer_sync_baskets        # optional
+baskets:
+  - entity: sensor.air_fryer_basket_1_cooking_status
+    remaining: sensor.air_fryer_basket_1_cooking_end
+    target_temperature: sensor.air_fryer_basket_1_cooking_set_temperature
+    duration: sensor.air_fryer_basket_1_cooking_set_time
+    stop: button.air_fryer_basket_1_stop_cooking
+  - entity: sensor.air_fryer_basket_2_cooking_status
+    # same options for basket 2
+```
+
+| Option | |
+|---|---|
+| `active_basket` | Basket in use. On `grandzone` (divider removed), VeSync gives everything on basket 1: the card then shows a single large basket, with the set temperature and the remaining time on the display |
+| `sync` | `on` when both baskets finish at the same time: adds "Baskets synced" under the baskets and lights SYNC on the photo |
+
+- Both options need `baskets`, and work with every `model`.
+- With the VeSync integration, this air fryer (CAF-TF101S, CAF-TF102S) has no pause or resume button, and its current temperature stays unknown: leave `pause`, `resume` and `temperature` out. Home Assistant cannot start a cook or choose the mode.
+- The **Active basket** sensor is recent: if your version of Home Assistant does not have it yet, leave `active_basket` out.
+
 [← All cards](../../README.md#the-cards)
