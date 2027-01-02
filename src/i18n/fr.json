@@ -2856,6 +2856,7 @@
   },
   "door_sensor": {
     "name": "Détecteur d'ouverture",
+    "tilted": "Basculée",
     "name_service_door": "Détecteur de porte de service",
     "name_window": "Détecteur de fenêtre",
     "name_roof_window": "Détecteur de fenêtre de toit",

@@ -2782,6 +2782,7 @@
   },
   "door_sensor": {
     "name": "Датчик дверей",
+    "tilted": "Відкинуто",
     "name_service_door": "Датчик засклених дверей",
     "name_window": "Датчик вікна",
     "name_roof_window": "Датчик мансардного вікна",

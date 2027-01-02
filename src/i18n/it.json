@@ -4042,6 +4042,7 @@
   },
   "door_sensor": {
     "name": "Sensore porta",
+    "tilted": "A ribalta",
     "name_service_door": "Sensore porta di servizio",
     "name_window": "Sensore finestra",
     "name_roof_window": "Sensore finestra da tetto",

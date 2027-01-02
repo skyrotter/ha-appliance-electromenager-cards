@@ -2856,6 +2856,7 @@
   },
   "door_sensor": {
     "name": "Dörrsensor",
+    "tilted": "På glänt",
     "name_service_door": "Sensor för sidodörr",
     "name_window": "Fönstersensor",
     "name_roof_window": "Takfönstersensor",
