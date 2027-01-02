@@ -91,9 +91,33 @@ The following native SolaX local API models reuse the individual inverter artwor
 
 <p align="center"><img src="../solar-house-verified-category.gif" width="840" alt="Actual six-brand solar-house individual-inverter and component card renderings with reported measurement cues"></p>
 
-The model selector includes **98 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (14), SMA (21), SolaX (9), Victron (40) and KOSTAL (6) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
+The model selector includes **101 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (14), SMA (21), SolaX (9), Victron (40), KOSTAL (6) and Enphase (3) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
 
 These are exact source-backed scopes; regional and integration exclusions are in the manufacturer guides. Victron's GX, VE.Bus/RS, solar charger and DC monitor components remain in this card because their individually scoped implementation was already part of the solar-house staged branch; no standalone battery, meter or gateway card is added or replaced. The earlier Fronius #1198 and separate staged branches remain unchanged. When submitting this category, reconcile overlapping existing PRs and remove duplicate changes by exact model key, preserving all independently merged source. All preview media are rendered from the tested card using synthetic reported states, not live appliance validation.
+
+### Enphase IQ8 microinverters
+
+Choose the code on your microinverter. These UK models share a black housing with a curved left side, four mounting tabs and right-hand connectors. Each drawing carries the matching model label.
+
+| Enphase UK product and front reference | Model key |
+|---|---|
+| [IQ8MC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8mc-microinverter) | `enphase_iq8mc_72_m_int` |
+| [IQ8AC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8ac-microinverter) | `enphase_iq8ac_72_m_int` |
+| [IQ8HC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8hc-microinverter) | `enphase_iq8hc_72_m_int` |
+
+In the visual editor select **Enphase · Power (AC, W)** and choose the **Inverter SN** sensor whose serial matches your label. Replace the example ID below with that entity.
+
+```yaml
+type: custom:appliance-solar-house-card
+model: enphase_iq8ac_72_m_int
+entity_envoy_inverter_power: sensor.inverter_123456789012
+```
+
+[Home Assistant's Envoy guide](https://github.com/home-assistant/home-assistant.io/blob/f2e2a0defcf1bb7b1594f73d175e965550cfdd60/source/_integrations/enphase_envoy.markdown#L147-L169) distinguishes this individual sensor from gateway production. The latter sums multiple inverters. Leave the mapping empty if only the total is available. Avoid lifetime maximum, DC and energy sensors. The card ignores inherited site and status fields. When available, it checks the integration platform and [bare serial identifier](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/enphase_envoy/sensor.py#L1569-L1586). Without registry metadata the owner must verify the sensor manually. Envoy identifies the device generically as an inverter, so confirm the exact SKU separately.
+
+The AC symbol pulses for positive [last reported power](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/enphase_envoy/sensor.py#L90-L98) and stays still with reduced motion. A report may lag physical output. Zero remains 0 W. Missing, negative, invalid or unavailable readings show a dash. Only an explicit unavailable report adds a status badge. The card makes no claim about current operating mode, gateway connectivity, grid flow or physical LEDs.
+
+![Built card in Chromium with synthetic 245 W readings at 320 px and unavailable sensors at 160 px, reduced motion](../enphase-iq8-fronts.png)
 
 ### KOSTAL PLENTICORE plus G1
 
