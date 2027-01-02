@@ -2084,6 +2084,7 @@
     "distance_empty": "Avstand når tom (sensorens enhet)",
     "distance_full": "Avstand når full (sensorens enhet)",
     "tile_size": "Tekststørrelse i rutene (px, standard 14)",
+    "controls_size": "Størrelse på ruter og knapper (%, standard 100)",
     "emitter_dhw": "Varmtvannsbereder",
     "entity_dhw_target": "Settpunkt for varmtvann (valgfri)",
     "bulb_shape_a60": "Pære (E27, standard)",
