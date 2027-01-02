@@ -728,6 +728,10 @@
     "dv_off": "Celowo puste"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Wył.",
+    "eheim_speed": "Rzeczywista prędkość pompy",
+    "eheim_service": "Czas do serwisu",
     "power": "Moc",
     "energy": "Energia",
     "temp": "Woda",
@@ -1144,6 +1148,9 @@
     "water_hot": "Woda za gorąca"
   },
   "editor": {
+    "entity_eheim_pump": "Stan pompy",
+    "entity_eheim_speed": "Rzeczywista prędkość pompy",
+    "entity_eheim_service": "Czas do serwisu",
     "show_tiles": "Pokaż kafelki",
     "unload_entity": "Przełącznik „do opróżnienia” (włączany na koniec cyklu)",
     "unload_label": "Tekst plakietki „do opróżnienia” (domyślnie: Pranie do rozwieszenia…)",

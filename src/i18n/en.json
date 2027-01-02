@@ -728,6 +728,10 @@
     "dv_off": "Left empty on purpose"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Off",
+    "eheim_speed": "Actual pump speed",
+    "eheim_service": "Time until service",
     "power": "Power",
     "energy": "Energy",
     "temp": "Water",
@@ -1144,6 +1148,9 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "entity_eheim_pump": "Pump state",
+    "entity_eheim_speed": "Actual pump speed",
+    "entity_eheim_service": "Time until service",
     "show_tiles": "Show the tiles",
     "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
     "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",

@@ -6630,6 +6630,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+
+// aquarium: EHEIM filter fronts
+{
+ const options=customElements.get('appliance-aquarium-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value.startsWith('eheim_'));
+ ok('EHEIM four filters',new Set(options.map(x=>x.value)).size===4);
+ for(const {value:model,label} of options){
+  const config={model,entity_eheim_pump:'switch.p',entity_eheim_speed:'sensor.speed',entity_eheim_service:'sensor.service',animations:false,extra_controls:[{entity:'switch.bad'}]};
+  const states=(s,v,u='Hz')=>[mk('switch.p',s),mk('sensor.speed',v,{unit_of_measurement:u}),mk('sensor.service',10,{unit_of_measurement:'h'})];
+  const {el}=card('aquarium',config,states('on',42),'en'),r=el.shadowRoot;
+  const state=()=>r.querySelector('.eheim-card').dataset.state;
+  const values=()=>[...r.querySelectorAll('.stat .v')].map(x=>x.textContent).join('|');
+  ok(model+' front and reported switch',r.querySelector('.eheim-art').getAttribute('aria-label')===label&&state()==='on'&&values()==='42 Hz|10 h'&&!r.querySelector('button,input,#tank,.fish'));
+  el.hass=hassOf(states('off',0),'en');
+  ok(model+' zero',state()==='off'&&values()==='0 Hz|10 h');
+  el.hass=hassOf(states('unknown',42),'en');
+  ok(model+' no inferred switch',state()==='unavailable'&&values()==='42 Hz|10 h');
+  el.hass=hassOf(states('unavailable',42,'l/h'),'en');
+  ok(model+' unavailable and wrong units',state()==='unavailable'&&values()==='—|10 h');
+  el.setConfig({entity_temperature:'sensor.t'});el.hass=hassOf([mk('sensor.t',24,{unit_of_measurement:'°C'})],'en');
+  ok(model+' legacy restored',!r.querySelector('.eheim-art')&&!!r.querySelector('#tank')&&!el._hass.calls.length);
+  el.remove();
+ }
+}
 // EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox, Octopus)
 {const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];

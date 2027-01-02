@@ -728,6 +728,10 @@
     "dv_off": "Szándékosan üres"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Ki",
+    "eheim_speed": "Tényleges szivattyúsebesség",
+    "eheim_service": "Karbantartásig hátralévő idő",
     "power": "Teljesítmény",
     "energy": "Energia",
     "temp": "Víz",
@@ -2007,6 +2011,9 @@
     "salt_days": "Sóellátás"
   },
   "editor": {
+    "entity_eheim_pump": "Szivattyú állapota",
+    "entity_eheim_speed": "Tényleges szivattyúsebesség",
+    "entity_eheim_service": "Karbantartásig hátralévő idő",
     "show_tiles": "Csempék megjelenítése",
     "unload_entity": "„Kiüríteni” kapcsoló (a ciklus végén bekapcsol)",
     "unload_label": "A „kiüríteni” jelvény szövege (alapértelmezés: Teregetni kell…)",

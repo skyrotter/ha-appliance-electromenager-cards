@@ -728,6 +728,10 @@
     "dv_off": "Lasciato vuoto di proposito"
   },
   "aquarium": {
+    "on": "Acceso",
+    "off": "Spento",
+    "eheim_speed": "Velocità effettiva pompa",
+    "eheim_service": "Tempo alla manutenzione",
     "power": "Potenza",
     "energy": "Energia",
     "temp": "Acqua",
@@ -1144,6 +1148,9 @@
     "water_hot": "Acqua troppo calda"
   },
   "editor": {
+    "entity_eheim_pump": "Stato pompa",
+    "entity_eheim_speed": "Velocità effettiva pompa",
+    "entity_eheim_service": "Tempo alla manutenzione",
     "show_tiles": "Mostra i riquadri",
     "unload_entity": "Interruttore «da svuotare» (acceso a fine ciclo)",
     "unload_label": "Testo del badge «da svuotare» (predefinito: Bucato da stendere…)",

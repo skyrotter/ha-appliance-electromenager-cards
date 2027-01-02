@@ -728,6 +728,10 @@
     "dv_off": "Záměrně prázdné"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Vypnuto",
+    "eheim_speed": "Skutečná rychlost čerpadla",
+    "eheim_service": "Čas do údržby",
     "power": "Výkon",
     "energy": "Energie",
     "temp": "Voda",
@@ -1144,6 +1148,9 @@
     "water_hot": "Voda příliš horká"
   },
   "editor": {
+    "entity_eheim_pump": "Stav čerpadla",
+    "entity_eheim_speed": "Skutečná rychlost čerpadla",
+    "entity_eheim_service": "Čas do údržby",
     "show_tiles": "Zobrazit dlaždice",
     "unload_entity": "Vypínač „k vyprázdnění“ (zapnutý na konci cyklu)",
     "unload_label": "Text odznaku „k vyprázdnění“ (výchozí: Prádlo k pověšení…)",

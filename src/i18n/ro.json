@@ -728,6 +728,10 @@
     "dv_off": "Lăsat gol intenționat"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Oprit",
+    "eheim_speed": "Viteză reală pompă",
+    "eheim_service": "Timp până la service",
     "power": "Putere",
     "energy": "Energie",
     "temp": "Apă",
@@ -1144,6 +1148,9 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "entity_eheim_pump": "Stare pompă",
+    "entity_eheim_speed": "Viteză reală pompă",
+    "entity_eheim_service": "Timp până la service",
     "show_tiles": "Afișează plăcile",
     "unload_entity": "Comutator „de golit” (pornit la finalul ciclului)",
     "unload_label": "Textul insignei „de golit” (implicit: Rufe de întins…)",

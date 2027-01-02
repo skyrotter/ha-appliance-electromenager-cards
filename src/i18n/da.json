@@ -728,6 +728,10 @@
     "dv_off": "Tomt med vilje"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Slukket",
+    "eheim_speed": "Faktisk pumpehastighed",
+    "eheim_service": "Tid til service",
     "power": "Effekt",
     "energy": "Energi",
     "temp": "Vand",
@@ -1144,6 +1148,9 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "entity_eheim_pump": "Pumpestatus",
+    "entity_eheim_speed": "Faktisk pumpehastighed",
+    "entity_eheim_service": "Tid til service",
     "show_tiles": "Vis felterne",
     "unload_entity": "Kontakt \"skal tømmes\" (tændes ved programslut)",
     "unload_label": "Tekst på mærket \"skal tømmes\" (standard: Vasketøj skal hænges op…)",

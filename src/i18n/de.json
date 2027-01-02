@@ -728,6 +728,10 @@
     "dv_off": "Absichtlich leer gelassen"
   },
   "aquarium": {
+    "on": "An",
+    "off": "Aus",
+    "eheim_speed": "Tatsächliche Pumpendrehzahl",
+    "eheim_service": "Zeit bis zur Wartung",
     "power": "Leistung",
     "energy": "Energie",
     "temp": "Wasser",
@@ -1144,6 +1148,9 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "entity_eheim_pump": "Pumpenstatus",
+    "entity_eheim_speed": "Tatsächliche Pumpendrehzahl",
+    "entity_eheim_service": "Zeit bis zur Wartung",
     "show_tiles": "Kacheln anzeigen",
     "unload_entity": "Schalter „Ausräumen“ (am Zyklusende eingeschaltet)",
     "unload_label": "Text des Badges „Ausräumen“ (Standard: Wäsche aufhängen…)",
