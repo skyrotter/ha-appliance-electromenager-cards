@@ -116,3 +116,9 @@ light: light.hood_light         # optional
 **LG**: `model` draws the LG televisions: see [LG televisions and soundbars](lg-tv.md). `model` draws the LG wall hood (range hood card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+## Verified connected range hoods
+
+See the [category model and telemetry guide](hood-category-consolidation.md).
+
+**Bosch**: [seven connected UK extractor frontal model choices](bosch-uk-hoods.md). Generic `view: front` is available alongside the previous angled illustration.

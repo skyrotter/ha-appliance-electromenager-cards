@@ -9,6 +9,8 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n bbq_thermometer*/{};
+  /*@part inkbird*/
+  const reportedModels = {"sonoff_bmt01": ["SONOFF BMT01"]};
 
   // états d'une sonde, du moins au plus urgent ; couleur de la LED
   const ORDER = ['off', 'measure', 'cooking', 'almost', 'ready', 'over'];
@@ -18,7 +20,27 @@
   const MODELS = new Map([
     ['meater_plus', { label: 'MEATER Plus', second: false }],
     ['meater_2_plus', { label: 'MEATER 2 Plus', second: true }],
+    ['ninja_woodfire_og901uk', { label: 'Ninja Woodfire Pro Connect XL (OG901UK)' }],
   ]);
+
+  const NINJA = 'ninja_woodfire_og901uk';
+  // All mappings explicitly select telemetry, never a command or a generic probe target.
+  const NINJA_FIELDS = [
+    ['grill_state', 'mdi:grill', 'sensor'],
+    ['cook_state', 'mdi:progress-clock', 'sensor'],
+    ['mode', 'mdi:chef-hat', 'sensor'],
+    ['grill_temp', 'mdi:thermometer', 'sensor'],
+    ['probe_1', 'mdi:thermometer-probe', 'sensor'],
+    ['probe_2', 'mdi:thermometer-probe', 'sensor'],
+    ['remaining', 'mdi:timer-sand', 'sensor'],
+    ['progress', 'mdi:chart-donut', 'sensor'],
+    ['lid', 'mdi:grill-outline', 'binary_sensor'],
+  ];
+  const NINJA_PREHEAT = new Set(['preheat', 'preheating', 'start', 'ignition']);
+  const NINJA_COOK = new Set(['cooking', 'cook', 'heat']);
+  const NINJA_REST = new Set(['rest', 'resting']);
+  const NINJA_PAUSE = new Set(['flip', 'get food', 'get_food', 'lid open', 'lid_open', 'insert_food', 'wait lid closed before cook']);
+  const NINJA_IDLE = new Set(['idle', 'none', 'powered off', 'powered_off']);
 
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -75,6 +97,22 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .unavailable svg.dev{filter:grayscale(.85) opacity(.65)}
 .noanim *{animation:none!important}
 .noanim .wireless .led{transition:none}
+/* OG901UK front portrait; moving strokes outside the appliance are card-level phase markers. */
+.ninja .head{align-items:center}.ninja .badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.ninja .body,.ninja.compact .body{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.ninja svg.dev,.ninja.compact svg.dev{flex:none;width:min(100%,calc(300px * var(--illus-scale,1)));max-width:100%;height:auto;cursor:default}
+.ninja .tiles,.ninja.compact .tiles{flex:none;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));align-content:start}
+.ninja .tile{cursor:default}.ninja .tile .l span,.ninja .tile .v{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.ninja.n-preheat .badge,.ninja.n-cook .badge{background:color-mix(in srgb,var(--bq-warn) 22%,transparent);color:var(--bq-warn)}
+.ninja.n-rest .badge,.ninja.n-done .badge{background:color-mix(in srgb,var(--bq-ok) 22%,transparent);color:var(--bq-ok)}
+.ninja.n-pause .badge{background:color-mix(in srgb,var(--bq-cold) 22%,transparent);color:var(--bq-cold)}
+.ninja .ninja-phase{opacity:0;fill:none;stroke-width:2.4;stroke-linecap:round}
+.n-preheat .ninja-phase{opacity:1;stroke:#e8ac48;stroke-dasharray:5 13;animation:ninjaPace 1.8s linear infinite}
+.n-cook .ninja-phase{opacity:1;stroke:#f87d39;stroke-dasharray:24 9;animation:ninjaPace 2.4s linear infinite}
+.n-rest .ninja-phase,.n-done .ninja-phase{opacity:1;stroke:#45b983}
+.n-pause .ninja-phase{opacity:1;stroke:#60aee3;stroke-dasharray:2 11}
+@keyframes ninjaPace{to{stroke-dashoffset:-72}}
+@media(prefers-reduced-motion:reduce){.ninja .ninja-phase{animation:none!important;transition:none!important}}
 @keyframes bqpulse{50%{opacity:.45}}
 @keyframes bqblink{50%{opacity:.15}}
 @keyframes bqcoal{from{opacity:.55;fill:#d9480f}to{opacity:1;fill:#ffb347}}
@@ -168,9 +206,51 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ${hub}</svg>`;
   };
 
+  // Original vector front, proportioned to the OG901UK manufacturer's front image.
+  // The physical display is intentionally blank: the card's tiles are not its LCD.
+  const ninjaFront = () => `<svg class="dev ninja-front" viewBox="0 0 320 232" role="img" aria-label="Ninja Woodfire Pro Connect XL OG901UK">
+    <defs>
+      <linearGradient id="nw-lid" x2="0" y2="1"><stop stop-color="#7792a7"/><stop offset=".24" stop-color="#59778e"/><stop offset=".76" stop-color="#40596d"/><stop offset="1" stop-color="#283c4a"/></linearGradient>
+      <linearGradient id="nw-body" x2="0" y2="1"><stop stop-color="#414444"/><stop offset=".25" stop-color="#1c2022"/><stop offset=".8" stop-color="#101314"/><stop offset="1" stop-color="#2e3031"/></linearGradient>
+      <linearGradient id="nw-silver" x2="0" y2="1"><stop stop-color="#d5d9db"/><stop offset=".24" stop-color="#f5f5f3"/><stop offset=".57" stop-color="#a6adb0"/><stop offset=".82" stop-color="#747c80"/><stop offset="1" stop-color="#b9bec0"/></linearGradient>
+      <radialGradient id="nw-dial"><stop stop-color="#d8dbdc"/><stop offset=".78" stop-color="#9ca4a8"/><stop offset=".84" stop-color="#f0f1ef"/><stop offset="1" stop-color="#575e61"/></radialGradient>
+      <linearGradient id="nw-console" x2="0" y2="1"><stop stop-color="#242829"/><stop offset="1" stop-color="#090e10"/></linearGradient>
+    </defs>
+    <ellipse cx="160" cy="218" rx="140" ry="5" fill="#555" opacity=".14"/>
+    <path d="M34 192H75L70 215H38Z M245 192H286L282 215H250Z" fill="#181b1d" stroke="#4e5355"/>
+    <path d="M14 142L30 126H290L306 142L296 190Q293 200 279 201H41Q27 200 24 190Z" fill="url(#nw-body)" stroke="#323638" stroke-width="1.7"/>
+    <path d="M30 192H290L281 201H39Z" fill="#60666a" opacity=".45"/>
+    <path d="M21 65Q23 36 52 33L79 31H241L268 33Q297 36 299 65L296 129Q292 139 279 140H41Q28 139 24 129Z" fill="url(#nw-lid)" stroke="#34454e" stroke-width="1.5"/>
+    <path d="M28 45Q38 33 64 34H256Q282 33 292 45L293 65V128L273 139H47L27 128V65Z" fill="none" stroke="#acc3d2" stroke-opacity=".32"/>
+    <path d="M25 42L13 50Q7 63 9 91L13 126L30 136L48 136L44 49Z M295 42L307 50Q313 63 311 91L307 126L290 136L272 136L276 49Z" fill="url(#nw-body)" stroke="#22272a"/>
+    <path d="M122 34L125 16Q126 12 133 12H187Q194 12 195 16L198 34Z" fill="url(#nw-body)" stroke="#3d4245"/>
+    <path d="M126 15H194L191 24H129Z" fill="url(#nw-silver)"/>
+    <path d="M130 25H190V34H130Z" fill="#2c3438"/>
+    <path d="M136 26V33m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7" stroke="#090e10" stroke-width="2"/>
+    <text x="160" y="69" fill="#e5e8e9" font-size="19" font-weight="700" text-anchor="middle" font-family="Arial,sans-serif" letter-spacing="-.7">NINJA</text>
+    <text x="160" y="79" fill="#e2e6e8" font-size="7" font-weight="700" text-anchor="middle" font-family="Arial,sans-serif" letter-spacing="1.6">WOODFIRE</text>
+    <path d="M45 100H275L275 117H45Z" fill="#162023" opacity=".7"/>
+    <rect x="37" y="94" width="246" height="20" rx="7" fill="url(#nw-silver)" stroke="#5c666d"/>
+    <path d="M48 97H272" stroke="#f7f7f7" stroke-opacity=".6"/>
+    <path d="M64 122H256" stroke="#9aafbb" stroke-opacity=".3"/>
+    <path d="M44 144H276L282 182Q282 187 276 187H44Q38 187 38 182Z" fill="url(#nw-console)" stroke="#5e6263"/>
+    <circle cx="53" cy="162" r="8" fill="#111719" stroke="#a2aaad"/>
+    <path d="M53 156v6m-4-4a6 6 0 1 0 8 0" stroke="#c7ced0" stroke-width="1.2" fill="none"/>
+    <g fill="#c1c9cc" font-size="4.4" font-family="Arial,sans-serif"><text x="69" y="154">GRILL</text><text x="69" y="163">SMOKER</text><text x="69" y="172">AIR CRISP</text><text x="95" y="154">ROAST</text><text x="95" y="163">BAKE</text><text x="95" y="172">DEHYDRATE</text></g>
+    <rect x="128" y="149" width="75" height="31" rx="3" fill="#111f23" stroke="#506266"/>
+    <path d="M135 151H198" stroke="#607575" opacity=".35"/>
+    <g fill="#9ba9aa" font-size="4.5" font-family="Arial,sans-serif"><text x="137" y="177">TEMP</text><text x="184" y="177">TIME</text></g>
+    <circle cx="225" cy="165" r="16" fill="url(#nw-dial)" stroke="#333a3d"/><circle cx="225" cy="165" r="12.5" fill="none" stroke="#a3a8a9" stroke-width=".5"/>
+    <circle cx="263" cy="162" r="9" fill="#131719" stroke="#a2aaad"/>
+    <path d="M260 158v8l6-4z" fill="#c2c8c9"/>
+    <path d="M62 185H258" stroke="#777c7f" opacity=".35"/>
+    <path class="ninja-phase" d="M48 226H272"/>
+  </svg>`;
+
   class ApplianceBbqThermometerCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if (c?.model === NINJA) return {};
       return {
         _: 'battery signal', entity: 'sensor@temperature:internal', entity_ambient: 'sensor@temperature:ambient|ambient_temperature', entity_time: 'sensor:cook_time_remaining',
       };
@@ -184,15 +264,22 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      c=inkSafeConfig(c,inkModel(c.model,'bbq'));
+      if(Object.hasOwn(reportedModels,c.model)){c={...c,device:undefined,target:undefined,target_controls:false,extra_controls:[],extra_tiles:[],tap_action:null,hold_action:null,double_tap_action:null,probes:Array.isArray(c.probes)?c.probes.slice(0,4).map(p=>typeof p==='string'?p:{entity:p?.entity,entity_status:p?.entity_status,name:p?.name}):undefined};}
+      Object.values(this._tmr || {}).forEach(clearTimeout);
       this._c = { almost_margin: 10, over_margin: 8, battery_low: 20, graph_hours: 2, ...Object.fromEntries(TILE_OPTS.map(([, , o]) => [o, true])), ...c };
+      if (c.model === NINJA) {
+        // Read-only model: never inherit actuator actions or controls from a previous model's config.
+        for (const k of ['extra_controls', 'extra_tiles', 'tap_action', 'hold_action', 'double_tap_action']) delete this._c[k];
+      }
       this._built = false;
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
-    disconnectedCallback() { clearInterval(this._timer); }
-    connectedCallback() { this._timer = setInterval(() => this._render(), 30000); } // temps restant
+    disconnectedCallback() { clearInterval(this._timer); Object.values(this._tmr || {}).forEach(clearTimeout); }
+    connectedCallback() { this._timer = setInterval(() => { if (this._c && this._hass) this._render(); }, 30000); } // temps restant
 
     _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -236,6 +323,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
     // consigne réglable : entité number / input_number ; bornes et pas lus sur l'entité
     _adj(p) {
+      if (this._c.model === NINJA) return null;
       const v = typeof p.target === 'string' ? p.target.trim() : '', m = /^(number|input_number)\.[a-z0-9_]+$/i.exec(v), st = m && this._st(v);
       if (!st || !this._ok(st) || this._c.target_controls === false || this._c.compact === true) return null;
       const a = st.attributes || {}, num = (x, d) => (isFinite(parseFloat(x)) ? parseFloat(x) : d);
@@ -297,7 +385,119 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._root = root; this._card = root.querySelector('ha-card'); this._n = n; this._built = true;
     }
 
+    _ninjaEntity(key, domain = 'sensor') {
+      const id = this._c['entity_ninja_' + key];
+      if (typeof id !== 'string' || !new RegExp('^' + domain + '\\.[a-z0-9_]+$').test(id)) return null;
+      const s = this._st(id);
+      return this._ok(s) && String(s.state).trim() ? s : null;
+    }
+    _ninjaNumber(s, allowed) {
+      const unit = s?.attributes?.unit_of_measurement;
+      const raw = String(s?.state ?? '').trim().replace(',', '.');
+      const value = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+      return allowed.includes(unit) && Number.isFinite(value) ? { value, unit } : null;
+    }
+    _renderNinja() {
+      const c = this._c;
+      if (!this._built || !this._root?.querySelector('.ninja-front')) {
+        const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+        root.innerHTML = `<style>${CSS}</style><ha-card class="ninja">
+          <div class="head"><div class="title" id="bqtitle"></div><div class="badge" id="bqbadge"></div></div>
+          <div class="body">${ninjaFront()}<div class="tiles">
+          ${NINJA_FIELDS.map(([k, icon]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${icon}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}
+          </div></div></ha-card>`;
+        this._root = root; this._card = root.querySelector('ha-card'); this._built = true; this._n = -1;
+      }
+      const r = this._root, states = Object.fromEntries(NINJA_FIELDS.map(([k, , d]) => [k, this._ninjaEntity(k, d)]));
+      const grill = String(states.grill_state?.state ?? '').trim().toLowerCase();
+      const lid = states.lid?.state;
+      const phase = states.progress?.attributes?.phase;
+      // Reported grill state is authoritative. An explicit pause, open lid, or contradictory cook state
+      // suppresses motion. A separate HA phase sensor alone never proves heating.
+      const cook = String(states.cook_state?.state ?? '').trim().toLowerCase();
+      const preheat = NINJA_PREHEAT.has(grill), cooking = NINJA_COOK.has(grill);
+      const contradiction = (preheat && NINJA_COOK.has(cook)) || (cooking && NINJA_PREHEAT.has(cook))
+        || ((preheat || cooking) && (NINJA_REST.has(cook) || NINJA_IDLE.has(cook) || cook === 'done'));
+      const state = !states.grill_state ? 'unavailable' :
+        NINJA_PAUSE.has(grill) || NINJA_PAUSE.has(cook) || (lid === 'on' && (preheat || cooking)) ? 'n-pause' :
+        contradiction ? 'n-neutral' : preheat ? 'n-preheat' : cooking ? 'n-cook' :
+        NINJA_REST.has(grill) ? 'n-rest' : grill === 'done' ? 'n-done' : 'n-neutral';
+      this._card.className = `ninja ${state}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      r.getElementById('bqtitle').textContent = c.name || 'Ninja Woodfire Pro Connect XL';
+      const badge = r.getElementById('bqbadge');
+      badge.textContent = states.grill_state ? String(states.grill_state.state) : this._t('unavailable');
+      badge.style.display = c.show_status === false ? 'none' : '';
+      const progress = this._ninjaNumber(states.progress, ['%']);
+      const time = this._ninjaNumber(states.remaining, ['s']);
+      const values = {
+        grill_state: states.grill_state?.state, cook_state: states.cook_state?.state, mode: states.mode?.state,
+        lid: lid === 'on' ? this._t('ninja_open') : lid === 'off' ? this._t('ninja_closed') : null,
+        remaining: time && time.value >= 0 ? (time.value < 60 ? `${this._fmt(time.value, 1)} s` : this._dur(time.value / 60)) : null,
+        progress: progress && progress.value >= 0 && progress.value <= 100 && ['preheat', 'cooking', 'rest'].includes(phase) ?
+          `${this._fmt(progress.value, 1)}% · ${phase}` : null,
+      };
+      for (const k of ['grill_temp', 'probe_1', 'probe_2']) {
+        const n = this._ninjaNumber(states[k], ['°C', '°F']);
+        values[k] = n ? `${this._fmt(n.value, 1)} ${n.unit}` : null;
+      }
+      for (const [k] of NINJA_FIELDS) {
+        const el = r.querySelector(`.tile[data-k="${k}"]`);
+        el.classList.toggle('hide', !c['entity_ninja_' + k]);
+        el.querySelector('.lbl').textContent = this._l('ninja_' + k);
+        el.querySelector('.v').textContent = values[k] ?? '--';
+      }
+    }
+
+    _sonoffReadout(profile) {
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      const read=(id,pattern)=>typeof id==='string'&&pattern.test(id)&&/^[a-z_]+\.[a-z0-9_]+$/.test(id)?this._hass.states[id]:undefined;
+      const missing=s=>!s||s.state==='unavailable'?'unavailable':'unknown';
+      const decimal=v=>typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim())?Number(v):NaN;
+      const show=(art,state,badge,level,details)=>{
+        if(!this._built){
+          root.innerHTML=`<style>ha-card{display:grid;justify-items:center;gap:6px;padding:12px;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}
+            svg{width:min(100%,${c.compact?138:210}px)}output{white-space:pre-line;font-variant-numeric:tabular-nums}
+            @media(prefers-reduced-motion:no-preference){.lit{transition:${c.animations===false?'none':'opacity .22s,fill .22s'}}}</style>
+            <ha-card><strong></strong><svg aria-hidden="true" data-view="front" viewBox="0 0 160 134">${art}</svg>
+            <span role="status"></span><output></output></ha-card>`;
+          this._built=true;
+        }
+        root.querySelector('strong').textContent=c.name||profile[0];
+        const el=root.querySelector('span');el.textContent=badge;el.dataset.state=state;
+        const luminous=root.querySelector('.lit');if(luminous)luminous.style.opacity=String(level);
+        root.querySelector('output').textContent=details;
+      };
+      const rows=this._probes().map((p,i)=>{
+        const s=read(p.entity,/^sensor\./),a=s?.attributes,unit=a?.unit_of_measurement,value=decimal(s?.state);
+        const status=read(p.entity_status,/^sensor\./);
+        const good=!p.entity_status||status?.state==='ok';
+        const actual=good&&!a?.assumed_state&&Number.isFinite(value)&&['°C','°F'].includes(unit)&&(!a.device_class||a.device_class==='temperature');
+        const reason=['not_connected','too_low','too_high','invalid'].includes(status?.state)?status.state:this._t(missing(good?s:status));
+        return {actual,label:this._t('probe')+' '+(i+1)+' · '+(actual?value+' '+unit:reason),v:actual?value+' '+unit:''};
+      });
+      const art=`<defs><linearGradient id="bq" x2=".65" y2="1"><stop stop-color="#606063"/><stop offset=".23" stop-color="#303133"/><stop offset=".82" stop-color="#18191b"/><stop offset="1" stop-color="#414243"/></linearGradient>
+      <linearGradient id="lcd" x2=".1" y2="1"><stop stop-color="#747f78"/><stop offset="1" stop-color="#bbc4b9"/></linearGradient></defs>
+      <path d="M76 30C76 19 68 3 80 3S84 19 84 30" fill="none" stroke="#323234" stroke-width="3"/>
+      <rect x="46" y="29" width="68" height="100" rx="13" fill="url(#bq)" stroke="#19191b"/>
+      <rect x="48" y="31" width="64" height="96" rx="11" fill="none" stroke="#ffffff24"/>
+      <text x="80" y="40" text-anchor="middle" font-size="5" fill="#d4d4d5">Sonoff</text>
+      <rect x="56" y="45" width="48" height="38" rx="9" fill="url(#lcd)" stroke="#101111" stroke-width="2"/>
+      <text class="lcd" x="80" y="68" text-anchor="middle" font-size="9" fill="#26302b"></text>
+      <rect x="72" y="96" width="16" height="16" rx="6" fill="#252626" stroke="#d9d9d9" stroke-width="1.6"/>`;
+      const state=rows.some(x=>x.actual)?'measure':rows.some(x=>x.label.endsWith(this._t('unknown')))?'unknown':'unavailable';
+      show(art,state,this._t(state),0,rows.map(x=>x.label).join('\n'));
+      root.querySelector('.lcd').textContent=rows[0]?.v||'';
+    }
+
     _render() {
+      if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
+      const ink=inkModel(this._c.model,'bbq');if(ink){
+        inkRender(this,ink);
+        // No actual mapped probe remains: clear the symbolic display's sample cue immediately.
+        if(this._card?.dataset.known==='false')this.shadowRoot.querySelector('[data-ink="probe1"]')?.classList.remove('ink-change');
+        return;
+      }
+      if (this._c.model === NINJA) return this._renderNinja();
       const c = this._c, { probes, st } = this._compute();
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;
@@ -391,7 +591,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const changed=this._c.model!==e.detail.value.model;this._c = e.detail.value;if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -401,16 +601,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const num = (name, def, min, max, step, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', unit_of_measurement: unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
+      const ninja = this._c.model === NINJA;
       this._form.schema = [
-        { name: 'device', selector: { device: { multiple: true } } },
+        ...(ninja ? [] : [{ name: 'device', selector: { device: { multiple: true } } }]),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
-          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })), ...inkOptions('bbq'),...Object.entries(reportedModels).map(([value,[label]])=>({value,label})),
         ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        ...(ninja ? NINJA_FIELDS.map(([k, , domain]) => ent('entity_ninja_' + k, domain)) : [
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', 'sensor'), { name: 'target', selector: { text: {} } }, { name: 'probes', selector: { object: {} } },
@@ -419,11 +621,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [bool('show_graph', false), num('graph_hours', 2, 0.25, 24, 0.25, 'h')] },
         bool('target_controls', true),
         ...window.applianceActionFields,
+        ]),
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILE_OPTS.map(([, , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...(ninja ? [] : TILE_OPTS.map(([, , o]) => bool(o))), bool('animations')] },
       ];
+      if(inkModel(this._c.model,'bbq'))this._form.schema=[
+        ...this._form.schema.filter(f=>['device','name','model','illustration_size','transparent','entity','probes'].includes(f.name)),bool('animations'),window.applianceLanguageField(T)
+      ];
+      if(Object.hasOwn(reportedModels,this._c.model)){
+        const modelField=this._form.schema.find(x=>x.name==='model');
+        this._form.schema=[modelField,{name:'name',selector:{text:{}}},ent('entity','sensor'),{name:'probes',selector:{object:{}}},bool('compact',false),bool('animations'),window.applianceLanguageField(T)];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => (s.name?.startsWith('entity_ninja_') ? tr[s.name.replace(/^entity_ninja_/, 'ninja_')] : null) || tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceBbqThermometerCardEditor);

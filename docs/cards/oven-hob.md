@@ -43,3 +43,14 @@ Common options (`name`, `illustration_size`, `transparent`, `tap_action`, `hold_
 ⚠️ A hob is wired on a dedicated 20–32 A circuit, **never on a smart plug**: measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
 [← All cards](../../README.md#the-cards)
+
+
+## Verified connected oven models
+
+See [121 exact oven models and finishes](oven-category-consolidation.md), with OEM-linked model ledgers and truthful entity-driven state cues.
+
+**Bosch**: see [Series 8 UK connected oven models and Home Connect report mappings](bosch-series8-ovens.md).
+
+**Siemens**: [28 exact iQ500/iQ700 single-oven Home Connect fronts](siemens-ovens.md). The card depicts reported operation rather than guessed heat, steam or fan status.
+
+The oven sub-card also offers [exact connected AEG and Electrolux oven fronts with actual-operation mapping](aeg-electrolux-ovens.md).

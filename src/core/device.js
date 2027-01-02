@@ -55,7 +55,7 @@ const DV_KINDS = {
   projector_screen: DV_COVER, projector_lift: DV_COVER, garland: DV_LIGHT,
   smart_plug: { entity: "$relay" }, power_strip: { power: "sensor@power:total_power;sensor@power+one", energy: "sensor@energy:total_energy;sensor@energy+one" },
   air_compressor: { pressure: "sensor@pressure" },
-  oven: { ...DV_COOK, entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
+  oven: { ...DV_COOK, online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",door:DV_COOK.door+";sensor:door_state",progress:"sensor:program_progress|oven_progress",remaining:DV_COOK.remaining+";sensor:finish_time", entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
     temperature: "sensor:oven_current_cavity_temperature|oven_current_temperature|upperoven_display_temperature|oven_current_temperature_upper|oven_upper_current_temperature;sensor@temperature:temperature!target|core|probe|food|set",
     target_temperature: "number:setpoint_temperature|oven_target_temperature|target_temperature!core;sensor:oven_setpoint|target_temperature!core|day|night;number/sensor:oven_target_temperature_upper|oven_upper_target_temperature;number:target_temperature~upper",
     program: DV_COOK.program + ";select:oven_cook_mode_upper;select:cook_mode~upper",
@@ -171,9 +171,44 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
-  const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+const deviceRules = (kind,c) => {
+  if (kind === "fridge" && samsungFridgeModel(c)) return { power:"$power", energy:"$energy", cost:"$cost", temperature:"sensor@temperature:cooler_temperature|refrigerator_actual_temp|fridge_temp!target|setpoint|desired|freezer", freezer_temperature:"sensor@temperature:freezer_temperature|freezer_actual_temp|freezer_temp!target|setpoint|desired", door:"binary_sensor@door:cooler_door|refrigerator_door|fridge_door!freezer", freezer_door:"binary_sensor@door:freezer_door", samsung_power_cool:"smartthings.switch:power_cool+set", samsung_power_freeze:"smartthings.switch:power_freeze+set" };
+  const legacy = DV_KINDS[kind] || {};
+  const own = kind==="fridge"&&Object.hasOwn(BOSCH_FRIDGES,c?.model)?{
+    // an appliance that only tells the temperature it is set to: that one is shown
+    temperature: "sensor:cooler_temperature|refrigerator_actual_temp|fridge_temp;sensor@temperature:temperature!target|freezer|flex|set|zone;sensor@temperature!target|freezer|flex|set|zone+one;number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_temperature: "sensor:freezer_temperature|freezer_actual_temp|freezer_temp!target|set;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    flex_temperature: "sensor:flex_zone_actual_temp!right",
+    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one;sensor:door_state|fridge_door_state|refrigerator_door_state!freezer|left|right",
+    door_left:"binary_sensor:left_chiller_door|left_refrigerator_door;sensor:left_chiller_door|left_refrigerator_door",door_right:"binary_sensor:right_chiller_door|right_refrigerator_door;sensor:right_chiller_door|right_refrigerator_door",
+    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
+  }:kind==="fridge"&&siemensCoolingModel(c,"fridge")?{
+    online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",
+    // an appliance that only tells the temperature it is set to: that one is shown
+    temperature: "sensor:cooler_temperature|refrigerator_actual_temp|fridge_temp;sensor@temperature:temperature!target|freezer|flex|set|zone;sensor@temperature!target|freezer|flex|set|zone+one;number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_temperature: "sensor:freezer_temperature|freezer_actual_temp|freezer_temp!target|set;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    target_temperature:"number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    flex_temperature: "sensor:flex_zone_actual_temp!right",
+    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one;sensor:door_state|refrigerator_door_state|fridge_door_state!freezer|left|right",
+    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
+  }:kind==="drawer_freezer"&&c?.model===BOSCH_FREEZER_MODEL ? {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"} :kind==="drawer_freezer"&&siemensFreezerModel(c,kind)?{...DV_FREEZER,online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",door:DV_FREEZER.door+";sensor:freezer_door_state|door_state"}:legacy;
+  const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  if(kind==="hob"&&nativeHob(c))return localControlHob(c.model)||hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
+  if(kind==="range_hood"&&nativeHood(c))return connectedWallHood(c)||hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
+  if(kind!=="oven")return rules;
+  if(ovCat_samsungBespokeOven(c))return ovCat_samsungBespokeRules(c,rules);
+  if(categoryOvenModel(c)){
+    const safe={...rules,switch:""};
+    if(Object.hasOwn(ovCat_BOSCH_OVENS,c.model)||c.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c.model)){
+      safe.online="home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity";safe.door=DV_COOK.door+";sensor:door_state";safe.progress="sensor:program_progress|oven_progress";
+      if(c.model===ovCat_BOSCH_DOUBLE_MODEL)safe.status_1="sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper";
+      return safe;
+    }
+    // Exact manual bindings for other OEM integrations.
+    return {};
+  }
+  return rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));

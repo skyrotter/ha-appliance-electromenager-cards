@@ -1,0 +1,2530 @@
+{
+  "oven": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_wall_oven",
+      "label": "LG Wall oven (drawing)"
+    },
+    {
+      "value": "lg_double_oven",
+      "label": "LG Double wall oven (drawing)"
+    },
+    {
+      "value": "lg_combo_oven",
+      "label": "LG Combination wall oven (drawing)"
+    },
+    {
+      "value": "lg_range",
+      "label": "LG Range, slide-in (drawing)"
+    },
+    {
+      "value": "lg_range_double",
+      "label": "LG Range, double oven (drawing)"
+    },
+    {
+      "value": "lg_range_back",
+      "label": "LG Range, backguard (drawing)"
+    },
+    {
+      "value": "bosch_hbg7341b1b",
+      "label": "Bosch HBG7341B1B"
+    },
+    {
+      "value": "bosch_hbg7741b1b",
+      "label": "Bosch HBG7741B1B"
+    },
+    {
+      "value": "bosch_hbg7764b1b",
+      "label": "Bosch HBG7764B1B"
+    },
+    {
+      "value": "bosch_hbg7784b1",
+      "label": "Bosch HBG7784B1"
+    },
+    {
+      "value": "bosch_hmg7764b1b",
+      "label": "Bosch HMG7764B1B"
+    },
+    {
+      "value": "bosch_hrg7764b1b",
+      "label": "Bosch HRG7764B1B"
+    },
+    {
+      "value": "bosch_hsg7364b1b",
+      "label": "Bosch HSG7364B1B"
+    },
+    {
+      "value": "bosch_hsg7584b1",
+      "label": "Bosch HSG7584B1"
+    },
+    {
+      "value": "bosch_cmg7241b1b",
+      "label": "Bosch CMG7241B1B"
+    },
+    {
+      "value": "bosch_cmg7361b1b",
+      "label": "Bosch CMG7361B1B"
+    },
+    {
+      "value": "bosch_cmg7761b1b",
+      "label": "Bosch CMG7761B1B"
+    },
+    {
+      "value": "bosch_cmg778nb1",
+      "label": "Bosch CMG778NB1"
+    },
+    {
+      "value": "bosch_csg7361b1",
+      "label": "Bosch CSG7361B1"
+    },
+    {
+      "value": "bosch_csg7584b1",
+      "label": "Bosch CSG7584B1"
+    },
+    {
+      "value": "bosch_mba578bs7b",
+      "label": "Bosch MBA578BS7B"
+    },
+    {
+      "value": "siemens_hb578gbs7b",
+      "label": "Siemens HB578GBS7B"
+    },
+    {
+      "value": "siemens_hb736g1b1b",
+      "label": "Siemens HB736G1B1B"
+    },
+    {
+      "value": "siemens_hb976gmb1b",
+      "label": "Siemens HB976GMB1B"
+    },
+    {
+      "value": "siemens_hb978gnb1b",
+      "label": "Siemens HB978GNB1B"
+    },
+    {
+      "value": "siemens_hn778gmb1b",
+      "label": "Siemens HN778GMB1B"
+    },
+    {
+      "value": "siemens_hn978gqm1",
+      "label": "Siemens HN978GQM1"
+    },
+    {
+      "value": "siemens_hr776g1b1b",
+      "label": "Siemens HR776G1B1B"
+    },
+    {
+      "value": "siemens_hr976gmb1b",
+      "label": "Siemens HR976GMB1B"
+    },
+    {
+      "value": "siemens_hs736g1b1b",
+      "label": "Siemens HS736G1B1B"
+    },
+    {
+      "value": "siemens_hs738g3b2",
+      "label": "Siemens HS738G3B2"
+    },
+    {
+      "value": "siemens_hs938gdm1",
+      "label": "Siemens HS938GDM1"
+    },
+    {
+      "value": "siemens_hs936gcb1",
+      "label": "Siemens HS936GCB1"
+    },
+    {
+      "value": "siemens_hs938ged2",
+      "label": "Siemens HS938GED2"
+    },
+    {
+      "value": "siemens_hs958kdb1",
+      "label": "Siemens HS958KDB1"
+    },
+    {
+      "value": "siemens_hm776g1b1b",
+      "label": "Siemens HM776G1B1B"
+    },
+    {
+      "value": "siemens_hm976gmb1b",
+      "label": "Siemens HM976GMB1B"
+    },
+    {
+      "value": "siemens_hm778gmb1b",
+      "label": "Siemens HM778GMB1B"
+    },
+    {
+      "value": "siemens_cm778gnb1b",
+      "label": "Siemens CM778GNB1B"
+    },
+    {
+      "value": "siemens_cm776g1b1b",
+      "label": "Siemens CM776G1B1B"
+    },
+    {
+      "value": "siemens_cm736g1b1",
+      "label": "Siemens CM736G1B1"
+    },
+    {
+      "value": "siemens_cm936g1b1",
+      "label": "Siemens CM936G1B1"
+    },
+    {
+      "value": "siemens_cm976gmb1b",
+      "label": "Siemens CM976GMB1B"
+    },
+    {
+      "value": "siemens_cm978gmm1",
+      "label": "Siemens CM978GMM1"
+    },
+    {
+      "value": "siemens_cm978gnb1b",
+      "label": "Siemens CM978GNB1B"
+    },
+    {
+      "value": "siemens_cs736g1b1",
+      "label": "Siemens CS736G1B1"
+    },
+    {
+      "value": "siemens_cs936gcb1",
+      "label": "Siemens CS936GCB1"
+    },
+    {
+      "value": "siemens_cs938gcm1",
+      "label": "Siemens CS938GCM1"
+    },
+    {
+      "value": "siemens_cs958gdd1",
+      "label": "Siemens CS958GDD1"
+    },
+    {
+      "value": "aeg_bpe558370m",
+      "label": "AEG BPE558370M"
+    },
+    {
+      "value": "aeg_bbs6402b",
+      "label": "AEG BBS6402B"
+    },
+    {
+      "value": "aeg_bpk748380b",
+      "label": "AEG BPK748380B"
+    },
+    {
+      "value": "aeg_tp9sb83fab",
+      "label": "AEG TP9SB83FAB"
+    },
+    {
+      "value": "aeg_po7000pt",
+      "label": "AEG PO7000PT"
+    },
+    {
+      "value": "aeg_po8000st",
+      "label": "AEG PO8000ST"
+    },
+    {
+      "value": "aeg_nbe7p731at",
+      "label": "AEG NBE7P731AT"
+    },
+    {
+      "value": "aeg_nbt9p831ab",
+      "label": "AEG NBT9P831AB"
+    },
+    {
+      "value": "aeg_nbp9s831ab",
+      "label": "AEG NBP9S831AB"
+    },
+    {
+      "value": "aeg_po9000st",
+      "label": "AEG PO9000ST"
+    },
+    {
+      "value": "aeg_tr7pb731sb",
+      "label": "AEG TR7PB731SB"
+    },
+    {
+      "value": "aeg_tr7pb731st",
+      "label": "AEG TR7PB731ST"
+    },
+    {
+      "value": "aeg_nbr7p731sb",
+      "label": "AEG NBR7P731SB"
+    },
+    {
+      "value": "aeg_tt9pb831ab",
+      "label": "AEG TT9PB831AB"
+    },
+    {
+      "value": "aeg_po9000pt",
+      "label": "AEG PO9000PT"
+    },
+    {
+      "value": "aeg_nbr7p731st",
+      "label": "AEG NBR7P731ST"
+    },
+    {
+      "value": "aeg_tt9pb831at",
+      "label": "AEG TT9PB831AT"
+    },
+    {
+      "value": "aeg_nbe7p731ab",
+      "label": "AEG NBE7P731AB"
+    },
+    {
+      "value": "aeg_te7pb731at",
+      "label": "AEG TE7PB731AT"
+    },
+    {
+      "value": "aeg_te7pb731ab",
+      "label": "AEG TE7PB731AB"
+    },
+    {
+      "value": "aeg_po7001spt",
+      "label": "AEG PO7001SPT"
+    },
+    {
+      "value": "aeg_bse999330m",
+      "label": "AEG BSE999330M"
+    },
+    {
+      "value": "aeg_bse788380m",
+      "label": "AEG BSE788380M"
+    },
+    {
+      "value": "aeg_kmk965090t",
+      "label": "AEG KMK965090T"
+    },
+    {
+      "value": "aeg_oe7p621ab",
+      "label": "AEG OE7P621AB"
+    },
+    {
+      "value": "aeg_bs7800b",
+      "label": "AEG BS7800B"
+    },
+    {
+      "value": "aeg_cm7600b",
+      "label": "AEG CM7600B"
+    },
+    {
+      "value": "aeg_ksk998230t",
+      "label": "AEG KSK998230T"
+    },
+    {
+      "value": "electrolux_eod6p77wz",
+      "label": "Electrolux EOD6P77WZ"
+    },
+    {
+      "value": "electrolux_koddp77wx",
+      "label": "Electrolux KODDP77WX"
+    },
+    {
+      "value": "electrolux_eod6p77wx",
+      "label": "Electrolux EOD6P77WX"
+    },
+    {
+      "value": "samsung_nv7b6665iaa_u2",
+      "label": "Samsung NV7B6665IAA/U2"
+    },
+    {
+      "value": "samsung_nq5b6753caa_u2",
+      "label": "Samsung NQ5B6753CAA/U2"
+    },
+    {
+      "value": "haier_hwo60sm2f3xh",
+      "label": "Haier HWO60SM2F3XH"
+    },
+    {
+      "value": "hoover_hsot3161wg_wifi",
+      "label": "Hoover HSOT3161WG WIFI"
+    },
+    {
+      "value": "gaggenau_bo420102",
+      "label": "Gaggenau BO420102 · 400 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bo420112",
+      "label": "Gaggenau BO420112 · 400 · Stainless steel-backed glass · right hinge"
+    },
+    {
+      "value": "gaggenau_bo421102",
+      "label": "Gaggenau BO421102 · 400 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bo421112",
+      "label": "Gaggenau BO421112 · 400 · Stainless steel-backed glass · left hinge"
+    },
+    {
+      "value": "gaggenau_bo450112",
+      "label": "Gaggenau BO450112 · 400 · Stainless steel-backed glass · right hinge"
+    },
+    {
+      "value": "gaggenau_bo451112",
+      "label": "Gaggenau BO451112 · 400 · Stainless steel-backed glass · left hinge"
+    },
+    {
+      "value": "gaggenau_bo470102",
+      "label": "Gaggenau BO470102 · 400 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bo470112",
+      "label": "Gaggenau BO470112 · 400 · Stainless steel-backed glass · right hinge"
+    },
+    {
+      "value": "gaggenau_bo471102",
+      "label": "Gaggenau BO471102 · 400 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bo471112",
+      "label": "Gaggenau BO471112 · 400 · Stainless steel-backed glass · left hinge"
+    },
+    {
+      "value": "gaggenau_bo480112",
+      "label": "Gaggenau BO480112 · 400 · Stainless steel-backed glass · right hinge"
+    },
+    {
+      "value": "gaggenau_bo481112",
+      "label": "Gaggenau BO481112 · 400 · Stainless steel-backed glass · left hinge"
+    },
+    {
+      "value": "gaggenau_bop210102",
+      "label": "Gaggenau BOP210102 · 200 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bop210112",
+      "label": "Gaggenau BOP210112 · 200 · Metallic · right hinge"
+    },
+    {
+      "value": "gaggenau_bop210132",
+      "label": "Gaggenau BOP210132 · 200 · Silver · right hinge"
+    },
+    {
+      "value": "gaggenau_bop211102",
+      "label": "Gaggenau BOP211102 · 200 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bop211112",
+      "label": "Gaggenau BOP211112 · 200 · Metallic · left hinge"
+    },
+    {
+      "value": "gaggenau_bop211132",
+      "label": "Gaggenau BOP211132 · 200 · Silver · left hinge"
+    },
+    {
+      "value": "gaggenau_bop220102",
+      "label": "Gaggenau BOP220102 · 200 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bop220112",
+      "label": "Gaggenau BOP220112 · 200 · Metallic · right hinge"
+    },
+    {
+      "value": "gaggenau_bop220132",
+      "label": "Gaggenau BOP220132 · 200 · Silver · right hinge"
+    },
+    {
+      "value": "gaggenau_bop221102",
+      "label": "Gaggenau BOP221102 · 200 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bop221112",
+      "label": "Gaggenau BOP221112 · 200 · Metallic · left hinge"
+    },
+    {
+      "value": "gaggenau_bop221132",
+      "label": "Gaggenau BOP221132 · 200 · Silver · left hinge"
+    },
+    {
+      "value": "gaggenau_bop250102",
+      "label": "Gaggenau BOP250102 · 200 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bop250112",
+      "label": "Gaggenau BOP250112 · 200 · Metallic · right hinge"
+    },
+    {
+      "value": "gaggenau_bop250132",
+      "label": "Gaggenau BOP250132 · 200 · Silver · right hinge"
+    },
+    {
+      "value": "gaggenau_bop251102",
+      "label": "Gaggenau BOP251102 · 200 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bop251112",
+      "label": "Gaggenau BOP251112 · 200 · Metallic · left hinge"
+    },
+    {
+      "value": "gaggenau_bop251132",
+      "label": "Gaggenau BOP251132 · 200 · Silver · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp220101",
+      "label": "Gaggenau BSP220101 · 200 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp220111",
+      "label": "Gaggenau BSP220111 · 200 · Metallic · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp220131",
+      "label": "Gaggenau BSP220131 · 200 · Silver · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp221101",
+      "label": "Gaggenau BSP221101 · 200 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp221111",
+      "label": "Gaggenau BSP221111 · 200 · Metallic · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp221131",
+      "label": "Gaggenau BSP221131 · 200 · Silver · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp270101",
+      "label": "Gaggenau BSP270101 · 200 · Anthracite · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp270111",
+      "label": "Gaggenau BSP270111 · 200 · Metallic · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp270131",
+      "label": "Gaggenau BSP270131 · 200 · Silver · right hinge"
+    },
+    {
+      "value": "gaggenau_bsp271101",
+      "label": "Gaggenau BSP271101 · 200 · Anthracite · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp271111",
+      "label": "Gaggenau BSP271111 · 200 · Metallic · left hinge"
+    },
+    {
+      "value": "gaggenau_bsp271131",
+      "label": "Gaggenau BSP271131 · 200 · Silver · left hinge"
+    },
+    {
+      "value": "whirlpool_wos72ec0hs01",
+      "label": "Whirlpool WOS72EC0HS01 (Stainless steel • US)"
+    },
+    {
+      "value": "siemens_hb776g1b1b",
+      "label": "Siemens HB776G1B1B"
+    },
+    {
+      "value": "neff_b54cr71n0b",
+      "label": "NEFF B54CR71N0B"
+    },
+    {
+      "value": "bosch_hbg7341b1",
+      "label": "Bosch HBG7341B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7721b1",
+      "label": "Bosch HBG7721B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7741b1",
+      "label": "Bosch HBG7741B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7742b1",
+      "label": "Bosch HBG7742B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7764b1",
+      "label": "Bosch HBG7764B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hrg7764b1",
+      "label": "Bosch HRG7764B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hrg7784b1",
+      "label": "Bosch HRG7784B1 · DE · Schwarz"
+    },
+    {
+      "value": "neff_b64cs51g0b",
+      "label": "NEFF B64CS51G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64cs71g0b",
+      "label": "NEFF B64CS71G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64ct73g0b",
+      "label": "NEFF B64CT73G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64fs31g0b",
+      "label": "NEFF B64FS31G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64ft53g0b",
+      "label": "NEFF B64FT53G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64vs71g0b",
+      "label": "NEFF B64VS71G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64vt73g0b",
+      "label": "NEFF B64VT73G0B · UK · Graphite-Grey"
+    }
+  ],
+  "washer": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_series5",
+      "label": "LG Series 5 AI, white, black panel, ezDispense (drawing)"
+    },
+    {
+      "value": "lg_series5_white",
+      "label": "LG Series 5 AI, white (drawing)"
+    },
+    {
+      "value": "lg_series5_black",
+      "label": "LG Series 5 AI, matte black (drawing)"
+    },
+    {
+      "value": "lg_16kg",
+      "label": "LG 16 kg (drawing)"
+    },
+    {
+      "value": "lg_series9",
+      "label": "LG Series 9 (drawing)"
+    },
+    {
+      "value": "lg_series7",
+      "label": "LG Series 7 (drawing)"
+    },
+    {
+      "value": "lg_series4",
+      "label": "LG Series 4 (drawing)"
+    },
+    {
+      "value": "lg_series3",
+      "label": "LG Series 3 (drawing)"
+    },
+    {
+      "value": "lg_series2",
+      "label": "LG Series 2 (drawing)"
+    },
+    {
+      "value": "lg_washtower",
+      "label": "LG WashTower (drawing)"
+    },
+    {
+      "value": "lg_mini",
+      "label": "LG Mini (drawing)"
+    },
+    {
+      "value": "bosch_wgb256a2gb",
+      "label": "Bosch WGB256A2GB, White"
+    },
+    {
+      "value": "bosch_wgb264a1gb",
+      "label": "Bosch WGB264A1GB, White"
+    },
+    {
+      "value": "bosch_wgb264a2gb",
+      "label": "Bosch WGB264A2GB, White"
+    },
+    {
+      "value": "bosch_wgh254a0gb",
+      "label": "Bosch WGH254A0GB, White"
+    },
+    {
+      "value": "bosch_wgh254argb",
+      "label": "Bosch WGH254ARGB, Cast iron grey"
+    },
+    {
+      "value": "bosch_wgj25400gb",
+      "label": "Bosch WGJ25400GB, White"
+    },
+    {
+      "value": "samsung_ww90dg6u85lbu1",
+      "label": "Samsung Series 6 WW90DG6U85LBU1 — black"
+    },
+    {
+      "value": "samsung_ww90dg6u85leu1",
+      "label": "Samsung Series 6 WW90DG6U85LEU1 — white"
+    },
+    {
+      "value": "samsung_ww90dg6u25lbu1",
+      "label": "Samsung Series 6 WW90DG6U25LBU1 — black"
+    },
+    {
+      "value": "samsung_ww90dg6u25leu1",
+      "label": "Samsung Series 6 WW90DG6U25LEU1 — white"
+    },
+    {
+      "value": "samsung_ww90db8u95gbu1",
+      "label": "Samsung Series 8 WW90DB8U95GBU1 — black"
+    },
+    {
+      "value": "samsung_ww90db8u95ghu1",
+      "label": "Samsung Series 8 WW90DB8U95GHU1 — white"
+    },
+    {
+      "value": "samsung_ww90t534dan_s1",
+      "label": "Samsung Series 5+ WW90T534DAN/S1 — inox"
+    },
+    {
+      "value": "samsung_ww90t534daw_s1",
+      "label": "Samsung Series 5+ WW90T534DAW/S1 — white"
+    },
+    {
+      "value": "samsung_ww90t554dan_s1",
+      "label": "Samsung Series 5+ WW90T554DAN/S1 — inox"
+    },
+    {
+      "value": "samsung_ww90t554daw_s1",
+      "label": "Samsung Series 5+ WW90T554DAW/S1 — white"
+    },
+    {
+      "value": "samsung_ww90t684dlh_s1",
+      "label": "Samsung Series 6+/7 WW90T684DLH/S1 — white"
+    },
+    {
+      "value": "siemens_wg66b2a2gb",
+      "label": "Siemens iQ700 WG66B2A2GB (White)"
+    },
+    {
+      "value": "siemens_wg66b2a3gb",
+      "label": "Siemens iQ700 WG66B2A3GB (Silver inox)"
+    },
+    {
+      "value": "siemens_wg56h2a9gb",
+      "label": "Siemens iQ500 WG56H2A9GB (White)"
+    },
+    {
+      "value": "siemens_wg56h2axgb",
+      "label": "Siemens iQ500 WG56H2AXGB (Silver inox)"
+    },
+    {
+      "value": "siemens_wg56b2a3gb",
+      "label": "Siemens iQ700 WG56B2A3GB (Silver inox)"
+    },
+    {
+      "value": "siemens_wg66b2a1gb",
+      "label": "Siemens iQ700 WG66B2A1GB (White)"
+    },
+    {
+      "value": "siemens_wg66b2axgb",
+      "label": "Siemens iQ700 WG66B2AXGB (Silver inox)"
+    },
+    {
+      "value": "miele_wwr860wps_lotus_white",
+      "label": "Miele WWR860WPS — Lotus white"
+    },
+    {
+      "value": "miele_wer865_lotus_white",
+      "label": "Miele WER865 — Lotus white"
+    },
+    {
+      "value": "miele_wwk360_lotus_white",
+      "label": "Miele WWK360 — Lotus white"
+    },
+    {
+      "value": "miele_wek365_lotus_white",
+      "label": "Miele WEK365 — Lotus white"
+    },
+    {
+      "value": "miele_wee385_lotus_white",
+      "label": "Miele WEE385 — Lotus white"
+    },
+    {
+      "value": "miele_wwb360_lotus_white",
+      "label": "Miele WWB360 — Lotus white"
+    },
+    {
+      "value": "miele_web365_lotus_white",
+      "label": "Miele WEB365 — Lotus white"
+    },
+    {
+      "value": "miele_wwd380_lotus_white",
+      "label": "Miele WWD380 — Lotus white"
+    },
+    {
+      "value": "miele_wwg880_lotus_white",
+      "label": "Miele WWG880 — Lotus white"
+    },
+    {
+      "value": "miele_wed385_lotus_white",
+      "label": "Miele WED385 — Lotus white"
+    },
+    {
+      "value": "miele_weg885_lotus_white",
+      "label": "Miele WEG885 — Lotus white"
+    },
+    {
+      "value": "miele_wwj880_lotus_white",
+      "label": "Miele WWJ880 — Lotus white"
+    },
+    {
+      "value": "miele_wej885_lotus_white",
+      "label": "Miele WEJ885 — Lotus white"
+    },
+    {
+      "value": "miele_wwe380_lotus_white",
+      "label": "Miele WWE380 — Lotus white"
+    },
+    {
+      "value": "aeg_l6fbg841ca_white",
+      "label": "AEG L6FBG841CA — White"
+    },
+    {
+      "value": "aeg_l7fenq96_white",
+      "label": "AEG L7FENQ96 — White"
+    },
+    {
+      "value": "aeg_l7fbe941q_white",
+      "label": "AEG L7FBE941Q — White"
+    },
+    {
+      "value": "aeg_l8fec96qs_white",
+      "label": "AEG L8FEC96QS — White"
+    },
+    {
+      "value": "aeg_lr9w75490_white",
+      "label": "AEG LR9W75490 — White"
+    },
+    {
+      "value": "electrolux_ew8f8669q8_white",
+      "label": "Electrolux EW8F8669Q8 — White"
+    },
+    {
+      "value": "electrolux_ew9f149sp_white",
+      "label": "Electrolux EW9F149SP — White"
+    },
+    {
+      "value": "electrolux_ew7f3816db_white",
+      "label": "Electrolux EW7F3816DB — White"
+    },
+    {
+      "value": "aeg_lfr94846ws_white",
+      "label": "AEG LFR94846WS — White"
+    },
+    {
+      "value": "aeg_lfr94946ws_white",
+      "label": "AEG LFR94946WS — White"
+    },
+    {
+      "value": "aeg_lfsr84146ud_white",
+      "label": "AEG LFSR84146UD — White"
+    },
+    {
+      "value": "whirlpool_wtw6120hw2",
+      "label": "Whirlpool WTW6120HW2 (White • US)"
+    },
+    {
+      "value": "whirlpool_wtw8127lw1",
+      "label": "Whirlpool WTW8127LW1 (White • US)"
+    },
+    {
+      "value": "beko_cm10121s",
+      "label": "Beko CM 10121 S · Gri"
+    }
+  ],
+  "washer_dryer": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_series10",
+      "label": "LG Series 10 (drawing)"
+    },
+    {
+      "value": "lg_series7",
+      "label": "LG Series 7 (drawing)"
+    },
+    {
+      "value": "lg_series5_white",
+      "label": "LG Series 5, white (drawing)"
+    },
+    {
+      "value": "lg_series5_black",
+      "label": "LG Series 5, matte black (drawing)"
+    },
+    {
+      "value": "lg_series3",
+      "label": "LG Series 3 (drawing)"
+    },
+    {
+      "value": "lg_series2",
+      "label": "LG Series 2 (drawing)"
+    },
+    {
+      "value": "lg_washcombo",
+      "label": "LG WashCombo (drawing)"
+    },
+    {
+      "value": "bosch_wnc25410gb",
+      "label": "Bosch WNC25410GB, White"
+    },
+    {
+      "value": "bosch_wnc254argb",
+      "label": "Bosch WNC254ARGB, Cast iron grey"
+    },
+    {
+      "value": "samsung_wd18db8995bzt1",
+      "label": "Samsung Bespoke AI Combo WD18DB8995BZT1 — dark steel"
+    },
+    {
+      "value": "siemens_wn54c2atgb",
+      "label": "Siemens iQ700 WN54C2ATGB (Metallic grey (OEM front))"
+    },
+    {
+      "value": "miele_wtr860wpm_lotus_white",
+      "label": "Miele WTR860WPM — Lotus white"
+    },
+    {
+      "value": "miele_wtd160_lotus_white",
+      "label": "Miele WTD160 — Lotus white"
+    },
+    {
+      "value": "miele_wtd165_lotus_white",
+      "label": "Miele WTD165 — Lotus white"
+    },
+    {
+      "value": "aeg_l9wba61bc_white",
+      "label": "AEG L9WBA61BC — White"
+    },
+    {
+      "value": "aeg_lwr9w80600_white",
+      "label": "AEG LWR9W80600 — White"
+    },
+    {
+      "value": "electrolux_ew9w161bc_white",
+      "label": "Electrolux EW9W161BC — White"
+    },
+    {
+      "value": "aeg_lwr7416u6ud_dark_silver_239",
+      "label": "AEG LWR7416U6UD — Dark Silver 239"
+    },
+    {
+      "value": "aeg_lwr8516o5ud_white",
+      "label": "AEG LWR8516O5UD — White"
+    },
+    {
+      "value": "aeg_lwr8516l6ud_white",
+      "label": "AEG LWR8516L6UD — White"
+    }
+  ],
+  "dryer": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_series7",
+      "label": "LG Series 7 (drawing)"
+    },
+    {
+      "value": "lg_series5",
+      "label": "LG Series 5 (drawing)"
+    },
+    {
+      "value": "lg_series4",
+      "label": "LG Series 4 (drawing)"
+    },
+    {
+      "value": "lg_series2",
+      "label": "LG Series 2 (drawing)"
+    },
+    {
+      "value": "lg_washtower",
+      "label": "LG WashTower (drawing)"
+    },
+    {
+      "value": "lg_styler",
+      "label": "LG Styler, 3 hangers (drawing)"
+    },
+    {
+      "value": "lg_styler5",
+      "label": "LG Styler, 5 hangers (drawing)"
+    },
+    {
+      "value": "bosch_wqb246c9gb",
+      "label": "Bosch WQB246C9GB, White"
+    },
+    {
+      "value": "bosch_wqh246d9gb",
+      "label": "Bosch WQH246D9GB, White"
+    },
+    {
+      "value": "bosch_wqh246drgb",
+      "label": "Bosch WQH246DRGB, Cast iron grey"
+    },
+    {
+      "value": "bosch_wrb247c9gb",
+      "label": "Bosch WRB247C9GB, White"
+    },
+    {
+      "value": "samsung_dv90bb9445gbs1",
+      "label": "Samsung Series 8 DV90BB9445GBS1 — black"
+    },
+    {
+      "value": "samsung_dv90bb9445ghs1",
+      "label": "Samsung Series 8 DV90BB9445GHS1 — white"
+    },
+    {
+      "value": "samsung_dv90bb9545gbs1",
+      "label": "Samsung Series 8 DV90BB9545GBS1 — black"
+    },
+    {
+      "value": "siemens_wr47b2csgb",
+      "label": "Siemens iQ700 WR47B2CSGB (Silver inox)"
+    },
+    {
+      "value": "siemens_wr47b2c9gb",
+      "label": "Siemens iQ700 WR47B2C9GB (White)"
+    },
+    {
+      "value": "siemens_wq46h2d9gb",
+      "label": "Siemens iQ500 WQ46H2D9GB (White)"
+    },
+    {
+      "value": "siemens_wq46h2dxgb",
+      "label": "Siemens iQ500 WQ46H2DXGB (Silver inox)"
+    },
+    {
+      "value": "siemens_wq46h2d9ie",
+      "label": "Siemens iQ500 WQ46H2D9IE (White)"
+    },
+    {
+      "value": "miele_teh785wp_lotus_white",
+      "label": "Miele TEH785WP — Lotus white"
+    },
+    {
+      "value": "miele_twh780wp_lotus_white",
+      "label": "Miele TWH780WP — Lotus white"
+    },
+    {
+      "value": "miele_tcr780wp_lotus_white",
+      "label": "Miele TCR780WP — Lotus white"
+    },
+    {
+      "value": "miele_tel785wp_lotus_white",
+      "label": "Miele TEL785WP — Lotus white"
+    },
+    {
+      "value": "miele_twl780wp_lotus_white",
+      "label": "Miele TWL780WP — Lotus white"
+    },
+    {
+      "value": "miele_twr780wp_lotus_white",
+      "label": "Miele TWR780WP — Lotus white"
+    },
+    {
+      "value": "miele_twc640wp_lotus_white",
+      "label": "Miele TWC640WP — Lotus white"
+    },
+    {
+      "value": "miele_tec645wp_lotus_white",
+      "label": "Miele TEC645WP — Lotus white"
+    },
+    {
+      "value": "miele_twd640wp_lotus_white",
+      "label": "Miele TWD640WP — Lotus white"
+    },
+    {
+      "value": "miele_ted645wp_lotus_white",
+      "label": "Miele TED645WP — Lotus white"
+    },
+    {
+      "value": "aeg_tr9dwp1699_white",
+      "label": "AEG TR9DWP1699 — White"
+    },
+    {
+      "value": "electrolux_ew9h283by_white",
+      "label": "Electrolux EW9H283BY — White"
+    },
+    {
+      "value": "electrolux_ew9h869e9_white",
+      "label": "Electrolux EW9H869E9 — White"
+    },
+    {
+      "value": "electrolux_ew9h188spc_white",
+      "label": "Electrolux EW9H188SPC — White"
+    },
+    {
+      "value": "electrolux_yh7w979p9_white",
+      "label": "Electrolux YH7W979P9 — White"
+    },
+    {
+      "value": "aeg_tr948v4bc_white",
+      "label": "AEG TR948V4BC — White"
+    },
+    {
+      "value": "aeg_tr959v6bc_white",
+      "label": "AEG TR959V6BC — White"
+    },
+    {
+      "value": "whirlpool_wgd8127lw3",
+      "label": "Whirlpool WGD8127LW3 (White • US gas)"
+    },
+    {
+      "value": "whirlpool_wed8127lw1",
+      "label": "Whirlpool WED8127LW1 (White • US electric)"
+    }
+  ],
+  "dishwasher": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_dishwasher",
+      "label": "LG Dishwasher, freestanding (drawing)"
+    },
+    {
+      "value": "lg_dishwasher_integrated",
+      "label": "LG Dishwasher, integrated (drawing)"
+    },
+    {
+      "value": "lg_dishwasher_top",
+      "label": "LG Dishwasher, top control (drawing)"
+    },
+    {
+      "value": "lg_dishwasher_front",
+      "label": "LG Dishwasher, front control (drawing)"
+    },
+    {
+      "value": "bosch_sbh4hvx14g",
+      "label": "Bosch SBH4HVX14G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smd6ycx02g",
+      "label": "Bosch SMD6YCX02G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smd6zcx61g",
+      "label": "Bosch SMD6ZCX61G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smd8ycx04g",
+      "label": "Bosch SMD8YCX04G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smh4htx11g",
+      "label": "Bosch SMH4HTX11G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smh4hvx14g",
+      "label": "Bosch SMH4HVX14G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smi2hts06g",
+      "label": "Bosch SMI2HTS06G · 598 mm · Semi-integrated"
+    },
+    {
+      "value": "bosch_sms2hvi06g",
+      "label": "Bosch SMS2HVI06G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms2hvw06g",
+      "label": "Bosch SMS2HVW06G · 600 mm · white"
+    },
+    {
+      "value": "bosch_sms2iti67g",
+      "label": "Bosch SMS2ITI67G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms2itw67g",
+      "label": "Bosch SMS2ITW67G · 600 mm · white"
+    },
+    {
+      "value": "bosch_sms4eki06g",
+      "label": "Bosch SMS4EKI06G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms4ekw06g",
+      "label": "Bosch SMS4EKW06G · 600 mm · white"
+    },
+    {
+      "value": "bosch_sms4emi06g",
+      "label": "Bosch SMS4EMI06G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms4emw06g",
+      "label": "Bosch SMS4EMW06G · 600 mm · white"
+    },
+    {
+      "value": "bosch_sms6tci02g",
+      "label": "Bosch SMS6TCI02G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms6zci10g",
+      "label": "Bosch SMS6ZCI10G · 600 mm · steel"
+    },
+    {
+      "value": "bosch_sms6zcw10g",
+      "label": "Bosch SMS6ZCW10G · 600 mm · white"
+    },
+    {
+      "value": "bosch_smv2htx02g",
+      "label": "Bosch SMV2HTX02G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smv2itx55g",
+      "label": "Bosch SMV2ITX55G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smv4eax23g",
+      "label": "Bosch SMV4EAX23G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smv4ecx23g",
+      "label": "Bosch SMV4ECX23G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_smv6zcx10g",
+      "label": "Bosch SMV6ZCX10G · 598 mm · Integrated"
+    },
+    {
+      "value": "bosch_sps2ikw01g",
+      "label": "Bosch SPS2IKW01G · 450 mm · white"
+    },
+    {
+      "value": "bosch_sps4hmi14g",
+      "label": "Bosch SPS4HMI14G · 450 mm · steel"
+    },
+    {
+      "value": "bosch_sps4hmw14g",
+      "label": "Bosch SPS4HMW14G · 450 mm · white"
+    },
+    {
+      "value": "bosch_spv2hkx02g",
+      "label": "Bosch SPV2HKX02G · 448 mm · Integrated"
+    },
+    {
+      "value": "bosch_spv4emx17g",
+      "label": "Bosch SPV4EMX17G · 448 mm · Integrated"
+    },
+    {
+      "value": "siemens_sn95ex12cg",
+      "label": "Siemens SN95EX12CG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn95zx62cg",
+      "label": "Siemens SN95ZX62CG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn97t801ce",
+      "label": "Siemens SN97T801CE · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn97tx02ce",
+      "label": "Siemens SN97TX02CE · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn61hx02tg",
+      "label": "Siemens SN61HX02TG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn61ix00tg",
+      "label": "Siemens SN61IX00TG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sr93ex25mg",
+      "label": "Siemens SR93EX25MG · 448 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sx97t801ce",
+      "label": "Siemens SX97T801CE · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn95yx02cg",
+      "label": "Siemens SN95YX02CG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn73hx03vg",
+      "label": "Siemens SN73HX03VG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn61hx00kg",
+      "label": "Siemens SN61HX00KG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sx73hx03vg",
+      "label": "Siemens SX73HX03VG · 598 mm · built · cabinet"
+    },
+    {
+      "value": "siemens_sn27ti02ce",
+      "label": "Siemens SN27TI02CE · 600 mm · free · steel"
+    },
+    {
+      "value": "siemens_sn25ei13ce",
+      "label": "Siemens SN25EI13CE · 600 mm · free · steel"
+    },
+    {
+      "value": "siemens_sn25ew13ce",
+      "label": "Siemens SN25EW13CE · 600 mm · free · white"
+    },
+    {
+      "value": "siemens_sn25ec13ce",
+      "label": "Siemens SN25EC13CE · 600 mm · free · darksteel"
+    },
+    {
+      "value": "neff_s145hts01g",
+      "label": "NEFF S145HTS01G · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145its04g",
+      "label": "NEFF S145ITS04G · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145hts01e",
+      "label": "NEFF S145HTS01E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145hcs03e",
+      "label": "NEFF S145HCS03E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs02d",
+      "label": "NEFF S145EBS02D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs03d",
+      "label": "NEFF S145EBS03D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs04d",
+      "label": "NEFF S145EBS04D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ecs15e",
+      "label": "NEFF S145ECS15E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145evs04e",
+      "label": "NEFF S145EVS04E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "aeg_fsk83828p",
+      "label": "AEG FSK83828P · Integrated"
+    },
+    {
+      "value": "electrolux_eeg68600w",
+      "label": "ELECTROLUX EEG68600W · Integrated"
+    },
+    {
+      "value": "electrolux_eeg88520w",
+      "label": "ELECTROLUX EEG88520W · Integrated"
+    },
+    {
+      "value": "aeg_gi7210b2sn",
+      "label": "AEG GI7210B2SN · Integrated"
+    },
+    {
+      "value": "aeg_gi8200a2tn",
+      "label": "AEG GI8200A2TN · Integrated"
+    },
+    {
+      "value": "aeg_fse76738p",
+      "label": "AEG FSE76738P · Integrated"
+    },
+    {
+      "value": "electrolux_eem69410w",
+      "label": "ELECTROLUX EEM69410W · Integrated"
+    },
+    {
+      "value": "electrolux_eeg69410w",
+      "label": "ELECTROLUX EEG69410W · Integrated"
+    },
+    {
+      "value": "electrolux_kegb9300w",
+      "label": "ELECTROLUX KEGB9300W · Integrated"
+    },
+    {
+      "value": "aeg_fss96828p",
+      "label": "AEG FSS96828P · Integrated"
+    },
+    {
+      "value": "aeg_fsk96838p",
+      "label": "AEG FSK96838P · Integrated"
+    },
+    {
+      "value": "aeg_gi8210x2pn",
+      "label": "AEG GI8210X2PN · Integrated"
+    },
+    {
+      "value": "aeg_gi8200x5tn",
+      "label": "AEG GI8200X5TN · Integrated"
+    },
+    {
+      "value": "haier_xib_3b2sfs_80",
+      "label": "HAIER XIB 3B2SFS 80 · Integrated cabinet"
+    },
+    {
+      "value": "haier_xib_6b2d3fb",
+      "label": "HAIER XIB 6B2D3FB · Integrated cabinet"
+    },
+    {
+      "value": "hoover_hdpn_4s603pw_e",
+      "label": "HOOVER HDPN 4S603PW E · white"
+    },
+    {
+      "value": "hoover_hfb_5b2d3fw",
+      "label": "HOOVER HFB 5B2D3FW · white"
+    },
+    {
+      "value": "hoover_hfb_6b2s3fx",
+      "label": "HOOVER HFB 6B2S3FX · stainless steel"
+    },
+    {
+      "value": "candy_cf_3c7l0x",
+      "label": "CANDY CF 3C7L0X · stainless steel"
+    },
+    {
+      "value": "miele_g7410_sc_bw",
+      "label": "Miele G 7410 SC AutoDos · Brilliant White"
+    },
+    {
+      "value": "miele_g7410_sc_clst",
+      "label": "Miele G 7410 SC AutoDos · CleanSteel"
+    },
+    {
+      "value": "miele_g7196_scvi_sf",
+      "label": "Miele G 7196 SCVi SF AutoDos · Clean Touch Steel"
+    },
+    {
+      "value": "miele_g7596_scvi",
+      "label": "Miele G 7596 SCVi · Panel-ready"
+    },
+    {
+      "value": "miele_g7771_scvi_gala",
+      "label": "Miele G 7771 SCVi AD 125 Gala Ed. · Panel-ready"
+    },
+    {
+      "value": "miele_g7695_scvi_xxl",
+      "label": "Miele G 7695 SCVi XXL AutoDos K2O · Panel-ready"
+    },
+    {
+      "value": "miele_g7966_scvi_xxl",
+      "label": "Miele G 7966 SCVi XXL AutoDos · Panel-ready"
+    },
+    {
+      "value": "miele_g7658_scvi_xxl",
+      "label": "Miele G 7658 SCVi XXL AutoDos · Panel-ready"
+    },
+    {
+      "value": "gaggenau_df261101",
+      "label": "Gaggenau DF261101 · 200 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df270101f",
+      "label": "Gaggenau DF270101F · 200 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df271101",
+      "label": "Gaggenau DF271101 · 200 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df480101",
+      "label": "Gaggenau DF480101 · 400 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df480101f",
+      "label": "Gaggenau DF480101F · 400 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df481101",
+      "label": "Gaggenau DF481101 · 400 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "gaggenau_df481101f",
+      "label": "Gaggenau DF481101F · 400 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "bosch_smi4hbs00d",
+      "label": "Bosch SMI4HBS00D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hbs02d",
+      "label": "Bosch SMI4HBS02D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hbs19e",
+      "label": "Bosch SMI4HBS19E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hus00d",
+      "label": "Bosch SMI4HUS00D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hvs32e",
+      "label": "Bosch SMI4HVS32E · 598 mm · Edelstahl"
+    },
+    {
+      "value": "bosch_smi6ecs57e",
+      "label": "Bosch SMI6ECS57E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zbs01d",
+      "label": "Bosch SMI6ZBS01D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zbs02d",
+      "label": "Bosch SMI6ZBS02D · 598 mm · Edelstahl"
+    },
+    {
+      "value": "bosch_smi6zcs00e",
+      "label": "Bosch SMI6ZCS00E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs13e",
+      "label": "Bosch SMI6ZCS13E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs16e",
+      "label": "Bosch SMI6ZCS16E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zcs49e",
+      "label": "Bosch SMI6ZCS49E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi6zds16e",
+      "label": "Bosch SMI6ZDS16E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es02ae",
+      "label": "Siemens SN53ES02AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es06ve",
+      "label": "Siemens SN53ES06VE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es14ve",
+      "label": "Siemens SN53ES14VE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es22ce",
+      "label": "Siemens SN53ES22CE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs00bd",
+      "label": "Siemens SN53HS00BD · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs01ae",
+      "label": "Siemens SN53HS01AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs10te",
+      "label": "Siemens SN53HS10TE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs41te",
+      "label": "Siemens SN53HS41TE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs60ae",
+      "label": "Siemens SN53HS60AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs60ce",
+      "label": "Siemens SN53HS60CE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi2hks42e",
+      "label": "Bosch SPI2HKS42E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi2iks10e",
+      "label": "Bosch SPI2IKS10E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi4hks49e",
+      "label": "Bosch SPI4HKS49E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi4hms49e",
+      "label": "Bosch SPI4HMS49E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6yms14e",
+      "label": "Bosch SPI6YMS14E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6zms29e",
+      "label": "Bosch SPI6ZMS29E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6zms35e",
+      "label": "Bosch SPI6ZMS35E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "beko_bm4044i",
+      "label": "Beko BM 4044 I · Leke Tutmayan İnoks"
+    },
+    {
+      "value": "balay_3vs5010bp",
+      "label": "Balay 3VS5010BP · Blanco"
+    },
+    {
+      "value": "balay_3vs5010ip",
+      "label": "Balay 3VS5010IP · Acero antihuellas"
+    },
+    {
+      "value": "balay_3vs5330bp",
+      "label": "Balay 3VS5330BP · Blanco"
+    },
+    {
+      "value": "balay_3vs5330ip",
+      "label": "Balay 3VS5330IP · Acero cepillado antihuellas"
+    },
+    {
+      "value": "balay_3vn4010ba",
+      "label": "Balay 3VN4010BA · Blanco"
+    },
+    {
+      "value": "balay_3vn4010ia",
+      "label": "Balay 3VN4010IA · Acero cepillado antihuellas"
+    },
+    {
+      "value": "balay_3vn5330ba",
+      "label": "Balay 3VN5330BA · Blanco"
+    },
+    {
+      "value": "balay_3vn5330ia",
+      "label": "Balay 3VN5330IA · Acero antihuellas"
+    },
+    {
+      "value": "bosch_sps2ikw04g",
+      "label": "Bosch SPS2IKW04G · White"
+    },
+    {
+      "value": "bosch_sps4hmi49g",
+      "label": "Bosch SPS4HMI49G · Brushed steel anti-fingerprint"
+    },
+    {
+      "value": "bosch_sps4hmw49g",
+      "label": "Bosch SPS4HMW49G · White"
+    },
+    {
+      "value": "bosch_sps4hmw53g",
+      "label": "Bosch SPS4HMW53G · White"
+    },
+    {
+      "value": "siemens_sr23ei28me",
+      "label": "Siemens SR23EI28ME · Brushed steel anti-fingerprint"
+    },
+    {
+      "value": "bosch_spv2hkx39g",
+      "label": "Bosch SPV2HKX39G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv2hkx42g",
+      "label": "Bosch SPV2HKX42G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv4emx21g",
+      "label": "Bosch SPV4EMX21G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv4emx25g",
+      "label": "Bosch SPV4EMX25G · Fully integrated · 45 cm"
+    }
+  ],
+  "fridge": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_american",
+      "label": "LG American style (drawing)"
+    },
+    {
+      "value": "lg_american_instaview",
+      "label": "LG American style, InstaView (drawing)"
+    },
+    {
+      "value": "lg_multidoor",
+      "label": "LG Multi-door, dispenser (drawing)"
+    },
+    {
+      "value": "lg_multidoor_plain",
+      "label": "LG Multi-door (drawing)"
+    },
+    {
+      "value": "lg_multidoor_instaview",
+      "label": "LG Multi-door, InstaView (drawing)"
+    },
+    {
+      "value": "lg_french",
+      "label": "LG French door, two drawers (drawing)"
+    },
+    {
+      "value": "lg_french_instaview",
+      "label": "LG French door, InstaView (drawing)"
+    },
+    {
+      "value": "lg_moodup",
+      "label": "LG MoodUP (drawing)"
+    },
+    {
+      "value": "lg_tall",
+      "label": "LG Bottom freezer, tall (drawing)"
+    },
+    {
+      "value": "lg_kimchi4",
+      "label": "LG Kimchi fridge, 4 doors (drawing)"
+    },
+    {
+      "value": "lg_kimchi3",
+      "label": "LG Kimchi fridge, 3 doors (drawing)"
+    },
+    {
+      "value": "lg_gbv5150dpy",
+      "label": "LG GBV5150DPY · Prime Silver"
+    },
+    {
+      "value": "lg_gfd708bsl",
+      "label": "LG GF-D708BSL · Black Stainless Steel"
+    },
+    {
+      "value": "bosch_kbn96nse1g",
+      "label": "Bosch KBN96NSE1G · cabinet"
+    },
+    {
+      "value": "bosch_kfd96apeag",
+      "label": "Bosch KFD96APEAG · steel"
+    },
+    {
+      "value": "bosch_kfi96apea",
+      "label": "Bosch KFI96APEA · steel"
+    },
+    {
+      "value": "bosch_kfn96apeag",
+      "label": "Bosch KFN96APEAG · steel"
+    },
+    {
+      "value": "bosch_kgn36vldkg",
+      "label": "Bosch KGN36VLDKG · steel"
+    },
+    {
+      "value": "bosch_kgn36vwdkg",
+      "label": "Bosch KGN36VWDKG · white"
+    },
+    {
+      "value": "bosch_kgn39nlekg",
+      "label": "Bosch KGN39NLEKG · steel"
+    },
+    {
+      "value": "bosch_kgn39nwekg",
+      "label": "Bosch KGN39NWEKG · white"
+    },
+    {
+      "value": "bosch_kgn39vlckg",
+      "label": "Bosch KGN39VLCKG · steel"
+    },
+    {
+      "value": "bosch_kgn39vldkg",
+      "label": "Bosch KGN39VLDKG · steel"
+    },
+    {
+      "value": "bosch_kgn39vwdkg",
+      "label": "Bosch KGN39VWDKG · white"
+    },
+    {
+      "value": "bosch_ksn36vldgg",
+      "label": "Bosch KSN36VLDGG · steel"
+    },
+    {
+      "value": "bosch_ksn36vwdgg",
+      "label": "Bosch KSN36VWDGG · white"
+    },
+    {
+      "value": "siemens_kf96rsbea",
+      "label": "Siemens KF96RSBEA"
+    },
+    {
+      "value": "siemens_kf96naxeag",
+      "label": "Siemens KF96NAXEAG"
+    },
+    {
+      "value": "siemens_kf96dpxea",
+      "label": "Siemens KF96DPXEA"
+    },
+    {
+      "value": "siemens_ks36nvicgg",
+      "label": "Siemens KS36NVICGG"
+    },
+    {
+      "value": "siemens_ks36naxcg",
+      "label": "Siemens KS36NAXCG"
+    },
+    {
+      "value": "siemens_kb96nadd1",
+      "label": "Siemens KB96NADD1"
+    },
+    {
+      "value": "siemens_kb96nnse0",
+      "label": "Siemens KB96NNSE0"
+    },
+    {
+      "value": "siemens_ki81fhod0",
+      "label": "Siemens KI81FHOD0"
+    },
+    {
+      "value": "electrolux_ehe6899sa",
+      "label": "Electrolux EHE6899SA"
+    },
+    {
+      "value": "electrolux_ehe6899ba",
+      "label": "Electrolux EHE6899BA"
+    },
+    {
+      "value": "samsung_rs70f65qefeu",
+      "label": "Samsung RS70F65QEFEU · Series 6 · Black DOI · 659 L"
+    },
+    {
+      "value": "samsung_rs70f65qeteu",
+      "label": "Samsung RS70F65QETEU · Series 6 · Silver · 659 L"
+    },
+    {
+      "value": "samsung_rs70f68qbfeu",
+      "label": "Samsung RS70F68QBFEU · Series 7 · Black DOI · 655 L"
+    },
+    {
+      "value": "samsung_rs70f68qbteu",
+      "label": "Samsung RS70F68QBTEU · Series 7 · Silver · 655 L"
+    },
+    {
+      "value": "samsung_rs70f65keteu",
+      "label": "Samsung RS70F65KETEU · Series 6 · Silver · 640 L · Ice & Water"
+    },
+    {
+      "value": "hoover_hoce7620dx",
+      "label": "Hoover HOCE7620DX"
+    },
+    {
+      "value": "candy_cce4t618ew",
+      "label": "Candy CCE4T618EW"
+    },
+    {
+      "value": "candy_cce4t620ewu",
+      "label": "Candy CCE4T620EWU"
+    },
+    {
+      "value": "haier_hdpw5620anpd",
+      "label": "Haier HDPW5620ANPD"
+    },
+    {
+      "value": "haier_hbw5519ecm",
+      "label": "Haier HBW5519ECM"
+    },
+    {
+      "value": "haier_hdw5620cnpk",
+      "label": "Haier HDW5620CNPK"
+    },
+    {
+      "value": "haier_hfw7720enmb",
+      "label": "Haier HFW7720ENMB"
+    },
+    {
+      "value": "haier_hfw7819ewmp",
+      "label": "Haier HFW7819EWMP"
+    },
+    {
+      "value": "haier_hsw59f18eipt",
+      "label": "Haier HSW59F18EIPT"
+    },
+    {
+      "value": "haier_htw5620dnmg",
+      "label": "Haier HTW5620DNMG"
+    },
+    {
+      "value": "lg_gslv70mctf",
+      "label": "LG GSLV70MCTF · Matte Black"
+    },
+    {
+      "value": "lg_gslv70pztf",
+      "label": "LG GSLV70PZTF · Shiny Steel"
+    },
+    {
+      "value": "lg_gsvv80pyll",
+      "label": "LG GSVV80PYLL · Prime Silver"
+    }
+  ],
+  "drawer_freezer": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "bosch_gsn36vwdgg",
+      "label": "Bosch GSN36VWDGG · White"
+    },
+    {
+      "value": "siemens_gs36nvicgg",
+      "label": "Siemens GS36NVICGG"
+    },
+    {
+      "value": "siemens_gs36naxcg",
+      "label": "Siemens GS36NAXCG"
+    },
+    {
+      "value": "siemens_gi81nhne0g",
+      "label": "Siemens GI81NHNE0G"
+    }
+  ],
+  "coffee_maker": [
+    {
+      "value": "filtre",
+      "label": "Filtre / Drip"
+    },
+    {
+      "value": "dosette",
+      "label": "Dosettes / Pods"
+    },
+    {
+      "value": "expresso",
+      "label": "Expresso / Bean-to-cup"
+    },
+    {
+      "value": "e61",
+      "label": "Porte-filtre E61 / Portafilter E61"
+    },
+    {
+      "value": "latte",
+      "label": "Philips 5400 LatteGo (photo)"
+    },
+    {
+      "value": "eletta_explore",
+      "label": "De'Longhi Eletta Explore (photo)"
+    },
+    {
+      "value": "delonghi_ecam370_85_sb",
+      "label": "De'Longhi Dinamica Plus ECAM370.85.SB (silver/black)"
+    },
+    {
+      "value": "delonghi_ecam370_95_s",
+      "label": "De'Longhi Dinamica Plus ECAM370.95.S (silver)"
+    },
+    {
+      "value": "delonghi_ecam370_95_t",
+      "label": "De'Longhi Dinamica Plus ECAM370.95.T (titanium)"
+    },
+    {
+      "value": "delonghi_ecam550_55_sb",
+      "label": "De'Longhi PrimaDonna Class ECAM550.55.SB (silver/black)"
+    },
+    {
+      "value": "delonghi_ecam550_55_w",
+      "label": "De'Longhi PrimaDonna Class ECAM550.55.W (white)"
+    },
+    {
+      "value": "delonghi_ecam650_55_ms_ex1",
+      "label": "De'Longhi PrimaDonna Elite ECAM650.55.MS EX:1 (metal)"
+    },
+    {
+      "value": "delonghi_ecam650_85_ms",
+      "label": "De'Longhi PrimaDonna Elite Experience ECAM650.85.MS (metal)"
+    },
+    {
+      "value": "delonghi_ecam510_55_m",
+      "label": "De'Longhi PrimaDonna S Evo ECAM510.55.M (metal)"
+    },
+    {
+      "value": "delonghi_epam960_75_glm",
+      "label": "De'Longhi Maestosa EPAM960.75.GLM (metal/black glass)"
+    },
+    {
+      "value": "delonghi_ecam610_74_mb",
+      "label": "De'Longhi PrimaDonna Soul ECAM610.74.MB (metal/black)"
+    },
+    {
+      "value": "delonghi_ecam610_75_mb",
+      "label": "De'Longhi PrimaDonna Soul ECAM610.75.MB (metal/black)"
+    },
+    {
+      "value": "delonghi_ecam450_86_t",
+      "label": "De'Longhi Eletta Explore ECAM450.86.T (titanium)"
+    },
+    {
+      "value": "lm_mini_steel",
+      "label": "La Marzocco Linea Mini — Stainless steel"
+    },
+    {
+      "value": "lm_mini_black",
+      "label": "La Marzocco Linea Mini — Black"
+    },
+    {
+      "value": "lm_mini_white",
+      "label": "La Marzocco Linea Mini — White"
+    },
+    {
+      "value": "lm_mini_red",
+      "label": "La Marzocco Linea Mini — Red"
+    },
+    {
+      "value": "lm_mini_light_blue",
+      "label": "La Marzocco Linea Mini — Light Blue"
+    },
+    {
+      "value": "lm_mini_yellow",
+      "label": "La Marzocco Linea Mini — Yellow"
+    },
+    {
+      "value": "lm_mini_r_steel",
+      "label": "La Marzocco Linea Mini R — Stainless steel"
+    },
+    {
+      "value": "lm_mini_r_black",
+      "label": "La Marzocco Linea Mini R — Black"
+    },
+    {
+      "value": "lm_mini_r_white",
+      "label": "La Marzocco Linea Mini R — White"
+    },
+    {
+      "value": "lm_mini_r_red",
+      "label": "La Marzocco Linea Mini R — Red"
+    },
+    {
+      "value": "lm_mini_r_light_blue",
+      "label": "La Marzocco Linea Mini R — Light Blue"
+    },
+    {
+      "value": "lm_mini_r_yellow",
+      "label": "La Marzocco Linea Mini R — Yellow"
+    },
+    {
+      "value": "lm_mini_r_creme",
+      "label": "La Marzocco Linea Mini R — Crème"
+    },
+    {
+      "value": "lm_mini_r_blue",
+      "label": "La Marzocco Linea Mini R — Blue (2026)"
+    },
+    {
+      "value": "lm_mini_r_brushed",
+      "label": "La Marzocco Linea Mini R — Brushed Steel"
+    },
+    {
+      "value": "lm_micra_steel",
+      "label": "La Marzocco Linea Micra — Stainless steel"
+    },
+    {
+      "value": "lm_micra_black",
+      "label": "La Marzocco Linea Micra — Black"
+    },
+    {
+      "value": "lm_micra_white",
+      "label": "La Marzocco Linea Micra — White"
+    },
+    {
+      "value": "lm_micra_red",
+      "label": "La Marzocco Linea Micra — Red"
+    },
+    {
+      "value": "lm_micra_light_blue",
+      "label": "La Marzocco Linea Micra — Light Blue"
+    },
+    {
+      "value": "lm_micra_yellow",
+      "label": "La Marzocco Linea Micra — Yellow"
+    },
+    {
+      "value": "lm_micra_grey",
+      "label": "La Marzocco Linea Micra — Grey"
+    },
+    {
+      "value": "lm_micra_creme",
+      "label": "La Marzocco Linea Micra — Crème"
+    },
+    {
+      "value": "lm_micra_blue",
+      "label": "La Marzocco Linea Micra — Blue (2026)"
+    },
+    {
+      "value": "lm_micra_brushed",
+      "label": "La Marzocco Linea Micra — Brushed Steel"
+    },
+    {
+      "value": "lm_gs3_av_steel",
+      "label": "La Marzocco GS3 AV — Stainless steel"
+    },
+    {
+      "value": "lm_gs3_mp_steel",
+      "label": "La Marzocco GS3 MP — Stainless steel"
+    },
+    {
+      "value": "sage_oracle_dual_boiler_bss",
+      "label": "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)"
+    },
+    {
+      "value": "sage_oracle_dual_boiler_btr",
+      "label": "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)"
+    },
+    {
+      "value": "jura_s8_eb_piano_black",
+      "label": "JURA S8 EB – Piano Black"
+    },
+    {
+      "value": "jura_giga6_ea_aluminium",
+      "label": "JURA GIGA 6 EA – Aluminium"
+    },
+    {
+      "value": "jura_giga10_ea_diamond_black",
+      "label": "JURA GIGA 10 EA – Diamond Black"
+    },
+    {
+      "value": "jura_z10_inta_aluminium_white",
+      "label": "JURA Z10 INTA – Aluminium White"
+    },
+    {
+      "value": "jura_z10_inta_diamond_black",
+      "label": "JURA Z10 INTA – Diamond Black"
+    },
+    {
+      "value": "melitta_barista_t_smart_black",
+      "label": "Melitta Barista T Smart – Black"
+    },
+    {
+      "value": "melitta_barista_t_smart_silver",
+      "label": "Melitta Barista T Smart – Silver"
+    },
+    {
+      "value": "melitta_barista_ts_smart_black",
+      "label": "Melitta Barista TS Smart – Black"
+    },
+    {
+      "value": "melitta_barista_ts_smart_silver",
+      "label": "Melitta Barista TS Smart – Silver"
+    },
+    {
+      "value": "melitta_barista_ts_smart_stainless_steel",
+      "label": "Melitta Barista TS Smart – Stainless steel"
+    },
+    {
+      "value": "bosch_ctl7181b0",
+      "label": "Bosch CTL7181B0 · Black"
+    },
+    {
+      "value": "bosch_ctl636es6",
+      "label": "Bosch CTL636ES6 · Stainless steel"
+    },
+    {
+      "value": "neff_c17ks61g0",
+      "label": "NEFF C17KS61G0"
+    },
+    {
+      "value": "neff_cl4tt11g0",
+      "label": "NEFF CL4TT11G0"
+    },
+    {
+      "value": "neff_cl9tx11x0",
+      "label": "NEFF CL9TX11X0"
+    },
+    {
+      "value": "neff_cl9tx11y0",
+      "label": "NEFF CL9TX11Y0"
+    },
+    {
+      "value": "siemens_ct918l1d0",
+      "label": "Siemens CT918L1D0"
+    },
+    {
+      "value": "siemens_ct918l1m0",
+      "label": "Siemens CT918L1M0"
+    },
+    {
+      "value": "siemens_ct718l1b0",
+      "label": "Siemens CT718L1B0"
+    },
+    {
+      "value": "miele_cm6360_obsidian_black_cm",
+      "label": "Miele CM 6360 · Obsidian black CleanSteelMetallic"
+    },
+    {
+      "value": "miele_cm7550_obsidian_black",
+      "label": "Miele CM 7550 · Obsidian black"
+    },
+    {
+      "value": "miele_cm6560_graphite_grey_pf",
+      "label": "Miele CM 6560 · Graphite grey PearlFinish"
+    },
+    {
+      "value": "miele_cm6560_obsidian_black_pf",
+      "label": "Miele CM 6560 · Obsidian black PearlFinish"
+    },
+    {
+      "value": "miele_cm6160_lotus_white",
+      "label": "Miele CM 6160 · Lotus white"
+    },
+    {
+      "value": "miele_cm6160_obsidian_black",
+      "label": "Miele CM 6160 · Obsidian black"
+    },
+    {
+      "value": "miele_cva7845_graphite_grey",
+      "label": "Miele CVA 7845 · Graphite grey"
+    },
+    {
+      "value": "miele_cva7845_obsidian_black",
+      "label": "Miele CVA 7845 · Obsidian black"
+    },
+    {
+      "value": "miele_cva7845_obsidian_black_matt",
+      "label": "Miele CVA 7845 · Obsidian black matt"
+    },
+    {
+      "value": "miele_cva7845_pearl_beige",
+      "label": "Miele CVA 7845 · Pearl beige"
+    },
+    {
+      "value": "miele_cva7845_cleansteel",
+      "label": "Miele CVA 7845 · Stainless steel/CleanSteel"
+    },
+    {
+      "value": "miele_cva7445_cleansteel",
+      "label": "Miele CVA 7445 · Stainless steel/CleanSteel"
+    },
+    {
+      "value": "miele_cva7440_graphite_grey",
+      "label": "Miele CVA 7440 · Graphite grey"
+    },
+    {
+      "value": "miele_cva7440_obsidian_black",
+      "label": "Miele CVA 7440 · Obsidian black"
+    },
+    {
+      "value": "miele_cva7440_pearl_beige",
+      "label": "Miele CVA 7440 · Pearl beige"
+    },
+    {
+      "value": "miele_cva7440_cleansteel",
+      "label": "Miele CVA 7440 · Stainless steel/CleanSteel"
+    },
+    {
+      "value": "miele_cva7840_cleansteel",
+      "label": "Miele CVA 7840 · Stainless steel/CleanSteel"
+    },
+    {
+      "value": "miele_cm7750_obsidian_black_matt",
+      "label": "Miele CM 7750 · Obsidian black matt"
+    },
+    {
+      "value": "miele_cm7750_obsidian_black",
+      "label": "Miele CM 7750 · Obsidian black"
+    },
+    {
+      "value": "gaggenau_cm450102",
+      "label": "Gaggenau CM450102 · 400 · Anthracite"
+    },
+    {
+      "value": "gaggenau_cm450112",
+      "label": "Gaggenau CM450112 · 400 · Stainless steel-backed glass"
+    },
+    {
+      "value": "gaggenau_cmp250102",
+      "label": "Gaggenau CMP250102 · 200 · Anthracite"
+    },
+    {
+      "value": "gaggenau_cmp250112",
+      "label": "Gaggenau CMP250112 · 200 · Metallic"
+    },
+    {
+      "value": "gaggenau_cmp250132",
+      "label": "Gaggenau CMP250132 · 200 · Silver"
+    },
+    {
+      "value": "siemens_tp705d01",
+      "label": "Siemens EQ700 TP705D01 · Grau"
+    },
+    {
+      "value": "siemens_tp707d06",
+      "label": "Siemens EQ700 TP707D06 · Silber"
+    },
+    {
+      "value": "siemens_tq703d07",
+      "label": "Siemens EQ700 TQ703D07 · Inox silver metallic"
+    },
+    {
+      "value": "siemens_tq707d03",
+      "label": "Siemens EQ700 TQ707D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq713d03",
+      "label": "Siemens EQ700 TQ713D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq715d03",
+      "label": "Siemens EQ700 TQ715D03 · Edelstahl, Weiß"
+    },
+    {
+      "value": "siemens_tq717d03",
+      "label": "Siemens EQ700 TQ717D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq903d03",
+      "label": "Siemens EQ900 TQ903D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq903d09",
+      "label": "Siemens EQ900 TQ903D09 · Schwarz"
+    },
+    {
+      "value": "siemens_tq905d03",
+      "label": "Siemens EQ900 TQ905D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907d03",
+      "label": "Siemens EQ900 TQ907D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907r03",
+      "label": "Siemens EQ900 TQ907R03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907gb3",
+      "label": "Siemens EQ900 TQ907GB3 · Stainless steel"
+    },
+    {
+      "value": "siemens_ti9555x1de",
+      "label": "Siemens EQ.9 plus connect s500 TI9555X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9558x1de",
+      "label": "Siemens EQ.9 plus connect s500 TI9558X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9575x1de",
+      "label": "Siemens EQ.9 plus connect s700 TI9575X1DE · Edelstahl"
+    },
+    {
+      "value": "siemens_ti9578x1de",
+      "label": "Siemens EQ.9 plus connect s700 TI9578X1DE · Edelstahl"
+    }
+  ],
+  "hob": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_induction",
+      "label": "LG Induction hob (drawing)"
+    },
+    {
+      "value": "lg_range_glass",
+      "label": "LG Range top, glass (drawing)"
+    },
+    {
+      "value": "lg_range_gas",
+      "label": "LG Range top, gas (drawing)"
+    },
+    {
+      "value": "bosch_piv831hb1e",
+      "label": "Bosch PIV831HB1E · 802 mm"
+    },
+    {
+      "value": "bosch_pix631hc1e",
+      "label": "Bosch PIX631HC1E · 592 mm"
+    },
+    {
+      "value": "bosch_pvq731h26e",
+      "label": "Bosch PVQ731H26E · 710 mm"
+    },
+    {
+      "value": "bosch_pvq81ah26e",
+      "label": "Bosch PVQ81AH26E · 802 mm"
+    },
+    {
+      "value": "bosch_pxv831hc1e",
+      "label": "Bosch PXV831HC1E · 802 mm"
+    },
+    {
+      "value": "bosch_pxx875d67e",
+      "label": "Bosch PXX875D67E · 816 mm"
+    },
+    {
+      "value": "haier_ha2mtsj68mc",
+      "label": "HAIER HA2MTSJ68MC"
+    },
+    {
+      "value": "haier_haidsj63mc",
+      "label": "HAIER HAIDSJ63MC"
+    },
+    {
+      "value": "candy_cis633scttwifi",
+      "label": "CANDY CIS633SCTTWIFI"
+    },
+    {
+      "value": "gaggenau_ci262105",
+      "label": "Gaggenau CI262105 · 200 · Black glass · 60 cm"
+    },
+    {
+      "value": "gaggenau_ci262115",
+      "label": "Gaggenau CI262115 · 200 · Stainless frame · 60 cm"
+    },
+    {
+      "value": "gaggenau_ci272103",
+      "label": "Gaggenau CI272103 · 200 · Black glass · 70 cm"
+    },
+    {
+      "value": "gaggenau_ci272113",
+      "label": "Gaggenau CI272113 · 200 · Stainless frame · 70 cm"
+    },
+    {
+      "value": "gaggenau_ci282101",
+      "label": "Gaggenau CI282101 · 200 · Black glass · 80 cm"
+    },
+    {
+      "value": "gaggenau_ci283113",
+      "label": "Gaggenau CI283113 · 200 · Stainless frame · 80 cm"
+    },
+    {
+      "value": "gaggenau_ci292102",
+      "label": "Gaggenau CI292102 · 200 · Black glass · 90 cm"
+    },
+    {
+      "value": "gaggenau_ci292112",
+      "label": "Gaggenau CI292112 · 200 · Stainless frame · 90 cm"
+    },
+    {
+      "value": "gaggenau_cx482101",
+      "label": "Gaggenau CX482101 · 400 · Black glass · 80 cm"
+    },
+    {
+      "value": "gaggenau_cx492101",
+      "label": "Gaggenau CX492101 · 400 · Black glass · 90 cm"
+    },
+    {
+      "value": "neff_t66ttx4l0",
+      "label": "NEFF T66TTX4L0 · 610 mm"
+    },
+    {
+      "value": "neff_t69ttx4l0",
+      "label": "NEFF T69TTX4L0 · 930 mm"
+    },
+    {
+      "value": "siemens_ed651hsb1e",
+      "label": "Siemens ED651HSB1E · 592 mm"
+    },
+    {
+      "value": "siemens_ex675hxc1e",
+      "label": "Siemens EX675HXC1E · 602 mm"
+    },
+    {
+      "value": "bosch_piv831hc1e",
+      "label": "Bosch PIV831HC1E · 802 mm"
+    },
+    {
+      "value": "bosch_piv931hc1e",
+      "label": "Bosch PIV931HC1E · 918 mm"
+    }
+  ],
+  "range_hood": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "lg_hood",
+      "label": "LG Wall hood (drawing)"
+    },
+    {
+      "value": "bosch_dbb67dp60b",
+      "label": "Bosch DBB67DP60B · 598 mm"
+    },
+    {
+      "value": "bosch_dbb97dp60b",
+      "label": "Bosch DBB97DP60B · 898 mm"
+    },
+    {
+      "value": "bosch_dwb67dn60b",
+      "label": "Bosch DWB67DN60B · 598 mm"
+    },
+    {
+      "value": "bosch_dwb97dn60b",
+      "label": "Bosch DWB97DN60B · 898 mm"
+    },
+    {
+      "value": "bosch_dwk67pn61b",
+      "label": "Bosch DWK67PN61B · 590 mm"
+    },
+    {
+      "value": "bosch_dwk87pn61b",
+      "label": "Bosch DWK87PN61B · 790 mm"
+    },
+    {
+      "value": "bosch_dwk91lt60b",
+      "label": "Bosch DWK91LT60B · 890 mm"
+    },
+    {
+      "value": "haier_hadg6ds46bwifi",
+      "label": "Haier HADG6DS46BWIFI"
+    },
+    {
+      "value": "siemens_lc67kfn60",
+      "label": "Siemens LC67KFN60 · 590 mm"
+    },
+    {
+      "value": "siemens_lc87kfn60",
+      "label": "Siemens LC87KFN60 · 790 mm"
+    },
+    {
+      "value": "siemens_lc91bur50",
+      "label": "Siemens LC91BUR50 · 898 mm"
+    },
+    {
+      "value": "siemens_lc91klt60",
+      "label": "Siemens LC91KLT60 · 890 mm"
+    },
+    {
+      "value": "siemens_lc97fvw60",
+      "label": "Siemens LC97FVW60 · 890 mm"
+    },
+    {
+      "value": "siemens_lc98klv60",
+      "label": "Siemens LC98KLV60 · 890 mm"
+    },
+    {
+      "value": "neff_d98ipt2s0",
+      "label": "NEFF D98IPT2S0 · Black glass"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9ay0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9AY0 · Grey"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9by0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9BY0 · Bronze"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9dy0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9DY0 · Black"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9my0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9MY0 · Silver"
+    },
+    {
+      "value": "gaggenau_aw250172",
+      "label": "Gaggenau AW250172 · 690 mm · Anthrazit"
+    },
+    {
+      "value": "gaggenau_aw250192",
+      "label": "Gaggenau AW250192 · 890 mm · Anthrazit"
+    }
+  ]
+}

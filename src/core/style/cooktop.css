@@ -23,3 +23,51 @@
 .sizzle path:nth-child(2n) { animation-delay: -.25s !important; }
 @keyframes ac-hob { 0%, 100% { opacity: var(--lvl); } 50% { opacity: calc(var(--lvl) * .78); } }
 @keyframes ac-lid { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(-.8px) rotate(-1.5deg); } }
+
+
+/* Orthographic surface: symbolic outline for actual zone activity, never red-hot induction coils. */
+.hob-top .bh-ind{opacity:0;transition:opacity .25s;}
+.hob-top .zone.on .bh-ind{opacity:1;animation:bh-report 1.6s ease-in-out infinite alternate;}
+.hob-top .zone.res .bh-ind{opacity:.62;stroke:#b78c6b;}
+.hob-top .zd{fill:#747880;}
+.hob-top .zd.on{fill:#ecac6f;filter:none;}
+@keyframes bh-report{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hob-top *{animation:none!important;transition:none!important;}}
+.no-anim .hob-top *{animation:none!important;transition:none!important;}
+
+.gaggenau-front .gg-phase {fill:none;stroke:#81919a;stroke-width:1.35;stroke-linecap:round;opacity:.3}
+.st-running .gaggenau-front .gg-phase {opacity:1;stroke:#43baf4;stroke-dasharray:9 7;animation:gg-program 2s linear infinite}
+.st-in_use .gaggenau-front .gg-phase {opacity:1;stroke:#69b9dd;stroke-dasharray:4 10;animation:gg-interaction 1.8s linear infinite}
+.st-ready .gaggenau-front .gg-phase,.st-finished .gaggenau-front .gg-phase {opacity:1;stroke:#4bc08a}
+.st-paused .gaggenau-front .gg-phase,.st-delayed .gaggenau-front .gg-phase {opacity:1;stroke:#ecaf52;stroke-dasharray:3 8}
+.st-error .gaggenau-front .gg-phase {opacity:1;stroke:#ef6566}
+.st-unavailable .gaggenau-front .gg-phase {opacity:.6;stroke:#a6aeb4;stroke-dasharray:2 7}
+.gaggenau-front .gg-dw-open {display:none}
+.gg-door-open .gaggenau-front .gg-dw-shut {display:none}
+.gg-door-open .gaggenau-front .gg-dw-open {display:inline}
+@keyframes gg-program {to{stroke-dashoffset:-32}}
+@keyframes gg-interaction {to{stroke-dashoffset:-28}}
+
+.no-anim .gaggenau-front .gg-phase{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.gaggenau-front .gg-phase{animation:none!important;}}
+
+
+.hon-hob[data-operation="on"] .hon-kitchen-dot{fill:#79d8d2;animation:ac-pulse 2s ease-in-out infinite}
+.hon-hob[data-operation="unknown"] .hon-kitchen-dot{fill:#e4b361}
+.hon-hob[data-hot="on"] .hon-hot{opacity:1}
+
+.no-anim .hon-kitchen-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-kitchen-dot{animation:none!important}}
+
+/* Native exact front stays recognisable even in a narrow compact dashboard card. */
+@container (max-width:230px){
+ .wrap.layout-split.native-hob .top {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"illus" "right"!important;gap:7px!important;}
+ .wrap.layout-split.native-hob .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
+ .wrap.layout-split.native-hob .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
+}
+
+.ttx-local { opacity:0 }
+.st-in_use .ttx-local { opacity:1 }
+@keyframes ttx-local { to { stroke-dashoffset:-22 } }
+@media (prefers-reduced-motion:no-preference) {
+  .st-in_use:not(.no-anim) .ttx-local { animation:ttx-local 1.6s linear infinite }
+}

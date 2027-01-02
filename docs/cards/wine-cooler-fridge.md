@@ -50,3 +50,13 @@ max_temperature_2: 12
 **LG**: `model` draws the LG fridges, kimchi fridges and wine cellars, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+**Bosch**: [connected UK refrigerator and fridge-freezer fronts, real target/measurement and door semantics](bosch-uk-cooling.md).
+
+See also [Siemens UK connected model range and entity mapping](siemens-cooling.md).
+
+## Samsung Bespoke AI RS70F exact model options
+
+See [Samsung UK Bespoke AI Series 6 and 7 RS70F](samsung-rs70f.md) for the five verified model selectors, actual SmartThings entity mapping and limitations.
+
+[All 40 verified refrigerator model keys and actual card state preview](fridge-category-models.md).

@@ -16,6 +16,7 @@ const SEL = {
   button_on: { entity: { domain: ["button", "script"] } },
   button_off: { entity: { domain: ["button", "script"] } },
   // four à deux cavités (Samsung Dual Cook…) : état, température, consigne et temps restant de la deuxième cavité
+  status_1: {entity:{domain:["sensor","select","input_select"]}},
   status_2: { entity: { domain: ["sensor", "select", "binary_sensor", "switch", "input_boolean"] } },
   temperature_2: { entity: { domain: ["sensor", "input_number"] } },
   target_temperature_2: { entity: { domain: ["sensor", "number", "input_number"] } },
@@ -132,13 +133,39 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(["microwave","oven"].includes(kind) ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind),...(kind==="fridge"?[Object.entries(LG_EXACT_FRIDGE).map(([value,m])=>({value,label:m.label})),Object.entries(BOSCH_FRIDGES).map(([value,[sku,h,w,shape,finish]])=>({value,label:"Bosch "+sku+" · "+finish})), Object.entries(SIEMENS_COOLING).map(([value,p])=>({value,label:"Siemens "+p[0]})), Object.keys(ELUX_FRIDGE).map(value=>({value,label:"Electrolux "+value.slice(11).toUpperCase()})), Object.entries(SAMSUNG_RS70F).map(([value,[sku,desc]])=>({value,label:"Samsung "+sku+" · "+desc})), Object.keys(HON_FRIDGE).map(value=>{const [brand,...rest]=value.split("_");return {value,label:brand[0].toUpperCase()+brand.slice(1)+" "+rest.join(" ").toUpperCase()}}),Object.entries(LG_UK_SIDE).map(([value,m])=>({value,label:m.label}))].flat():[]), ...(kind==="dishwasher"?[
+      ...Object.entries(BOSCH_DISHWASHERS).map(([value,[sku,h,w,type,finish]])=>({value,label:`Bosch ${sku} · ${w} mm · ${type==="built"?"Integrated":type==="semi"?"Semi-integrated":finish}`})),
+      ...Object.entries(SIEMENS_DISHWASHERS).map(([value,[sku,h,w,type,finish]])=>({value,label:`Siemens ${sku} · ${w} mm · ${type} · ${finish}`})),
+      ...Array.from(NEFF_DW, ([value, {sku}]) => ({value, label:`NEFF ${sku} · 598 mm · Brushed steel`})),
+      ...Object.keys(ELUX_DISH).map(value=>({value,label:(value.startsWith("aeg_")?"AEG "+value.slice(4):"Electrolux "+value.slice(11)).toUpperCase()+" · Integrated"})),
+      ...Object.entries(HON_DISH).map(([value,m])=>({value,label:value.replace(/_/g," ").toUpperCase()+" · "+(m.finish||"Integrated cabinet").replaceAll("_"," ")})),
+      ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
+      ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
+      ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
+      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
+      ...Array.from(BALAY_DISHWASHERS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`})),
+      ...Array.from(UK_SLIM_DISH,([value,{brand,sku,label}])=>({value,label:`${brand} ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
+      ...Array.from(NEFF_TTX,([value,{sku,width}])=>({value,label:`NEFF ${sku} · ${width} mm`})),
+      ...Array.from(SIEMENS_HOBS,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),
+      ...Array.from(BOSCH_PIV_HC,([value,{sku,width}])=>({value,label:`Bosch ${sku} · ${width} mm`}))]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
+      ...Array.from(GAGGENAU_AW,([value,{sku,width}])=>({value,label:`Gaggenau ${sku} · ${width} mm · Anthrazit`}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
-    ...(kind === "hob" ? [ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
+    ...(kind === "hob" ? [ent("online","binary_sensor"),{...ent("hot_status","binary_sensor"),label:tr(null,"residual")},...hobCat_gagFields("hob").map(name=>({name,selector:{entity:{domain:hobCat_gagDomains(name)}}})),ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
     ...(["fridge", "chest_freezer"].includes(kind) ? [1, 2, 3, 4].map((i) => ent(`compartment_${i}`, ["sensor", "select"])) : []),
-    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor")] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
+...(kind === "fridge" ? [
+      {...ent("freezer_operation",["sensor","binary_sensor"]),label:`${edLabel("freezer_temp")} · ${edLabel("f_entity")}`},
+      {...ent("flex_operation",["sensor","binary_sensor"]),label:`${edLabel("flex_temp")} · ${edLabel("f_entity")}`},
+      {...ent("flex_door","binary_sensor"),label:`${edLabel("flex_temp")} · ${edLabel("f_door")}`},
+      {...ent("target_temperature",["number","select","sensor"]),label:`${edLabel("fridge_temp")} · ${edLabel("target")}`},
+      {...ent("freezer_target_temperature",["number","select","sensor"]),label:`${edLabel("freezer_temp")} · ${edLabel("target")}`},
+      {...ent("flex_target_temperature",["number","select","sensor"]),label:`${edLabel("flex_temp")} · ${edLabel("target")}`},
+    ] : []),
+    ...(kind==="fridge"?[{...ent("freezer_quick_mode","binary_sensor"),label:"hOn Super Freeze"},{...ent("fridge_door_2","binary_sensor"),label:`${edLabel("fridge_temp")} · ${edLabel("f_door")} 2`},{...ent("freezer_door_2","binary_sensor"),label:`${edLabel("freezer_temp")} · ${edLabel("f_door")} 2`}]:[]),
+    ...(kind === "fridge" ? [ent("samsung_power_cool", "switch"), ent("samsung_power_freeze", "switch")] : []),
+    ...(kind==="fridge"?[ent("online","binary_sensor"),ent("door_left",["binary_sensor","sensor"]),ent("door_right",["binary_sensor","sensor"])]:[]),
+    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor"), ent("online", ["sensor","binary_sensor"]), ent("miele_failure","binary_sensor"), ent("salt_alert","binary_sensor"), ent("rinse_aid_alert","binary_sensor"), ...gagFields(kind).map(name=>({name,selector:{entity:{domain:gagDomains(name)}}}))] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
   ];
 };
 // LG air conditioners (src/lazy/lg/4_air.js) and the entities only these drawings read (lg-air.js)
@@ -178,7 +205,7 @@ function buildForm(kind) {
       { name: "device", selector: { device: { multiple: true } } },
       { name: "labels", selector: { object: {} } },
       // hood: the fan and the light can also be a fan and a number entity (LG ThinQ, SmartThinQ); fridge and wine cooler: LG ThinQ has only the set temperature, a number entity
-      ...d.fields.map((f) => ({ name: f, selector: kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
+      ...d.fields.map((f) => ({ name: f, selector: f === "online" && ["washer","washer_dryer","dryer","dishwasher"].includes(kind)?{entity:{domain:["sensor","binary_sensor"]}}:["drawer_freezer","oven"].includes(kind)&&f==="door"?{entity:{domain:["binary_sensor","sensor"]}}:kind==="fridge"&&["door","freezer_door"].includes(f)?{entity:{domain:["binary_sensor","sensor"]}}:kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -195,6 +222,11 @@ function buildForm(kind) {
             { name: "notification", selector: { entity: { domain: "event" } } },
             { name: "remote_start", selector: { entity: { domain: "binary_sensor" } } },
           ] : []),
+          ...(kind==="drawer_freezer" ? [
+            {name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},{value:BOSCH_FREEZER_MODEL,label:"Bosch GSN36VWDGG · White"},...Object.entries(SIEMENS_FREEZERS).map(([value,m])=>({value,label:"Siemens "+m[0]}))]}}},
+            {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"white",label:"Blanc / White"},{value:"black",label:"Noir / Black"},{value:"inox",label:"Inox / Stainless steel"}]}}},
+            {name:"online",selector:{entity:{domain:"binary_sensor"}}},{name:"target_temperature",selector:{entity:{domain:["number","sensor","input_number"]}}}
+          ]:[]),
           ...(["chest_freezer", "drawer_freezer"].includes(kind) ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
@@ -221,7 +253,7 @@ function buildForm(kind) {
             { name: "flex_max_temperature", selector: { number: { min: -30, max: 60, step: 0.5, mode: "box" } } },
           ] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
-            { name: "last_cycle", selector: { boolean: {} } },
+           { name: "last_cycle", selector: { boolean: {} } },
             { name: "estimate", selector: { boolean: {} } },
             { name: "typical_duration", selector: { number: { min: 1, max: 720, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
@@ -237,7 +269,8 @@ function buildForm(kind) {
               washer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series5", label: "LG Series 5 AI, white, black panel, ezDispense (drawing)" }, { value: "lg_series5_white", label: "LG Series 5 AI, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5 AI, matte black (drawing)" }, { value: "lg_16kg", label: "LG 16 kg (drawing)" }, { value: "lg_series9", label: "LG Series 9 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_mini", label: "LG Mini (drawing)" }],
               washer_dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series10", label: "LG Series 10 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5_white", label: "LG Series 5, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5, matte black (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washcombo", label: "LG WashCombo (drawing)" }],
               dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5", label: "LG Series 5 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_styler", label: "LG Styler, 3 hangers (drawing)" }, { value: "lg_styler5", label: "LG Styler, 5 hangers (drawing)" }],
-            }[kind] } } },
+            }[kind].concat(boschLaundryOptions(kind),Object.entries(SAM_LAUNDRY).filter(([,p])=>p.kind===kind).map(([value,p])=>({value,label:p.label})),siemensLaundryOptions(kind),mieleLaundryOptions(kind),elxLaundryOptions(kind),whirlpoolOptions(kind),kind==="washer"?[{value:"beko_cm10121s",label:"Beko CM 10121 S · Gri"}]:[]) } } },
+            { name: "sl_connection", selector: { entity: { domain: "binary_sensor" } } }, ...(kind === "washer" ? [{ name: "wp_tank", selector: { entity: { domain: "sensor" } } }] : []),
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir mat / Matte black" }, { value: "onyx", label: "Noir / Onyx black" }, { value: "white", label: "Blanc / White" }, { value: "silver", label: "Argent / Silver" }, { value: "grey", label: "Gris / Grey" }, { value: "green", label: "Vert / Green" }, { value: "green_beige", label: "Vert et beige, 24 pouces / Green and beige, 24 in" }, { value: "white_24", label: "Blanc, 24 pouces / White, 24 in" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "graphite_steel", label: "Acier graphite / Graphite steel" }, { value: "platinum_black", label: "Noir platine / Platinum black" }, { value: "white_ez", label: "Blanc, ezDispense / White, ezDispense" }, { value: "red", label: "Rouge / Red" }, { value: "mirror", label: "Miroir / Mirror" }, { value: "espresso", label: "Espresso" }, { value: "beige", label: "Beige" }]
               .filter((o) => ({ washer: ["black", "platinum_black", "silver", "onyx", "grey", "white", "white_ez", "white_24", "green_beige", "green", "graphite_steel", "black_steel", "red"], washer_dryer: ["black", "platinum_black", "white", "onyx", "black_steel", "graphite_steel"], dryer: ["black", "platinum_black", "onyx", "white", "grey", "white_24", "green_beige", "green", "black_steel", "graphite_steel", "red", "mirror", "espresso", "beige"] })[kind].includes(o.value)) } } },
           ] : []),
@@ -247,10 +280,20 @@ function buildForm(kind) {
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
               { value: "", label: tr(null, "printer_drawing") },
-              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
-              { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
+              ...lgKitchenModels("oven"),
+              ...Object.entries(ovCat_BOSCH_OVENS).map(([value,m])=>({value,label:"Bosch "+m[0]})),
+              {value:ovCat_BOSCH_DOUBLE_MODEL,label:"Bosch MBA578BS7B"},
+              ...Object.entries(ovCat_SIEMENS_OVENS).map(([value,m])=>({value,label:"Siemens "+m[0]})),
+              ...Object.entries(ovCat_ELUX_OVENS).map(([value,m])=>({value,label:m.brand+" "+value.split("_").slice(1).join(" ").toUpperCase()})),
+              ...Object.keys(ovCat_SAMSUNG_BESPOKE_OVENS).map(value=>({value,label:"Samsung "+value.slice(8).toUpperCase().replaceAll("_","/")})),
+              {value:"haier_hwo60sm2f3xh",label:"Haier HWO60SM2F3XH"},{value:"hoover_hsot3161wg_wifi",label:"Hoover HSOT3161WG WIFI"},
+              ...ovCat_gagOptions("oven"),...ovCat_whirlpoolOptions("oven"),
+              { value:"siemens_hb776g1b1b",label:"Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+              ...Array.from(HBG_DE,([value,{sku}])=>({value,label:`Bosch ${sku} · DE · Schwarz`})),
+              ...Array.from(NEFF_B64,([value,{sku}])=>({value,label:`NEFF ${sku} · UK · Graphite-Grey`})),
             ] } } },
+            ...ovCat_gagFields("oven").map(name=>({name,selector:{entity:{domain:ovCat_gagDomains(name)}}})),
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
           ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
             { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "hajdu", label: "Hajdu, ballon à serpentin / coil tank (photo)" }, { value: "tall_tank", label: "Cuve haute / Tall tank (40-80 gal)" }] } } },
@@ -474,6 +517,7 @@ function buildForm(kind) {
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "range_hood" ? [
+            {name:"view",selector:{select:{mode:"dropdown",options:[{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue oblique / Angled (generic)"}]}}},
             { name: "high_threshold", selector: { number: { min: 40, max: 600, step: 5, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "deep_fryer" ? [
@@ -509,7 +553,18 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, ...Array.from(MELITTA_STYLES, ([value, label]) => ({ value, label })), { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind),
+              ...Array.from(EQ700,([value,{sku,finish}])=>({value,label:`Siemens EQ700 ${sku} · ${finish}`})),
+              ...Array.from(EQ900,([value,{sku,finish}])=>({value,label:`Siemens EQ900 ${sku} · ${finish}`})),
+              ...Array.from(EQ9_PLUS,([value,{sku,finish,dual}])=>({value,label:`Siemens EQ.9 plus connect ${dual?"s700":"s500"} ${sku} · ${finish}`}))] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+            { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
+            { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
+            { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },
+            { name: "dl_counter", selector: { entity: { domain: "sensor" } } },
+            ...["lm_brew","lm_tank","lm_backflush","lm_steam"].map(name=>({name,selector:{entity:{domain:name==="lm_steam"?"switch":"binary_sensor"}}})),
+            ...SAGE_FIELDS.map(name => ({ name, only: "sagecoffee", selector: { entity: { domain: name === "sage_water_fault" ? "binary_sensor" : "sensor" } } })),
+            {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"deep_black",label:"NEFF Flex: Deep Black"},{value:"anthracite_grey",label:"NEFF Flex: Anthracite Grey"},{value:"metallic_silver",label:"NEFF Flex: Metallic Silver"},{value:"brushed_bronze",label:"NEFF Flex: Brushed Bronze"}]}}},
+            ...cfGagFields(kind).map(name => ({ name, only:"home_connect", selector:{entity:{domain:cfGagDomains(name)}} })),
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "cookeo" ? [
@@ -545,6 +600,7 @@ function buildForm(kind) {
             { name: "max_power", selector: { number: { min: 100, max: 5000, step: 50, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "hob" ? [
+            {name:"view",selector:{select:{mode:"dropdown",options:[{value:"top",label:"Vue de dessus / Front-on cooking surface"},{value:"angled",label:"Vue oblique / Angled (generic)"}]}}},
             { name: "zone_power", selector: { number: { min: 500, max: 4000, step: 50, mode: "box", unit_of_measurement: "W" } } },
             { name: "residual_minutes", selector: { number: { min: 0, max: 60, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
@@ -623,8 +679,8 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+    computeLabel: (s) => (s.name==="samsung_power_cool"?"Samsung Power Cool":s.name==="samsung_power_freeze"?"Samsung Power Freeze":/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+  }, ["fridge","oven","drawer_freezer","hob","range_hood"].includes(kind) ? (c)=>deviceRules(kind,c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */

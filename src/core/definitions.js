@@ -2,13 +2,14 @@
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
 const CYCLE_FIELDS = ["entity", "power", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch"];
+const LAUNDRY_FIELDS = [...CYCLE_FIELDS, "online"];
 const DEF = {
-  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge", "lavelinge", "washing_machine", "washer", "machine_a_laver"] },
   // lave-linge séchant : cycle de lavage puis de séchage (tambour qui tourne, chaleur)
-  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge_sechant", "lavante_sechante", "lave_seche", "washer_dryer", "waschtrockner", "lavasciuga", "lavasecadora"] },
-  dryer: { accent: "active", threshold: 10, fields: CYCLE_FIELDS,
+  dryer: { accent: "active", threshold: 10, fields: LAUNDRY_FIELDS,
     keys: ["seche_linge", "sechelinge", "tumble_dryer", "dryer"] },
   dishwasher: { accent: "active", threshold: 10, heating_power: 1000, fields: CYCLE_FIELDS,
     keys: ["lave_vaisselle", "lavevaisselle", "dishwasher"] },
@@ -16,7 +17,7 @@ const DEF = {
     fields: ["entity", "power", "power_solar", "energy", "energy_solar", "cost", "temperature", "outlet_temperature", "target_temperature", "hot_water_level", "hot_water_volume", "leak", "switch"],
     keys: ["ballon_eau_chaude", "ballon", "chauffe_eau", "water_heater", "boiler", "cumulus"] },
   oven: { accent: "heat", threshold: 50,
-    fields: ["entity", "power", "energy", "cost", "temperature", "target_temperature", "remaining", "program", "door", "switch", "status_2", "temperature_2", "target_temperature_2", "remaining_2"],
+    fields: ["entity", "online", "power", "energy", "cost", "temperature", "target_temperature", "remaining", "progress", "program", "door", "switch", "status_1", "status_2", "temperature_2", "target_temperature_2", "remaining_2"],
     keys: ["four", "oven"] },
   microwave: { accent: "active", threshold: 50,
     fields: ["entity", "power", "energy", "cost", "remaining", "program", "door", "switch"],
@@ -163,7 +164,7 @@ const DEF = {
     fields: ["entity", "power", "energy", "cost", "temperature", "target_temperature", "program", "remaining", "progress", "switch"],
     keys: ["cookeo", "moulinex", "multicuiseur", "multi_cuiseur", "multicooker", "pressure_cooker", "autocuiseur", "instant_pot", "instantpot"] },
   coffee_maker: { accent: "heat", threshold: 300,
-    fields: ["entity", "power", "energy", "cost", "switch"],
+    fields: ["entity", "online", "power", "energy", "cost", "program", "remaining", "progress", "switch"],
     keys: ["cafetiere", "coffee", "senseo", "nespresso", "dolce_gusto", "tassimo", "expresso", "espresso", "cafe"] },
   wine_cooler: { accent: "cold", threshold: 15,
     fields: ["entity", "power", "energy", "cost", "temperature", "zone2_temperature", "humidity", "door", "switch"],

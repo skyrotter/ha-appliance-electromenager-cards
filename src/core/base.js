@@ -90,6 +90,45 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    if (this.constructor.kind==="oven" && reportedOvenModel(config.model)) config=categoryOvenConfig(config);
+    if (this.constructor.kind==="coffee_maker" && siemensEQ(config.style)) config=siemensEQConfig(config);
+    const gag = cfGagModel(this.constructor.kind, config);
+    if (gag) config = cfGagConfig(this.constructor.kind, config);
+    const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
+    const melitta = this.constructor.kind === "coffee_maker" && melittaCoffee(config);
+    if (sage || melitta) config = readOnlyCoffeeConfig(config, sage ? SAGE_FIELDS : []);
+    if (melitta) config = { ...config, tap_action: { action: "more-info" }, hold_action: false };
+    // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
+    if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
+      config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
+    }
+    if(this.constructor.kind==="hob"&&localControlHob(config.model))config=localControlHobConfig(config);
+    if(this.constructor.kind==="range_hood"&&connectedWallHood(config)){
+      const fields=["type","entity","light","model","name","layout","language","animations","controls_size",
+        "title_layout","title_size","transparent","illustration_size","illustration_background","illustration_only",
+        "illustration_position","show_state","show_tiles","grid_options","labels"];
+      config=Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));
+    }
+    const laundryKind=this.constructor.kind;
+    if(bekoProfile(laundryKind,config)){
+      const fields=["type","model","name","language","layout","animations","transparent","illustration_size",
+        "illustration_only","illustration_background","illustration_position","title_layout","title_size",
+        "show_state","show_tiles","grid_options","labels","entity","power","energy","phase","progress"];
+      if(laundryKind==="washer") fields.push("door");
+      config={...Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]])),hide_zero_power:false};
+    }
+    const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
+    if (nativeDish && (NEFF_DW.has(config.model) || bshDishProfile(config.model))) {
+      const fields = ["type","model","entity","door","progress","online","show_door_alert","name","language",
+        "layout","animations","transparent","illustration_size","illustration_only","illustration_background",
+        "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options","labels"];
+      config = Object.fromEntries(fields.filter(k => Object.hasOwn(config,k)).map(k => [k,config[k]]));
+    }
+    if(nativeLaundry||nativeDish) {
+      config={...config,view:"front",unload_entity:false,autonotify:false,tap_action:{action:"more-info"},hold_action:false,estimate:false,last_cycle:false,extra_controls:[],
+        extra_tiles:Array.isArray(config.extra_tiles)?config.extra_tiles.map(x=>typeof x==="object"&&x?{...x,dropdown:false}:x):config.extra_tiles};
+      if(gagModel(laundryKind,config)) config=gagConfig(laundryKind,config);
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -100,13 +139,16 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind==="hob"&&nativeHob(config)) && !(this.constructor.kind==="range_hood"&&nativeHood(config)) && !nativeLaundry && !nativeDish && !sage && !melitta && !gag && !(this.constructor.kind === "coffee_maker" && (neffCoffeeModel(config)||siemensCoffeeModel(config)||mieleCoffeeModel(config)) && config.online) && !(this.constructor.kind==="drawer_freezer"&&(siemensFreezerModel(config,"drawer_freezer")||config.model===BOSCH_FREEZER_MODEL)&&["online","door","target_temperature"].some(f=>config[f])) && !(this.constructor.kind==="oven"&&categoryOvenModel(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind==="fridge"&&lgExactFridge(config)&&["door","target_temperature","freezer_target_temperature"].some(k=>config[k])) && !(this.constructor.kind==="fridge"&&(samsungFridgeModel(config)||eluxFridgeModel(config)||honFridgeModel(config)||siemensCoolingModel(config,"fridge")||Object.hasOwn(BOSCH_FRIDGES,config.model))&&["online","door","freezer_door","fridge_door_2","freezer_door_2","door_left","door_right","freezer_operation","flex_operation","flex_door","freezer_temperature","target_temperature","freezer_target_temperature","flex_target_temperature","freezer_quick_mode","samsung_power_cool","samsung_power_freeze"].some(k=>config[k]))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(nativeLaundry||nativeDish?null:this.constructor.kind === "coffee_maker" && lmModel(config) ? null : (this.constructor.kind === "coffee_maker" && (neffCoffeeModel(config)||siemensCoffeeModel(config)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this.constructor.kind,this._cfgIn)), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    if(this.constructor.kind==="oven")this._config=categoryOvenConfig(this._config);
+    if(this.constructor.kind==="hob")this._config=nativeHobConfig(this._config);
+    if(this.constructor.kind==="range_hood")this._config=nativeHoodConfig(this._config);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -136,8 +178,14 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (this._kind==="coffee_maker" && siemensEQ(this._cfgIn.style)) this._lastKey=null;
+      if (this._kind==="oven" && reportedOvenModel(this._cfgIn.model)) this._lastKey=null;
+      if (this._kind === "dishwasher" && bshDishProfile(this._cfgIn.model)) this._lastKey = null;
+      if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
+      let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if(this._kind==="oven")nc=categoryOvenConfig(nc);
+      if(this._kind==="hob")nc=nativeHobConfig(nc);
+      if(this._kind==="range_hood")nc=nativeHoodConfig(nc);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -208,13 +256,22 @@ class ApplianceCardBase extends HTMLElement {
 
   _ids() {
     const c = this._config;
-    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
+    return ["entity", "error", "delayed_end", "remote_start", "notification", "online", "status_1", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch", "lm_brew", "lm_tank", "lm_backflush", "lm_steam", "sl_connection", "wp_tank", "miele_failure", "salt_alert", "rinse_aid_alert", "gaggenau_connectivity", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time",
       "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
+      .concat(this._kind==="oven"&&ovCat_gagModel("oven",c)?ovCat_gagFields("oven").map(k=>c[k]).filter(Boolean):[])
+      .concat(this._kind==="hob"&&hobCat_honHobModel(c)&&c.hot_status?[c.hot_status]:[]).concat(this._kind==="hob"&&hobCat_gagModel("hob",c)?hobCat_gagFields("hob").map(k=>c[k]).filter(Boolean):[])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(this._kind==="fridge"&&lgExactFridge(c)&&c.freezer_target_temperature?[c.freezer_target_temperature]:[])
+      .concat(this._kind==="fridge"?["online","door_left","door_right","freezer_operation","flex_operation","flex_door","fridge_door_2","freezer_door_2","target_temperature","freezer_target_temperature","flex_target_temperature","freezer_quick_mode","samsung_power_cool","samsung_power_freeze"].map(k=>c[k]).filter(Boolean):[])
+      .concat(this._kind==="drawer_freezer"&&siemensFreezerModel(c,"drawer_freezer")?[c.online,c.target_temperature].filter(Boolean):[])
+      .concat(this._kind === "coffee_maker" && dlCoffeeModel(c) ? ["dl_connection", "dl_dispensing", "dl_descale", "dl_filter", "dl_counter"].map((k) => this._cfgIn[k]).filter((id) => typeof id === "string") : [])
+      .concat(cfGagModel(this._kind,c) ? cfGagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
+      .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
+      .concat(this._kind === "coffee_maker" && (siemensEQ(c.style)||juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))
@@ -267,7 +324,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const svg = (boschLaundryModel(this._kind,this._config) ? boschLaundryFront(boschLaundryModel(this._kind,this._config)) : siemensLaundryModel(this._kind,this._config) ? siemensLaundrySvg(this._kind,this._config) : whirlpoolModel(this._kind,this._config) ? whirlpoolSvg(this._kind,this._config) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -354,11 +411,16 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
+    if(this._kind==="oven"&&categoryOvenModel(this._config))return;
+    if(this._kind==="hob"&&nativeHob(this._config))return;
+    if(this._kind==="range_hood"&&nativeHood(this._config))return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
+    if((categoryLaundryModel(this._kind,c)||this._kind==="dishwasher"&&categoryDishModel(c))&&!["more-info","navigate","url"].includes(type))return;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if (this._kind === "coffee_maker" && (lmModel(c)||dlCoffeeModel(c)) && !["more-info", "navigate", "url"].includes(type)) return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -395,6 +457,11 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _toggleSw() {
+    if(this._kind==="oven"&&categoryOvenModel(this._config))return;
+    if (this._kind === "coffee_maker" && dlCoffeeModel(this._config)) return;
+    if(categoryLaundryModel(this._kind,this._config)||this._kind==="dishwasher"&&categoryDishModel(this._config))return;
+    if(this._kind==="hob"&&nativeHob(this._config))return;
+    if(this._kind==="range_hood"&&nativeHood(this._config))return;
     const sw = this._sw, hass = this._hass;
     if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
       this._clearConfirmation();
@@ -657,8 +724,23 @@ class ApplianceCardBase extends HTMLElement {
     // clé de rendu : last_updated change à chaque changement d'état OU d'attribut de l'entité (Home Assistant) ;
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
-      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status", "stale", "error"];
+    if (this._kind === "coffee_maker" && juraCoffee(this._config)) ATTRS.push("last_poll_success");
+    if (this._kind === "coffee_maker" && mieleCoffeeModel(this._config)) ATTRS.push("profile");
+    if(categoryLaundryModel(this._kind,this._config)||(this._kind==="dishwasher"&&categoryDishModel(this._config))) ATTRS.push("device_class","unit_of_measurement");
+    if(this._kind==="fridge"&&(lgExactFridge(this._config)||eluxFridgeModel(this._config)||honFridgeModel(this._config)||samsungFridgeModel(this._config)||siemensCoolingModel(this._config,"fridge")||Object.hasOwn(BOSCH_FRIDGES,this._config.model)))ATTRS.push("device_class","unit_of_measurement");
+    if(this._kind==="oven"&&categoryOvenModel(this._config))ATTRS.push("device_class","unit_of_measurement","restored");
+    if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
+    if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
+    if (this._kind === "dishwasher" && bshDishProfile(this._config.model)) ATTRS.push("restored","assumed_state");
+    if (this._kind==="oven" && reportedOvenModel(this._config.model)) ATTRS.push("assumed_state");
+    if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
+    const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
+      if(ukSide||(this._kind==="hob"&&localControlHob(this._config.model))||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&connectedWallHood(this._config))){
+        const e=hass.states[i], r=hass.entities?.[i];
+        return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
+      }
       const s = hass.states[i];
       if (!s) return "x";
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
