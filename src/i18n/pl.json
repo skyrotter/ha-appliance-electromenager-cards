@@ -2742,6 +2742,7 @@
     "view": "Widok na żywo"
   },
   "scale": {
+    "reported": "Zgłoszone",
     "name": "Inteligentna waga",
     "weight": "Waga",
     "fat": "Tkanka tłuszczowa",
@@ -3435,6 +3436,8 @@
     "f_entity_info": "Czujnik informacji urządzenia (zasilanie lub łączność)"
   },
   "toothbrush": {
+    "mode_unavailable": "Niedostępny",
+    "mode_unknown": "Nieznany",
     "name": "Szczoteczka elektryczna",
     "brushing": "Szczotkowanie",
     "charging": "Ładowanie",

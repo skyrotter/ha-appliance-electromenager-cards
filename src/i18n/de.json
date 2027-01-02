@@ -2935,6 +2935,7 @@
     "view": "Live-Ansicht"
   },
   "scale": {
+    "reported": "Gemeldet",
     "name": "Smarte Waage",
     "weight": "Gewicht",
     "fat": "Körperfett",
@@ -4481,6 +4482,8 @@
     "f_entity_tire_warning_rr": "Reifenwarnung hinten rechts"
   },
   "toothbrush": {
+    "mode_unavailable": "Nicht verfügbar",
+    "mode_unknown": "Unbekannt",
     "name": "Elektrische Zahnbürste",
     "brushing": "Putzen",
     "charging": "Lädt",

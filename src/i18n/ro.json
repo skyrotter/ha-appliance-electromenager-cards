@@ -2742,6 +2742,7 @@
     "view": "Vizualizare live"
   },
   "scale": {
+    "reported": "Raportat",
     "name": "Cântar inteligent",
     "weight": "Greutate",
     "fat": "Grăsime",
@@ -3458,6 +3459,8 @@
     "f_entity_tire_warning_rr": "Avertisment anvelopă, dreapta spate"
   },
   "toothbrush": {
+    "mode_unavailable": "Indisponibil",
+    "mode_unknown": "Necunoscut",
     "name": "Periuță de dinți electrică",
     "brushing": "Periere",
     "charging": "Se încarcă",

@@ -3079,6 +3079,7 @@
     "view": "Canlı görünüm"
   },
   "scale": {
+    "reported": "Bildirildi",
     "name": "Akıllı tartı",
     "weight": "Kilo",
     "fat": "Vücut yağı",
@@ -5254,6 +5255,8 @@
     "f_entity_tire_warning_rr": "Lastik uyarısı, arka sağ"
   },
   "toothbrush": {
+    "mode_unavailable": "Kullanılamıyor",
+    "mode_unknown": "Bilinmiyor",
     "name": "Elektrikli diş fırçası",
     "brushing": "Fırçalıyor",
     "charging": "Şarj oluyor",

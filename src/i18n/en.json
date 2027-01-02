@@ -3079,6 +3079,7 @@
     "view": "Live view"
   },
   "scale": {
+    "reported": "Reported",
     "name": "Smart scale",
     "weight": "Weight",
     "fat": "Body fat",
@@ -5254,6 +5255,8 @@
     "f_entity_tire_warning_rr": "Tire warning, rear right"
   },
   "toothbrush": {
+    "mode_unavailable": "Unavailable",
+    "mode_unknown": "Unknown",
     "name": "Electric toothbrush",
     "brushing": "Brushing",
     "charging": "Charging",

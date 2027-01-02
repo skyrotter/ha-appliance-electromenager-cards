@@ -3079,6 +3079,7 @@
     "view": "Vue en direct"
   },
   "scale": {
+    "reported": "Rapporté",
     "name": "Balance connectée",
     "weight": "Poids",
     "fat": "Masse grasse",
@@ -5254,6 +5255,8 @@
     "f_entity_tire_warning_rr": "Alerte du pneu arrière droit"
   },
   "toothbrush": {
+    "mode_unavailable": "Indisponible",
+    "mode_unknown": "Inconnu",
     "name": "Brosse à dents électrique",
     "brushing": "Brossage",
     "charging": "En charge",

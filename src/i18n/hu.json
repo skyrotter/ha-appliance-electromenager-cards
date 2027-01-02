@@ -1787,6 +1787,7 @@
     "view": "Élő nézet"
   },
   "scale": {
+    "reported": "Jelentett",
     "name": "Okosmérleg",
     "weight": "Súly",
     "fat": "Testzsír",
@@ -3615,6 +3616,8 @@
     "f_entity_info": "Eszköz infóérzékelője (hálózat vagy kapcsolat)"
   },
   "toothbrush": {
+    "mode_unavailable": "Nem elérhető",
+    "mode_unknown": "Ismeretlen",
     "name": "Elektromos fogkefe",
     "brushing": "Fogmosás",
     "charging": "Töltés",

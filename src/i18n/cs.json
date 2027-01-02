@@ -2742,6 +2742,7 @@
     "view": "Živé zobrazení"
   },
   "scale": {
+    "reported": "Nahlášeno",
     "name": "Chytrá váha",
     "weight": "Hmotnost",
     "fat": "Tělesný tuk",
@@ -3347,6 +3348,8 @@
     "f_entity_info": "Informační senzor zařízení (síť nebo spojení)"
   },
   "toothbrush": {
+    "mode_unavailable": "Nedostupné",
+    "mode_unknown": "Neznámé",
     "name": "Elektrický zubní kartáček",
     "brushing": "Čištění",
     "charging": "Nabíjení",
