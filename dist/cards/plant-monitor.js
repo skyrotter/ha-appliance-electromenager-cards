@@ -19,11 +19,31 @@
   const IMG_SENSOR = window.__acImg("plant-monitor",1);
   const STYLES = ['plant', 'sensor', 'plant_photo', 'sensor_photo'];
 
+  function decimal(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value !== 'string' || !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value.trim())) return NaN;
+    const n = Number(value.replace(',', '.'));
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  // Bare thresholds retain the documented sensor unit. Convert the limit, never the displayed reading.
+  function temperatureLimit(value, unit, sensor) {
+    const n = decimal(value);
+    if (!['°C', '°F'].includes(sensor) || !['°C', '°F', undefined, 'sensor'].includes(unit)) return NaN;
+    if (unit === '°C' && sensor === '°F') return Number((n * 9 / 5 + 32).toFixed(10));
+    if (unit === '°F' && sensor === '°C') return Number(((n - 32) * 5 / 9).toFixed(10));
+    return n;
+  }
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --pm-ok:var(--appliance-ok-color,#43a047);--pm-warn:var(--appliance-warn-color,#ffa000);--pm-alert:var(--appliance-alert-color,#db4437);
   --pm-water:#2b9af9;--m:.5;--wilt:0;--sun:.5}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
+.portrait{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.compact .portrait{width:32px;height:32px}
+.head:has(.portrait) .title{min-width:min(50%,6em)}
+@media (prefers-reduced-motion: reduce){ha-card *{animation:none!important}}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .ok .badge{background:color-mix(in srgb,var(--pm-ok) 22%,transparent);color:var(--pm-ok)}
@@ -65,6 +85,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .rgbat{opacity:0}.lowbat .rgbat{opacity:1;animation:pmblink 2s infinite}
 .wdrop{fill:#6fb8ff;opacity:0}.ok .wdrop,.alert .wdrop{animation:pmseep 4s ease-in infinite}.wdrop:nth-of-type(2){animation-delay:-1.4s!important}.wdrop:nth-of-type(3){animation-delay:-2.7s!important}
 .unavailable svg{filter:grayscale(.85) opacity(.65)}
+canvas.portrait,.noanim img.portrait{display:none}
+.noanim canvas.portrait{display:block}
+@media (prefers-reduced-motion: reduce){img.portrait{display:none}canvas.portrait{display:block}}
 .noanim *{animation:none!important}
 @keyframes pmsway{from{transform:rotate(calc(var(--r) * 1deg + var(--wilt) * var(--d) * 1deg - 1.2deg))}to{transform:rotate(calc(var(--r) * 1deg + var(--wilt) * var(--d) * 1deg + 1.2deg))}}
 @keyframes pmsway2{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
@@ -158,7 +181,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
-    _num(id) { const s = this._st(id); if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!this._ok(s)) return NaN; return decimal(s.state); }
     _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d).trim(); }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -167,12 +190,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // état global : premier seuil franchi (priorité : humidité, température, lumière, engrais, batterie)
     _compute() {
       const c = this._c, v = Object.fromEntries(TILES.map(([k]) => [k, this._num(c[ENT[k]])]));
-      const known = TILES.some(([k]) => !isNaN(v[k]) || this._ok(this._st(c[ENT[k]]))) || (!!this._lgOwn && [].concat(c.lamps || []).some((i) => this._ok(this._st(i))));
+      const sensor = this._unit(c.entity_temperature, '°C').toUpperCase().replace(/^([CF])$/, '°$1');
+      const min = temperatureLimit(c.min_temperature, c.min_temperature_unit, sensor);
+      const pending = String(c.min_temperature ?? '').trim() !== '' && (!Number.isFinite(min) || !Number.isFinite(v.temperature));
+      const known = TILES.some(([k]) => Number.isFinite(v[k])) || (!!this._lgOwn && [].concat(c.lamps || []).some((i) => this._ok(this._st(i))));
       const hit = {};
-      LIMITS.forEach(([k, opt]) => { const lim = c[opt] === '' || c[opt] == null ? NaN : Number(c[opt]); hit[k] = isFinite(lim) && !isNaN(v[k]) && v[k] < lim; });
+      LIMITS.forEach(([k, opt]) => {
+        const lim = k === 'temperature' ? min : decimal(c[opt]);
+        hit[k] = Number.isFinite(lim) && v[k] < lim;
+      });
       const first = LIMITS.find(([k]) => hit[k]);
-      const msg = !known ? 'unavailable' : first ? first[2] : 'ok';
-      const st = !known ? 'unavailable' : !first ? 'ok' : first[0] === 'moisture' ? 'dry' : 'alert';
+      const msg = first ? first[2] : !known || pending ? 'unavailable' : 'ok';
+      const st = !first ? msg : first[0] === 'moisture' ? 'dry' : 'alert';
       return { v, hit, msg, st, low: !!hit.battery, cold: !!hit.temperature };
     }
 
@@ -183,6 +212,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="body">${SVG(this._style(), this._c.name || this._t('name'))}
           <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div></ha-card>`;
+      const image = this._c.plant_image;
+      if (typeof image === 'string' && /^\/local\/(?:[\w -]+\/)*[\w .-]+\.(?:png|jpe?g|webp|gif)$/i.test(image)) {
+        const photo = new Image();
+        photo.alt = '';
+        photo.className = 'portrait';
+        photo.referrerPolicy = 'no-referrer';
+        const head = root.querySelector('.head');
+        photo.onload = () => {
+          // Static frame for reduced motion, including animated WebP and PNG.
+          const still = document.createElement('canvas');
+          still.width = still.height = 128;
+          still.className = 'portrait';
+          still.setAttribute('aria-hidden', 'true');
+          const w = photo.naturalWidth, h = photo.naturalHeight, size = Math.min(w, h);
+          still.getContext('2d').drawImage(photo, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 128, 128);
+          head.prepend(photo, still);
+        };
+        photo.onerror = () => photo.remove();
+        photo.src = image;
+      }
       if (window.applianceLgArt) window.applianceLgArt(this, 'plant_monitor', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_moisture || TILES.map(([k]) => this._c[ENT[k]]).find(Boolean) || [].concat(this._c.lamps || [])[0]));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[ENT[el.dataset.k]])));
@@ -242,6 +291,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'plant_image', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
         ...(window.applianceLgForm ? window.applianceLgForm('plant_monitor') : []),
         { name: 'labels', selector: { object: {} } },
@@ -251,7 +301,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_moisture', 'sensor'), ent('entity_temperature', 'sensor'), ent('entity_conductivity', 'sensor'), ent('entity_brightness', 'sensor'), ent('entity_battery', 'sensor'), ent('entity_rssi', 'sensor'),
-        { type: 'grid', name: '', schema: [num('min_moisture', 20, 0, 100, 1, '%'), num('min_temperature', undefined, -20, 60, 0.5, '°C'), num('min_conductivity', undefined, 0, 5000, 10, 'µS/cm'),
+        { type: 'grid', name: '', schema: [num('min_moisture', 20, 0, 100, 1, '%'), num('min_temperature', undefined, -40, 140, 0.1),
+          { name: 'min_temperature_unit', default: 'sensor', selector: { select: { options: [{ value: 'sensor', label: tr.style_sensor.replace(' (SVG)', '') }, ...['°C', '°F'].map(value => ({ value, label: value }))] } } }, num('min_conductivity', undefined, 0, 5000, 10, 'µS/cm'),
           num('min_brightness', undefined, 0, 100000, 100, 'lx'), num('min_battery', 15, 0, 100, 1, '%')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),

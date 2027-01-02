@@ -19,11 +19,31 @@
   const IMG_SENSOR = 'data:image/webp;base64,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';
   const STYLES = ['plant', 'sensor', 'plant_photo', 'sensor_photo'];
 
+  function decimal(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value !== 'string' || !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value.trim())) return NaN;
+    const n = Number(value.replace(',', '.'));
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  // Bare thresholds retain the documented sensor unit. Convert the limit, never the displayed reading.
+  function temperatureLimit(value, unit, sensor) {
+    const n = decimal(value);
+    if (!['°C', '°F'].includes(sensor) || !['°C', '°F', undefined, 'sensor'].includes(unit)) return NaN;
+    if (unit === '°C' && sensor === '°F') return Number((n * 9 / 5 + 32).toFixed(10));
+    if (unit === '°F' && sensor === '°C') return Number(((n - 32) * 5 / 9).toFixed(10));
+    return n;
+  }
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --pm-ok:var(--appliance-ok-color,#43a047);--pm-warn:var(--appliance-warn-color,#ffa000);--pm-alert:var(--appliance-alert-color,#db4437);
   --pm-water:#2b9af9;--m:.5;--wilt:0;--sun:.5}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
+.portrait{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.compact .portrait{width:32px;height:32px}
+.head:has(.portrait) .title{min-width:min(50%,6em)}
+@media (prefers-reduced-motion: reduce){ha-card *{animation:none!important}}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .ok .badge{background:color-mix(in srgb,var(--pm-ok) 22%,transparent);color:var(--pm-ok)}
@@ -65,6 +85,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .rgbat{opacity:0}.lowbat .rgbat{opacity:1;animation:pmblink 2s infinite}
 .wdrop{fill:#6fb8ff;opacity:0}.ok .wdrop,.alert .wdrop{animation:pmseep 4s ease-in infinite}.wdrop:nth-of-type(2){animation-delay:-1.4s!important}.wdrop:nth-of-type(3){animation-delay:-2.7s!important}
 .unavailable svg{filter:grayscale(.85) opacity(.65)}
+canvas.portrait,.noanim img.portrait{display:none}
+.noanim canvas.portrait{display:block}
+@media (prefers-reduced-motion: reduce){img.portrait{display:none}canvas.portrait{display:block}}
 .noanim *{animation:none!important}
 @keyframes pmsway{from{transform:rotate(calc(var(--r) * 1deg + var(--wilt) * var(--d) * 1deg - 1.2deg))}to{transform:rotate(calc(var(--r) * 1deg + var(--wilt) * var(--d) * 1deg + 1.2deg))}}
 @keyframes pmsway2{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
@@ -158,7 +181,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
-    _num(id) { const s = this._st(id); if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!this._ok(s)) return NaN; return decimal(s.state); }
     _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d).trim(); }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -167,12 +190,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // état global : premier seuil franchi (priorité : humidité, température, lumière, engrais, batterie)
     _compute() {
       const c = this._c, v = Object.fromEntries(TILES.map(([k]) => [k, this._num(c[ENT[k]])]));
-      const known = TILES.some(([k]) => !isNaN(v[k]) || this._ok(this._st(c[ENT[k]]))) || (!!this._lgOwn && [].concat(c.lamps || []).some((i) => this._ok(this._st(i))));
+      const sensor = this._unit(c.entity_temperature, '°C').toUpperCase().replace(/^([CF])$/, '°$1');
+      const min = temperatureLimit(c.min_temperature, c.min_temperature_unit, sensor);
+      const pending = String(c.min_temperature ?? '').trim() !== '' && (!Number.isFinite(min) || !Number.isFinite(v.temperature));
+      const known = TILES.some(([k]) => Number.isFinite(v[k])) || (!!this._lgOwn && [].concat(c.lamps || []).some((i) => this._ok(this._st(i))));
       const hit = {};
-      LIMITS.forEach(([k, opt]) => { const lim = c[opt] === '' || c[opt] == null ? NaN : Number(c[opt]); hit[k] = isFinite(lim) && !isNaN(v[k]) && v[k] < lim; });
+      LIMITS.forEach(([k, opt]) => {
+        const lim = k === 'temperature' ? min : decimal(c[opt]);
+        hit[k] = Number.isFinite(lim) && v[k] < lim;
+      });
       const first = LIMITS.find(([k]) => hit[k]);
-      const msg = !known ? 'unavailable' : first ? first[2] : 'ok';
-      const st = !known ? 'unavailable' : !first ? 'ok' : first[0] === 'moisture' ? 'dry' : 'alert';
+      const msg = first ? first[2] : !known || pending ? 'unavailable' : 'ok';
+      const st = !first ? msg : first[0] === 'moisture' ? 'dry' : 'alert';
       return { v, hit, msg, st, low: !!hit.battery, cold: !!hit.temperature };
     }
 
@@ -183,6 +212,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="body">${SVG(this._style(), this._c.name || this._t('name'))}
           <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div></ha-card>`;
+      const image = this._c.plant_image;
+      if (typeof image === 'string' && /^\/local\/(?:[\w -]+\/)*[\w .-]+\.(?:png|jpe?g|webp|gif)$/i.test(image)) {
+        const photo = new Image();
+        photo.alt = '';
+        photo.className = 'portrait';
+        photo.referrerPolicy = 'no-referrer';
+        const head = root.querySelector('.head');
+        photo.onload = () => {
+          // Static frame for reduced motion, including animated WebP and PNG.
+          const still = document.createElement('canvas');
+          still.width = still.height = 128;
+          still.className = 'portrait';
+          still.setAttribute('aria-hidden', 'true');
+          const w = photo.naturalWidth, h = photo.naturalHeight, size = Math.min(w, h);
+          still.getContext('2d').drawImage(photo, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 128, 128);
+          head.prepend(photo, still);
+        };
+        photo.onerror = () => photo.remove();
+        photo.src = image;
+      }
       if (window.applianceLgArt) window.applianceLgArt(this, 'plant_monitor', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_moisture || TILES.map(([k]) => this._c[ENT[k]]).find(Boolean) || [].concat(this._c.lamps || [])[0]));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[ENT[el.dataset.k]])));
@@ -242,6 +291,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'plant_image', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
         ...(window.applianceLgForm ? window.applianceLgForm('plant_monitor') : []),
         { name: 'labels', selector: { object: {} } },
@@ -251,7 +301,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_moisture', 'sensor'), ent('entity_temperature', 'sensor'), ent('entity_conductivity', 'sensor'), ent('entity_brightness', 'sensor'), ent('entity_battery', 'sensor'), ent('entity_rssi', 'sensor'),
-        { type: 'grid', name: '', schema: [num('min_moisture', 20, 0, 100, 1, '%'), num('min_temperature', undefined, -20, 60, 0.5, '°C'), num('min_conductivity', undefined, 0, 5000, 10, 'µS/cm'),
+        { type: 'grid', name: '', schema: [num('min_moisture', 20, 0, 100, 1, '%'), num('min_temperature', undefined, -40, 140, 0.1),
+          { name: 'min_temperature_unit', default: 'sensor', selector: { select: { options: [{ value: 'sensor', label: tr.style_sensor.replace(' (SVG)', '') }, ...['°C', '°F'].map(value => ({ value, label: value }))] } } }, num('min_conductivity', undefined, 0, 5000, 10, 'µS/cm'),
           num('min_brightness', undefined, 0, 100000, 100, 'lx'), num('min_battery', 15, 0, 100, 1, '%')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
