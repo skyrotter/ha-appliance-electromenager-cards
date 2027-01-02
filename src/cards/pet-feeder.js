@@ -11,10 +11,21 @@
  * États : ready, feeding, error, unavailable.
  */
 (() => {
+  // Explicitly mapped Sure Petcare reports only. Reject stale or incompatible entities.
+  function sureRead(h, id, cls) {
+    const e = h?.states?.[id], a = e?.attributes, platform = h?.entities?.[id]?.platform;
+    if (!e || a?.assumed_state || a?.restored || (platform && platform !== 'surepetcare')) return;
+    if (cls && a?.device_class !== cls) return;
+    if (cls === 'battery' && a.unit_of_measurement !== '%') return;
+    return e.state;
+  }
   const TAG = 'appliance-pet-feeder-card';
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n pet_feeder*/{};
+  // Reuse the existing native connectivity and battery translations in every supported language.
+  const GT = /*@i18n gateway*/{};
+  const BT = /*@i18n cat_flap*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   /* Repère du dessin = pixels de la photo (356 × 464). */
@@ -27,6 +38,10 @@
   // PETKIT Fresh Element Solo (#1041) : photo détourée, gamelle vidée ; les croquettes de la gamelle sont une image à part
   const PK = /*@asset petkit-solo-photo*/{};
   MODELS.petkit_solo = { label: 'PETKIT Fresh Element Solo', petkit: true };
+  for (const [finish, bowl] of Object.entries({ grey: '#a5afb4', blue: '#72ccd2', pink: '#f69ba7', green: '#baf080', stainless_steel: '#bdc8cf' })) {
+    const key = 'surefeed_connect_' + finish;
+    MODELS[key] = { label: 'SureFeed Microchip Pet Feeder Connect · ' + finish.replace('_', ' ') + ' bowl (native read-only)', native: true, key, bowl };
+  }
   const modelKey = (k) => (MODELS[k] ? k : 'aqara_c1');
   // niveau de croquettes donné en texte (intégrations PetKit) → part du réservoir
   const LEVEL_TXT = [[/^(empty|vide|none|0)$/i, 0], [/^(low|insufficient|lack|bas|faible|almost_empty)$/i, 0.15], [/^(normal|sufficient|enough|ok|full|plein|high)$/i, 0.8]];
@@ -97,6 +112,12 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes pfbump{50%{transform:scale(calc(.3 + var(--fill) * .75)) translateY(-1px)}}
 .tile.bad .v{color:var(--pf-alert)}
 .noanim *{animation:none!important;transition:none!important}
+.sure-native-card.online .badge{background:color-mix(in srgb,var(--pf-ok) 22%,transparent);color:var(--pf-ok)}
+.sure-native-card.offline .badge{background:color-mix(in srgb,var(--pf-alert) 22%,transparent);color:var(--pf-alert)}
+.spf-dot{fill:#9aa3ad}.online .spf-dot{fill:var(--pf-ok)}.offline .spf-dot{fill:var(--pf-alert)}
+.spf-battery{opacity:0}.sure-native-card.lowbat .spf-battery{opacity:1;animation:spfbattery 1.6s ease-in-out infinite}.sure-native-card.lowbat .alert{display:block;color:#b97a09}
+@keyframes spfbattery{0%,100%{opacity:1}50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sure-native *{animation:none!important;transition:none!important}}
 
 /* ---- compact : petits emplacements fixes ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
@@ -109,6 +130,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .tile .l ha-icon{--mdc-icon-size:12px}
 .compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 .compact > svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1, var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
+.sure-native-card.compact > svg{flex:none;min-height:0;height:auto}
 .compact .ctrls{flex:none;gap:2px;margin-top:4px;flex-wrap:nowrap}
 .compact .ctrls button{height:22px;min-width:22px;padding:0 6px;font-size:10px;--mdc-icon-size:13px}
 `;
@@ -134,7 +156,25 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <g class="lock" transform="translate(196 329)"><path d="M-5 -2 V-6 a5 5 0 0 1 10 0 V-2"/><rect x="-8" y="-2" width="16" height="12" rx="2.5"/></g>
  </g>
 </svg>`;
+  // Original front orthographic artwork. Bowl colour is a manual accessory selection,
+  // not a reported finish, and the opaque panel does not assert lid or food state.
+  const sureFeedSVG = (label,m) => `<svg class="sure-native" data-model="${m.key}" data-view="front" viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+    <defs><linearGradient id="spf-shell" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e4e9ea"/><stop offset="1" stop-color="#aebac0"/></linearGradient>
+    <linearGradient id="spf-steel" x2="1" y2=".3"><stop stop-color="#7d909a"/><stop offset=".25" stop-color="#edf5f8"/><stop offset=".48" stop-color="#9aabb5"/><stop offset=".72" stop-color="#f0f5f7"/><stop offset="1" stop-color="#8fa2ad"/></linearGradient><linearGradient id="spf-cover" x2="1" y2=".8"><stop stop-color="#ced8dc"/><stop offset=".45" stop-color="#f2f5f6"/><stop offset="1" stop-color="#b0c1c9"/></linearGradient></defs>
+    <ellipse cx="150" cy="150" rx="105" ry="5" fill="#000" opacity=".18"/>
+    <path d="M50 134 V99 Q49 17 103 10 Q150 5 197 10 Q251 17 250 99 V134 H230 V98 Q231 37 194 29 Q150 23 106 29 Q69 37 70 98 V134Z" fill="url(#spf-shell)" stroke="#aebac0" stroke-width="1.2"/>
+    <path d="M54 100 Q54 23 105 16 Q150 11 195 16 Q246 23 246 100" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="78" y="73" width="144" height="49" rx="8" fill="url(#spf-cover)" stroke="#96a8b0"/>
+    <path d="M86 78h128M90 80l9 33" stroke="#fff" stroke-width="2" opacity=".65"/>
+    <path d="M48 118 Q49 114 64 114 H236 Q251 114 252 118 L249 139 Q243 154 227 154 H73 Q57 154 51 139Z" fill="url(#spf-shell)" stroke="#b4c0c4" stroke-width="1.2"/>
+    <rect x="88" y="116" width="124" height="10" rx="5" fill="${m.key.endsWith('stainless_steel') ? 'url(#spf-steel)' : m.bowl}" stroke="#8d9ca3" stroke-width=".7"/>
+    <path d="M54 128 H246" stroke="#fff" stroke-width="2.2"/><rect x="120" y="137" width="60" height="5" rx="2.5" fill="#c1c9cc"/>
+    <rect x="136" y="138" width="9" height="3" rx="1.5" fill="#abb8be"/><rect x="148" y="138" width="9" height="3" rx="1.5" fill="#abb8be"/>
+    <g class="spf-conn" transform="translate(150 166)" aria-hidden="true"><circle r="9" fill="#263039"/><circle class="spf-dot" r="4"/></g>
+    <g class="spf-battery" transform="translate(181 161)" aria-hidden="true"><rect width="18" height="10" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="18" y="3" width="3" height="4" fill="#ffa000"/><rect x="3" y="3" width="4" height="4" fill="#ffa000"/></g>
+  </svg>`;
   const SVG = (label, m) => {
+    if (m.native) return sureFeedSVG(label, m);
     if (m.petkit) return SVG_SOLO(label);
     const [bx, by, bw, bh] = m.box, k = bw / m.pw;
     return `
@@ -190,10 +230,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { model: 'aqara_c1', ...(feed ? { entity_feed: feed } : {}), ...(pick(/portions_per_day/i, ['sensor']) ? { entity_portions: pick(/portions_per_day/i, ['sensor']) } : {}), ...(pick(/weight_per_day/i, ['sensor']) ? { entity_weight: pick(/weight_per_day/i, ['sensor']) } : {}), ...(base && pick(new RegExp(base + '.*error', 'i'), ['binary_sensor', 'sensor']) ? { entity_error: pick(new RegExp(base + '.*error', 'i'), ['binary_sensor', 'sensor']) } : {}) };
     }
     setConfig(c) {
+      if (MODELS[modelKey(c?.model)]?.native) {
+        const input = this._dvIn || c;
+        c = { ...c, title_tap_action: null, status_tap_action: null, extra_controls: [], extra_tiles: [], tap_action: null, hold_action: null, double_tap_action: null, show_controls: false, entity_feed: false, entity_feeding: false, entity_portions: false, entity_weight: false, entity_level: false, entity_desiccant: false, entity_error: false, entity_schedule: false, entity_led: false, entity_child_lock: false, entity_connectivity: input?.entity_connectivity, entity_battery: input?.entity_battery };
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_portions: true, show_weight: true, show_source: true, show_serving: true, show_mode: true, show_level: true, show_autonomy: true, food_low: 25, daily_goal: 6, ...c };
-      this._built = false;
+      this._built = false; clearTimeout(this._feedT); this._feeding = false;
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
@@ -201,7 +245,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
-    _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
+    _t(k) { const l = this._lang(); return T[l][k] ?? T.en[k] ?? GT[l]?.[k] ?? GT.en[k] ?? BT[l]?.[k] ?? BT.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass && this._hass.states[id]; }
@@ -221,6 +265,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ${SVG(this._c.name || m.label, m)}
         <div class="ctrls" id="pfctrls"></div>
         <div class="tiles">
+          ${m.native ? '<div class="tile hide" data-k="battery"><div class="l"><ha-icon icon="mdi:battery"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>' : ''}
           <div class="tile hide" data-k="portions"><div class="l"><ha-icon icon="mdi:food-drumstick"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="weight"><div class="l"><ha-icon icon="mdi:scale"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="serving"><div class="l"><ha-icon icon="mdi:bowl-mix"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -233,8 +278,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_feed || this._c.entity_portions));
-      const tgt = { portions: 'entity_portions', weight: 'entity_weight', serving: 'entity_serving', source: 'entity_source', mode: 'entity_mode', level: 'entity_level', autonomy: 'entity_level', desiccant: 'entity_desiccant', last_feed: 'entity_last_feed' };
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(m.native ? this._c.entity_connectivity || this._c.entity_battery : this._c.entity_feed || this._c.entity_portions));
+      const tgt = { battery: 'entity_battery', portions: 'entity_portions', weight: 'entity_weight', serving: 'entity_serving', source: 'entity_source', mode: 'entity_mode', level: 'entity_level', autonomy: 'entity_level', desiccant: 'entity_desiccant', last_feed: 'entity_last_feed' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]])));
       root.getElementById('pfctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
       this._root = root; this._built = true; this._lastPortions = undefined;
@@ -243,7 +288,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _feedAnim(sec = 7) { this._feeding = true; clearTimeout(this._feedT); this._feedT = setTimeout(() => { this._feeding = false; if (this._built) this._render(); }, sec * 1000); }
 
     _cmd(k) {
-      const c = this._c, h = this._hass; if (!h) return;
+      const c = this._c, h = this._hass; if (!h || MODELS[modelKey(c.model)]?.native) return;
       if (k === 'feed' && c.entity_feed) {
         const d = c.entity_feed.split('.')[0];
         if (d === 'select') {
@@ -305,6 +350,25 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
+      if (m.native) {
+        const rawConn = /^binary_sensor\./.test(c.entity_connectivity || '') ? sureRead(this._hass,c.entity_connectivity,'connectivity') : undefined;
+        const st = rawConn === 'on' ? 'online' : rawConn === 'off' ? 'offline' : 'unavailable';
+        const raw = /^sensor\./.test(c.entity_battery || '') ? sureRead(this._hass,c.entity_battery,'battery') : undefined;
+        const n = raw != null && /^\d+(?:\.\d+)?$/.test(String(raw)) ? Number(raw) : NaN;
+        const devices = new Set([c.entity_connectivity,c.entity_battery].map(id=>this._hass.entities?.[id]?.device_id).filter(Boolean));
+        const valid = devices.size <= 1 && n >= 0 && n <= 100 && st === 'online';
+        const low = valid && n < (Number(c.battery_low) >= 0 ? Number(c.battery_low) : 20);
+        card.className = `sure-native-card ${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+        r.getElementById('pftitle').textContent = c.name || m.label;
+        const badge = r.getElementById('pfbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+        r.getElementById('pfalert').textContent = low ? this._t('battery_low') : '';
+        r.getElementById('pfctrls').classList.add('hide');
+        const tile = r.querySelector('[data-k="battery"]');
+        tile.classList.toggle('hide', !c.entity_battery || c.show_battery === false);
+        tile.classList.toggle('bad', low); tile.querySelector('.lbl').textContent = this._l('battery');
+        tile.querySelector('.v').textContent = valid ? this._fmt(n,0) + '%' : '--';
+        return;
+      }
       // une portion de plus aujourd'hui = une distribution vient d'avoir lieu
       const pp = this._num(c.entity_portions);
       if (this._lastPortions !== undefined && !isNaN(pp) && pp > this._lastPortions) this._feedAnim();
@@ -387,7 +451,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const oldModel = this._c.model;
           this._c = e.detail.value;
+          if (oldModel !== this._c.model) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -406,6 +472,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
+        ...(MODELS[modelKey(this._c.model)]?.native ? [{ name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } }] : []),
         ent('entity_feed'), { name: 'feed_amount', default: 10, selector: { number: { min: 1, max: 400, step: 1, mode: 'box', unit_of_measurement: 'g' } } }, ent('entity_feeding', ['binary_sensor', 'input_boolean']), ent('entity_schedule', ['switch', 'input_boolean']), { name: 'feed_option', selector: { text: {} } }, ent('entity_source'), ent('entity_serving', 'number'), ent('entity_portion_weight', 'number'),
         ent('entity_portions', 'sensor'), ent('entity_weight', 'sensor'), ent('entity_planned', 'sensor'), ent('entity_error'), ent('entity_led', 'switch'), ent('entity_child_lock', 'switch'), ent('entity_mode', 'select'),
         ent('entity_level', ['input_number', 'number', 'sensor', 'binary_sensor']),
@@ -417,9 +484,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'daily_goal', default: 6, selector: { number: { min: 1, max: 20, step: 1, mode: 'box' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_portions'), bool('show_weight'), bool('show_serving'), bool('show_source'), bool('show_mode'), bool('show_level'), bool('show_autonomy'), bool('show_desiccant'), bool('show_last_feed'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), ...(MODELS[modelKey(this._c.model)]?.native ? [bool('show_battery')] : []), bool('compact', false), bool('show_controls'), bool('show_portions'), bool('show_weight'), bool('show_serving'), bool('show_source'), bool('show_mode'), bool('show_level'), bool('show_autonomy'), bool('show_desiccant'), bool('show_last_feed'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      if (MODELS[modelKey(this._c.model)]?.native) {
+        this._form.schema = [
+          ...this._form.schema.filter(f => ['name','model','illustration_size','transparent','language','battery_low'].includes(f.name)),
+          { name: 'entity_connectivity', selector: { entity: { domain: 'binary_sensor', device_class: 'connectivity' } } },
+          { name: 'entity_battery', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
+          { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('animations'), bool('show_battery')] }
+        ];
+      }
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'pet_feeder_model' : s.name, this._hass);
     }
   }

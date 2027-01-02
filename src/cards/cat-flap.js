@@ -9,6 +9,14 @@
  * dit s'il est dedans ou dehors. Facultatifs : batterie, couvre-feu, détection d'un intrus, mouvement du volet.
  */
 (() => {
+  // Explicitly mapped Sure Petcare reports only. Reject stale or incompatible entities.
+  function sureRead(h, id, cls) {
+    const e = h?.states?.[id], a = e?.attributes, platform = h?.entities?.[id]?.platform;
+    if (!e || a?.assumed_state || a?.restored || (platform && platform !== 'surepetcare')) return;
+    if (cls && a?.device_class !== cls) return;
+    if (cls === 'battery' && a.unit_of_measurement !== '%') return;
+    return e.state;
+  }
   const TAG = 'appliance-cat-flap-card';
   if (customElements.get(TAG)) return;
 
@@ -33,6 +41,8 @@
   const MODELS = new Map([
     ['sureflap_connect_white', { label: 'SureFlap Microchip Cat Flap Connect · White', dark: false }],
     ['sureflap_connect_brown', { label: 'SureFlap Microchip Cat Flap Connect · Brown', dark: true }],
+    ['surepetcare_cat_flap_connect_white', { label: 'SureFlap Microchip Cat Flap Connect · White (native read-only)', native: true, key: 'surepetcare_cat_flap_connect_white' }],
+    ['surepetcare_pet_door_connect_white', { label: 'SureFlap Microchip Pet Door Connect · White (native read-only)', native: true, door: true, key: 'surepetcare_pet_door_connect_white' }],
   ]);
 
   const CSS = `
@@ -103,6 +113,11 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .intruder .cf-warn{opacity:1;animation:cfblink 1s infinite}.lowbat .cf-bat{opacity:1;animation:cfblink 1.6s infinite}
 .unavailable svg{filter:grayscale(.8) opacity(.6)}
 .noanim *{animation:none!important;transition:none!important}
+.sure-native .cf-arrow{stroke:#9aa3ad}
+.no-in .sure-native .cf-a-in,.no-out .sure-native .cf-a-out{stroke:var(--cf-alert)}
+.sure-native .cf-x,.sure-native .cf-arrow{transition:none}
+.sure-native-card.compact{padding:6px}.sure-native-card.compact .title{font-size:12px;line-height:16px}
+@media(prefers-reduced-motion:reduce){.sure-native *{animation:none!important;transition:none!important}}
 @keyframes cfbeat{0%,100%{opacity:.7}50%{opacity:1}}
 @keyframes cfswing{0%,100%{transform:none}22%,68%{transform:scaleY(.2) skewX(-5deg)}}
 @keyframes cfcat-in{0%{opacity:0;transform:scale(.5) translateY(6px)}25%,62%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35) translateY(-4px)}}
@@ -134,7 +149,33 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     </g>`;
   };
 
-  const SVG = (label, model) => `<svg viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
+  // Original front illustration; panel position is not measured by Sure Petcare.
+  const sureNativeSVG = (label, m) => {
+    const w = m.door ? 132 : 138, h = m.door ? 142 : 138, x = (240-w)/2, y = 7;
+    const ow = w * (m.door ? 178/262 : 142/210), oh = h * (m.door ? 170/281 : 120/210), px = (240-ow)/2, py = y + h*.18;
+    return `<svg class="sure-native" data-model="${m.key}" data-view="front" viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>
+      <linearGradient id="sn-frame" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#eef1f2"/><stop offset="1" stop-color="#b8c1c6"/></linearGradient>
+      <linearGradient id="sn-panel" x2=".9" y2="1"><stop stop-color="#dce6e9" stop-opacity=".9"/><stop offset=".45" stop-color="#f2f7f8" stop-opacity=".95"/><stop offset="1" stop-color="#bccbd1"/></linearGradient>
+      <linearGradient id="sn-trim" x2="0" y2="1"><stop stop-color="#a7b4bb"/><stop offset=".5" stop-color="#eef2f3"/><stop offset="1" stop-color="#9aa5aa"/></linearGradient>
+    </defs>
+      <ellipse cx="120" cy="${y+h+2}" rx="${w*.45}" ry="4" fill="#000" opacity=".16"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${m.door?17:14}" fill="url(#sn-frame)" stroke="#bcc5c8" stroke-width=".8"/>
+      <rect x="${x+4}" y="${y+3}" width="${w-8}" height="${h-7}" rx="12" fill="none" stroke="#fff" stroke-opacity=".8"/>
+      <rect x="${px-5}" y="${py-5}" width="${ow+10}" height="${oh+11}" rx="8" fill="url(#sn-trim)" stroke="#b0b9bd"/>
+      <path d="M${px} ${py} H${px+ow} V${py+oh-10} Q${px+ow} ${py+oh} ${px+ow-10} ${py+oh} H${px+10} Q${px} ${py+oh} ${px} ${py+oh-10}Z" fill="url(#sn-panel)" stroke="#7f9098" stroke-width="1.2"/>
+      <path d="M${px+8} ${py+4} h${ow*.26} l${-ow*.16} ${oh*.9} h${-ow*.09}Z" fill="#fff" opacity=".55"/>
+      <path d="M${px+2} ${py+2} H${px+ow-2}" stroke="#6d7d85" stroke-width="2.1"/>
+      <rect x="112" y="${py+oh-1}" width="16" height="5" rx="2" fill="#dbe1e2" stroke="#a6b4b9" stroke-width=".6"/>
+      ${m.door ? '<rect x="93" y="130" width="54" height="10" rx="4" fill="#d2d8da"/><path d="M98 135h9m3 0h11m4 0h20" stroke="#f4f6f6" stroke-width="1.8"/>' : '<rect x="102" y="125" width="23" height="7" rx="2" fill="#c6d0cd"/><rect x="104" y="127" width="8" height="3" rx="1" fill="#b1bcb8"/><circle cx="142" cy="128" r="4" fill="#e2e7e9" stroke="#b9c3c6"/><circle cx="88" cy="128" r="4" fill="#e2e7e9" stroke="#b9c3c6"/>'}
+      <g aria-hidden="true" class="spc-lock-status">
+        <circle cx="98" cy="166" r="10" fill="#202831" opacity=".93"/><circle cx="142" cy="166" r="10" fill="#202831" opacity=".93"/>
+        <path class="cf-arrow cf-a-out" d="M104 166 H92 M96 162l-4 4 4 4"/><path class="cf-x cf-x-out" d="M91 159l14 14"/>
+        <path class="cf-arrow cf-a-in" d="M136 166 H148 M144 162l4 4-4 4"/><path class="cf-x cf-x-in" d="M135 159l14 14"/>
+      </g>
+      <g class="cf-bat"><rect x="20" y="160" width="19" height="11" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="39" y="163" width="3" height="5" fill="#ffa000"/><rect x="23" y="163" width="4" height="5" fill="#ffa000"/></g>
+    </svg>`;
+  };
+  const SVG = (label, model) => model?.native ? sureNativeSVG(label, model) : `<svg viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
       <ellipse class="cf-aura" cx="120" cy="92" rx="108" ry="82" fill="url(#cfaurag)"/>
       <ellipse cx="120" cy="171" rx="54" ry="5" fill="#000" fill-opacity=".16"/>
       <!-- ondes de la puce, au-dessus de la bande d'antenne -->
@@ -215,10 +256,14 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       };
     }
     setConfig(c) {
+      if (MODELS.get(c?.model)?.native) {
+        const input = this._dvIn || c;
+        c = { ...c, title_tap_action: null, status_tap_action: null, extra_controls: [], extra_tiles: [], tap_action: null, hold_action: null, double_tap_action: null, pets: [], entity_motion: false, entity_intruder: false, entity_mode: false, entity_curfew: false, show_buttons: false, show_pets: false, show_inside: false, show_outside: false, show_curfew: false, show_since: false, entity: input?.entity, entity_locked_in: input?.entity_locked_in, entity_locked_out: input?.entity_locked_out, entity_battery: input?.entity_battery, entity_connectivity: input?.entity_connectivity };
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { battery_low: 20, show_status: true, show_buttons: true, show_pets: true, show_inside: true, show_outside: true, show_battery: true, show_curfew: true, show_since: true, ...c };
-      this._built = false; this._prev = null;
+      this._built = false; this._prev = null; this._sig = null; this._last = null; clearTimeout(this._passTimer);
       if (this._hass) this._render();
     }
     // redessin seulement si une entité de la carte (animaux compris) a changé : sinon les pastilles (img, écouteurs) seraient recréées à chaque état de la maison
@@ -253,7 +298,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       });
     }
     _call(id, option) {
-      if (!this._hass || !id) return;
+      if (!this._hass || !id || MODELS.get(this._c.model)?.native) return;
       // trois locks (Sure Petcare) : verrouiller celui du mode choisi, « ouverte » déverrouille ceux qui sont verrouillés
       if (id === 'multi') {
         const c = this._c, L = { locked_all: c.entity, locked_in: c.entity_locked_in, locked_out: c.entity_locked_out };
@@ -269,6 +314,23 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c, lockS = this._st(c.entity), modeS = this._st(c.entity_mode);
+      if (MODELS.get(c.model)?.native) {
+        const ids = [c.entity, c.entity_locked_in, c.entity_locked_out], modes = ['locked_all', 'locked_in', 'locked_out'];
+        const devices = new Set([...ids,c.entity_connectivity,c.entity_battery].map(id=>this._hass.entities?.[id]?.device_id).filter(Boolean));
+        const values = ids.map(id => sureRead(this._hass,id));
+        const conn = /^binary_sensor\./.test(c.entity_connectivity || '') ? sureRead(this._hass,c.entity_connectivity,'connectivity') : undefined;
+        const mapped = ids.every(id => /^lock\./.test(id || '')) && new Set(ids).size === 3;
+        const locked = values.filter(v => v === 'locked').length;
+        // HA only exposes three specific modes. Other modes can leave every lock unlocked.
+        const offline = devices.size > 1 || (c.entity_connectivity && conn !== 'on') || values.includes('unavailable');
+        const kind = offline ? 'unavailable' : mapped && values.every(v => v === 'locked' || v === 'unlocked') && locked === 1
+          ? modes[values.indexOf('locked')] : 'unknown';
+        const raw = /^sensor\./.test(c.entity_battery || '') ? sureRead(this._hass,c.entity_battery,'battery') : undefined;
+        const n = raw != null && /^\d+(?:\.\d+)?$/.test(String(raw)) ? Number(raw) : NaN;
+        const bat = n >= 0 && n <= 100 && !offline ? n : NaN;
+        return { src: lockS, kind, bS: Number.isFinite(bat) ? this._st(c.entity_battery) : undefined, bat, batBinary: false,
+          low: Number.isFinite(bat) && bat < Number(c.battery_low), curfewS: null, curfew: false, intruder: false, moving: false };
+      }
       // le select (modes fins) prime sur le lock (verrouillé / déverrouillé)
       const src = c.entity_mode && this._ok(modeS) ? modeS : lockS || (!c.entity_mode && this._st(c.entity_locked_in || c.entity_locked_out));
       const dead = !src ? !(c.entity_locked_in || c.entity_locked_out) || !this._ok(this._st(c.entity_locked_in || c.entity_locked_out)) : /^unavailable$/i.test(String(src.state));
@@ -304,7 +366,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         <div class="ctl" id="cfctl"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_mode || this._c.entity));
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_mode || this._c.entity || this._c.entity_connectivity));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c, p = this._pets();
         this._more({ inside: (p.find((x) => x.where === 'in') || p[0] || {}).id, outside: (p.find((x) => x.where === 'out') || p[0] || {}).id,
@@ -324,7 +386,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._prev = Object.fromEntries(pets.map((p) => [p.id, p.where]));
 
       const noIn = kind === 'locked_all' || kind === 'locked_out', noOut = kind === 'locked_all' || kind === 'locked_in';
-      card.className = `${kind}${noIn ? ' no-in' : ''}${noOut ? ' no-out' : ''}${curfew ? ' curfew-on' : ''}${intruder ? ' intruder' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${MODELS.get(c.model)?.native ? 'sure-native-card ' : ''}${c.compact === true && MODELS.get(c.model)?.native ? 'compact ' : ''}${kind}${noIn ? ' no-in' : ''}${noOut ? ' no-out' : ''}${curfew ? ' curfew-on' : ''}${intruder ? ' intruder' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.querySelector('svg').classList.toggle('moving', moving);
       r.getElementById('cftitle').textContent = c.name || MODELS.get(c.model)?.label || this._t('name');
       const badge = r.getElementById('cfbadge');
@@ -355,7 +417,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 
       // boutons : une par option du select de mode, sinon Verrouiller / Déverrouiller du lock
       const ctl = r.getElementById('cfctl'), modeS = this._st(c.entity_mode);
-      const opts = c.entity_mode && modeS && Array.isArray(modeS.attributes.options) ? modeS.attributes.options.map((o) => ({ id: c.entity_mode, option: o, kind: kindOf(o), label: null }))
+      const opts = MODELS.get(c.model)?.native ? [] : c.entity_mode && modeS && Array.isArray(modeS.attributes.options) ? modeS.attributes.options.map((o) => ({ id: c.entity_mode, option: o, kind: kindOf(o), label: null }))
         : c.entity_locked_in || c.entity_locked_out ? ['unlocked', c.entity_locked_in && 'locked_in', c.entity_locked_out && 'locked_out', c.entity && 'locked_all'].filter(Boolean).map((k) => ({ id: 'multi', option: k, kind: k }))
         : c.entity ? [{ id: c.entity, option: 'locked_all', kind: 'locked_all' }, { id: c.entity, option: 'unlocked', kind: 'unlocked' }] : [];
       const sig = opts.map((o) => o.option).join('|');
@@ -412,7 +474,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const oldModel = this._c.model;
           this._c = e.detail.value;
+          if (oldModel !== this._c.model) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -446,8 +510,19 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_pets'), bool('show_buttons'), bool('show_inside'), bool('show_outside'), bool('show_battery'), bool('show_curfew'), bool('show_since'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), ...(MODELS.get(this._c.model)?.native ? [bool('compact')] : []), bool('show_pets'), bool('show_buttons'), bool('show_inside'), bool('show_outside'), bool('show_battery'), bool('show_curfew'), bool('show_since'), bool('animations')] },
       ];
+      if (MODELS.get(this._c.model)?.native) {
+        this._form.schema = [
+          ...this._form.schema.filter(f => ['name','model','illustration_size','transparent','language','battery_low'].includes(f.name)),
+          ent('entity','lock'),
+          ent('entity_locked_in','lock'),
+          ent('entity_locked_out','lock'),
+          { name: 'entity_connectivity', selector: { entity: { domain: 'binary_sensor', device_class: 'connectivity' } } },
+          { name: 'entity_battery', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
+          { type: 'grid', name: '', schema: [bool('show_status'), { ...bool('compact'), default: false }, bool('animations'), bool('show_battery')] }
+        ];
+      }
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
   }

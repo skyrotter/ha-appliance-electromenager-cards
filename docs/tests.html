@@ -6892,6 +6892,47 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Sure Petcare native read-only models — exact front and actual reported states
+{
+ const cfg={entity:'lock.sure_all',entity_locked_in:'lock.sure_in',entity_locked_out:'lock.sure_out',entity_connectivity:'binary_sensor.sure_online',entity_battery:'sensor.sure_battery',entity_motion:'binary_sensor.motion',entity_intruder:'binary_sensor.motion',entity_mode:'select.mode',pets:[{entity:'binary_sensor.pet'}],tap_action:{action:'call-service',service:'lock.unlock'},extra_controls:[{entity:'lock.sure_all'}]};
+ const states=(a,b,c,conn='on',battery='42')=>[mk('lock.sure_all',a),mk('lock.sure_in',b),mk('lock.sure_out',c),mk('binary_sensor.sure_online',conn,{device_class:'connectivity'}),mk('sensor.sure_battery',battery,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.motion','on'),mk('binary_sensor.pet','on')];
+ for(const model of ['surepetcare_cat_flap_connect_white','surepetcare_pet_door_connect_white']){
+  const o=card('cat-flap',{...cfg,model},states('locked','unlocked','unlocked'),'en'), r=o.sr;
+  ok('Sure Petcare native exact front '+model,r.querySelector('svg').dataset.model===model&&r.querySelector('svg').dataset.view==='front');
+  for(const [a,b,c,conn,bat,kind,noIn,noOut] of [
+    ['locked','unlocked','unlocked','on','42','locked_all',true,true],['unlocked','locked','unlocked','on','42','locked_in',false,true],
+    ['unlocked','unlocked','locked','on','5','locked_out',true,false],['unlocked','unlocked','unlocked','on','42','unknown',false,false],
+    ['locked','locked','unlocked','on','42','unknown',false,false],['locking','unlocked','unlocked','on','42','unknown',false,false],
+    ['locked','unlocked','unavailable','on','42','unavailable',false,false],['locked','unlocked','unlocked','off','42','unavailable',false,false],
+    ['locked','unlocked','unlocked','unknown','42','unavailable',false,false]]){
+   const h=hassOf(states(a,b,c,conn,bat),'en');o.el.hass=h;const cl=r.querySelector('ha-card').classList;
+   ok('Sure Petcare native directional state '+model+' '+[a,b,c,conn].join('/'),cl.contains(kind)&&cl.contains('no-in')===noIn&&cl.contains('no-out')===noOut,cl.value);
+   ok('Sure Petcare native no motion/pet inference '+model,!r.querySelector('.cf-cat,.cf-panel,.cf-ring,.moving,.pass-in,.pass-out,.pet')&&!r.querySelector('#cfctl button')&&r.querySelector('#cfctl').classList.contains('hide'));
+   ok('Sure Petcare native no command '+model,!o.el._c.tap_action&&!o.el._c.extra_controls.length&&!h.calls.length);
+   o.el._call('multi','unlocked');ok('Sure Petcare native direct command guard '+model,h.calls.length===0);
+  }
+  o.el.hass=hassOf(states('locked','unlocked','unlocked','on','101'),'en');
+  ok('Sure Petcare native invalid percent '+model,Number.isNaN(o.el._compute().bat)&&r.querySelector('[data-k="battery"] .v').textContent==='--');
+  o.el.setConfig({...cfg,model,entity_locked_out:'lock.sure_in'});
+  o.el.hass=hassOf(states('locked','unlocked','unlocked'),'en');
+  ok('Sure Petcare native duplicate lock mapping '+model,r.querySelector('ha-card').classList.contains('unknown'));
+  o.el.remove();
+ }
+ for(const finish of ['grey','blue','pink','green','stainless_steel']){
+  const model='surefeed_connect_'+finish, cfg={model,entity_connectivity:'binary_sensor.sure_online',entity_battery:'sensor.sure_battery',entity_feed:'button.feed',entity_weight:'sensor.weight',entity_feeding:'binary_sensor.motion',entity_level:'sensor.weight',tap_action:{action:'call-service',service:'button.press'},extra_controls:['button.feed']};
+  const o=card('pet-feeder',cfg,states('unlocked','unlocked','unlocked','on','42'),'en'),r=o.sr;
+  ok('Sure Petcare native feeder front '+finish,r.querySelector('svg').dataset.model===model&&r.querySelector('svg').dataset.view==='front');
+  for(const [conn,bat,kind,show,low] of [['on','64','online','64%',false],['on','5','online','5%',true],['off','5','offline','--',false],['unknown','5','unavailable','--',false],['on','101','online','--',false],['on','7 W','online','--',false]]){
+   const h=hassOf([...states('unlocked','unlocked','unlocked',conn,bat),mk('button.feed','unknown'),mk('sensor.weight',43)],'en');o.el.hass=h;
+   const cl=r.querySelector('ha-card').classList;
+   ok('Sure Petcare native feeder state '+finish+' '+conn+' '+bat,cl.contains(kind)&&cl.contains('lowbat')===low&&r.querySelector('[data-k="battery"] .v').textContent===show,cl.value);
+   ok('Sure Petcare native no feeder inference/control '+finish,!r.querySelector('.kibs,.mounds,.hopfood,#pfctrls button')&&r.querySelector('[data-k="weight"]').classList.contains('hide')&&!o.el._c.tap_action&&!o.el._c.extra_controls.length);
+   o.el._cmd('feed');ok('Sure Petcare native feeder command guard '+finish,h.calls.length===0);
+  }
+  o.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
