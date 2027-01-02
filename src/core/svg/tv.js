@@ -62,6 +62,11 @@ const tvAmbi = (c) => {
 
 /* Exact Philips /12 Google TV cabinet references. OEM leaflets in docs/cards/philips-google-tv.md. */
 const PHILIPS_TV = {
+ philips_42oled808:["Philips 42OLED808/12 (2023)",932,541,606,400,"metal_bezel","evo",3,0,0,["stand","wall"]],
+ philips_48oled808:["Philips 48OLED808/12 (2023)",1070,618,684,450,"metal_bezel","evo",3,0,0,["stand","wall"]],
+ philips_55oled808:["Philips 55OLED808/12 (2023)",1225,707,773,500,"metal_bezel","evo",3,0,0,["stand","wall"]],
+ philips_65oled808:["Philips 65OLED808/12 (2023)",1444,831,896,550,"metal_bezel","evo",3,0,0,["stand","wall"]],
+ philips_77oled808:["Philips 77OLED808/12 (2023)",1723,991,1011,803,"metal_bezel","stick_chrome",3,1056,0,["feet","feet_soundbar","wall"]],
  philips_42oled809:["Philips 42OLED809/12 (2024)",932,541,606,400,"metal_bezel","octagon",3,0,0,["stand","wall"]],
  philips_48oled809:["Philips 48OLED809/12 (2024)",1070,618,684,450,"metal_bezel","octagon",3,0,0,["stand","wall"]],
  philips_55oled809:["Philips 55OLED809/12 (2024)",1225,701,773,500,"metal_bezel","octagon",3,0,0,["stand","wall"]],
@@ -92,7 +97,13 @@ const philipsTvModel=c=>Object.hasOwn(PHILIPS_TV,c?.model)?PHILIPS_TV[c.model]:n
 const reportedTvBrand=c=>samsungTvModel(c)?"samsung":sonyTvModel(c)?"sony":tclTvModel(c)?"tcl":panasonicTvModel(c)?"panasonic":philipsTvModel(c)?"philips":epsonProjectorModel(c)?"epson":"";
 const reportedTvMeasuredVolume=a=>typeof a?.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1;
 // Android TV Remote API publishes an assumed playback state, not actual playback (HA docs).
-const philipsReportedPlayback=(hass,c,st)=>!!st && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
+// Cast can report playing without a media session, or while displaying a dashboard.
+const oled808Playback=(c,st)=>{
+ if(!/^philips_(42|48|55|65|77)oled808$/.test(c?.model)||st.state!=="playing")return true;
+ const app=st.attributes?.app_id;
+ return app!=="A078F6B0"&&app!=="Netflix";
+};
+const philipsReportedPlayback=(hass,c,st)=>!!st && oled808Playback(c,st) && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
 const philipsReportedAmbilight=(hass,c)=>{
  if(!/^light\./.test(c?.ambilight||"")||c.ambilight_mode!=="light")return null;
  const st=hass?.states?.[c.ambilight],a=st?.attributes||{},rgb=a.rgb_color;
@@ -107,12 +118,12 @@ const philipsTvView=c=>{
  const scale=116/w,x=2,y=body==="floor_grille"&&mount==="stand"?14:36,bh=h*scale,end=y+bh,
  sh=mount==="wall"?0:((mount==="feet_soundbar"?raised:total)-h)*scale,bottom=end+sh,sw=(mount==="feet_narrow"?narrow:span)*scale,left=60-sw/2,right=60+sw/2;
  const grille=body.endsWith("grille"), grey=finish==="anthracite_grey", top=y+(grey?1.6:1.1), screenW=grey?112:113.5,sx=(120-screenW)/2,screenH=Math.min(screenW*9/16,bh-(top-y)-.7),center=top+screenH/2;
- const metal=["octagon","pill","stick_chrome"].includes(body)?"#9ba1a5":body==="diamond_grey_grille"||body==="floor_grille"?"#767d83":"#30383f", edge=grey?"#48535c":"#292f35";
+ const metal=["evo","octagon","pill","stick_chrome"].includes(body)?"#9ba1a5":body==="diamond_grey_grille"||body==="floor_grille"?"#767d83":"#30383f", edge=grey?"#48535c":"#292f35";
  let support="";
  if(mount!=="wall"){
   if(body==="floor_grille")support=`<g class="philips-floor-stand"><rect x="58.2" y="${end-.15}" width="3.6" height="${sh-.7}" fill="#6e787e" stroke="#9ba3a9" stroke-width=".25"/><rect x="${left}" y="${bottom-1.25}" width="${sw}" height="1.25" rx=".35" fill="#4e585f" stroke="#8b969c" stroke-width=".35"/></g>`;
-  else if(["octagon","pill","central_grey"].includes(body)){
-   const plate=body==="octagon"?`M${left} ${bottom-1.35}l2 -1.1h${sw-4}l2 1.1-2 1.35h${-sw+4}z`:body==="pill"?`M${left+2} ${bottom}q-2 0 -2 -1.1t2 -1.1h${sw-4}q2 0 2 1.1t-2 1.1z`:`M${left} ${bottom-1.5}l2-1h${sw-4}l2 1v1.5H${left}z`;
+  else if(["evo","octagon","pill","central_grey"].includes(body)){
+   const plate=body==="evo"?`M${left} ${bottom}l1-2h${sw-2}l1 2z`:body==="octagon"?`M${left} ${bottom-1.35}l2 -1.1h${sw-4}l2 1.1-2 1.35h${-sw+4}z`:body==="pill"?`M${left+2} ${bottom}q-2 0 -2 -1.1t2 -1.1h${sw-4}q2 0 2 1.1t-2 1.1z`:`M${left} ${bottom-1.5}l2-1h${sw-4}l2 1v1.5H${left}z`;
    support=`<g class="philips-center-stand" fill="${metal}" stroke="#6b757d" stroke-width=".35"><rect x="${body==="pill"?55:57}" y="${end-.2}" width="${body==="pill"?10:6}" height="${Math.max(.6,sh-1.1)}" rx=".25"/><path d="${plate}"/></g>`;
   }else{
    const diamond=body.startsWith("diamond"),stick=body.startsWith("stick"),fp=diamond?`M-1 ${end-.15}h2.5l3 ${sh}H1.5L0 ${end+sh*.65}l-1 ${sh*.35}h-2z`:stick?`M-.7 ${end-.2}h2l2.1 ${sh}H1l-.8-${sh*.6}-1 ${sh*.6}h-1.6z`:`M-.7 ${end-.2}h3l4 ${sh}H1l-2-1.2-2 1.2h-2z`;
