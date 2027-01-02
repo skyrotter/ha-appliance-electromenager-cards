@@ -7179,12 +7179,22 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
  ok('KEF LS50 Wireless distinct finishes',fronts.size===3);
 }
-// Bluesound PULSE 2i speakers, fixed fronts and independent dashboard playback glyphs.
+// Bluesound PULSE speakers, fixed fronts and independent dashboard playback glyphs.
 {
  const id='media_player.bluos',form=JSON.stringify(await customElements.get('appliance-smart-speaker-card').getConfigForm());
- for(const [model,size] of [['bluesound_pulse_flex_2i','125x183'],['bluesound_pulse_mini_2i','335x172'],['bluesound_pulse_2i','420x198']]){
-  ok(model+' native selector',form.includes(model));
-  for(const finish of ['black','white']){
+ const player=document.createElement('appliance-smart-speaker-card');
+ const h=hassOf([mk(id,'playing',{volume_level:.35,source:'Radio'}),mk('media_player.auto','idle')],'en');
+ h.entities={'media_player.auto':{entity_id:'media_player.auto',device_id:'blu-device',platform:'bluesound'}};
+ for(const [model,finish] of [['bluesound_pulse_flex_p130','tan'],['bluesound_pulse_flex_2i','white'],['bluesound_pulse_flex_p130','black']]){
+  player.setConfig({device:'blu-device',entity:id,model,finish,show_controls:false});
+  if(!player.isConnected)document.getElementById('g').appendChild(player);
+  player.hass={...h};
+  ok('PULSE editor transition '+model+finish,player._config.entity===id&&player._config.finish===finish&&!!player.shadowRoot.querySelector('.home-spk-scene-playing .m-'+model+'.f-'+finish)&&!player.shadowRoot.querySelector('[data-sp]'));
+ }
+ player.remove();
+ for(const [model,size] of [['bluesound_pulse_flex_2i','125x183'],['bluesound_pulse_mini_2i','335x172'],['bluesound_pulse_2i','420x198'],['bluesound_pulse_flex_p130','131x196']]){
+  ok(model+' native selector',form.includes(model)&&form.includes('"tan"'));
+  for(const finish of model.endsWith('_p130')?['black','white','tan']:['black','white']){
    const c=card('smart-speaker',{entity:id,model,finish,layout:'split'},[mk(id,'idle')],'en'),q=k=>c.sr.querySelector(k);
    const g=q('.home-spk.view-front.f-'+finish);
    ok(model+finish+' cabinet',g?.dataset.oemSize===size&&!!q('.pulse-cabinet .home-spk-case')&&!q('.pulse-cabinet animate'));

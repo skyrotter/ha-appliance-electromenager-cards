@@ -1,6 +1,6 @@
 # Smart speaker
 
-See [Bluesound PULSE 2i speakers](bluesound-pulse.md) for three BluOS models in black and white.
+See [Bluesound PULSE speakers](bluesound-pulse.md) for three 2i models and the FLEX P130 with its three factory finishes.
 
 ![Smart speaker cards](../smart-speaker.png)
 

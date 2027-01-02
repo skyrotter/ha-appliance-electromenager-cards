@@ -5832,6 +5832,7 @@ const HOME_SPK = {
  denon_home_600:["Denon Home 600",451,226,"new",["black","silver"]],
  yamaha_musiccast_20:["Yamaha MusicCast 20",150,186,"ym20",["black","white"]],
  yamaha_musiccast_50:["Yamaha MusicCast 50",400,123,"ym50",["black","white"]],
+ bluesound_pulse_flex_p130:["Bluesound PULSE FLEX P130",131,196,"pulseP130",["black","white","tan"]],
 };
 const ST_SPEAKERS = {
  bose_soundtouch_10:["Bose SoundTouch 10",141,212,"st10",["black","white"]],
@@ -5866,6 +5867,32 @@ const soundTouchFace = (W,H,x,y,small,side,light,ink) => {
  </g>`;
 };
 // PULSE 2i series. The front grille and badge are fixed. Only the separate UI glyph animates.
+const pulseP130Face = (x,y,W,finish) => {
+ const [cloth,edge,base] = {
+  black:["#303136","#16171b","#252629"],
+  white:["#e5e4e3","#bbbabc","#eff3f3"],
+  tan:["#d8c8b7","#ac998a","#eff3f3"]
+ }[finish];
+ return `<g class="pulse-cabinet p130" transform="translate(${x} ${y}) scale(${W/131})">
+  <defs>
+   <linearGradient id="ID-flex-cloth">
+    <stop stop-color="${edge}"/><stop offset=".14" stop-color="${cloth}"/>
+    <stop offset=".78" stop-color="${cloth}"/><stop offset="1" stop-color="${edge}"/>
+   </linearGradient>
+   <pattern id="ID-flex-thread" patternUnits="userSpaceOnUse" width="5" height="3">
+    <path d="M0 .5h3m0 1.5h2M0 2h1" stroke="${edge}" stroke-width=".8" opacity=".6"/>
+    <path d="M1 1.5h3" stroke="#fff" stroke-width=".55" opacity=".25"/>
+   </pattern>
+   <path id="ID-flex-wrap" d="M0 23Q0 0 24 0H107Q131 0 131 23V168Q130 172 65.5 172T0 168Z"/>
+  </defs>
+  <rect x="23" y="190" width="85" height="6" rx="3" fill="#313133"/>
+  <rect class="home-spk-case" width="131" height="193" rx="23" fill="${base}" stroke="${edge}"/>
+  <use href="#ID-flex-wrap" fill="url(#ID-flex-cloth)"/>
+  <use href="#ID-flex-wrap" fill="url(#ID-flex-thread)"/>
+  <path d="M2 169Q65 176 129 169" stroke="${edge}" fill="none"/>
+  <path d="M60 151h7a5 5 0 0 1 5 5v6h-9a3 3 0 0 1 0-6h5m-4 10h6" stroke="#939597" stroke-width="1.7" fill="none"/>
+ </g>`;
+};
 const pulseFace = (W,H,x,y,family,light) => {
  const flex=family==="pulseFlex", mini=family==="pulseMini";
  const r=flex?W*.185:mini?H*.16:H*.095, rim=flex?1.9:1.15;
@@ -5966,7 +5993,7 @@ const homeSpkSvg = c => {
   family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
   `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
  const st=Object.hasOwn(ST_SPEAKERS,c.model), side=st && c.view==="side";
- const cabinet=family==="ls50"?ls50WirelessFace(x,y,W,finish):family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+ const cabinet=family==="pulseP130"?pulseP130Face(x,y,W,finish):family==="ls50"?ls50WirelessFace(x,y,W,finish):family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
   plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
   `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
  return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
@@ -12704,7 +12731,8 @@ function buildForm(kind) {
               { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }, { value: "maroon", label: "Maroon (KEF LSX)" },
               { value: "titanium_red", label: "Titanium Grey / Red (KEF LS50 Wireless)" },
               { value: "gloss_black_blue", label: "Gloss Black / Blue (KEF LS50 Wireless)" },
-              { value: "gloss_white_copper", label: "Gloss White / Copper (KEF LS50 Wireless)" }] } } },
+              { value: "gloss_white_copper", label: "Gloss White / Copper (KEF LS50 Wireless)" },
+              { value: "tan", label: "White / Tan (Bluesound PULSE FLEX P130)" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
             { name: "battery_level", selector: { entity: { domain: "sensor" } } },
@@ -14627,6 +14655,9 @@ animation:lsx-power 2.4s ease-in-out infinite alternate;
 }
 }
 @keyframes lsx-power { from {opacity:.18} to {opacity:.9} }
+:host([no-animation]) .m-bluesound_pulse_flex_p130 :is(.home-spk-wave,.home-spk-buffer) {
+animation:none;
+}
 .k-fan svg { overflow: visible; }
 .k-fan { --fspd: 1s; }
 .k-fan.st-fan_1 { --fspd: .55s; } .k-fan.st-fan_2 { --fspd: .28s; } .k-fan.st-fan_3 { --fspd: .16s; }

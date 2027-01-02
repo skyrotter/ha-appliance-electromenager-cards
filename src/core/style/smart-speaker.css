@@ -191,3 +191,7 @@
   }
 }
 @keyframes lsx-power { from {opacity:.18} to {opacity:.9} }
+
+:host([no-animation]) .m-bluesound_pulse_flex_p130 :is(.home-spk-wave,.home-spk-buffer) {
+  animation:none;
+}
