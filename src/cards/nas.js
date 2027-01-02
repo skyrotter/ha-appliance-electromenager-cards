@@ -1206,7 +1206,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         ] },
       ];
       if(modelOf(this._c).dsmFront){
-        const fields=['model','name','language','labels','entity_cpu','entity_ram','illustration_size','transparent'];
+        const fields=['model','name','language','labels','entity_cpu','entity_ram','illustration_size','controls_size','transparent'];
         this._form.schema=this._form.schema.filter(f=>fields.includes(f.name));
         this._form.schema.push({type:'grid',name:'',schema:[bool('compact',false),bool('animations'),bool('show_cpu'),bool('show_ram')]});
       }

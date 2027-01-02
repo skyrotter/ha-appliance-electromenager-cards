@@ -7230,7 +7230,7 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
  ok('DiskStation retains earlier ranges',options.includes('synology_ds923_plus')&&options.includes('qnap_ts433')&&options.includes('synology_ds423'));
  {
   const editor=document.createElement('appliance-nas-card-editor');
-  const original={type:'custom:appliance-nas-card',model:'synology_ds220_plus',view:'side',name:'Study',language:'en',grid_options:{columns:6,rows:3},visibility:[{condition:'screen',media_query:'(min-width: 600px)'}],layout_options:{grid_columns:2},entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_drive_1:'sensor.disk',entity_power:'sensor.power',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'},compact:true,animations:false,show_ram:false};
+  const original={type:'custom:appliance-nas-card',model:'synology_ds220_plus',view:'side',name:'Study',language:'en',controls_size:125,grid_options:{columns:6,rows:3},visibility:[{condition:'screen',media_query:'(min-width: 600px)'}],layout_options:{grid_columns:2},entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_drive_1:'sensor.disk',entity_power:'sensor.power',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'},compact:true,animations:false,show_ram:false};
   editor.hass=hassOf([],'en');editor.setConfig(original);
   let saved;
   editor.addEventListener('config-changed',e=>{saved=e.detail.config;});
@@ -7244,12 +7244,13 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
   change({model:'synology_ds725_plus'});
   ok('DiskStation zero-bay editor switch refreshes form and keeps settings',editor._form.data.model==='synology_ds725_plus'&&layout(saved)&&saved.compact&&saved.animations===false&&saved.entity_ram==='sensor.mem'&&!field('device'));
   editor.setConfig(saved);
-  change({model:saved.model,entity_cpu:'sensor.new_cpu',entity_ram:'sensor.mem',name:'Office',show_ram:true});
+  change({model:saved.model,controls_size:125,entity_cpu:'sensor.new_cpu',entity_ram:'sensor.mem',name:'Office',show_ram:true});
   ok('DiskStation schema-only update preserves hidden metadata',layout(saved)&&saved.entity_cpu==='sensor.new_cpu'&&saved.name==='Office');
   const readings=[mk('sensor.new_cpu','23',{unit_of_measurement:'%'}),mk('sensor.mem','48',{unit_of_measurement:'%'}),mk('sensor.disk','fault'),mk('sensor.power','100',{unit_of_measurement:'W'}),mk('switch.test','on')];
   const c=card('nas',saved,readings,'en');
   await Promise.resolve();
   const root=c.sr;
+  ok('DiskStation controls_size survives switches and scales tiles',field('controls_size')&&saved.controls_size===125&&c.el.style.getPropertyValue('--ac-controls-zoom')==='1.25'&&!field('extra_controls'));
   ok('DiskStation saved config restricts front to two actual readings',root.querySelector('.dsm-front')?.dataset.code==='DS725+'&&root.querySelector('.tile[data-k="cpu"] .v')?.textContent==='23 %'&&root.querySelector('.tile[data-k="ram"] .v')?.textContent==='48 %'&&!root.querySelector('button,.led,.badge,.bayhit,.ac-xc,.photo')&&!c.h.calls.length);
   c.el.remove();
   editor.setConfig(saved);
