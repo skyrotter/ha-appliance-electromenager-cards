@@ -7103,6 +7103,21 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
  e._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:'synology_ds224'}}}));ok('NAS same-bay switch back removes unsupported editor option',!options());
  const old=card('nas',{model:'synology_ds224'},[],'en'),oldView=card('nas',{model:'synology_ds224',view:'side'},[],'en');ok('NAS legacy photo not changed by new view option',old.sr.querySelector('image.photo').getAttribute('href')===oldView.sr.querySelector('image.photo').getAttribute('href'));old.el.remove();oldView.el.remove();
 }
+// Synology RackStation DSM fronts
+{for(const key of ['rs422','rs822','rs822rp','rs1221','rs1221rp'])for(const view of ['front','side']){
+ const model='synology_'+key+'_plus',n=key.startsWith('rs12')?8:4;
+ const cfg={model,view,entity_net_down:'sensor.rx',entity_drive_1:'sensor.drive',entity_drive_2_temp:'sensor.temp',entity_power:'sensor.p'};
+ const c=card('nas',cfg,[mk('sensor.rx',1200,{unit_of_measurement:'kB/s'}),mk('sensor.drive','normal'),mk('sensor.temp',60,{unit_of_measurement:'°C'}),mk('sensor.p',10,{unit_of_measurement:'A'})],'en');
+ const r=c.sr,check=(k,v)=>ok(model+' '+view+' '+k,v);
+ check('chassis and bay count',decodeURIComponent(r.querySelector('.photo').getAttribute('href')).includes('data-view="'+view+'"')&&r.querySelectorAll('.bayhit').length===n);
+ check('one reported disk only',r.querySelectorAll('.led.dk:not(.empty)').length===1&&!r.querySelector('.bay.bad')&&r.querySelector('[data-k=disks] .v').textContent.startsWith('1/1'));
+ check('valid data rate, no inferred watts',r.querySelector('.flow.d').style.display!=='none'&&!r.querySelector('[data-k=power] .v').textContent.includes('10'));
+ c.el.hass=hassOf([mk('sensor.rx',1200,{unit_of_measurement:'W'}),mk('sensor.drive','crashed')],'en');
+ check('reported fault and invalid rate',!!r.querySelector('.bay.bad[data-i="0"]')&&r.querySelector('.flow.d').style.display==='none');
+ c.el.hass=hassOf([mk('sensor.drive','unavailable')],'en');
+ check('no stale measurements',!!r.querySelector('ha-card.unavailable')&&!r.querySelector('.bay.bad,.led.dk:not(.empty),button'));
+ c.el.remove();
+}}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

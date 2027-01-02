@@ -16,6 +16,38 @@
 
 States: off, idle, running, very active (CPU above `cpu_busy` or high throughput), warning and unavailable. Alerts: volume degraded or crashed, disk N problem (DSM status or temperature above `disk_temp_max`), overheating, volume almost full, security warning. A "DSM update available" line shows when `entity_update` is on. Click a bay to open its disk.
 
+### Synology RackStation Plus
+
+Choose the model printed on the chassis. Each model has one dark factory finish. The default view is straight on. Choose `view: side` for a raised three-quarter view. The RP variants share the front layout of their standard counterparts and have their own model markings.
+
+| Model and manufacturer support | Selector | OEM front panel |
+|---|---|---|
+| [RS422+](https://www.synology.com/en-us/support/download/RS422%2B) | `synology_rs422_plus` | [1U, four bays](https://www.synology.com/img/products/detail/RS422plus/backpanel_01.png) |
+| [RS822+](https://www.synology.com/en-us/support/download/RS822%2B) | `synology_rs822_plus` | [1U, four bays](https://www.synology.com/img/products/detail/RS822plus/backpanel_01.png) |
+| [RS822RP+](https://www.synology.com/en-us/support/download/RS822RP%2B) | `synology_rs822rp_plus` | [1U, four bays](https://www.synology.com/img/products/detail/RS822RPplus/backpanel_01.png) |
+| [RS1221+](https://www.synology.com/en-us/support/download/RS1221%2B) | `synology_rs1221_plus` | [2U, eight bays](https://www.synology.com/img/products/detail/RS1221plus/backpanel_01.png) |
+| [RS1221RP+](https://www.synology.com/en-us/support/download/RS1221RP%2B) | `synology_rs1221rp_plus` | [2U, eight bays](https://www.synology.com/img/products/detail/RS1221RPplus/backpanel_01.png) |
+
+Use the [Home Assistant Synology DSM integration](https://www.home-assistant.io/integrations/synology_dsm/). Replace these illustrative entity IDs with the sensors your NAS exposes.
+
+```yaml
+type: custom:appliance-nas-card
+model: synology_rs1221_plus
+entity_cpu: sensor.example_cpu_total_load
+entity_ram: sensor.example_memory_real_usage
+entity_volume_used: sensor.example_volume_percentage_used
+entity_net_down: sensor.example_network_down
+entity_net_up: sensor.example_network_up
+entity_drive_1: sensor.example_drive_1_status
+entity_drive_1_temp: sensor.example_drive_1_temperature
+```
+
+Check each disk mapping against Storage Manager. The [DSM sensor definitions](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/synology_dsm/sensor.py) distinguish `disk_status` from SMART and temperature. Use **Status** for each mapped drive. A temperature alone never establishes disk health. The disk tile counts known states only. A blank indicator means no recognized status. Markers show dashboard data and do not reproduce hardware activity LEDs. The QNAP integration exposes a different drive SMART sensor.
+
+The activity badge summarizes reported metrics. Network animation follows positive upload or download rates. A reported drive fault highlights its bay. Enable reduced motion or set `animations: false` for a static display. Leave power unmapped unless you have a separate measured power sensor in W or kW.
+
+![Synthetic DSM readings on RackStation fronts, including a reported disk fault and unavailable sensors](../synology-rackstation.gif)
+
 ### Synology Plus front views
 
 Use `synology_ds220_plus` (covered bays), `synology_ds720_plus`, `synology_ds920_plus`, `synology_ds923_plus`, `synology_ds1621_plus` or `synology_ds1821_plus`. These drawings use the standard NAS editor. The older DS220j selection is a different model. All six are the standard black/charcoal finish; DS920+ and DS923+ share the same physical front geometry and differ by model label, not a claimed color option. Refurbished/drives-included bundles do not create distinct physical finishes. Original drawings represent the measured front proportions and documented controls. The six Synology and four QNAP additions default to a true straight-on `view: front`, without side panel projection. Set `view: side` for the preserved original angled view. Both orientations share exactly the same measured state, drive mapping, controls and animations; the visible tray hit targets track their artwork. Existing older NAS photos and models keep their own appearance.

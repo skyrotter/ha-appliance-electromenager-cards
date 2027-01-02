@@ -108,6 +108,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .ds .led.dk,.ds.idle *,.ds.off *,.ds.unavailable *{animation:none!important;transition:none!important}
 .ds.off .hud,.ds.unavailable .hud,.ds.off .tile,.ds.unavailable .tile,.ds:not(.warning) .led.st{visibility:hidden}
 .ds.warning .led.st{visibility:visible}
+.rackstation .led.st,.rackstation .aura{display:none}
 @media(prefers-reduced-motion:reduce){.ds *{animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
@@ -443,6 +444,52 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
     MODELS[`qnap_${model.toLowerCase().replace('-', '')}`] = { ...qnapPlus(model, n), angled: qnapPlus(model, n, true) };
   }
 
+  // RackStation 1U and 2U fronts. RP variants share the face, with a different model marking.
+  const rackStation = (model, side = false) => {
+    const tall = model.startsWith('RS1221'), rows = tall ? 2 : 1;
+    const w = side ? 194 : 216, h = tall ? 39 : 20, x = side ? 6 : 4, y = 95 - h / 2;
+    const rail = tall ? 13 : 11, top = tall ? 13 : 7.6, bw = (w - rail * 2) / 4, bh = (h - top - 1) / rows;
+    const bays = Array.from({length: 4 * rows}, (_, i) => [x + rail + i % 4 * bw, bw, y + top + Math.floor(i / 4) * bh, bh]);
+    const lamp = (a, b) => ({x: x + a, y: y + b, m: '#131517'});
+    const leds = bays.map((_, i) => lamp((tall ? 45 : w / 2 + 10) + i * 3.2, tall ? 10 : 4.8));
+    const st = lamp(tall ? 18 : w / 2 - 15, tall ? 10 : 4.8);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" data-view="${side ? 'side' : 'front'}">
+      <defs>
+        <linearGradient id="rs-face" x2="0" y2="1"><stop stop-color="#505359"/><stop offset=".42" stop-color="#303236"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+        <linearGradient id="rs-tray"><stop stop-color="#292a2c"/><stop offset=".62" stop-color="#44464a"/><stop offset="1" stop-color="#343538"/></linearGradient>
+        <linearGradient id="rs-lid" x2="1" y2=".2"><stop stop-color="#8b959f"/><stop offset=".42" stop-color="#dde3e7"/><stop offset="1" stop-color="#abb3ba"/></linearGradient>
+      </defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
+        <ellipse cx="${w/2}" cy="${h+1.2}" rx="${w/2}" ry="2.2" opacity=".15"/>
+        ${side ? `<g data-side-panel=""><path d="M8 0l23 -24h${w-16}L${w-8} 0Z" fill="url(#rs-lid)"/>
+          <path d="M${w-8} 0l23 -24v${h}l-23 24Z" fill="#71777d"/></g>` : ''}
+        <rect width="${w}" height="${h}" rx="1.4" fill="url(#rs-face)"/>
+        ${[0,w-10].map(a=>`<g transform="translate(${a} 0)">
+          <rect width="10" height="${h}" rx="1.5" fill="#17181b"/>
+          <path d="M2 2h2m-2 ${h-4}h2" stroke="#90949a" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="3" y="4" width="4" height="${h-8}" rx="1" fill="url(#rs-face)" stroke="#08090b"/>
+        </g>`).join('')}
+        ${(tall ? [71,114,157] : [19,w-57]).map(a=>`<path d="M${a} ${tall?7:2}h37m-37 2h37" stroke="#101113" stroke-width="1.25"/>`).join('')}
+        <g fill="#e1e3e4"><text x="${tall?14:w/2-40}" y="${tall?5:5.1}" font-size="3.2">Synology</text>
+          <text x="${tall?w-29:w/2-28}" y="${tall?5:5.1}" font-size="2.2">${model}+</text></g>
+        ${[4,12,39].map(a=>`<circle cx="${st.x-x+a}" cy="${st.y-y}" r="1.1" fill="#0b0d0f" stroke="#68696c" stroke-width=".35"/>`).join('')}
+        ${bays.map(([a,b,c,d])=>`<g transform="translate(${a-x} ${c-y})">
+          <rect width="${b}" height="${d}" rx="1" fill="#0b0b0d" stroke="#494a4d" stroke-width=".45"/>
+          <rect x="1" y="1" width="${b-2}" height="${d-2}" rx="1" fill="#191a1c"/>
+          <path d="M4 3h9m-9 2.5h9m-9 2.5h9" stroke="#08090a" stroke-width="1.3"/>
+          <rect x="12" y="1.3" width="${b-14}" height="${d-2.6}" rx="1.1" fill="url(#rs-tray)" stroke="#545558" stroke-width=".35"/>
+          <circle cx="${b/2}" cy="${d/2}" r="2" fill="#090a0b" stroke="#777" stroke-width=".45"/>
+          <path d="M${b/2} ${d/2-1.2}v2.4" stroke="#555" stroke-width=".7"/>
+        </g>`).join('')}
+      </g></svg>`;
+    return { ds: true, rackStation: true, label: 'Synology ' + model + '+', view: side ? 'side' : 'front',
+      img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), x:0, y:0, w:300, h:180, bays, by:y+top, bh, leds, st,
+      lr:.85, mr:1.1, pwr:[0,0,0], col:'#a4df52' };
+  };
+  for (const model of ['RS422','RS822','RS822RP','RS1221','RS1221RP']) {
+    MODELS[`synology_${model.toLowerCase()}_plus`] = { ...rackStation(model), angled: rackStation(model, true) };
+  }
+
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
   const modelOf = (c) => {
     const M = MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
@@ -657,7 +704,23 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
     _t(k) { const l = this._lang(); return T[l][k] ?? T.en[k] ?? UF.t(l, k) ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
-    _st(id) { return id && this._hass.states[id]; }
+    _st(id) {
+      const e = id && this._hass.states[id], c = this._c;
+      if (!e || !modelOf(c).rackStation) return e;
+      const a = e.attributes || {};
+      if (a.restored || a.assumed_state) return undefined;
+      const numeric = /^\d+(?:\.\d+)?$/.test(e.state) && Number.isFinite(Number(e.state));
+      if (id === c.entity_power && (!numeric || !['W','kW'].includes(a.unit_of_measurement) ||
+          !id.startsWith('sensor.') || (a.device_class && a.device_class !== 'power'))) return undefined;
+      if ([c.entity_cpu, c.entity_ram, ...asList(c.entity_volume_used)].includes(id) &&
+          (!numeric || Number(e.state) > 100 || a.unit_of_measurement !== '%')) return undefined;
+      if (id === c.entity_net_down || id === c.entity_net_up) {
+        if (!id.startsWith('sensor.') || (a.device_class && a.device_class !== 'data_rate') ||
+            !/^([kKMGT]i?)?(B|bit|b)\/s$/.test(a.unit_of_measurement) ||
+            !numeric) return undefined;
+      }
+      return e;
+    }
     _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _watts(id) { const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
@@ -727,10 +790,17 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         // Core QNAP drive_temp returns zero when temperature is missing.
         if (modelOf(c).qnap && tp.v === (tp.unit === '°F' ? 32 : 0)) tp.v = NaN;
         const isBin = !!id && /^binary_sensor\./.test(id);
+        if (modelOf(c).rackStation && s) {
+          const entry = this._hass.entities?.[id];
+          if (!id.startsWith('sensor.') || (entry?.platform && entry.platform !== 'synology_dsm') ||
+              (entry?.translation_key && entry.translation_key !== 'disk_status')) {
+            return { i, nvme: kind === 'nvme', id, raw: '', tp, empty: false, bad: false, known: false };
+          }
+        }
         const empty = !!s && !isBin && EMPTY.test(raw);
         const fault = isBin ? /^(on|true|problem)$/i.test(raw) : BAD.test(raw) || (modelOf(c).qnap && /^bad$/i.test(raw));
         const heat = !isNaN(tp.v) && tp.v >= this._tlim('disk_temp_max', 50);
-        const bad = !empty && ((!!s && ((fault && !(modelOf(c).unas && !isBin && /^warning$/i.test(raw))) || heat)) || (!!modelOf(c).ds && heat));
+        const bad = modelOf(c).rackStation ? !!s && !!fault && !empty : !empty && ((!!s && ((fault && !(modelOf(c).unas && !isBin && /^warning$/i.test(raw))) || heat)) || (!!modelOf(c).ds && heat));
         return { i, nvme: kind === 'nvme', id, raw, tp, empty, bad, known: modelOf(c).ds ? bad || (!!s && (isBin ? /^(off|false)$/i : /^(normal|ok|healthy|good)$/i).test(raw)) : !!s };
       });
     }
@@ -838,6 +908,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       const ds = modelOf(c).ds;
       if (ds) {
         card.classList.add('ds');
+        if (modelOf(c).rackStation) card.classList.add('rackstation');
         r.querySelector('.flow.d').style.display = nd ? '' : 'none';
         r.querySelector('.flow.u').style.display = nu ? '' : 'none';
       }
