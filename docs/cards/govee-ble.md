@@ -1,6 +1,6 @@
 # Govee Bluetooth room thermometers
 
-The [room climate card](room-climate.md) has 60 styles including 40 native choices. Select one of these three front views using the model on the back of your thermometer and its physical finish. Bluetooth identifies the model. Choose the colour manually.
+On the [room climate card](room-climate.md), select one of these three front views using the model on the back of your thermometer and its physical finish. Bluetooth identifies the model. Choose the colour manually.
 
 | Govee product reference | Front and finish | `variant` |
 |---|---|---|

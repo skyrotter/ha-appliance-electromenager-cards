@@ -709,6 +709,30 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
     </svg>`;
   };
+  const SWITCHBOT_METERS = Object.assign(Object.create(null), {
+    switchbot_meter_white:{label:'SwitchBot Meter · White',code:'WoSensorTH'},
+    switchbot_meter_plus_white:{label:'SwitchBot Meter Plus · White',code:'WoMeterPlus',plus:true},
+  });
+  const bleFront = key => GOVEE_FRONTS[key] || SWITCHBOT_METERS[key];
+  const meterSVG = (key,id,m) => {
+    const plus=m.plus,w=plus?144*64.5/79:144,x=120-w/2,
+      sw=plus?96:102,sx=120-sw/2,r=plus?11:2;
+    return `<svg class="qfront" data-view="front" data-model="${key}" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="${id}shell" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".82" stop-color="#f6f6f5"/><stop offset="1" stop-color="#d8d9da"/></linearGradient>
+        <linearGradient id="${id}glass" x2=".6" y2="1"><stop stop-color="${plus?'#b7b6af':'#bfc0bf'}"/><stop offset="1" stop-color="${plus?'#999993':'#a3a6a6'}"/></linearGradient>
+      </defs>
+      <ellipse cx="120" cy="153" rx="${w*.45}" ry="4" fill="#000" opacity=".16"/>
+      <rect x="${x}" y="8" width="${w}" height="144" rx="${plus?16:12}" fill="url(#${id}shell)" stroke="#c6c7c8"/>
+      <rect x="${sx}" y="${plus?18:28}" width="${sw}" height="${plus?124:104}" rx="${r}" fill="url(#${id}glass)" stroke="#767779" stroke-width="1.2"/>
+      <path d="M${sx+5} 83H${sx+sw-5}" stroke="#404343" stroke-width="${plus?1.8:1}"/>
+      <g class="q-ink" id="qtemp" data-x="153" data-y="${plus?35:40}" data-h="${plus?40:34}" data-w="74" data-digit="19"></g>
+      <text class="q-unit" id="qunit" x="145" y="${plus?31:38}"></text>
+      <g class="q-ink" id="qhum" data-x="137" data-y="90" data-h="${plus?42:34}" data-w="54" data-digit="21"></g>
+      <text class="q-unit" id="qhunit" x="141" y="${plus?131:123}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+    </svg>`;
+  };
   const ROOM_NATIVE = new Map([
     ...Object.entries(SENSOR_FRONTS).map(([key,p])=>[key,{kind:'qingping',p,label:p.label,keys:['temperature','humidity','battery']}]),
     ...Object.entries(SHELLY_CLIMATE).map(([key,p])=>[key,{kind:'shelly',p,label:p[0],keys:['temperature','humidity','battery']}]),
@@ -716,6 +740,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     ['shelly_wave_ht',{kind:'wave',p:WAVE_HT.shelly_wave_ht,label:'Shelly Wave H&T',keys:['temperature','humidity','battery']}],
     ...inkOptions('room').map(o=>[o.value,{kind:'ink',p:inkModel(o.value,'room'),label:o.label,keys:inkModel(o.value,'room').keys}]),
     ...Object.entries(GOVEE_FRONTS).map(([key,p])=>[key,{kind:'govee',p,label:p.label,keys:['temperature','humidity','battery']}]),
+    ...Object.entries(SWITCHBOT_METERS).map(([key,p])=>[key,{kind:'meter',p,label:p.label,keys:['temperature','humidity','battery']}]),
   ]);
   const roomStyle = c => { if(waveHT(c))return 'shelly_wave_ht'; const v=STYLES.includes(c?.variant)?c.variant:STYLES.includes(c?.style)?c.style:c?.model;return STYLES.includes(v)?v:'standard'; };
   const roomProfile = c => ROOM_NATIVE.get(roomStyle(c));
@@ -1047,6 +1072,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
 @container(max-width:175px){.q-native .qtitle{font-size:12px}.q-native .qbattery{font-size:10px}}
 `;
   const sensorSVG = (key, id) => {
+    if(SWITCHBOT_METERS[key])return meterSVG(key,id,SWITCHBOT_METERS[key]);
     if(GOVEE_FRONTS[key])return goveeSVG(key,id,GOVEE_FRONTS[key]);
     const m = SENSOR_FRONTS[key], k=Math.min(162/m.w,144/m.h), w=m.w*k,h=m.h*k,x=(240-w)/2,y=8+(144-h)/2,
       sw=m.sw*k,sh=m.sh*k,sx=(240-sw)/2,sy=y+(h-sh)/2,rx=m.round?w/2:w*m.radius;
@@ -1169,7 +1195,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
     }
     _changed(o, h) {
       const c = this._c;
-      if(GOVEE_FRONTS[this._style()]&&(o.entities!==h.entities||o.devices!==h.devices))return true;
+      if(bleFront(this._style())&&(o.entities!==h.entities||o.devices!==h.devices))return true;
       if (o.locale !== h.locale || o.language !== h.language || o.config !== h.config) return true;
       return ['entity_temperature', 'entity_humidity', 'entity_outdoor_temperature', 'entity_outdoor_humidity', 'entity_window', 'entity_battery', 'entity_climate', 'entity_valve_position', 'entity_pressure', 'entity_co2', 'entity_flow_temp', 'entity_status', 'entity_target']
         .some((k) => c[k] && o.states[c[k]] !== h.states[c[k]]);
@@ -1549,15 +1575,16 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
 
     _qRead(id, kind) {
       const e = typeof id==='string' && /^sensor[.]/.test(id) ? this._st(id) : null, raw = e?.state, a = e?.attributes || {};
-      const profile=GOVEE_FRONTS[this._style()];
+      const key=this._style(),profile=bleFront(key);
       if(profile){
+        const meter=SWITCHBOT_METERS[key];
         const h=this._hass,c=this._c,reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
         const selected=[].concat(c.device||[]).filter(Boolean);
         const ids=[c.entity_temperature,c.entity_humidity,c.entity_battery].filter(Boolean);
         const mapped=ids.map(k=>h.entities?.[k]?.device_id).filter(Boolean);
         if(!e||e.entity_id!==id||a.device_class!==kind||e.assumed_state||e.restored||a.assumed_state||a.restored||
-          (reg?.platform&&reg.platform!=='govee_ble')||(device?.model&&device.model!==profile.code)||
-          (device?.manufacturer&&device.manufacturer!=='Govee')||
+          (reg?.platform&&reg.platform!==(meter?'switchbot':'govee_ble'))||(device?.model&&device.model!==profile.code)||
+          (device?.manufacturer&&(meter?String(device.manufacturer).toLowerCase()!=='switchbot':device.manufacturer!=='Govee'))||
           (selected.length&&(selected.length!==1||reg?.device_id!==selected[0]))||
           (!selected.length&&new Set(mapped).size>1))return NaN;
       }
@@ -1599,7 +1626,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
       $('qbattext').textContent=fin(bat)?`${this._fmt(bat,0)}%${low?' · '+this._t('battery_low'):''}`:'--';
       b.setAttribute('aria-label',window.applianceEditorLabel('entity_battery',this._hass)+' '+$('qbattext').textContent);
       const cue=$('qcue');if(this._qCue && (lost || c.animations===false || matchMedia('(prefers-reduced-motion: reduce)').matches)){this._qCue.cancel();this._qCue=null;cue.classList.remove('q-changed');}
-      if(changed&&(!GOVEE_FRONTS[st]||!this.hasAttribute('offscreen'))&&c.animations!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(changed&&(!bleFront(st)||!this.hasAttribute('offscreen'))&&c.animations!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         if(this._qCue)this._qCue.cancel();cue.classList.add('q-changed');
         const a=cue.animate([{opacity:1},{opacity:.25}],{duration:550,easing:'ease-out'});this._qCue=a;a.onfinish=()=>{if(this._qCue===a){cue.classList.remove('q-changed');this._qCue=null;}};
       }
@@ -1639,7 +1666,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
     _render() {
       const native=roomProfile(this._c);
       if(native?.kind==='sonoff')return this._sonoffThermostat();
-      if(native?.kind==='qingping'||native?.kind==='govee')return this._renderNative(roomStyle(this._c));
+      if(native?.kind==='qingping'||bleFront(this._style()))return this._renderNative(roomStyle(this._c));
       if(native?.kind==='ink')return inkRender(this,native.p);
       if(native?.kind==='shelly'||native?.kind==='wave')return this._renderShellyClimate();
       if (this._built && this._unit !== this._tmp().unit) this._built = false; // les échelles dessinées dépendent de l'unité
@@ -2433,7 +2460,7 @@ ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;contain
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
-      if (['qingping','govee'].includes(roomProfile(d)?.kind)) this._form.schema = [
+      if (['qingping','govee','meter'].includes(roomProfile(d)?.kind)) this._form.schema = [
         {name:'device', selector:{device:{multiple:false}}}, sel('variant', STYLES.map(v=>[v,`st_${v}`])), {name:'name',selector:{text:{}}},
         ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),
         num('battery_low',1,100,1,'%',20), window.applianceTempField,window.applianceLanguageField(T),
