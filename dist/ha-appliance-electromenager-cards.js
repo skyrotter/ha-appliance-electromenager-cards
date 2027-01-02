@@ -8753,6 +8753,7 @@ class ApplianceCardBase extends HTMLElement {
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
+      if (window.applianceControlsSheet) window.applianceControlsSheet(this); // controls_size : feuille retirée par la ligne du dessus
     }
     const styleTag = (useAdopted && this.shadowRoot.adoptedStyleSheets.length) ? "" : `<style>${STYLE_LAYERED}</style>`;
     this.shadowRoot.innerHTML = `${styleTag}
@@ -15633,11 +15634,11 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
   const freshHelpers = async () => {
     for (const d of [0, 800, 2500]) {
-      if (w.__acHelpers === "beed80d52a63") return;
+      if (w.__acHelpers === "82a3d85d5a6e") return;
       await new Promise((r) => setTimeout(r, d));
       try { await import(new URL(`cards/card-helpers.js?v=1.308.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
-    if (w.__acHelpers !== "beed80d52a63") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+    if (w.__acHelpers !== "82a3d85d5a6e") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
   const chunkPromises = new Map();
   const loadChunk = (name) => {

@@ -2090,6 +2090,7 @@
     "distance_empty": "Distância com o depósito vazio (unidade do sensor)",
     "distance_full": "Distância com o depósito cheio (unidade do sensor)",
     "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)",
+    "controls_size": "Tamanho dos mosaicos e botões (%, predefinição 100)",
     "emitter_dhw": "Depósito de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
     "bulb_shape_a60": "Lâmpada pera (E27, predefinição)",

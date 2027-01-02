@@ -2090,6 +2090,7 @@
     "distance_empty": "Vzdálenost při prázdné nádrži (jednotka senzoru)",
     "distance_full": "Vzdálenost při plné nádrži (jednotka senzoru)",
     "tile_size": "Velikost textu dlaždic (px, výchozí 14)",
+    "controls_size": "Velikost dlaždic a tlačítek (%, výchozí 100)",
     "emitter_dhw": "Zásobník teplé vody",
     "entity_dhw_target": "Nastavená teplota teplé vody (volitelné)",
     "bulb_shape_a60": "Klasická žárovka (E27, výchozí)",
