@@ -41,10 +41,47 @@ const blueMax = (() => {
       </g>
     </svg>`;
   }
-  const title=m=>m.height?m.registry:"Blueair Blue Max "+m.code;
+  for(const [code,ratio,fog,midnight] of [
+    ["SP1i",23.88/34.8,"114954","114953"],
+    ["SP3i",30/49,"113861","113859"],
+    ["SP4i",40/44,"112931","112932"]
+  ]){
+    for(const [key,finish,sku] of [["fog","Nordic Fog",fog],["midnight","Midnight",midnight]]){
+      models.set("blueair_signature_"+code.toLowerCase()+"_"+key,{
+        code,sku,ratio,finish,signature:true,registry:"Blueair Blue Signature "+code
+      });
+    }
+  }
+  function signatureFront(m,angled){
+    const dark=m.finish==="Midnight",r=angled?12:1,w=(78-r)*m.ratio;
+    const top=10+r,band=m.code==="SP4i"?35:32;
+    const cap=dark?"#38383e":"#e6e4e2",fabric=dark?"#262733":"#bcbab9";
+    const arc=y=>`M${110-w} ${y} q${w} ${2*r} ${2*w} 0`;
+    const body=`${arc(top)}v${156-2*r-6}q0 6 -6 6q${6-w} ${2*r} ${12-2*w} 0q-6 0 -6 -6Z`;
+    const grille=Array.from({length:6},(_,i)=>
+      `<path d="${arc(top+5+i*(band-6)/5)}" stroke="${cap}" stroke-width="2.6" fill="none"/>`).join("");
+    return `<svg class="blue-signature" data-model="${m.code}" data-finish="${m.finish}" data-view="${angled?"angled":"front"}" role="img" aria-label="${m.registry} · ${m.finish}" viewBox="0 0 220 176">
+      <defs>
+        <linearGradient id="sig-wrap"><stop stop-opacity=".38"/><stop offset=".23" stop-color="#fff" stop-opacity=".13"/><stop offset=".65" stop-opacity=".04"/><stop offset="1" stop-opacity=".32"/></linearGradient>
+        <pattern id="sig-weave" width="3" height="3" patternUnits="userSpaceOnUse">
+          <path d="M0 0l1 1m0 1l1 1" stroke="#fff" stroke-width=".65" opacity=".32"/>
+          <path d="M2 1l1 -1" stroke="#000" stroke-width=".5" opacity=".24"/>
+        </pattern>
+      </defs>
+      <ellipse cx="110" cy="166" rx="${w+2}" ry="5" opacity=".18"/>
+      ${m.code==="SP1i"?"":`<rect x="${109+w}" y="${top+band+4}" width="4" height="11" rx="1" fill="#7c503c"/>`}
+      <path d="${body}" fill="${fabric}"/><path d="${body}" fill="url(#sig-weave)"/>
+      <path d="${arc(top)}v${band}q${-w} ${2*r} ${-2*w} 0Z" fill="${dark?"#0a0b10":"#797674"}"/>
+      ${grille}
+      <path d="${body}" fill="url(#sig-wrap)"/>
+      <ellipse cx="110" cy="${top}" rx="${w}" ry="${r}" fill="${cap}" stroke="${fabric}" stroke-width=".8"/>
+    </svg>`;
+  }
+  const title=m=>m.height||m.signature?m.registry:"Blueair Blue Max "+m.code;
   const options=()=>Array.from(models,([value,m])=>({value,label:title(m)+" · "+m.finish}));
   const profile=c=>models.get(c?.model);
   function art(m,angled){
+    if(m.signature)return signatureFront(m,angled);
     if(m.height)return classicFront(m,angled);
     const r=angled?10:1,y=9+r,b=165-r,h=b-y,w=h*m.ratio/2,t=w*.935;
     const seam=y+h*(m.code==="3450i" ? .206 : .222);
@@ -74,6 +111,12 @@ const blueMax = (() => {
   }
   function readings(m,a,feature){
     const preset=a.preset_mode, speed=a.percentage;
+    if(m.signature){
+      const showPreset=feature(8)&&["manual_fan","auto","night","eco"].includes(preset)&&
+        Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset);
+      const showSpeed=showPreset&&preset==="manual_fan"&&feature(1)&&Number.isInteger(speed)&&speed>0&&speed<=100;
+      return {showSpeed,showPreset};
+    }
     const showPreset=feature(8)&&["auto","night"].includes(preset)&&
       Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset);
     const showSpeed=feature(1)&&preset==null&&Number.isInteger(speed)&&speed>0&&speed<=100;
