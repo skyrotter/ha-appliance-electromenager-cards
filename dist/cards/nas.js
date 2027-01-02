@@ -104,6 +104,12 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .hot .mf.t{animation:nsblink .8s steps(2) infinite}
 .mi{fill:var(--secondary-text-color);font:600 6.5px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
 .off .hud,.unavailable .hud{opacity:.4}
+.ds ellipse[cy="171"],.ds .beam,.ds .ring-glow,.ds .pwr{display:none}
+.ds .led.dk,.ds.idle *,.ds.off *,.ds.unavailable *{animation:none!important;transition:none!important}
+.ds.off .hud,.ds.unavailable .hud,.ds.off .tile,.ds.unavailable .tile,.ds:not(.warning) .led.st{visibility:hidden}
+.ds.warning .led.st{visibility:visible}
+.rackstation .led.st,.rackstation .aura,.qnap-smart .led.st,.qnap-smart .aura{display:none}
+@media(prefers-reduced-motion:reduce){.ds *{animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
@@ -302,8 +308,325 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
   const BACK = { running: ['#2f9bff', 'M-3.5 1.5A3 3 0 0 1 -3 -4A4 4 0 0 1 4 -3.6A2.7 2.7 0 0 1 4 1.5M0 5.5V-1.2M-2.4 1L0 -1.4L2.4 1'], done: ['#1f9d55', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.4 3.4L-.4 5.4L3.4 1.6'], failed: ['var(--ns-alert)', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2 1.8L2 5.4M2 1.8L-2 5.4'], cancelled: ['#e08a00', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.6 3.8H2.6'], idle: ['#8d97a3', 'M-3.5 3A3 3 0 0 1 -3 -2.5A4 4 0 0 1 4 -2.1A2.7 2.7 0 0 1 4 3Z'], unknown: ['#8d97a3', POOL.unknown[2]] };
   const FANS = { overheat: 'M9 -5V1M9 4.6V4.7', cpu_floor: 'M9 5V-4M6 -1L9 -4.4L12 -1', cpu_overheat: 'M9 6V-5M6 0L9 -3.4L12 0M6 -3.6L9 -7L12 -3.6', no_temperature_data: 'M7 -3A2.4 2.4 0 1 1 9.4 .4V1.4M9.4 4.6V4.7', unknown: 'M7 0H11', none: '' };
   // alias : modèles au même boîtier qu'un modèle dessiné, acceptés dans model mais absents de la liste de l'éditeur
+  // Orthographic front elevations and the preserved optional angled view. Positions also drive the hit targets.
+  const diskStation = (model, n, side = false) => {
+    const wide = n > 4, covered = model === 'DS220';
+    // OEM front-width/height ratios: 108/165, 106/166, 199/166, 282/166, 343/166.
+    const h = wide ? (n === 8 ? 96 : 112) : 136;
+    const w = Math.round(h * (covered ? 108 / 165 : [0, 0, 106 / 166, 0, 199 / 166, 0, 282 / 166, 0, 343 / 166][n]));
+    const x = 112 - w / 2 - (side ? 7 : 0), y = 97 - h / 2, dx = side ? (wide ? 15 : 24) : 0;
+    const rail = w - 17, inset = wide ? 22 : (covered ? 4 : 10);
+    const bw = (w - inset - (wide ? inset : 21)) / n, by = wide ? 15 : 12, bh = h - by - 18;
+    const bays = Array.from({ length: n }, (_, i) => [x + inset + i * bw, bw, y + by, bh]);
+    const point = (a, b) => ({ x: x + a, y: y + b, m: '#0a0c0e' });
+    const leds = bays.map((_, i) => wide ? point(inset + (i + .5) * bw, by + 4) : point(w - 2, 23 + (covered ? 20 : 0) + i * 10));
+    const st = wide ? point(w / 2 - 32, 7) : point(w - 2, 13);
+    const grad = (id, colors, vertical = false) => `<linearGradient id="ds-${id}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${colors.split(' ').map((v, i, a) => `<stop offset="${i / (a.length - 1)}" stop-color="#${v}"/>`).join('')}</linearGradient>`;
+    const tray = bays.map(([left], i) => `
+      <g transform="translate(${left - x} ${by})">
+        <rect x=".9" y="2" width="${bw - 1}" height="${bh}" rx="2" fill="#030406"/>
+        <rect x=".7" width="${bw - 1.8}" height="${bh}" rx="2" fill="url(#ds-tray)" stroke="#0d0e10" stroke-width=".55"/>
+        <path d="M1.7 ${bh - 2}V2Q1.7 1 3 1H${bw - 3}" stroke="#fff" stroke-opacity=".14" fill="none" stroke-width=".6"/>
+        <g transform="translate(${bw / 2} ${bh * .79})">
+          <circle r="${wide ? 2.65 : 3.85}" fill="url(#ds-rim)"/><circle r="${wide ? 2.1 : 3.1}" fill="#050508"/>
+          <path d="M-1.6 0H1.6M0 0V1.1" stroke="#39383a" stroke-width=".7"/>
+          <text y="11" text-anchor="middle" fill="#161718" font-size="3">${i + 1}</text>
+        </g>
+      </g>`).join('');
+    const button = (a, b) => `<g transform="translate(${a} ${b})"><rect width="13" height="9" rx="1" fill="#060709"/><rect x=".6" y=".6" width="11.8" height="7.8" rx=".9" fill="url(#ds-key)"/><path d="M6.5 2v2.7M5.3 3a2.1 2.1 0 1 0 2.4 0" fill="none" stroke="#82919c" stroke-width=".6"/></g>`;
+    const usb = `<rect width="5" height="12" rx=".6" fill="#070708" stroke="#838384" stroke-width=".5"/><rect x="1" y="1.2" width="1.4" height="9.6" fill="#25589c"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180" data-view="${side ? 'side' : 'front'}">
+      <defs>
+        ${grad('rim', '131313 343536 a4a5a6', true)}
+        ${grad('case', '494b4c 313335 27292b 3b3d3f 222425')}
+        ${grad('side', '171719 232326 101114', true)}
+        ${grad('tray', '404143 353638 303133 242528', true)}
+        ${grad('key', '404245 18191b', true)}
+        ${grad('cover', '555759 303133 191a1d')}
+      </defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
+        <ellipse cx="${w / 2 + (side ? 6 : 0)}" cy="${h + 4}" rx="${w / 2 + (side ? 10 : 2)}" ry="2.6" fill="#000" opacity=".25"/>
+        <path d="M7 ${h}v4h12v-4m${w - 40} 0v4h13v-4${side ? 'm11 0v3h10v-9' : ''}" fill="#121214"/>
+        ${side ? `<g data-side-panel=""><path d="M${w - 7} 0Q${w} -1 ${w + 3} 4L${w + dx} 28V${h - 7}Q${w + dx} ${h} ${w + dx - 6} ${h}H${w - 8}Z" fill="url(#ds-side)"/>
+        <text transform="translate(${w + 1} ${h * .54}) skewY(19) scale(${dx / 47} 1)" font-size="10" font-weight="bold" fill="#080809" stroke="#414143" stroke-width=".22">Synology</text></g>` : ''}
+        <rect width="${w}" height="${h}" rx="5" fill="url(#ds-case)" stroke="#18191b" stroke-width=".65"/>
+        <path d="M.6 ${h - 6}V6Q.6 .5 6 .5H${w - 6}" stroke="#fff" opacity=".24" fill="none"/>
+        <rect x="${inset - 4}" y="${by - 4}" width="${bw * n + 8}" height="${bh + 14}" rx="4" fill="url(#ds-key)" stroke="#202023"/>
+        <rect x="${inset - 1}" y="${by - 1}" width="${bw * n + 2}" height="${bh + 4}" rx="2" fill="#09090b"/>
+        ${covered ? `<path d="M0 3L57 0H63Q72 0 72 8V70L61 78V121L55 128H0Z" fill="#090a0c"/>
+          <path d="M0 3L57 0H62Q71 0 71 8V68L60 76V119L54 125H0Z" fill="url(#ds-cover)"/>
+          <path d="M57 0H62Q71 0 71 8V68L60 76V119L54 125L57 119Z" fill="url(#ds-rim)" opacity=".52"/>
+          <path d="M0 3L6 1V120L0 125Z" fill="#18191a"/>` : tray}
+        ${wide ? `<text x="4" y="8" font-size="4.4" fill="#ddd">Synology</text>${button(w / 2 - 6, 2)}
+          <text x="${w / 2 - 29}" y="8" font-size="2.6" fill="#ccc">STATUS</text>
+          ${[1,2,3,4].map(k => `<circle cx="${w / 2 + 9 + k * 7}" cy="7" r="1" fill="#111"/>`).join('')}
+          <g transform="translate(${w - 17} ${h - 1}) rotate(-90) scale(.78)">${usb}</g>` :
+          `<path d="M${rail} 0v${h}" stroke="#141416" opacity=".6"/>
+          ${['STATUS', ...(covered ? ['LAN 1','LAN 2'] : []), ...bays.map((_, i) => 'DISK ' + (i + 1))].map((t, i) =>
+            `<text x="${w - 5}" y="${14 + i * 10}" font-size="2.6" fill="#c6c6c6" text-anchor="end">${t}</text>`).join('')}
+          <g transform="translate(${rail + 4} ${h - (covered ? 55 : 45)})">${usb}<text x="6" y="7" font-size="2.5" fill="#ccc">SS</text></g>
+          ${covered ? '<rect x="79" y="96" width="10" height="5" rx="2" fill="#141416"/><text x="81" y="100" fill="#aaa" font-size="4">C</text>' : ''}
+          ${button(rail + 2, h - (covered ? 28 : 21))}`}
+        <text x="${covered ? 9 : w - (wide ? 34 : 16)}" y="${h - (covered ? 16 : 5)}" font-size="3.35" fill="#d1d1d1">${model}+</text>
+      </g></svg>`;
+    return { ds: true, view: side ? 'side' : 'front', label: `Synology ${model}+`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
+      x: 0, y: 0, w: 300, h: 180, covered, bays, by: y + by, bh, leds, st, pwr: [0, 0, 0], col: '#a4df52' };
+  };
+  for (const [model, n] of Object.entries({ DS220: 2, DS720: 2, DS920: 4, DS923: 4, DS1621: 6, DS1821: 8 })) {
+    MODELS[`synology_${model.toLowerCase()}_plus`] = { ...diskStation(model, n), angled: diskStation(model, n, true) };
+  }
+
+  // QNAP TS-x64 and TS-873A. ds opts into measured drive status. Closed fronts retain individual bay targets.
+  const qnapPlus = (model, n, side = false) => {
+    const covered = n !== 8, h = covered ? 138 : 105, w = covered ? (40 + 32.5 * n) * h / 165 : 192;
+    const depth = side ? (covered ? 29 : 22) : 0, x = 112 - (w + depth) / 2, y = 96 - h / 2;
+    const rail = w - (covered ? 24 : 30), by = covered ? 14 : 32;
+    const bh = h - by - 6, pitch = (rail - 8) / n;
+    const bays = Array.from({ length: n }, (_, i) => [x + 5 + i * pitch, pitch - .6, y + by, bh]);
+    const lamp = (a, b) => ({ x: x + a, y: y + b, m: '#252426' });
+    const st = covered ? lamp(rail + 14, 30) : lamp(9, 10);
+    const leds = bays.map(([a, b], i) => covered ? lamp(rail + 14, 51 + i * 7) : lamp(a + b / 2 - x, 29));
+    const gradient = (id, colors, vertical = false) => `<linearGradient id="q-${id}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${colors.split(' ').map((v, i, a) =>
+      `<stop offset="${i / (a.length - 1)}" stop-color="#${v}"/>`).join('')}</linearGradient>`;
+    const logo = (a, b) => `<text x="${a}" y="${b}" font-family="Arial,sans-serif" font-size="6" font-weight="900" fill="#eee" textLength="21" lengthAdjust="spacingAndGlyphs">QNAP</text>`;
+    const usb = `<rect width="5" height="12" rx=".5" fill="#070709" stroke="#888" stroke-width=".45"/><path d="M2 1v10" stroke="#ab2718" stroke-width="1.7"/><path d="M.5 1v10" stroke="#e4dedd" stroke-width=".42"/>`;
+    const power = `<path d="M0 -2v2.1M-1 -1a1.75 1.75 0 1 0 2 0" fill="none" stroke="currentColor" stroke-width=".5"/>`;
+    const round = (b, icon) => `<g transform="translate(${rail + 10} ${b})" color="#796449">
+      <circle r="5.8" fill="url(#q-key)" stroke="#57462f" stroke-width=".76"/><path d="M-5 0a5 5 0 0 1 10 0" stroke="#f9edcd" fill="none" stroke-width=".6"/>${icon}</g>`;
+    const door = `<rect width="${w}" height="${h}" rx="11" fill="url(#q-gold)"/>
+      <path d="M${rail} 0V${h}H11Q0 ${h} 0 ${h - 11}V11Q0 0 11 0Z" fill="url(#q-glass)" stroke="#626265" stroke-width=".8"/>
+      <path d="M2 ${h - 12}V11Q2 2 11 2H${rail - 1}" stroke="#49494b" fill="none" stroke-width=".55"/>
+      <path d="M${rail} 0L1 52V12Q1 1 11 1Z" fill="#fff" opacity=".036"/>
+      <path d="M${rail} 0h10q10 0 10 11v${h - 22}q0 11 -10 11h-10Z" fill="url(#q-face)" stroke="#fff" stroke-opacity=".46" stroke-width=".5"/>
+      ${logo(7, 14)}${round(12, power)}
+      ${Array.from({ length: n + 3 }, (_, i) => `<g transform="translate(${rail + 9} ${30 + i * 7})">
+        <rect x="-1.7" y="-1.7" width="3" height="3.4" rx=".35" fill="${i < 3 ? '#988869' : '#5e594f'}"/>
+        <text x="-.2" y="1" text-anchor="middle" font-size="2.8" fill="#fff">${i < 3 ? ['i','↔','U'][i] : i - 2}</text>
+        ${i === 1 || i === 2 ? '<circle cx="5" r="1" fill="#575042"/>' : ''}</g>`).join('')}
+      <g transform="translate(${rail + 7.5} 102)">${usb}</g>
+      ${round(124, '<path d="M-2 -2h3v3h-3zM0 2h2v-3" fill="none" stroke="currentColor" stroke-width=".5"/>')}`;
+    const open = `<rect width="${w}" height="${h}" rx="2" fill="url(#q-body)"/>
+      <path d="M1 2H${rail}V30H1Z" fill="#0f1012"/><path d="M1 30H${rail}" stroke="#55565a" stroke-width=".5"/>
+      ${[15,19,23].map(b => `<rect x="7" y="${b}" width="4" height="1.4" fill="#434345"/>`).join('')}
+      ${logo(rail + 4, 12)}<rect x="${rail + 3}" y="15" width="24" height="18" rx=".6" fill="#df5738"/>
+      <text x="${rail + 5}" y="20" font-size="4" font-weight="bold" fill="white">TS-873A</text>
+      <rect x="${rail + 4}" y="22" width="22" height="10" fill="#f7f4f0"/>
+      <path d="M${rail + 6} 24h14m-14 2h17m-17 2h10" stroke="#a89b96" stroke-width=".5"/>
+      <rect x="3" y="31" width="${rail - 4}" height="69" fill="#080809"/>
+      ${bays.map(([a,b]) => `<g transform="translate(${a - x} 32)">
+        <rect width="${b}" height="66" rx="1" fill="url(#q-tray)"/>
+        <rect x="1" y=".4" width="${b - 4}" height="51" rx=".9" fill="url(#q-tab)" stroke="#141416" stroke-width=".5"/>
+        <path d="M1 50V1H${b - 4}" stroke="#777" fill="none" stroke-width=".5"/>
+        <circle cx="7" cy="44" r="2.65" fill="#151517" stroke="#565659" stroke-width=".48"/>
+        <path d="M7 42.5v3" stroke="#69696b" stroke-width=".8"/>
+        <path d="M0 52H${b}M0 57H${b}" stroke="#09090a" stroke-width="1.4"/>
+        <rect x="1" y="58" width="${b - 3}" height="7" fill="url(#q-tab)"/></g>`).join('')}
+      <g transform="translate(${rail + 6} 64)" color="#ccc"><rect width="17" height="9" rx="1" fill="#19191b" stroke="#414244"/>
+        <g transform="translate(8 4)">${power}</g><rect y="11" width="17" height="14" rx="1" fill="#19191b" stroke="#444"/>
+        <g transform="translate(3 12)">${usb}</g><path d="M11 16h3v3h-3z" stroke="#aaa" stroke-width=".6" fill="none"/></g>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180" data-view="${side ? 'side' : 'front'}">
+      <defs>${gradient('body','39393b 262628 242426 2f2f31') + gradient('side','545456 2f2f31 19191b',true) +
+        gradient('glass','080809 111114 070709 020203') + gradient('gold','968164 fef2d7 b6a082 706351',true) +
+        gradient('face','d5bd98 f6e6c9 e2cfab fae9c9') + gradient('key','fff2d5 d6bd99',true) +
+        gradient('tab','454547 363638 313133') + gradient('tray','232325 39393a 141416')}</defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
+        <ellipse cx="${(w + depth) / 2}" cy="${h + 3}" rx="${(w + depth) / 2}" ry="3" fill="black" opacity=".18"/>
+        <path d="M12 ${h}v4h13v-4m${w - 42} 0v4h13v-4${side ? 'm11 0v3h10v-6' : ''}" fill="#161617"/>
+        ${side ? `<g data-side-panel=""><path d="M${w - 11} 0H${w}L${w + depth - 3} 19Q${w + depth} 21 ${w + depth} 27V${h - 8}Q${w + depth} ${h} ${w + depth - 7} ${h}H${w - 12}Z" fill="url(#q-side)"/>
+        ${covered ? `<path d="M${w - 2} 3l${depth} 20" stroke="#77777a" stroke-width="1.1"/>` :
+          Array.from({length: 31}, (_, i) => `<path d="M${w + 4} ${17 + i * 2.45}l8 3" stroke="#101011" stroke-width=".9"/>`).join('')}</g>` : ''}
+        ${covered ? door : open}
+      </g></svg>`;
+    return { ds: true, qnap: true, view: side ? 'side' : 'front', label: `QNAP ${model}`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
+      x: 0, y: 0, w: 300, h: 180, covered, bays, by: y + by, bh, leds, st, pwr: [0, 0, 0], col: '#a4df52' };
+  };
+  for (const [model, n] of Object.entries({ 'TS-264': 2, 'TS-464': 4, 'TS-664': 6, 'TS-873A': 8 })) {
+    MODELS[`qnap_${model.toLowerCase().replace('-', '')}`] = { ...qnapPlus(model, n), angled: qnapPlus(model, n, true) };
+  }
+
+  // RackStation 1U and 2U fronts. RP variants share the face, with a different model marking.
+  const rackStation = (model, side = false) => {
+    const tall = model.startsWith('RS1221'), rows = tall ? 2 : 1;
+    const w = side ? 194 : 216, h = tall ? 39 : 20, x = side ? 6 : 4, y = 95 - h / 2;
+    const rail = tall ? 13 : 11, top = tall ? 13 : 7.6, bw = (w - rail * 2) / 4, bh = (h - top - 1) / rows;
+    const bays = Array.from({length: 4 * rows}, (_, i) => [x + rail + i % 4 * bw, bw, y + top + Math.floor(i / 4) * bh, bh]);
+    const lamp = (a, b) => ({x: x + a, y: y + b, m: '#131517'});
+    const leds = bays.map((_, i) => lamp((tall ? 45 : w / 2 + 10) + i * 3.2, tall ? 10 : 4.8));
+    const st = lamp(tall ? 18 : w / 2 - 15, tall ? 10 : 4.8);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" data-view="${side ? 'side' : 'front'}">
+      <defs>
+        <linearGradient id="rs-face" x2="0" y2="1"><stop stop-color="#505359"/><stop offset=".42" stop-color="#303236"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+        <linearGradient id="rs-tray"><stop stop-color="#292a2c"/><stop offset=".62" stop-color="#44464a"/><stop offset="1" stop-color="#343538"/></linearGradient>
+        <linearGradient id="rs-lid" x2="1" y2=".2"><stop stop-color="#8b959f"/><stop offset=".42" stop-color="#dde3e7"/><stop offset="1" stop-color="#abb3ba"/></linearGradient>
+      </defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
+        <ellipse cx="${w/2}" cy="${h+1.2}" rx="${w/2}" ry="2.2" opacity=".15"/>
+        ${side ? `<g data-side-panel=""><path d="M8 0l23 -24h${w-16}L${w-8} 0Z" fill="url(#rs-lid)"/>
+          <path d="M${w-8} 0l23 -24v${h}l-23 24Z" fill="#71777d"/></g>` : ''}
+        <rect width="${w}" height="${h}" rx="1.4" fill="url(#rs-face)"/>
+        ${[0,w-10].map(a=>`<g transform="translate(${a} 0)">
+          <rect width="10" height="${h}" rx="1.5" fill="#17181b"/>
+          <path d="M2 2h2m-2 ${h-4}h2" stroke="#90949a" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="3" y="4" width="4" height="${h-8}" rx="1" fill="url(#rs-face)" stroke="#08090b"/>
+        </g>`).join('')}
+        ${(tall ? [71,114,157] : [19,w-57]).map(a=>`<path d="M${a} ${tall?7:2}h37m-37 2h37" stroke="#101113" stroke-width="1.25"/>`).join('')}
+        <g fill="#e1e3e4"><text x="${tall?14:w/2-40}" y="${tall?5:5.1}" font-size="3.2">Synology</text>
+          <text x="${tall?w-29:w/2-28}" y="${tall?5:5.1}" font-size="2.2">${model}+</text></g>
+        ${[4,12,39].map(a=>`<circle cx="${st.x-x+a}" cy="${st.y-y}" r="1.1" fill="#0b0d0f" stroke="#68696c" stroke-width=".35"/>`).join('')}
+        ${bays.map(([a,b,c,d])=>`<g transform="translate(${a-x} ${c-y})">
+          <rect width="${b}" height="${d}" rx="1" fill="#0b0b0d" stroke="#494a4d" stroke-width=".45"/>
+          <rect x="1" y="1" width="${b-2}" height="${d-2}" rx="1" fill="#191a1c"/>
+          <path d="M4 3h9m-9 2.5h9m-9 2.5h9" stroke="#08090a" stroke-width="1.3"/>
+          <rect x="12" y="1.3" width="${b-14}" height="${d-2.6}" rx="1.1" fill="url(#rs-tray)" stroke="#545558" stroke-width=".35"/>
+          <circle cx="${b/2}" cy="${d/2}" r="2" fill="#090a0b" stroke="#777" stroke-width=".45"/>
+          <path d="M${b/2} ${d/2-1.2}v2.4" stroke="#555" stroke-width=".7"/>
+        </g>`).join('')}
+      </g></svg>`;
+    return { ds: true, rackStation: true, label: 'Synology ' + model + '+', view: side ? 'side' : 'front',
+      img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), x:0, y:0, w:300, h:180, bays, by:y+top, bh, leds, st,
+      lr:.85, mr:1.1, pwr:[0,0,0], col:'#a4df52' };
+  };
+  for (const model of ['RS422','RS822','RS822RP','RS1221','RS1221RP']) {
+    MODELS[`synology_${model.toLowerCase()}_plus`] = { ...rackStation(model), angled: rackStation(model, true) };
+  }
+
+  // Four exposed trays. SMART markers are separate from the static hardware lights.
+  const qnapFour = (rack, side = false) => {
+    const w = rack ? (side ? 190 : 208) : 134, h = rack ? w * 43.3 / 430 : 138;
+    const x = 112 - w / 2 - (side ? 10 : 0), y = 96 - h / 2;
+    const by = rack ? 6 : 30, bh = h - by - (rack ? .8 : 11), bw = rack ? w / 4 : 25;
+    const bays = Array.from({length:4}, (_,i) => [x + (rack ? 0 : 24) + bw*i, bw, y+by, bh]);
+    const point = (a,b) => ({x:x+a, y:y+b, m:'#252629'});
+    const leds = bays.map((_,i) => rack ? point(w-43+i*5,3) : point(12,36+i*7));
+    const st = rack ? point(w-48,3) : point(12,12);
+    const trays = bays.map(([a],i) => rack ?
+      `<g transform="translate(${a-x} 6)">
+        <rect width="${bw}" height="${bh}" fill="#111112" stroke="#666" stroke-width=".4"/>
+        <rect x="1" y="1" width="${bw-2}" height="${bh-2}" rx=".8" fill="url(#q-metal)"/>
+        <rect x="2" y="1" width="${bw*.7}" height="${bh-2}" fill="url(#q-mesh)"/>
+        <path d="M${bw*.75} 1v${bh-2}" stroke="#151515" stroke-width="1.5"/>
+      </g>` :
+      `<g transform="translate(${24+i*25} 30)">
+        <rect width="23.8" height="97" rx=".8" fill="url(#q-white)"/>
+        <circle cx="12" cy="58" r="3.3" fill="#949494"/><circle cx="12" cy="58" r="2.6" fill="#eee"/>
+        <path d="M11 58h2" stroke="#666" stroke-width=".6"/>
+        <rect x="1" y="74" width="21.8" height="21" fill="url(#q-grip)"/>
+        <path d="M1 94h22" stroke="#aaa"/>
+      </g>`).join('');
+    const face = rack ? `
+      ${[-6,w+1].map(a=>`<rect x="${a}" y="1" width="5" height="${h-2}" rx="1.5" fill="url(#q-metal)" stroke="#9fa0a1"/>`).join('')}
+      <rect width="${w}" height="${h}" fill="#202123" stroke="#676767" stroke-width=".6"/>
+      <text x="5" y="4.4" font-size="4.4" fill="#eee">QNAP</text>
+      <circle cx="${w-10}" cy="3" r="1.2" fill="#111" stroke="#666" stroke-width=".5"/>` : `
+      <rect width="134" height="138" rx="4" fill="url(#q-white)" stroke="#b8b8ba"/>
+      <path d="M4 0h20v138H4Q0 138 0 134V4Q0 0 4 0" fill="url(#q-metal)"/>
+      <text x="27" y="15" font-size="6" fill="#939398">QNAP</text>
+      <rect x="23" y="29" width="102" height="99" rx="1.5" fill="#222"/>
+      ${[71,86].map(a=>`<rect x="6" y="${a}" width="11" height="11" rx="1.4" fill="#4d5054" stroke="#202124"/>`).join('')}
+      <path d="M11.5 74v2m-1-1a2 2 0 1 0 2 0M10 90h3v3h-3z" fill="none" stroke="#eee" stroke-width=".7"/>
+      <rect x="8" y="102" width="6" height="13" rx="1" fill="#181818"/><path d="M11 103v11" stroke="#287cbe" stroke-width="2"/>
+      <path d="M5 139h10m106 0h10" stroke="#1e1e1e" stroke-width="2"/>
+      ${[19,26].map(a=>`<circle cx="12" cy="${a}" r="1.3" fill="#252629"/>`).join('')}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" data-view="${side?'side':'front'}">
+      <defs>
+        <linearGradient id="q-white"><stop stop-color="#dfdfe0"/><stop offset=".65" stop-color="#f9f9fa"/><stop offset="1" stop-color="#e7e7e8"/></linearGradient>
+        <linearGradient id="q-metal" x2=".2" y2="1"><stop stop-color="#56575a"/><stop offset="1" stop-color="#262628"/></linearGradient>
+        <linearGradient id="q-grip" x2=".4" y2="1"><stop stop-color="#737477"/><stop offset="1" stop-color="#ddd"/></linearGradient>
+        <pattern id="q-mesh" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".4" fill="#101012"/></pattern>
+      </defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif" font-weight="bold">
+        <ellipse cx="${w/2}" cy="${h+2}" rx="${w/2}" ry="2" opacity=".13"/>
+        ${side ? `<g data-side-panel="" transform="scale(1 ${rack?1:.48})"><path d="M0 0l22 -22h${w}L${w} 0Z" fill="url(#q-white)" stroke="#ccc" stroke-width=".6"/>
+          <path d="M${w} 0l22 -22v${rack?h:h/.48}l-22 22Z" fill="#b2b4b7"/></g>` : ''}
+        ${face}${trays}
+      </g></svg>`;
+    return { ds:true, qnap:true, smartOnly:true, label:rack?'QNAP TS-464U':'QNAP TS-433', view:side?'side':'front',
+      img:'data:image/svg+xml;utf8,'+encodeURIComponent(svg), x:0,y:0,w:300,h:180,bays,by:y+by,bh,leds,st,
+      lr:rack ? .85:1.3,mr:rack?1:1.5,pwr:[0,0,0],col:'#69d7ad' };
+  };
+  for (const [key,rack] of [['qnap_ts433',false],['qnap_rack_ts464u',true]]) {
+    MODELS[key] = { ...qnapFour(rack), angled:qnapFour(rack,true) };
+  }
+
+  // Black DiskStation fronts, in millimetres. The marks on the enclosure never indicate state.
+  const DSM_FRONTS = {
+    synology_ds124: ['DS124',71,166,1],
+    synology_ds225_plus: ['DS225+',108,165,2],
+    synology_ds425_plus: ['DS425+',199,166,4],
+    synology_ds725_plus: ['DS725+',106,166,2],
+    synology_ds1825_plus: ['DS1825+',343,166,8],
+    synology_ds2422_plus: ['DS2422+',300,270,12]
+  };
+  for(const [key,[code,width,height,count]] of Object.entries(DSM_FRONTS)){
+    MODELS[key]={label:'Synology '+code,dsmFront:true,code,width,height,count,bays:[]};
+  }
+  function dsmRuntimeConfig(c){
+    const out={};
+    for(const k of ['model','name','labels','entity_cpu','entity_ram','show_cpu','show_ram','language','compact','animations','illustration_size','transparent']){
+      if(Object.hasOwn(c,k))out[k]=c[k];
+    }
+    return out;
+  }
+  function dsmFront({code,width:w,height:h,count:n}){
+    const rect=(x,y,width,height,fill,r=0)=>`<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${r}" fill="${fill}"/>`;
+    const row=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('');
+    const shell='url(#ds-shell)',tray='url(#ds-tray)',ink='#101113',grey='#73767a';
+    const text=(x,y,t,size=4)=>`<text x="${x}" y="${y}" fill="#bfc2c4" font-family="sans-serif" font-size="${size}">${t}</text>`;
+    const lock=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${ink}" stroke="#55575b"/>`+rect(x-2,y-.5,4,1,grey);
+    const button=(x,y)=>rect(x,y,16,10,ink,2)+rect(x+3,y+2,2,6,'#494e55',1)+rect(x+7,y+2,6,6,'#303337',1);
+    const wide=n>=8,covered=n===1||code==='DS225+';
+    let art=rect(0,0,w,h,shell,7)+rect(4,h-4,w-8,4,ink,2);
+    if(wide){
+      const top=n===8?22:48, left=n===8?42:19;
+      art+=text(13,14,'Synology',8)+button(w/2-8,7)+text(w-39,h-8,code,6)
+        +row(n,i=>rect(w/2+(i<n/2?-18-n/2*10:18)+(i%(n/2))*10,11,6,2,grey,1))
+        +rect(left-3,top-3,w-2*left+6,h-top-16,ink,3);
+      if(n===8){
+        art+=row(n,i=>rect(left+i*32.4,top,30.5,122,tray,2)+lock(left+i*32.4+15,128));
+      }else{
+        art+=row(n,i=>{
+          const x=left+(i%2)*133,y=top+Math.floor(i/2)*34;
+          return rect(x,y,129,31,tray,3)+lock(x+112,y+15)+rect(x+5,y+24,119,2,ink,1);
+        });
+      }
+    }else{
+      const rail=w-22;
+      art+=rect(5,9,rail-4,h-19,ink,4);
+      if(covered){
+        art+=rect(4,6,rail-1,h-15,tray,4)+text(10,h-15,code);
+      }else{
+        const pitch=(rail-13)/n;
+        art+=row(n,i=>rect(12+i*pitch,15,pitch-2,h-39,tray,2)+lock(11+(i+.5)*pitch,h-48))
+          +text(rail+2,h-8,code);
+      }
+      art+=row(n+(n===1?2:1),i=>rect(w-12,31+i*10,9,2,grey,1))
+        +button(rail+3,n===1?118:100);
+      if(n>1){
+        art+=rect(rail+4,135,14,8,ink,1)+rect(rail+5,139,12,2,'#315371');
+        if(code==='DS225+')art+=rect(rail+6,118,10,8,ink,2);
+      }
+    }
+    return `<svg class="dsm-front" data-code="${code}" data-finish="black" role="img" aria-label="Synology ${code}" viewBox="-6 -6 ${w+12} ${h+12}">
+      <defs><linearGradient id="ds-shell" x2="0" y2="1"><stop stop-color="#47494b"/><stop offset="1" stop-color="#202224"/></linearGradient>
+      <linearGradient id="ds-tray" x2=".8" y2="1"><stop stop-color="#505254"/><stop offset=".6" stop-color="#353638"/><stop offset="1" stop-color="#292a2d"/></linearGradient></defs>
+      ${art}</svg>`;
+  }
+  const DSM_CSS=`
+    .dsm .title,.dsm .tile .v,.dsm .tile .l{display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+    .dsm .title{min-width:0}
+    .dsm .tile,.dsm>svg.dsm-front{cursor:default}
+    .dsm>svg.dsm-front{height:calc(148px * var(--illus-scale,1));margin:8px auto}
+    .dsm.compact>svg.dsm-front{height:84px;flex:none;margin:4px auto}
+    .dsm .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dsm .tile::after{content:"";display:block;height:3px;border-radius:2px;width:var(--usage,0%);margin-top:4px;background:var(--ns-blue)}
+    @media(prefers-reduced-motion:no-preference){.dsm:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
+  `;
+
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
-  const modelOf = (c) => MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
+  const modelOf = (c) => {
+    const M = MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
+    return c?.view === 'side' && M.angled ? M.angled : M;
+  };
   const SVG = (label, M) => {
     // baie : [x, largeur] sur une seule rangée (y et hauteur communs : by, bh), ou [x, largeur, y, hauteur] sur plusieurs rangées
     const bayRect = ([x, w, y = M.by, h = M.bh]) => `x="${x}" y="${y}" width="${w}" height="${h}"`, links = [].concat(M.link || []);
@@ -503,17 +826,39 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'synology_ds423', show_status: true, show_volume: true, show_cpu: true, show_ram: true, show_temp: true, show_disks: true, show_network: true, show_power: true,
         cpu_busy: 60, volume_max: 85, ...c };
+      if(modelOf(c).dsmFront)this._c=dsmRuntimeConfig(this._dvIn||c);
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || this._c && modelOf(this._c).dsmFront) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
     _t(k) { const l = this._lang(); return T[l][k] ?? T.en[k] ?? UF.t(l, k) ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
-    _st(id) { return id && this._hass.states[id]; }
+    _st(id) {
+      const e = id && this._hass.states[id], c = this._c;
+      if (!e || !(modelOf(c).rackStation || modelOf(c).smartOnly)) return e;
+      const a = e.attributes || {};
+      if (a.restored || a.assumed_state) return undefined;
+      const numeric = /^\d+(?:\.\d+)?$/.test(e.state) && Number.isFinite(Number(e.state));
+      if (id === c.entity_power && (!numeric || !['W','kW'].includes(a.unit_of_measurement) ||
+          !id.startsWith('sensor.') || (a.device_class && a.device_class !== 'power'))) return undefined;
+      if ([c.entity_cpu, c.entity_ram, ...asList(c.entity_volume_used)].includes(id) &&
+          (!numeric || Number(e.state) > 100 || a.unit_of_measurement !== '%')) return undefined;
+      if (id === c.entity_net_down || id === c.entity_net_up) {
+        if (modelOf(c).smartOnly) {
+          const entry = this._hass.entities?.[id], direction = id === c.entity_net_down ? 'network_rx' : 'network_tx';
+          if (c.entity_net_down === c.entity_net_up || (entry?.platform && entry.platform !== 'qnap') ||
+              (entry?.translation_key && entry.translation_key !== direction)) return undefined;
+        }
+        if (!id.startsWith('sensor.') || (a.device_class && a.device_class !== 'data_rate') ||
+            !/^([kKMGT]i?)?(B|bit|b)\/s$/.test(a.unit_of_measurement) ||
+            !numeric) return undefined;
+      }
+      return e;
+    }
     _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _watts(id) { const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
@@ -580,16 +925,37 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         const key = kind === 'drive' ? `entity_drive_${i}` : `entity_nvme_${i}`;
         const id = c[key], s = this._st(id), raw = s ? String(s.state) : '';
         const tp = this._temp(c[`${key}_temp`]);
+        // Core QNAP drive_temp returns zero when temperature is missing.
+        if (modelOf(c).qnap && tp.v === (tp.unit === '°F' ? 32 : 0)) tp.v = NaN;
         const isBin = !!id && /^binary_sensor\./.test(id);
+        if (modelOf(c).smartOnly) {
+          // Core passes qnapstats Health through unchanged. Only OK is verified in its drive fixtures.
+          const matches = (entity, field) => {
+            const entry = this._hass.entities?.[entity], a = this._st(entity)?.attributes;
+            return kind === 'drive' && entity?.startsWith('sensor.') && String(a?.Drive) === String(i) &&
+              (!entry?.platform || entry.platform === 'qnap') && (!entry?.translation_key || entry.translation_key === field);
+          };
+          if (!matches(c[key+'_temp'], 'drive_temp') || !['°C','°F'].includes(this._unit(c[key+'_temp'], ''))) tp.v = NaN;
+          const known = raw === 'OK' && matches(id, 'drive_smart_status');
+          return { i, nvme: kind === 'nvme', id, raw, tp, empty: false, bad: false, known };
+        }
+        if (modelOf(c).rackStation && s) {
+          const entry = this._hass.entities?.[id];
+          if (!id.startsWith('sensor.') || (entry?.platform && entry.platform !== 'synology_dsm') ||
+              (entry?.translation_key && entry.translation_key !== 'disk_status')) {
+            return { i, nvme: kind === 'nvme', id, raw: '', tp, empty: false, bad: false, known: false };
+          }
+        }
         const empty = !!s && !isBin && EMPTY.test(raw);
-        const fault = isBin ? /^(on|true|problem)$/i.test(raw) : BAD.test(raw);
-        const bad = !!s && !empty && ((fault && !(modelOf(c).unas && !isBin && /^warning$/i.test(raw))) || (!isNaN(tp.v) && tp.v >= this._tlim('disk_temp_max', 50)));
-        return { i, nvme: kind === 'nvme', id, raw, tp, empty, bad, known: !!s };
+        const fault = isBin ? /^(on|true|problem)$/i.test(raw) : BAD.test(raw) || (modelOf(c).qnap && /^bad$/i.test(raw));
+        const heat = !isNaN(tp.v) && tp.v >= this._tlim('disk_temp_max', 50);
+        const bad = modelOf(c).rackStation ? !!s && !!fault && !empty : !empty && ((!!s && ((fault && !(modelOf(c).unas && !isBin && /^warning$/i.test(raw))) || heat)) || (!!modelOf(c).ds && heat));
+        return { i, nvme: kind === 'nvme', id, raw, tp, empty, bad, known: modelOf(c).ds ? bad || (!!s && (isBin ? /^(off|false)$/i : /^(normal|ok|healthy|good)$/i).test(raw)) : !!s };
       });
     }
 
     _compute() {
-      const c = this._c, s = this._st(c.entity), raw = s ? String(s.state).toLowerCase() : '';
+      const c = this._c, s = this._st(c.entity), raw = s ? String(s.state).toLowerCase().trim() : '';
       const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram);
       // plusieurs volumes : l'anneau et l'alerte suivent le plus rempli
       const vols = asList(c.entity_volume_used).map((id) => this._num(id)).filter((v) => !isNaN(v)), vol = vols.length ? Math.max(...vols) : NaN;
@@ -598,7 +964,13 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       const drives = this._drives();
       let st;
       const uf = modelOf(c).unas ? this._ufKey() : '';
-      if (uf) st = { offline: 'off', unavailable: 'unavailable' }[UF.base(uf)] || (uf === 'restarting' ? 'off' : 'running');
+      if (modelOf(c).ds && c.entity && (!s || !raw || /^(offline|down|not_home|unknown|unavailable|false|off|disconnected|unreachable|not[ _-](connected|reachable))$/.test(raw))) {
+        st = raw === 'off' && c.entity.startsWith('switch.') ? 'off' : 'unavailable';
+      } else if (modelOf(c).ds && !c.entity) {
+        const data = [cpu, ram, vol, tp.v, dn, up].some(Number.isFinite) || drives.some(d => d.known || Number.isFinite(d.tp.v)) ||
+          asList(c.entity_volume).some(id => /^(normal|healthy|ok)$/i.test(this._st(id)?.state) || BAD.test(this._st(id)?.state));
+        st = data ? 'running' : 'unavailable';
+      } else if (uf) st = { offline: 'off', unavailable: 'unavailable' }[UF.base(uf)] || (uf === 'restarting' ? 'off' : 'running');
       else if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s && /^(off|not_home|offline|down|false)$/.test(raw)) st = 'off';
       else if (!s && c.entity_cpu && isNaN(cpu) && isNaN(vol)) st = 'unavailable';
@@ -623,7 +995,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (st === 'running') {
         if (alerts.length) st = 'warning';
         else if ((!isNaN(cpu) && cpu >= Number(c.cpu_busy)) || Math.max(nd, nu) > 0.7) st = 'busy';
-        else if (act < 0.2) st = 'idle';
+        else if (act < 0.2 && (!modelOf(c).ds || [cpu, dn, up].some(Number.isFinite))) st = 'idle';
       }
       const hot = !isNaN(tp.v) && tp.v >= this._tlim('temp_max', 60);
       return { st, cpu, ram, vol, tp, pw, nd, nu, act, drives, alerts, hot };
@@ -675,13 +1047,49 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       return key === 'connected' ? '' : key === 'disconnected' ? UF.t(this._lang(), 'offline') : this._t(key);
     }
 
+    _renderDsm(m){
+      const c=this._c,h=this._hass;
+      if(!this._built){
+        this._root=this.shadowRoot||this.attachShadow({mode:'open'});
+        this._root.innerHTML=`<style>${CSS}${DSM_CSS}</style><ha-card>
+          <div class="head"><div class="title"></div></div>${dsmFront(m)}
+          <div class="tiles">${['cpu','ram'].map(k=>`<div class="tile" data-k="${k}"><div class="l"></div><div class="v"></div></div>`).join('')}</div></ha-card>`;
+        this._card=this._root.querySelector('ha-card');
+        this._built=true;
+      }
+      this._card.className='dsm'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      this._root.querySelector('.title').textContent=c.name||m.label;
+      const a=h.entities?.[c.entity_cpu]?.device_id,b=h.entities?.[c.entity_ram]?.device_id;
+      for(const [k,role] of [['cpu','cpu_total_load'],['ram','memory_real_usage']]){
+        const id=c['entity_'+k],meta=h.entities?.[id],s=h.states?.[id],attrs=s?.attributes;
+        const valid=c.entity_cpu!==c.entity_ram&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
+          &&s?.entity_id===id&&(!meta?.platform||meta.platform==='synology_dsm')&&(!meta?.translation_key||meta.translation_key===role)
+          &&attrs?.unit_of_measurement==='%'&&!attrs.device_class&&!attrs.restored&&!attrs.assumed_state
+          &&(!attrs.state_class||attrs.state_class==='measurement')&&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number(s.state)<=100;
+        const tile=this._root.querySelector('.tile[data-k="'+k+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.l').textContent=this._l(k);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),2)+' %':'—';
+        tile.style.setProperty('--usage',valid?s.state+'%':'0%');
+        tile.classList.toggle('measured',valid);
+      }
+    }
     _render() {
+      if(modelOf(this._c).dsmFront)return this._renderDsm(modelOf(this._c));
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, vol, tp, pw, nd, nu, act, drives, alerts, hot } = this._compute();
       const on = st !== 'off' && st !== 'unavailable';
       const clamp = (x) => Math.max(0, Math.min(1, isNaN(x) ? 0 : x));
       card.className = `${st}${on ? ' on' : ''}${hot && on ? ' hot' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const ds = modelOf(c).ds;
+      if (ds) {
+        card.classList.add('ds');
+        if (modelOf(c).rackStation) card.classList.add('rackstation');
+        if (modelOf(c).smartOnly) card.classList.add('qnap-smart');
+        r.querySelector('.flow.d').style.display = nd ? '' : 'none';
+        r.querySelector('.flow.u').style.display = nu ? '' : 'none';
+      }
       const set = (k, v) => card.style.setProperty(k, v);
       set('--vol', clamp(vol / 100).toFixed(3)); set('--act', on ? act.toFixed(2) : 0);
       set('--blink', `${(1.1 - act * 0.9).toFixed(2)}s`);
@@ -697,9 +1105,10 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       r.getElementById('ns-voll').textContent = this._l('volume').toUpperCase();
       drives.filter((d) => !d.nvme).forEach((d) => {
         const led = r.querySelector(`.led.dk[data-i="${d.i - 1}"]`);
-        led.classList.toggle('bad', on && d.bad); led.classList.toggle('empty', d.empty);
+        led.classList.toggle('bad', on && d.bad); led.classList.toggle('empty', d.empty || (ds && !d.known));
         r.querySelector(`.bay[data-i="${d.i - 1}"]`).classList.toggle('bad', on && d.bad);
         const tip = r.querySelector(`.bayhit[data-i="${d.i - 1}"] title`);
+        if (ds && !on) { tip.textContent = this._t(st); return; }
         tip.textContent = `${this._t('disk')} ${d.i}${d.known ? ` · ${d.raw}` : ''}${isNaN(d.tp.v) ? '' : ` · ${this._fmt(d.tp.v, 0)} ${d.tp.unit}`}`;
       });
 
@@ -708,7 +1117,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       const badge = r.getElementById('nsbadge'); badge.textContent = uf || this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('nsalert'); al.textContent = alerts.join(' · '); if (M.unas) al.title = al.textContent; al.classList.toggle('on', alerts.length > 0);
       const upd = asList(c.entity_update).map((id) => this._st(id)).find((u) => u && u.state === 'on');
-      const info = r.getElementById('nsinfo'); info.textContent = !M.unas ? this._t('update') : upd ? `${this._t('firmware')} ${UF.firmware(upd)[1]}` : ''; info.classList.toggle('on', !!upd && upd.state === 'on');
+      const info = r.getElementById('nsinfo'); info.textContent = !M.unas ? this._t('update') : upd ? `${this._t('firmware')} ${UF.firmware(upd)[1]}` : ''; info.classList.toggle('on', !!upd && upd.state === 'on' && (!M.ds || on));
 
       const freeB = this._freeBytes(asList(c.entity_volume_free));
       const fmtNet = (id) => fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
@@ -737,14 +1146,26 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
 
   /* ---- éditeur visuel ---- */
   class ApplianceNasCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = { ...c }; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas; this._c = e.detail.value;
-          if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
+          const value = e.detail.value;
+          const switching = value.model !== this._c.model;
+          // Only the renderer filters unsupported settings. Keep Lovelace metadata and
+          // inactive profile fields even when ha-form returns just its visible fields.
+          const retained = { ...this._c };
+          if (!switching) {
+            for (const field of this._form.schema) {
+              for (const item of field.schema || [field]) if (item.name) delete retained[item.name];
+            }
+          }
+          this._c = { ...retained, ...value };
+          // Every model change refreshes the form, including equal bay counts.
+          if (switching) this._draw();
+          else this._form.data = { ...this._c };
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -757,7 +1178,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       const tnum = (name, min, max, step, def) => ({ name, default: Math.round(tc.c(def)), selector: { number: { ...tc.range(min, max), step, mode: 'box', unit_of_measurement: tc.unit } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -768,6 +1189,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || MODELS[value].label || value })) } } },
+        ...(modelOf(this._c).ds ? [{ name: 'view', default: 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Angled side view' }] } } }] : []),
         ent('entity'), ent('entity_volume', 'sensor', true), ent('entity_volume_used', 'sensor', true), ent('entity_volume_free', 'sensor', true), ent('entity_cpu', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_temp', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'),
         { type: 'grid', name: '', schema: [...Array(modelOf(this._c).bays.length).keys()].map((n) => n + 1).flatMap((i) => [ent(`entity_drive_${i}`, ['sensor', 'binary_sensor']), ent(`entity_drive_${i}_temp`, 'sensor')]) },
@@ -783,6 +1205,11 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
           bool('show_status'), bool('compact', false), bool('show_volume'), bool('show_free'), bool('show_cpu'), bool('show_ram'), bool('show_temp'), bool('show_disks'), bool('show_down'), bool('show_up'), bool('show_uptime'), bool('show_power'), bool('show_parity'), bool('show_flash'), bool('animations'),
         ] },
       ];
+      if(modelOf(this._c).dsmFront){
+        const fields=['model','name','language','labels','entity_cpu','entity_ram','illustration_size','controls_size','transparent'];
+        this._form.schema=this._form.schema.filter(f=>fields.includes(f.name));
+        this._form.schema.push({type:'grid',name:'',schema:[bool('compact',false),bool('animations'),bool('show_cpu'),bool('show_ram')]});
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'nas_model' : s.name === 'entity_update' && modelOf(this._c).unas ? 'entity_firmware' : s.name, this._hass);
     }

@@ -7015,6 +7015,311 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact HP Desktop Mini native fronts and real manually mapped host readings.
+{
+ const M=[...['3','4','5','6','8'].map(g=>['hp_elitedesk_800_g'+g,g==='6'||g==='8'?'modern':'classic',1,g==='6'||g==='8'?1:2]),...['3','4','5'].map(g=>['hp_prodesk_400_g'+g,'classic',0,2]),...['4','5','6'].map(g=>['hp_prodesk_600_g'+g,g==='6'?'modern':'classic',1,g==='6'?1:2])];
+ const cfg={entity:'binary_sensor.hp_online',entity_cpu:'sensor.hp_cpu',entity_ram:'sensor.hp_ram',entity_disk:'sensor.hp_disk',entity_cpu_temp:'sensor.hp_temp',entity_net_down:'sensor.hp_rx'};
+ const H=(on='on',cpu='45',unit='%',ram='52',disk='38',temp='44')=>hassOf([mk(cfg.entity,on,{device_class:'connectivity'}),mk(cfg.entity_cpu,cpu,{unit_of_measurement:unit}),mk(cfg.entity_ram,ram,{unit_of_measurement:'%'}),mk(cfg.entity_disk,disk,{unit_of_measurement:'%'}),mk(cfg.entity_cpu_temp,temp,{unit_of_measurement:'°C',device_class:'temperature'}),mk(cfg.entity_net_down,'12',{unit_of_measurement:'MB/s'})],'en');
+ for(const [model,shape,usbC,audio] of M)for(const compact of [false,true]){
+  const name=model+' '+compact,el=document.createElement('appliance-mini-pc-card');el.setConfig({...cfg,model,compact});document.getElementById('g').appendChild(el);
+  el.hass=H();const sr=el.shadowRoot,art=sr.querySelector('.hp-front'),cue=sr.querySelector('.hp-activity');
+  ok(name+' actual fixed front and port layout',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.chassis===shape&&art.dataset.finish===(shape==='modern'?'black':'silver_black')&&art.querySelectorAll('[data-port="usb-c"]').length===usbC&&art.querySelectorAll('[data-port="usb-a"]').length===2&&art.querySelectorAll('[data-port="audio"]').length===audio);
+  ok(name+' neutral physical power, lamp and no invented physical animation',!art.querySelector('.led,.pwr,.grn,.heat,.air,.cable')&&!!cue);
+  for(const [on,cpu,u,r,d,t,st,act] of [['on','45','%','52','38','44','running',true],['on','99','%','52','38','44','busy',true],['on','0','%','52','38','44','idle',false],['on','3','%','52','38','44','idle',false],['on','15','%','52','38','95','hot',true],['off','99','%','99','99','95','offline',false],['unknown','99','%','99','99','95','unavailable',false],['on','45oops','%','52','38','44','online',false],['on','101','%','52','38','44','online',false],['on','45','W','52','38','44','online',false]]){
+   const h=H(on,cpu,u,r,d,t);el.hass=h;const card=sr.querySelector('ha-card'),m=el._compute(),motion=getComputedStyle(cue).animationName;
+   ok(name+' truthful state '+st,card.classList.contains(st)&&card.classList.contains('hp-active')===act&&!h.calls.length,card.className);
+   ok(name+' only symbolic measured active cue '+st,motion===(act&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'hp-report':'none'),motion);
+   ok(name+' no invented fan/power/drive-lamp',!sr.querySelector('.photo,.pwr,.led,.grn,.heat,.air,.pk'));
+   ok(name+' stale readings suppressed '+st,!['offline','unavailable'].includes(st)||[m.cpu,m.ram,m.dsk,m.tp.v].every(Number.isNaN));
+  }
+  el.remove();
+ }
+ const el=document.createElement('appliance-mini-pc-card');el.setConfig({model:M[0][0],entity_cpu:cfg.entity_cpu});document.getElementById('g').appendChild(el);el.hass=H('off','39');ok('HP without connectivity mapping uses actual CPU telemetry',el._compute().st==='running');el.hass=H('off','unknown');ok('HP absent readings do not imply power/running',el._compute().st==='unavailable');el.remove();
+ const c=document.createElement('appliance-mini-pc-card');c.setConfig({...cfg,model:M[0][0],animations:false});document.getElementById('g').appendChild(c);c.hass=H();ok('HP explicit no animations with measured running',getComputedStyle(c.shadowRoot.querySelector('.hp-activity')).animationName==='none'&&c.shadowRoot.querySelector('ha-card').classList.contains('hp-active'));c.remove();
+ const e=document.createElement('appliance-mini-pc-card');e.setConfig({model:M[0][0],device:'hp-dev'});const h=H();h.entities={[cfg.entity_cpu]:{entity_id:cfg.entity_cpu,device_id:'hp-dev',translation_key:'cpu_usage'},[cfg.entity]:{entity_id:cfg.entity,device_id:'hp-dev',translation_key:'status'}};h.devices={'hp-dev':{id:'hp-dev'}};document.getElementById('g').appendChild(e);e.hass=h;ok('HP explicit manual integration mapping, no generic registry scope guess',e._compute().st==='unavailable'&&Number.isNaN(e._compute().cpu));e.remove();
+
+}
+
+// Exact Dell OptiPlex Micro fronts sharing the native measured-host rules.
+{
+ const M=[['3050','diamond',2,0,0],['3060','diamond',2,0,0],['3070','diamond',2,0,0],['3080','diagonal',2,0,0],['3090','diagonal',1,0,1],['7000','diagonal',1,1,0]];
+ const cfg={entity:'binary_sensor.dell_online',entity_cpu:'sensor.dell_cpu',entity_ram:'sensor.dell_ram',entity_disk:'sensor.dell_disk',entity_cpu_temp:'sensor.dell_temp'};
+ const H=(on='on',cpu='45',unit='%',ram='52',disk='38',temp='44')=>hassOf([mk(cfg.entity,on,{device_class:'connectivity'}),mk(cfg.entity_cpu,cpu,{unit_of_measurement:unit}),mk(cfg.entity_ram,ram,{unit_of_measurement:'%'}),mk(cfg.entity_disk,disk,{unit_of_measurement:'%'}),mk(cfg.entity_cpu_temp,temp,{unit_of_measurement:'°C',device_class:'temperature'})],'en');
+ for(const [sku,shape,a,c,dummy] of M)for(const compact of [false,true])for(const orientation of ['upright','horizontal']){
+  const model='dell_optiplex_'+sku+'_micro',name=model+' '+compact+' '+orientation,el=document.createElement('appliance-mini-pc-card');el.setConfig({...cfg,model,compact,front_orientation:orientation});document.getElementById('g').appendChild(el);
+  el.hass=H();const sr=el.shadowRoot,art=sr.querySelector('.dell-front'),cue=sr.querySelector('.hp-activity');
+  ok(name+' exact front and neutral hardware layout',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.orientation===orientation&&art.dataset.chassis===shape&&art.dataset.finish==='black'&&art.querySelectorAll('[data-port="usb-c"]').length===c&&art.querySelectorAll('[data-port="usb-a"]').length===a&&art.querySelectorAll('[data-port="dummy"]').length===dummy&&art.querySelectorAll('[data-port="audio"]').length===2);
+  ok(name+' no inferred physical status or movement',!!cue&&!art.querySelector('.led,.pwr,.grn,.heat,.air,.cable'));
+  for(const [on,cpu,u,r,d,t,st,act] of [['on','45','%','52','38','44','running',true],['on','99','%','52','38','44','busy',true],['on','0','%','52','38','44','idle',false],['on','3','%','52','38','44','idle',false],['on','15','%','52','38','95','hot',true],['off','99','%','99','99','95','offline',false],['unknown','99','%','99','99','95','unavailable',false],['on','45oops','%','52','38','44','online',false],['on','101','%','52','38','44','online',false],['on','45','W','52','38','44','online',false]]){
+   const h=H(on,cpu,u,r,d,t);el.hass=h;const card=sr.querySelector('ha-card'),m=el._compute(),motion=getComputedStyle(cue).animationName;
+   ok(name+' truthful state '+st,card.classList.contains(st)&&card.classList.contains('dell-native')&&card.classList.contains('hp-active')===act&&!h.calls.length,card.className);
+   ok(name+' only symbolic measured cue '+st,motion===(act&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'hp-report':'none'),motion);
+   ok(name+' stale readings suppressed '+st,!['offline','unavailable'].includes(st)||[m.cpu,m.ram,m.dsk,m.tp.v].every(Number.isNaN));
+  }
+  el.remove();
+ }
+ const e=document.createElement('appliance-mini-pc-card');e.setConfig({model:'dell_optiplex_3090_micro',entity_cpu:cfg.entity_cpu,compact:true,animations:false});document.getElementById('g').appendChild(e);e.hass=H();ok('Dell default compact horizontal face and explicit no animation',e.shadowRoot.querySelector('.dell-front').dataset.orientation==='horizontal'&&getComputedStyle(e.shadowRoot.querySelector('.hp-activity')).animationName==='none');e.remove();
+}
+
+// Exact Lenovo ThinkCentre Tiny native fronts and real manually mapped host readings.
+{
+ const M=[["lenovo_m710q", "legacy_a", 2, 0, 2], ["lenovo_m720q", "legacy_end", 1, 1, 2], ["lenovo_m75q_gen1", "legacy_c", 1, 1, 2], ["lenovo_m75q_gen2", "rib_single", 1, 1, 1], ["lenovo_m75q_gen5", "rib_double", 2, 1, 1], ["lenovo_m90q_gen1", "rib_single", 1, 1, 1], ["lenovo_m90q_gen2", "rib_single", 1, 1, 1], ["lenovo_m90q_gen3", "rib_double", 2, 1, 1], ["lenovo_m90q_gen4", "rib_double", 2, 1, 1], ["lenovo_m90q_gen5", "rib_double", 2, 1, 1]];
+ const cfg={entity:'binary_sensor.hp_online',entity_cpu:'sensor.hp_cpu',entity_ram:'sensor.hp_ram',entity_disk:'sensor.hp_disk',entity_cpu_temp:'sensor.hp_temp',entity_net_down:'sensor.hp_rx'};
+ const H=(on='on',cpu='45',unit='%',ram='52',disk='38',temp='44')=>hassOf([mk(cfg.entity,on,{device_class:'connectivity'}),mk(cfg.entity_cpu,cpu,{unit_of_measurement:unit}),mk(cfg.entity_ram,ram,{unit_of_measurement:'%'}),mk(cfg.entity_disk,disk,{unit_of_measurement:'%'}),mk(cfg.entity_cpu_temp,temp,{unit_of_measurement:'°C',device_class:'temperature'}),mk(cfg.entity_net_down,'12',{unit_of_measurement:'MB/s'})],'en');
+ for(const [model,shape,usbA,usbC,audio] of M)for(const compact of [false,true]){
+  const name=model+' '+compact,el=document.createElement('appliance-mini-pc-card');el.setConfig({...cfg,model,compact});document.getElementById('g').appendChild(el);
+  el.hass=H();const sr=el.shadowRoot,art=sr.querySelector('.lenovo-front'),cue=sr.querySelector('.hp-activity');
+  ok(name+' true fixed front geometry and port inventory',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.chassis===shape&&art.dataset.finish==='black'&&art.querySelectorAll('[data-port="usb-a"]').length===usbA&&art.querySelectorAll('[data-port="usb-c"]').length===usbC&&art.querySelectorAll('[data-port="audio"]').length===audio&&art.querySelectorAll('[data-port="power-button"]').length===1);
+  ok(name+' neutral physical power, lamp and no invented physical animation',!art.querySelector('.led,.pwr,.grn,.heat,.air,.cable')&&!!cue);
+  for(const [on,cpu,u,r,d,t,st,act] of [['on','45','%','52','38','44','running',true],['on','99','%','52','38','44','busy',true],['on','0','%','52','38','44','idle',false],['on','3','%','52','38','44','idle',false],['on','15','%','52','38','95','hot',true],['off','99','%','99','99','95','offline',false],['unknown','99','%','99','99','95','unavailable',false],['on','45oops','%','52','38','44','online',false],['on','101','%','52','38','44','online',false],['on','45','W','52','38','44','online',false]]){
+   const h=H(on,cpu,u,r,d,t);el.hass=h;const card=sr.querySelector('ha-card'),m=el._compute(),motion=getComputedStyle(cue).animationName;
+   ok(name+' truthful state '+st,card.classList.contains(st)&&card.classList.contains('hp-active')===act&&!h.calls.length,card.className);
+   ok(name+' only symbolic measured active cue '+st,motion===(act&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'hp-report':'none'),motion);
+   ok(name+' no invented fan/power/drive-lamp',!sr.querySelector('.photo,.pwr,.led,.grn,.heat,.air,.pk'));
+   ok(name+' stale readings suppressed '+st,!['offline','unavailable'].includes(st)||[m.cpu,m.ram,m.dsk,m.tp.v].every(Number.isNaN));
+  }
+  el.remove();
+ }
+ const el=document.createElement('appliance-mini-pc-card');el.setConfig({model:M[0][0],entity_cpu:cfg.entity_cpu});document.getElementById('g').appendChild(el);el.hass=H('off','39');ok('Lenovo without connectivity mapping uses actual CPU telemetry',el._compute().st==='running');el.hass=H('off','unknown');ok('Lenovo absent readings do not imply power/running',el._compute().st==='unavailable');el.remove();
+ const c=document.createElement('appliance-mini-pc-card');c.setConfig({...cfg,model:M[0][0],animations:false});document.getElementById('g').appendChild(c);c.hass=H();ok('Lenovo explicit no animations with measured running',getComputedStyle(c.shadowRoot.querySelector('.hp-activity')).animationName==='none'&&c.shadowRoot.querySelector('ha-card').classList.contains('hp-active'));c.remove();
+ const e=document.createElement('appliance-mini-pc-card');e.setConfig({model:M[0][0],device:'hp-dev'});const h=H();h.entities={[cfg.entity_cpu]:{entity_id:cfg.entity_cpu,device_id:'hp-dev',translation_key:'cpu_usage'},[cfg.entity]:{entity_id:cfg.entity,device_id:'hp-dev',translation_key:'status'}};h.devices={'hp-dev':{id:'hp-dev'}};document.getElementById('g').appendChild(e);e.hass=h;ok('Lenovo explicit manual integration mapping, no generic registry scope guess',e._compute().st==='unavailable'&&Number.isNaN(e._compute().cpu));e.remove();
+
+ const editor=document.createElement('appliance-mini-pc-card-editor');document.getElementById('g').appendChild(editor);editor.hass=H();editor.setConfig({model:M[0][0]});const options=editor._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name==='model').selector.select.options;ok('Lenovo all marketed model keys and existing HP plus generic model retained',M.every(([key])=>options.some(o=>o.value===key&&o.label.startsWith('Lenovo ThinkCentre ')))&&['hp_elitedesk_800_g3','lenovo_m920q','lenovo_m715q','lenovo_m720s','bmax_b9'].every(key=>options.some(o=>o.value===key)));editor.remove();
+
+}
+
+// Apple native mini PCs: exact front profiles, real CPU utilisation and explicit network reachability
+{const models=['apple_mini_intel_2018','apple_mini_m1_2020','apple_mini_m2_2023','apple_mini_m2_pro_2023','apple_mini_m4_2024','apple_mini_m4_pro_2024','apple_mini_m6_2026','apple_mini_m5_pro_2026','apple_studio_m1_max_2022','apple_studio_m1_ultra_2022','apple_studio_m2_max_2023','apple_studio_m2_ultra_2023','apple_studio_m4_max_2025','apple_studio_m3_ultra_2025','apple_studio_m5_max_2026','apple_studio_m5_ultra_2026'], p={unit_of_measurement:'%'}, conn={device_class:'connectivity'}, cfg={entity_apple_reachability:'binary_sensor.mac',entity_apple_cpu:'sensor.cpu',entity_apple_temp:'sensor.temp',entity_apple_power:'sensor.w'};
+ const make=(model,st,lang='en',settings={})=>card('mini-pc',{model,...cfg,...settings},st,lang);
+ for(const model of models){const c=make(model,[mk('binary_sensor.mac','on',conn),mk('sensor.cpu',74,p),mk('sensor.w',20,{unit_of_measurement:'W'}),mk('sensor.temp',48,{unit_of_measurement:'°C'})]);
+ const art=c.sr.querySelector('.apple-hardware'), led=c.sr.querySelector('.apple-static-led');
+ ok('Apple native '+model+' verified front with dedicated sensor gauge',!!art?.dataset.identifier&&c.el._appleState().cpu===74&&c.sr.querySelector('ha-card').classList.contains('apple-busy')&&!c.sr.querySelector('.fan,.heat,.pwr,.led'),art?.dataset.identifier);
+ ok('Apple native '+model+' hardware indicator remains static',led?.getAttribute('fill')==='#777c7f'&&getComputedStyle(led).animationName==='none',getComputedStyle(led).animationName);}
+ const a=make(models[0],[mk('binary_sensor.mac','off',conn),mk('sensor.cpu',65,p),mk('sensor.w',0,{unit_of_measurement:'W'})]),b=make(models[0],[mk('binary_sensor.mac','on',{device_class:'presence'}),mk('sensor.cpu',65,p)]),d=make(models[0],[mk('sensor.cpu',10,p)],'en',{entity_apple_reachability:undefined}),e=make(models[0],[mk('binary_sensor.mac','on',conn),mk('sensor.cpu','120',p)]),f=make(models[0],[mk('binary_sensor.mac','on',conn),mk('sensor.cpu',0,p)],'en',{animations:false});
+ ok('Apple native unreachable suppresses stale CPU without inferring power-off',isNaN(a.el._appleState().cpu)&&a.el._appleState().power===0&&a.sr.getElementById('mpbadge').textContent==='Network unreachable'&&!a.sr.querySelector('ha-card').classList.contains('apple-active'));
+ ok('Apple native presence is not connectivity',isNaN(b.el._appleState().cpu)&&b.sr.getElementById('mpbadge').textContent==='Unavailable');
+ ok('Apple native CPU alone reports telemetry, not reachability',d.sr.getElementById('mpbadge').textContent==='Telemetry available');
+ ok('Apple native invalid CPU rejected',isNaN(e.el._appleState().cpu));
+ ok('Apple native zero CPU is real; disabled animation stops',f.el._appleState().cpu===0&&getComputedStyle(f.sr.querySelector('.apple-cpu-pulse')).animationName==='none');
+ const legacy=card('mini-pc',{model:'mac_mini',entity_cpu:'sensor.cpu'},[mk('sensor.cpu',10,p)],'en'); ok('Apple native legacy Mac mini preserved',!!legacy.sr.querySelector('image.photo')&&!legacy.sr.querySelector('.apple-hardware'));
+ const ed=document.createElement('appliance-mini-pc-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:models[0]});const form=ed.querySelector('ha-form');const opts=form.schema.find(s=>s.name==='model').selector.select.options.map(x=>x.value);ok('Apple native editor exposes every model and explicit sensor fields',models.every(x=>opts.includes(x))&&opts.includes('mac_mini')&&Object.keys(cfg).every(x=>form.schema.some(s=>s.name===x))&&!form.schema.some(s=>s.name==='entity_cpu'),opts.length);
+}
+
+// PC category consolidated: every existing and new model is selectable, no duplicates, and strict native readings.
+{
+ const models=["hp_elitedesk_800_g3", "hp_elitedesk_800_g4", "hp_elitedesk_800_g5", "hp_elitedesk_800_g6", "hp_elitedesk_800_g8", "hp_prodesk_400_g3", "hp_prodesk_400_g4", "hp_prodesk_400_g5", "hp_prodesk_600_g4", "hp_prodesk_600_g5", "hp_prodesk_600_g6", "dell_optiplex_3050_micro", "dell_optiplex_3060_micro", "dell_optiplex_3070_micro", "dell_optiplex_3080_micro", "dell_optiplex_3090_micro", "dell_optiplex_7000_micro", "lenovo_m710q", "lenovo_m720q", "lenovo_m75q_gen1", "lenovo_m75q_gen2", "lenovo_m75q_gen5", "lenovo_m90q_gen1", "lenovo_m90q_gen2", "lenovo_m90q_gen3", "lenovo_m90q_gen4", "lenovo_m90q_gen5", "apple_mini_intel_2018", "apple_mini_m1_2020", "apple_mini_m2_2023", "apple_mini_m2_pro_2023", "apple_mini_m4_2024", "apple_mini_m4_pro_2024", "apple_mini_m6_2026", "apple_mini_m5_pro_2026", "apple_studio_m1_max_2022", "apple_studio_m1_ultra_2022", "apple_studio_m2_max_2023", "apple_studio_m2_ultra_2023", "apple_studio_m4_max_2025", "apple_studio_m3_ultra_2025", "apple_studio_m5_max_2026", "apple_studio_m5_ultra_2026", "minisforum_x1", "mac_mini", "lenovo_m720s", "lenovo_m920q", "lenovo_m715q", "intel_nuc", "hp_prodesk_600_g3", "dell_optiplex_7060_micro", "bmax_b9", "home_assistant_green", "pi4", "pi5", "pi3", "pi3_plus", "pi_zero_2w", "rack_4u"], ed=document.createElement('appliance-mini-pc-card-editor'); ed.hass=hassOf([],'en');ed.setConfig({});
+ const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('PC category consolidated 59 distinct model choices',opts.length===59&&new Set(opts).size===59&&models.every(k=>opts.includes(k)),opts.length);
+ const S=[mk('sensor.cpu','0x20',{unit_of_measurement:'%'}),mk('sensor.power',12,{unit_of_measurement:'W'}),mk('binary_sensor.net','on',{device_class:'connectivity'})];
+ const C=card('mini-pc',{model:'apple_mini_m4_2024',entity_apple_cpu:'sensor.cpu',entity_apple_power:'sensor.power',entity_apple_reachability:'binary_sensor.net'},S,'en');
+ ok('PC category consolidated malformed CPU rejected but measured watts preserved',!Number.isFinite(C.el._appleState().cpu)&&C.el._appleState().power===12);
+}
+
+// DiskStation Plus • manual mappings and reachability
+for (const [id,n] of [[220,2],[720,2],[920,4],[923,4],[1621,6],[1821,8]]) {
+ const model='synology_ds'+id+'_plus', link='binary_sensor.nas', cfg={model,entity:link,entity_cpu:'sensor.cpu',entity_net_down:'sensor.rx',entity_drive_1:'sensor.tray',entity_drive_2:'sensor.second'};
+ const data=(cpu=1,s='normal')=>[mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.rx',cpu>50?1000:0,{unit_of_measurement:'kB/s'}),mk('sensor.tray',s),mk('sensor.second','unknown')];
+ for(const compact of [false,true]){
+  const c=card('nas',{...cfg,compact},[mk(link,'on'),...data()],'en'),q=s=>c.sr.querySelector(s),p=q('ha-card'),has=k=>p.classList.contains(k);
+  const check=(what,b)=>ok(model+(compact?' compact ':' ')+what,b), update=(v,rest=data(88))=>{const h=hassOf([...(v?[mk(link,v)]:[]),...rest],'en');c.el.hass=h;check('no unsolicited action',!h.calls.length)};
+  check('idle and exact tray count',has('idle')&&has('ds')&&has('compact')===compact&&c.sr.querySelectorAll('.bayhit').length===n);
+  check('one known drive only',c.sr.querySelectorAll('.dk:not(.empty)').length===1&&q('.tile[data-k="disks"] .v').textContent==='1/1');
+  check('idle static',getComputedStyle(q('.flow.d')).animationName==='none');
+  update('on');check('measured transfer',has('busy')&&getComputedStyle(q('.flow.d')).display!=='none'&&getComputedStyle(q('.beam')).display==='none');
+  update('on',data(4,'failing'));check('localized drive fault',has('warning')&&q('.dk.bad')?.dataset.i==='0');
+  for(const v of ['unknown','unavailable','off',null]){
+   update(v);check('lost connectivity '+v,has('unavailable')&&!has('off')&&getComputedStyle(q('.hud')).visibility==='hidden'&&!q('.dk.bad'));
+  }
+  update('on',data(0));check('recovered',has('idle')&&getComputedStyle(q('.hud')).visibility==='visible');c.el.remove();
+ }
+ for(const [entity,state,want] of [['switch.feed','off','off'],['sensor.link','offline','unavailable'],['sensor.link','disconnected','unavailable'],['sensor.link','unreachable','unavailable']]){
+  const c=card('nas',{...cfg,entity},[mk(entity,state),...data()]);ok(model+' '+entity,c.sr.querySelector('ha-card').classList.contains(want));c.el.remove();
+ }
+ const a=card('nas',{model,entity_drive_1:'sensor.tray'},[mk('sensor.tray','unavailable')]);
+ ok(model+' no readings',!!a.sr.querySelector('ha-card.unavailable'));a.el.hass=hassOf(data());ok(model+' drive only',!!a.sr.querySelector('ha-card.on'));a.el.remove();
+ const hot=card('nas',{model,entity_drive_1_temp:'sensor.t'},[mk('sensor.t',65,{unit_of_measurement:'°C'})],'en');
+ ok(model+' temperature only signals known fault',!!hot.sr.querySelector('ha-card.warning .led.dk.bad[data-i="0"]'));hot.el.hass=hassOf([mk('sensor.t',30,{unit_of_measurement:'°C'})],'en');
+ ok(model+' normal temperature alone is not proof of drive health',!!hot.sr.querySelector('ha-card.running .led.dk.empty[data-i="0"]'));hot.el.remove();
+}
+// DiskStation Plus exact official proportions and identical four-bay finishes.
+{const ratio={220:108/165,720:106/166,920:199/166,923:199/166,1621:282/166,1821:343/166},pictures={};
+ const e=document.createElement('appliance-nas-card-editor');e.hass=hassOf([],'en');e.setConfig({});const opts=e._form.schema.find(x=>x.name==='model').selector.select.options;
+ for(const [id,r] of Object.entries(ratio)){
+  const model='synology_ds'+id+'_plus',c=card('nas',{model,entity_cpu:'sensor.cpu'},[mk('sensor.cpu',3,{unit_of_measurement:'%'})],'en');
+  const raw=decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(','));
+  const svg=new DOMParser().parseFromString(raw,'image/svg+xml'),box=svg.querySelector('rect[fill="url(#ds-case)"]');
+  ok(model+' official front proportion and exact editor label',!!box&&Math.abs(Number(box.getAttribute('width'))/Number(box.getAttribute('height'))-r)<.01&&opts.some(x=>x.value===model&&x.label==='Synology DS'+id+'+'));
+  pictures[id]=raw.replaceAll('DS'+id+'+','DS+');c.el.remove();
+ }
+ ok('DS920+/DS923+ share charcoal chassis, not a fabricated finish',pictures[920]===pictures[923]);}
+// QNAP x64 • manual mappings and reachability
+for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
+ const model='qnap_ts'+id, link='binary_sensor.nas', cfg={model,entity:link,entity_cpu:'sensor.cpu',entity_net_down:'sensor.rx',entity_drive_1:'sensor.tray',entity_drive_2:'sensor.second'};
+ const data=(cpu=1,s='Good')=>[mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.rx',cpu>50?100000:0,{unit_of_measurement:'B/s'}),mk('sensor.tray',s),mk('sensor.second','unknown')];
+ for(const compact of [false,true]){
+  const c=card('nas',{...cfg,compact},[mk(link,'on'),...data()],'en'),q=s=>c.sr.querySelector(s),p=q('ha-card'),has=k=>p.classList.contains(k);
+  const check=(what,b)=>ok(model+(compact?' compact ':' ')+what,b), update=(v,rest=data(88))=>{const h=hassOf([...(v?[mk(link,v)]:[]),...rest],'en');c.el.hass=h;check('no unsolicited action',!h.calls.length)};
+  check('idle and exact tray count',has('idle')&&has('ds')&&has('compact')===compact&&c.sr.querySelectorAll('.bayhit').length===n);
+  check('one known drive only',c.sr.querySelectorAll('.dk:not(.empty)').length===1&&q('.tile[data-k="disks"] .v').textContent==='1/1');
+  check('idle static',getComputedStyle(q('.flow.d')).animationName==='none');
+  update('on');check('measured transfer',has('busy')&&getComputedStyle(q('.flow.d')).display!=='none'&&getComputedStyle(q('.beam')).display==='none');
+  update('on',data(4,'Warning'));check('localized drive fault',has('warning')&&q('.dk.bad')?.dataset.i==='0');
+  update('on',data(2,'Bad'));check('bad SMART',has('warning'));
+  update('on',data(2,'unavailable'));check('SMART gap',!has('warning')&&!q('.dk:not(.empty)'));
+  check('covered front',!!q('.bay.cov')===(n<8));
+  for(const v of ['unknown','unavailable','off',null]){
+   update(v);check('lost connectivity '+v,has('unavailable')&&!has('off')&&getComputedStyle(q('.hud')).visibility==='hidden'&&!q('.dk.bad'));
+  }
+  update('on',data(0));check('recovered',has('idle')&&getComputedStyle(q('.hud')).visibility==='visible');c.el.remove();
+ }
+ for(const [entity,state,want] of [['switch.feed','off','off'],['sensor.link','offline','unavailable'],['sensor.link','disconnected','unavailable'],['sensor.link','unreachable','unavailable']]){
+  const c=card('nas',{...cfg,entity},[mk(entity,state),...data()]);ok(model+' '+entity,c.sr.querySelector('ha-card').classList.contains(want));c.el.remove();
+ }
+ const a=card('nas',{model,entity_drive_1:'sensor.tray'},[mk('sensor.tray','unavailable')]);
+ ok(model+' no readings',!!a.sr.querySelector('ha-card.unavailable'));a.el.hass=hassOf(data());ok(model+' drive only',!!a.sr.querySelector('ha-card.on'));a.el.remove();
+}
+{
+ const c=card('nas',{model:'qnap_ts873a',entity_drive_8:'sensor.health',entity_drive_8_temp:'sensor.temp'},[mk('sensor.health','Good'),mk('sensor.temp',0,{unit_of_measurement:'°C'})]);
+ const tip=()=>c.sr.querySelector('.bayhit[data-i="7"] title').textContent;
+ ok('QNAP no missing temperature sentinel',tip().includes('Good')&&!tip().includes('°'));
+ c.el.hass=hassOf([mk('sensor.health','Good'),mk('sensor.temp',56,{unit_of_measurement:'°C'})]);
+ ok('QNAP measured high disk temperature',tip().includes('56')&&!!c.sr.querySelector('.dk.bad[data-i="7"]'));c.el.remove();
+}
+// QNAP chassis match OEM ratios, one editor choice per model rather than RAM suffix.
+{const ratio={264:105/165,464:170/165,664:235/165,'873a':329.3/180.2};
+ const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ for(const [id,r] of Object.entries(ratio)){
+  const model='qnap_ts'+id,c=card('nas',{model,entity_cpu:'sensor.cpu'},[mk('sensor.cpu',3,{unit_of_measurement:'%'})],'en');
+  const raw=decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(','));
+  const svg=new DOMParser().parseFromString(raw,'image/svg+xml'),box=svg.querySelector(id==='873a'?'rect[fill="url(#q-body)"]':'rect[fill="url(#q-gold)"]');
+  ok(model+' official front proportion and single precise editor choice',!!box&&Math.abs(Number(box.getAttribute('width'))/Number(box.getAttribute('height'))-r)<.01&&opts.filter(x=>x.value.startsWith(model)).length===1&&opts.some(x=>x.value===model&&x.label==='QNAP TS-'+id.toUpperCase()));c.el.remove();
+ }
+ const c=card('nas',{model:'qnap_ts264',entity_drive_1_temp:'sensor.t'},[mk('sensor.t',56,{unit_of_measurement:'°C'})],'en');
+ ok('QNAP temperature-only warning without invented health',!!c.sr.querySelector('ha-card.warning .led.dk.bad[data-i="0"]'));
+ c.el.hass=hassOf([mk('sensor.t',30,{unit_of_measurement:'°C'})],'en');ok('QNAP normal temperature alone not healthy',!!c.sr.querySelector('ha-card.running .led.dk.empty[data-i="0"]'));
+ c.el.hass=hassOf([mk('sensor.t',0,{unit_of_measurement:'°C'})],'en');ok('QNAP lone zero sentinel does not establish availability',!!c.sr.querySelector('ha-card.unavailable'));c.el.remove();
+}
+// True front NAS views: original angled artwork optional; shared state and hit targets.
+{const models=[['synology_ds220_plus',2],['synology_ds720_plus',2],['synology_ds920_plus',4],['synology_ds923_plus',4],['synology_ds1621_plus',6],['synology_ds1821_plus',8],['qnap_ts264',2],['qnap_ts464',4],['qnap_ts664',6],['qnap_ts873a',8]];
+ const art=c=>new DOMParser().parseFromString(decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(',')),'image/svg+xml');
+ const pos=(a,model)=>{const face=a.querySelector(model.startsWith('synology')?'rect[fill="url(#ds-case)"]':model==='qnap_ts873a'?'rect[fill="url(#q-body)"]':'rect[fill="url(#q-gold)"]');const [x,y]=face.parentElement.getAttribute('transform').match(/-?[0-9.]+/g).map(Number);return {x,y,w:+face.getAttribute('width'),h:+face.getAttribute('height')}};
+ for(const [model,n] of models)for(const compact of [false,true]){
+  const cfg={model,compact,entity:'sensor.link',entity_cpu:'sensor.cpu',entity_ram:'sensor.ram',entity_volume_used:'sensor.vol',entity_net_down:'sensor.rx',entity_net_up:'sensor.tx',entity_drive_1:'sensor.first',entity_drive_2:'sensor.second'};
+  const rows=(state)=>[mk('sensor.link',state==='unavailable'?'unreachable':'online'),mk('sensor.cpu',state==='busy'?82:3,{unit_of_measurement:'%'}),mk('sensor.ram',15,{unit_of_measurement:'%'}),mk('sensor.vol',51,{unit_of_measurement:'%'}),mk('sensor.rx',state==='busy'?1000:0,{unit_of_measurement:'kB/s'}),mk('sensor.tx',state==='busy'?200:0,{unit_of_measurement:'kB/s'}),mk('sensor.first','healthy'),mk('sensor.second',state==='warning'?'failing':'healthy')];
+  const check=(name,pass,info)=>ok(model+' '+(compact?'compact':'normal')+' front/side '+name,pass,info);
+  const front=card('nas',cfg,rows('idle'),'en'),side=card('nas',{...cfg,view:'side'},rows('idle'),'en'),unknown=card('nas',{...cfg,view:'nonsense'},rows('idle'),'en');
+  const fa=art(front),sa=art(side),ua=art(unknown),fp=pos(fa,model),sp=pos(sa,model),photo=c=>c.sr.querySelector('image.photo').getAttribute('href');
+  check('default front has no side plane or vents',fa.documentElement.getAttribute('data-view')==='front'&&!fa.querySelector('[data-side-panel]')&&!fa.querySelector('[fill="url(#ds-side)"],[fill="url(#q-side)"]')&&Math.abs(fp.x+fp.w/2-112)<.01);
+  check('explicit angled view retains original side panel',sa.documentElement.getAttribute('data-view')==='side'&&!!sa.querySelector('[data-side-panel]')&&fp.w===sp.w&&fp.h===sp.h&&fp.x>sp.x&&photo(front)!==photo(side));
+  check('unknown view safely falls back',photo(front)===photo(unknown));unknown.el.remove();
+  const boxes=c=>[...c.sr.querySelectorAll('.bayhit')].map(e=>({x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height')}));const f=boxes(front),a=boxes(side),shift=fp.x-sp.x;
+  check('every hit target tracks its physical bay and orientation',f.length===n&&a.length===n&&f.every((v,i)=>Math.abs(v.x-a[i].x-shift)<.001&&v.y===a[i].y&&v.w===a[i].w&&v.h===a[i].h&&v.x>=fp.x&&v.x+v.w<=fp.x+fp.w));
+  for(const state of ['idle','busy','warning','unavailable']){
+   const fh=hassOf(rows(state),'en'),sh=hassOf(rows(state),'en');front.el.hass=fh;side.el.hass=sh;
+   const signature=c=>[c.sr.querySelector('ha-card').className,c.sr.getElementById('nsbadge').textContent,c.sr.getElementById('nsalert').textContent,[...c.sr.querySelectorAll('.tile')].map(e=>[e.className,e.textContent]),[...c.sr.querySelectorAll('.led.dk')].map(e=>e.classList.value)];
+   check(state+' state same in both orientations',front.sr.querySelector('ha-card').classList.contains(state)&&JSON.stringify(signature(front))===JSON.stringify(signature(side))&&!fh.calls.length&&!sh.calls.length);
+  }
+  for(const c of [front,side]){let id='';c.el.addEventListener('hass-more-info',e=>id=e.detail.entityId);c.sr.querySelector('.bayhit[data-i="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));check('drive 2 opens exact mapped entity',id==='sensor.second'&&!c.h.calls.length);c.el.remove();}
+ }
+ const e=document.createElement('appliance-nas-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'synology_ds224'});const options=()=>e._form.schema.find(f=>f.name==='view');ok('NAS legacy models retain their prior editor without unsupported view',!options());
+ e._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:'synology_ds220_plus'}}}));const f=options();ok('NAS same-bay model change exposes front default and side option',!!f&&f.default==='front'&&f.selector.select.options.map(o=>o.value).join(',')==='front,side');
+ e._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:'synology_ds224'}}}));ok('NAS same-bay switch back removes unsupported editor option',!options());
+ const old=card('nas',{model:'synology_ds224'},[],'en'),oldView=card('nas',{model:'synology_ds224',view:'side'},[],'en');ok('NAS legacy photo not changed by new view option',old.sr.querySelector('image.photo').getAttribute('href')===oldView.sr.querySelector('image.photo').getAttribute('href'));old.el.remove();oldView.el.remove();
+}
+// Synology RackStation DSM fronts
+{for(const key of ['rs422','rs822','rs822rp','rs1221','rs1221rp'])for(const view of ['front','side']){
+ const model='synology_'+key+'_plus',n=key.startsWith('rs12')?8:4;
+ const cfg={model,view,entity_net_down:'sensor.rx',entity_drive_1:'sensor.drive',entity_drive_2_temp:'sensor.temp',entity_power:'sensor.p'};
+ const c=card('nas',cfg,[mk('sensor.rx',1200,{unit_of_measurement:'kB/s'}),mk('sensor.drive','normal'),mk('sensor.temp',60,{unit_of_measurement:'°C'}),mk('sensor.p',10,{unit_of_measurement:'A'})],'en');
+ const r=c.sr,check=(k,v)=>ok(model+' '+view+' '+k,v);
+ check('chassis and bay count',decodeURIComponent(r.querySelector('.photo').getAttribute('href')).includes('data-view="'+view+'"')&&r.querySelectorAll('.bayhit').length===n);
+ check('one reported disk only',r.querySelectorAll('.led.dk:not(.empty)').length===1&&!r.querySelector('.bay.bad')&&r.querySelector('[data-k=disks] .v').textContent.startsWith('1/1'));
+ check('valid data rate, no inferred watts',r.querySelector('.flow.d').style.display!=='none'&&!r.querySelector('[data-k=power] .v').textContent.includes('10'));
+ c.el.hass=hassOf([mk('sensor.rx',1200,{unit_of_measurement:'W'}),mk('sensor.drive','crashed')],'en');
+ check('reported fault and invalid rate',!!r.querySelector('.bay.bad[data-i="0"]')&&r.querySelector('.flow.d').style.display==='none');
+ c.el.hass=hassOf([mk('sensor.drive','unavailable')],'en');
+ check('no stale measurements',!!r.querySelector('ha-card.unavailable')&&!r.querySelector('.bay.bad,.led.dk:not(.empty),button'));
+ c.el.remove();
+}}
+// DiskStation DSM manual CPU and memory percentages
+{
+ const models=[["synology_ds124", "DS124"], ["synology_ds225_plus", "DS225+"], ["synology_ds425_plus", "DS425+"], ["synology_ds725_plus", "DS725+"], ["synology_ds1825_plus", "DS1825+"], ["synology_ds2422_plus", "DS2422+"]];
+ const ed=document.createElement('appliance-nas-card-editor');ed.setConfig({model:'synology_ds124'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('DiskStation editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_ram')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
+ ok('DiskStation retains earlier ranges',options.includes('synology_ds923_plus')&&options.includes('qnap_ts433')&&options.includes('synology_ds423'));
+ {
+  const editor=document.createElement('appliance-nas-card-editor');
+  const original={type:'custom:appliance-nas-card',model:'synology_ds220_plus',view:'side',name:'Study',language:'en',controls_size:125,grid_options:{columns:6,rows:3},visibility:[{condition:'screen',media_query:'(min-width: 600px)'}],layout_options:{grid_columns:2},entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_drive_1:'sensor.disk',entity_power:'sensor.power',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'},compact:true,animations:false,show_ram:false};
+  editor.hass=hassOf([],'en');editor.setConfig(original);
+  let saved;
+  editor.addEventListener('config-changed',e=>{saved=e.detail.config;});
+  const change=value=>editor._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
+  const field=name=>editor._form.schema.some(f=>f.name===name);
+  const layout=c=>c.type===original.type&&c.grid_options?.columns===6&&c.grid_options?.rows===3&&c.layout_options?.grid_columns===2&&c.visibility?.[0]?.condition==='screen';
+  change({...editor._form.data,model:'synology_ds225_plus'});
+  ok('DiskStation legacy to DSM keeps layout and mappings',layout(saved)&&saved.entity_cpu==='sensor.cpu'&&saved.entity_ram==='sensor.mem'&&saved.show_ram===false&&field('entity_cpu')&&!field('view')&&!field('extra_controls'));
+  editor.setConfig(saved);
+  ok('DiskStation reopening form preserves Lovelace metadata',layout(editor._form.data));
+  change({model:'synology_ds725_plus'});
+  ok('DiskStation zero-bay editor switch refreshes form and keeps settings',editor._form.data.model==='synology_ds725_plus'&&layout(saved)&&saved.compact&&saved.animations===false&&saved.entity_ram==='sensor.mem'&&!field('device'));
+  editor.setConfig(saved);
+  change({model:saved.model,controls_size:125,entity_cpu:'sensor.new_cpu',entity_ram:'sensor.mem',name:'Office',show_ram:true});
+  ok('DiskStation schema-only update preserves hidden metadata',layout(saved)&&saved.entity_cpu==='sensor.new_cpu'&&saved.name==='Office');
+  const readings=[mk('sensor.new_cpu','23',{unit_of_measurement:'%'}),mk('sensor.mem','48',{unit_of_measurement:'%'}),mk('sensor.disk','fault'),mk('sensor.power','100',{unit_of_measurement:'W'}),mk('switch.test','on')];
+  const c=card('nas',saved,readings,'en');
+  await Promise.resolve();
+  const root=c.sr;
+  ok('DiskStation controls_size survives switches and scales tiles',field('controls_size')&&saved.controls_size===125&&c.el.style.getPropertyValue('--ac-controls-zoom')==='1.25'&&!field('extra_controls'));
+  ok('DiskStation saved config restricts front to two actual readings',root.querySelector('.dsm-front')?.dataset.code==='DS725+'&&root.querySelector('.tile[data-k="cpu"] .v')?.textContent==='23 %'&&root.querySelector('.tile[data-k="ram"] .v')?.textContent==='48 %'&&!root.querySelector('button,.led,.badge,.bayhit,.ac-xc,.photo')&&!c.h.calls.length);
+  c.el.remove();
+  editor.setConfig(saved);
+  const cleared={...editor._form.data};delete cleared.entity_cpu;
+  change(cleared);
+  ok('DiskStation can clear an exposed mapping',!saved.entity_cpu&&saved.entity_ram==='sensor.mem'&&layout(saved));
+  change({model:original.model});
+  ok('DiskStation back to legacy restores previous mappings and view',layout(saved)&&field('device')&&field('view')&&field('extra_controls')&&saved.view==='side'&&saved.entity_drive_1==='sensor.disk'&&saved.entity_power==='sensor.power'&&saved.entity_ram==='sensor.mem'&&!saved.entity_cpu&&saved.extra_controls?.[0]?.entity==='switch.test');
+  editor.remove();
+ }
+ for(const [key,code] of models){
+  ok(key+' unique selector',options.filter(v=>v===key).length===1);
+  for(const compact of [false,true]){
+   const model=key,cfg={model,compact,entity_drive_1:"sensor.cpu",entity_power:"sensor.mem",entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_reboot:'switch.test',entity:'binary_sensor.online',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+   const pct={unit_of_measurement:'%',state_class:'measurement'};
+   const states=(v,attrs={})=>[mk('sensor.cpu',v,{...pct,...attrs}),mk('sensor.mem','100',pct),mk('switch.test','on'),mk('binary_sensor.online','on')];
+   const c=card('nas',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent;
+   const art=q('.dsm-front'),orig=art?.outerHTML;
+   ok(model+' front only',art?.dataset.code===code&&art.dataset.finish==='black'&&tile('cpu')==='0 %'&&tile('ram')==='100 %'&&!q('.badge,button,img,.led,.bayhit,.beam'));
+   for(const [v,attrs] of [['45.25'],['unknown'],['unavailable'],['-1'],['101'],['2e1'],['12 %'],['12',{unit_of_measurement:'MB'}],['43',{device_class:'battery'}],['28',{restored:true}],['91',{assumed_state:true}]]){
+    const h=hassOf(states(v,attrs),'en');c.el.hass=h;q('ha-card').click();
+    ok(model+' '+v,tile('cpu')===(v==='45.25'?'45.25 %':'—')&&tile('ram')==='100 %'&&art?.outerHTML===orig&&!h.calls.length);
+   }
+   for(const meta of [{platform:'other'},{device_id:'different'},{translation_key:'disk_usage'}]){
+    const h=hassOf(states('37'),'en');h.entities={'sensor.cpu':meta,'sensor.mem':{device_id:'router',platform:'synology_dsm',translation_key:'memory_real_usage'}};
+    c.el.hass=h;ok(model+' metadata',tile('cpu')==='—');
+   }
+   c.el.setConfig({...cfg,entity_ram:'sensor.cpu'});c.el.hass=hassOf(states('23'),'en');ok(model+' duplicate',tile('cpu')==='—'&&tile('ram')==='—');
+   c.el.setConfig({model});c.el.hass=hassOf(states('1'),'en');ok(model+' unmapped',!q('.tile:not(.hide)'));
+   c.el.remove();
+  }
+ }
+}
+
+// QNAP TS-433 and TS-464U SMART
+{for(const model of ['qnap_ts433','qnap_rack_ts464u'])for(const view of ['front','side']){
+ const cfg={model,view,entity_net_down:'sensor.rx',entity_drive_1:'sensor.drive',entity_drive_2_temp:'sensor.temp'};
+ const rows=(state,Drive=1,u='Mbit/s')=>[mk('sensor.rx',40,{unit_of_measurement:u}),mk('sensor.drive',state,{Drive}),mk('sensor.temp',72,{Drive:2,unit_of_measurement:'°C'})];
+ const c=card('nas',cfg,rows('OK'),'en'),r=c.sr,check=(k,v)=>ok(model+' '+view+' '+k,v);
+ const count=()=>r.querySelectorAll('.led.dk:not(.empty)').length;
+ check('art and trays',decodeURIComponent(r.querySelector('.photo').getAttribute('href')).includes('data-view="'+view+'"')&&r.querySelectorAll('.bayhit').length===4);
+ check('explicit SMART only',count()===1&&!r.querySelector('.bay.bad')&&r.querySelector('.flow.d').style.display!=='none');
+ for(const state of ['normal','good','unknown','unavailable','warning','not OK']){
+  c.el.hass=hassOf(rows(state),'en');check('neutral '+state,count()===0&&!r.querySelector('.bay.bad'));
+ }
+ c.el.hass=hassOf(rows('OK',3,'W'),'en');
+ check('wrong drive and incorrect units',count()===0&&r.querySelector('.flow.d').style.display==='none');
+ c.el.hass=hassOf([],'en');check('missing',!!r.querySelector('.unavailable')&&!r.querySelector('button')&&!count());c.el.remove();
+}}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

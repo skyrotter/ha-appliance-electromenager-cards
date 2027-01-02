@@ -47,6 +47,13 @@ window.addEventListener('appliance-helpers-ready', async () => {
   w.setConfig({ entity: 'sensor.w' });
   document.body.appendChild(w);
   await new Promise(r => setTimeout(r, 200));
+  // The loader announces helper readiness before its automatic picker import.
+  // Wait for that existing request to finish (without causing another load).
+  // If it never completes within the bound, the exact resource assertion below still fails.
+  const pickerDeadline = Date.now() + 3000;
+  while (Date.now() < pickerDeadline && !performance.getEntriesByType('resource').some(e => new URL(e.name).pathname === '/dist/cards/picker.js')) {
+    await new Promise(r => setTimeout(r, 25));
+  }
   const idleResources = performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
   await customElements.whenDefined('appliance-nas-card');
   const nas = document.createElement('appliance-nas-card');
@@ -204,6 +211,7 @@ async function run(testsPage, { startup = !testsPage, label = '' } = {}) {
     assert.equal(lazy.adoptedCount, 1, 'ApplianceCardBase must use adoptedStyleSheets');
     assert.equal(lazy.inlineStyleTags, 0, 'ApplianceCardBase must not inline <style>');
     assert.equal(lazy.idleResources.filter((p) => p.endsWith('.js')).length, 3, `expected 3 JS files on startup, got ${lazy.idleResources.join(', ')}`);
+    assert.deepEqual(lazy.idleResources.filter((p) => p.endsWith('.js')).sort(), ['/dist/cards/card-helpers.js','/dist/cards/picker.js','/dist/ha-appliance-electromenager-cards.js'].sort(), 'startup must load exactly main, helpers and picker');
     assert.ok(lazy.afterNasResources.includes('/dist/cards/nas.js') && lazy.afterNasResources.includes('/dist/assets/nas.js'), 'expected on-demand nas chunk & asset');
     assert.ok(lazy.nasHydrated && lazy.nasHrefLen > 5000, 'nas photo must hydrate to real WebP');
     assert.ok(lazy.nasEditorLen > 0, 'nas getConfigElement() must mount a non-empty editor');
