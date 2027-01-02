@@ -75,6 +75,33 @@ Use percentage readings for CPU and volume usage. The flow overlay represents re
 
 An optional primary `entity` can be a separately configured connectivity sensor. A missing primary, lost connectivity (including disconnected/unreachable) or unknown state makes readings unavailable. Only an explicit power switch reporting off shows power off. Without a primary the card relies on available DSM measurements, which may be delayed. It cannot determine electrical power from reachability.
 
+### QNAP TS-433 and TS-464U
+
+| Manufacturer hardware | Model selector | Front and factory finish |
+|---|---|---|
+| [TS-433-4G](https://www.qnap.com/en/product/ts-433/specs/hardware) | `qnap_ts433` | [White desktop, dark left strip and four vertical trays](https://www.qnap.com/i/_attach_file/product/photo/1000_625@2x/617_1769999234_TS-433_front.png) |
+| [TS-464U-4G and TS-464U-8G](https://www.qnap.com/en/product/ts-464u/specs/hardware) | `qnap_rack_ts464u` | [Black 1U front, silver chassis and four horizontal trays](https://www.qnap.com/i/_attach_file/product/photo/1000_625@2x/621_1639020787_TS-464U-SP_front.png) |
+
+The memory variants share one front. Choose the default straight-on view or set `view: side` for an angled drawing. These choices cover the listed models only. The TS-464 desktop has a separate selector. The RP rack variant is outside this set.
+
+Use the [native QNAP integration](https://www.home-assistant.io/integrations/qnap/). Enable the per-drive and per-interface diagnostic sensors you need. [Home Assistant’s sensor definitions](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/qnap/sensor.py#L130-L184) disable these by default. Replace these sample IDs with entities from your own NAS.
+
+```yaml
+type: custom:appliance-nas-card
+model: qnap_ts433
+entity_cpu: sensor.example_cpu_usage
+entity_net_down: sensor.example_adapter_1_rx
+entity_net_up: sensor.example_adapter_1_tx
+entity_drive_1: sensor.example_drive_1_smart_status
+entity_drive_1_temp: sensor.example_drive_1_temperature
+```
+
+- Map each `entity_drive_N` to **Drive SMART status**. The [QNAP sensor](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/qnap/sensor.py#L436-L460) passes through SMART health and supplies a `Drive` attribute. The number must match N. The [Home Assistant fixture](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/tests/components/qnap/conftest.py#L114-L121) reports `OK` for a drive and `good` for the system.
+- Only matching `OK` reports light a static dashboard marker and count toward the disk tile. For example, 2/2 means two recognized readings. Missing, unrecognized and mismatched readings stay neutral. Check QTS directly for warnings. No activity, installed disk count or health is inferred from temperature. The integration's missing-temperature fallback of 0 °C is ignored.
+- Map download and upload to separate RX and TX rate sensors. Positive measured rates drive the network animation. Reduced motion and `animations: false` keep it still. Leave power blank unless you have a measured W or kW sensor.
+
+![Synthetic QNAP readings rendered by the NAS card in both views, including unknown SMART and unavailable data](../qnap-ts433-ts464u.gif)
+
 ### QNAP TS-x64 and TS-873A
 
 | Model | Selector | Front | Manufacturer configurations |

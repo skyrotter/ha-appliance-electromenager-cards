@@ -7118,6 +7118,21 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
  check('no stale measurements',!!r.querySelector('ha-card.unavailable')&&!r.querySelector('.bay.bad,.led.dk:not(.empty),button'));
  c.el.remove();
 }}
+// QNAP TS-433 and TS-464U SMART
+{for(const model of ['qnap_ts433','qnap_rack_ts464u'])for(const view of ['front','side']){
+ const cfg={model,view,entity_net_down:'sensor.rx',entity_drive_1:'sensor.drive',entity_drive_2_temp:'sensor.temp'};
+ const rows=(state,Drive=1,u='Mbit/s')=>[mk('sensor.rx',40,{unit_of_measurement:u}),mk('sensor.drive',state,{Drive}),mk('sensor.temp',72,{Drive:2,unit_of_measurement:'°C'})];
+ const c=card('nas',cfg,rows('OK'),'en'),r=c.sr,check=(k,v)=>ok(model+' '+view+' '+k,v);
+ const count=()=>r.querySelectorAll('.led.dk:not(.empty)').length;
+ check('art and trays',decodeURIComponent(r.querySelector('.photo').getAttribute('href')).includes('data-view="'+view+'"')&&r.querySelectorAll('.bayhit').length===4);
+ check('explicit SMART only',count()===1&&!r.querySelector('.bay.bad')&&r.querySelector('.flow.d').style.display!=='none');
+ for(const state of ['normal','good','unknown','unavailable','warning','not OK']){
+  c.el.hass=hassOf(rows(state),'en');check('neutral '+state,count()===0&&!r.querySelector('.bay.bad'));
+ }
+ c.el.hass=hassOf(rows('OK',3,'W'),'en');
+ check('wrong drive and incorrect units',count()===0&&r.querySelector('.flow.d').style.display==='none');
+ c.el.hass=hassOf([],'en');check('missing',!!r.querySelector('.unavailable')&&!r.querySelector('button')&&!count());c.el.remove();
+}}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -108,7 +108,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .ds .led.dk,.ds.idle *,.ds.off *,.ds.unavailable *{animation:none!important;transition:none!important}
 .ds.off .hud,.ds.unavailable .hud,.ds.off .tile,.ds.unavailable .tile,.ds:not(.warning) .led.st{visibility:hidden}
 .ds.warning .led.st{visibility:visible}
-.rackstation .led.st,.rackstation .aura{display:none}
+.rackstation .led.st,.rackstation .aura,.qnap-smart .led.st,.qnap-smart .aura{display:none}
 @media(prefers-reduced-motion:reduce){.ds *{animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
@@ -490,6 +490,64 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
     MODELS[`synology_${model.toLowerCase()}_plus`] = { ...rackStation(model), angled: rackStation(model, true) };
   }
 
+  // Four exposed trays. SMART markers are separate from the static hardware lights.
+  const qnapFour = (rack, side = false) => {
+    const w = rack ? (side ? 190 : 208) : 134, h = rack ? w * 43.3 / 430 : 138;
+    const x = 112 - w / 2 - (side ? 10 : 0), y = 96 - h / 2;
+    const by = rack ? 6 : 30, bh = h - by - (rack ? .8 : 11), bw = rack ? w / 4 : 25;
+    const bays = Array.from({length:4}, (_,i) => [x + (rack ? 0 : 24) + bw*i, bw, y+by, bh]);
+    const point = (a,b) => ({x:x+a, y:y+b, m:'#252629'});
+    const leds = bays.map((_,i) => rack ? point(w-43+i*5,3) : point(12,36+i*7));
+    const st = rack ? point(w-48,3) : point(12,12);
+    const trays = bays.map(([a],i) => rack ?
+      `<g transform="translate(${a-x} 6)">
+        <rect width="${bw}" height="${bh}" fill="#111112" stroke="#666" stroke-width=".4"/>
+        <rect x="1" y="1" width="${bw-2}" height="${bh-2}" rx=".8" fill="url(#q-metal)"/>
+        <rect x="2" y="1" width="${bw*.7}" height="${bh-2}" fill="url(#q-mesh)"/>
+        <path d="M${bw*.75} 1v${bh-2}" stroke="#151515" stroke-width="1.5"/>
+      </g>` :
+      `<g transform="translate(${24+i*25} 30)">
+        <rect width="23.8" height="97" rx=".8" fill="url(#q-white)"/>
+        <circle cx="12" cy="58" r="3.3" fill="#949494"/><circle cx="12" cy="58" r="2.6" fill="#eee"/>
+        <path d="M11 58h2" stroke="#666" stroke-width=".6"/>
+        <rect x="1" y="74" width="21.8" height="21" fill="url(#q-grip)"/>
+        <path d="M1 94h22" stroke="#aaa"/>
+      </g>`).join('');
+    const face = rack ? `
+      ${[-6,w+1].map(a=>`<rect x="${a}" y="1" width="5" height="${h-2}" rx="1.5" fill="url(#q-metal)" stroke="#9fa0a1"/>`).join('')}
+      <rect width="${w}" height="${h}" fill="#202123" stroke="#676767" stroke-width=".6"/>
+      <text x="5" y="4.4" font-size="4.4" fill="#eee">QNAP</text>
+      <circle cx="${w-10}" cy="3" r="1.2" fill="#111" stroke="#666" stroke-width=".5"/>` : `
+      <rect width="134" height="138" rx="4" fill="url(#q-white)" stroke="#b8b8ba"/>
+      <path d="M4 0h20v138H4Q0 138 0 134V4Q0 0 4 0" fill="url(#q-metal)"/>
+      <text x="27" y="15" font-size="6" fill="#939398">QNAP</text>
+      <rect x="23" y="29" width="102" height="99" rx="1.5" fill="#222"/>
+      ${[71,86].map(a=>`<rect x="6" y="${a}" width="11" height="11" rx="1.4" fill="#4d5054" stroke="#202124"/>`).join('')}
+      <path d="M11.5 74v2m-1-1a2 2 0 1 0 2 0M10 90h3v3h-3z" fill="none" stroke="#eee" stroke-width=".7"/>
+      <rect x="8" y="102" width="6" height="13" rx="1" fill="#181818"/><path d="M11 103v11" stroke="#287cbe" stroke-width="2"/>
+      <path d="M5 139h10m106 0h10" stroke="#1e1e1e" stroke-width="2"/>
+      ${[19,26].map(a=>`<circle cx="12" cy="${a}" r="1.3" fill="#252629"/>`).join('')}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" data-view="${side?'side':'front'}">
+      <defs>
+        <linearGradient id="q-white"><stop stop-color="#dfdfe0"/><stop offset=".65" stop-color="#f9f9fa"/><stop offset="1" stop-color="#e7e7e8"/></linearGradient>
+        <linearGradient id="q-metal" x2=".2" y2="1"><stop stop-color="#56575a"/><stop offset="1" stop-color="#262628"/></linearGradient>
+        <linearGradient id="q-grip" x2=".4" y2="1"><stop stop-color="#737477"/><stop offset="1" stop-color="#ddd"/></linearGradient>
+        <pattern id="q-mesh" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".4" fill="#101012"/></pattern>
+      </defs>
+      <g transform="translate(${x} ${y})" font-family="Arial,sans-serif" font-weight="bold">
+        <ellipse cx="${w/2}" cy="${h+2}" rx="${w/2}" ry="2" opacity=".13"/>
+        ${side ? `<g data-side-panel="" transform="scale(1 ${rack?1:.48})"><path d="M0 0l22 -22h${w}L${w} 0Z" fill="url(#q-white)" stroke="#ccc" stroke-width=".6"/>
+          <path d="M${w} 0l22 -22v${rack?h:h/.48}l-22 22Z" fill="#b2b4b7"/></g>` : ''}
+        ${face}${trays}
+      </g></svg>`;
+    return { ds:true, qnap:true, smartOnly:true, label:rack?'QNAP TS-464U':'QNAP TS-433', view:side?'side':'front',
+      img:'data:image/svg+xml;utf8,'+encodeURIComponent(svg), x:0,y:0,w:300,h:180,bays,by:y+by,bh,leds,st,
+      lr:rack ? .85:1.3,mr:rack?1:1.5,pwr:[0,0,0],col:'#69d7ad' };
+  };
+  for (const [key,rack] of [['qnap_ts433',false],['qnap_rack_ts464u',true]]) {
+    MODELS[key] = { ...qnapFour(rack), angled:qnapFour(rack,true) };
+  }
+
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
   const modelOf = (c) => {
     const M = MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
@@ -706,7 +764,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) {
       const e = id && this._hass.states[id], c = this._c;
-      if (!e || !modelOf(c).rackStation) return e;
+      if (!e || !(modelOf(c).rackStation || modelOf(c).smartOnly)) return e;
       const a = e.attributes || {};
       if (a.restored || a.assumed_state) return undefined;
       const numeric = /^\d+(?:\.\d+)?$/.test(e.state) && Number.isFinite(Number(e.state));
@@ -715,6 +773,11 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if ([c.entity_cpu, c.entity_ram, ...asList(c.entity_volume_used)].includes(id) &&
           (!numeric || Number(e.state) > 100 || a.unit_of_measurement !== '%')) return undefined;
       if (id === c.entity_net_down || id === c.entity_net_up) {
+        if (modelOf(c).smartOnly) {
+          const entry = this._hass.entities?.[id], direction = id === c.entity_net_down ? 'network_rx' : 'network_tx';
+          if (c.entity_net_down === c.entity_net_up || (entry?.platform && entry.platform !== 'qnap') ||
+              (entry?.translation_key && entry.translation_key !== direction)) return undefined;
+        }
         if (!id.startsWith('sensor.') || (a.device_class && a.device_class !== 'data_rate') ||
             !/^([kKMGT]i?)?(B|bit|b)\/s$/.test(a.unit_of_measurement) ||
             !numeric) return undefined;
@@ -790,6 +853,17 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         // Core QNAP drive_temp returns zero when temperature is missing.
         if (modelOf(c).qnap && tp.v === (tp.unit === '°F' ? 32 : 0)) tp.v = NaN;
         const isBin = !!id && /^binary_sensor\./.test(id);
+        if (modelOf(c).smartOnly) {
+          // Core passes qnapstats Health through unchanged. Only OK is verified in its drive fixtures.
+          const matches = (entity, field) => {
+            const entry = this._hass.entities?.[entity], a = this._st(entity)?.attributes;
+            return kind === 'drive' && entity?.startsWith('sensor.') && String(a?.Drive) === String(i) &&
+              (!entry?.platform || entry.platform === 'qnap') && (!entry?.translation_key || entry.translation_key === field);
+          };
+          if (!matches(c[key+'_temp'], 'drive_temp') || !['°C','°F'].includes(this._unit(c[key+'_temp'], ''))) tp.v = NaN;
+          const known = raw === 'OK' && matches(id, 'drive_smart_status');
+          return { i, nvme: kind === 'nvme', id, raw, tp, empty: false, bad: false, known };
+        }
         if (modelOf(c).rackStation && s) {
           const entry = this._hass.entities?.[id];
           if (!id.startsWith('sensor.') || (entry?.platform && entry.platform !== 'synology_dsm') ||
@@ -909,6 +983,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (ds) {
         card.classList.add('ds');
         if (modelOf(c).rackStation) card.classList.add('rackstation');
+        if (modelOf(c).smartOnly) card.classList.add('qnap-smart');
         r.querySelector('.flow.d').style.display = nd ? '' : 'none';
         r.querySelector('.flow.u').style.display = nu ? '' : 'none';
       }
