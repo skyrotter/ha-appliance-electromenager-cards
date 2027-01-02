@@ -3,6 +3,13 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "wp_mode_cool": "Kylläge",
+    "wp_mode_heat": "Värmeläge",
+    "wp_mode_fan": "Endast fläktläge",
+    "rabbit_speed": "Rapporterad fläkthastighet",
+    "rabbit_preset": "Rapporterat läge",
+    "rabbit_quality": "Rapporterad luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",
@@ -2338,6 +2345,11 @@
     "battery": "Batterier"
   },
   "trv": {
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Elementventil",
     "idle": "Vid börvärde",
     "heating": "Värmer",
@@ -2443,7 +2455,7 @@
     "st_dial": "Visarratt",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (tidigare bildskärmsillustration)",
     "st_tado_v3": "Tado V3+ (vit, punktmatris)",
     "st_tado_x": "Tado X (svart)",
     "shelly_white": "Vitt hölje",
@@ -2476,7 +2488,13 @@
     "out_cold": "Kallt",
     "out_mild": "Milt",
     "out_warm": "Varmt",
-    "out_hot": "Mycket varmt"
+    "out_hot": "Mycket varmt",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "partial": "Delvisa data",
+    "reading": "Mätningar"
   },
   "mailbox": {
     "name": "Brevlåda",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "På",
+    "idle": "Inaktiv",
+    "unknown": "Okänt",
     "name": "Luftfuktare",
     "off": "Av",
     "humidifying": "Fuktar",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Glaskross"
   },
   "air_quality": {
+    "unknown": "Okänd",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
     "name": "Luftkvalitet",
     "good": "Bra",
     "moderate": "Måttlig",
@@ -3581,7 +3605,10 @@
     "fan_low": "Låg",
     "fan_medium": "Medel",
     "fan_high": "Hög",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valt läge",
+    "reported_enabled": "Rapporterat aktiverad",
+    "native_humidity": "Luftfuktighet"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Visas inte: {n}. De är anslutna med kabel eller har ingen aktiverad spårare i Home Assistant. Spårare kan aktiveras på UniFi-integrationens sida.",
     "p_off": "Inaktiverad i Home Assistant",
     "p_anon": "Namnlös enhet"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "battery": "Batteri",
+    "pressure": "Tryck",
+    "co2": "CO₂",
+    "probe": "Givare"
   }
 }

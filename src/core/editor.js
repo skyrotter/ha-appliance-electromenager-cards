@@ -145,7 +145,7 @@ const lgKitchenForm = (kind) => {
 const LG_A_MODELS = [["dualcool_ai", "DUALCOOL AI Air"], ["artcool_ai", "ARTCOOL AI Air"], ["dualcool", "DUALCOOL"], ["dualcool_standard", "DUALCOOL Standard Plus"], ["dualcool_wz", "DUALCOOL Special WZ"], ["dualcool_prestige", "DUALCOOL Prestige"], ["artcool_mirror", "ARTCOOL Mirror"], ["gallery", "ARTCOOL Gallery Premium, screen"], ["gallery_special", "ARTCOOL Gallery Special, picture"], ["console", "Floor console"], ["cassette", "Ceiling cassette, Dual Vane"], ["cassette_mini", "Ceiling cassette, small"], ["portable", "Portable, DUAL Inverter"], ["window", "Window unit, DUAL Inverter"], ["tower", "AirTower"],
   ["one_way", "Ceiling cassette, one way"], ["round", "Ceiling cassette, round"], ["floor", "Floor unit for shops"], ["whisen_tower_i", "Whisen Tower I, black display"], ["whisen_tower_i_mood", "Whisen Tower I, metal display"], ["whisen_tower_heat", "Whisen Tower Heat"], ["whisen_view_i_pro", "Whisen View I Pro"], ["whisen_view_i", "Whisen View I"], ["whisen_view_ii", "Whisen View II"], ["whisen_cool_pro", "Whisen Cool Pro"], ["whisen_cool", "Whisen Cool"], ["whisen_winner", "Whisen Winner"], ["whisen_kan", "Whisen Kan"]];
 const LG_A_FINISH = ["white", "beige", "black", "silver", "gold", "grey", "rose"]; // only some models are sold in more than one
-const lgAirForm = () => [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_A_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } }, { name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => LG_A_FINISH.includes(o.value)) } } }, { name: "lamps", selector: { entity: { multiple: true } } }, { name: "notification", selector: { entity: { domain: "event" } } }];
+const lgAirForm = () => [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_A_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...climateModelsFor("ac_split"), ...whirlpoolOptions("ac_split")] } } }, { name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => LG_A_FINISH.includes(o.value)) } } }, { name: "lamps", selector: { entity: { multiple: true } } }, { name: "notification", selector: { entity: { domain: "event" } } }];
 // LG air purifiers, dehumidifiers, humidifiers and vacuums (src/lazy/lg/4b_care.js, 4c_vacuum.js); the humidifier and the robot vacuum have a form of their own
 const LG_C_MODELS = {
   air_purifier: [["360double", "PuriCare 360 Double"], ["360", "PuriCare 360"], ["360hit", "PuriCare 360 Hit"], ["aerohit", "PuriCare AeroHit"], ["aeromini", "PuriCare AeroMini"], ["aerobooster", "PuriCare AeroBooster"], ["aerotower", "PuriCare AeroTower"], ["aerofurniture", "PuriCare AeroFurniture"], ["aerospeaker", "PuriCare AeroSpeaker"], ["aerocattower", "PuriCare AeroCatTower"], ["wallfit", "PuriCare WallFit"]],
@@ -158,7 +158,8 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options(), ...winixPurifier.options(), ...blueMax.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),
     ...(kind === "robot_vacuum" ? [{ name: "error", selector: { entity: { domain: "event" } } }] : []),
@@ -243,6 +244,7 @@ function buildForm(kind) {
           ] : []),
           ...lgKitchenForm(kind), ...lgCareForm(kind),
           ...(kind === "ac_split" ? lgAirForm() : []),
+          ...(kind === "heat_pump" ? [{name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},...climateModelsFor("heat_pump")]}}}] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
@@ -347,12 +349,17 @@ function buildForm(kind) {
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
+          ...(["fan","air_purifier"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue en perspective / Angled view"}] } } }] : []),
           ...(kind === "fan" ? [
+            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...Object.entries(CC_FANS).map(([value,[label]]) => ({ value,label }))] } } },
+            { name: "light", selector: { entity: { domain: "light" } } },
+            { name: "fan_speed", selector: { entity: { domain: ["select","input_select","sensor","number","input_number","fan"] } } },
             { name: "oscillating", selector: { boolean: {} }, default: true },
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "air_purifier" ? [
+            { name: "light", selector: { entity: { domain: "light" } } },
             { name: "mid_threshold", selector: { number: { min: 1, max: 200, step: 0.5, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 1, max: 300, step: 0.5, mode: "box", unit_of_measurement: "W" } } },
             { name: "pm25_max", selector: { number: { min: 5, max: 500, step: 1, mode: "box", unit_of_measurement: "µg/m³" } } },

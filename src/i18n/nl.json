@@ -3,6 +3,13 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "wp_mode_cool": "Koelmodus",
+    "wp_mode_heat": "Verwarmingsmodus",
+    "wp_mode_fan": "Alleen ventilator",
+    "rabbit_speed": "Gemelde ventilatorsnelheid",
+    "rabbit_preset": "Gemelde modus",
+    "rabbit_quality": "Gemelde luchtkwaliteit",
+    "f_rabbit_quality": "Rabbit Air luchtkwaliteitssensor",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",
@@ -2338,6 +2345,11 @@
     "battery": "Batterijen"
   },
   "trv": {
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiatorkraan",
     "idle": "Doel bereikt",
     "heating": "Verwarmt",
@@ -2443,7 +2455,7 @@
     "st_dial": "Wijzerplaat",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (oude schermillustratie)",
     "st_tado_v3": "Tado V3+ (wit, puntmatrix)",
     "st_tado_x": "Tado X (zwart)",
     "shelly_white": "Witte behuizing",
@@ -2476,7 +2488,13 @@
     "out_cold": "Koud",
     "out_mild": "Zacht",
     "out_warm": "Warm",
-    "out_hot": "Zeer warm"
+    "out_hot": "Zeer warm",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "partial": "Gedeeltelijke gegevens",
+    "reading": "Metingen"
   },
   "mailbox": {
     "name": "Brievenbus",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Aan",
+    "idle": "Inactief",
+    "unknown": "Onbekend",
     "name": "Luchtbevochtiger",
     "off": "Uit",
     "humidifying": "Bevochtigt",
@@ -4129,6 +4150,9 @@
     "glass_break_unifi": "Glasbreuk"
   },
   "air_quality": {
+    "unknown": "Onbekend",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
     "name": "Luchtkwaliteit",
     "good": "Goed",
     "moderate": "Matig",
@@ -4464,7 +4488,10 @@
     "fan_low": "Laag",
     "fan_medium": "Midden",
     "fan_high": "Hoog",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Geselecteerde modus",
+    "reported_enabled": "Gemeld ingeschakeld",
+    "native_humidity": "Luchtvochtigheid"
   },
   "camera": {
     "name_camera": "Camera",
@@ -5721,5 +5748,13 @@
     "p_more": "Niet in de lijst: {n}. Ze zijn met een kabel verbonden of hebben geen ingeschakelde tracker in Home Assistant. Trackers schakel je in op de pagina van de UniFi-integratie.",
     "p_off": "Uitgeschakeld in Home Assistant",
     "p_anon": "Naamloos apparaat"
+  },
+  "inkbird": {
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "battery": "Accu",
+    "pressure": "Druk",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

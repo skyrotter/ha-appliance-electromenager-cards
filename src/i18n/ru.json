@@ -3,6 +3,13 @@
     "retry": "Ошибка загрузки. Повторить"
   },
   "common": {
+    "wp_mode_cool": "Режим охлаждения",
+    "wp_mode_heat": "Режим нагрева",
+    "wp_mode_fan": "Режим вентилятора",
+    "rabbit_speed": "Сообщённая скорость вентилятора",
+    "rabbit_preset": "Сообщённый режим",
+    "rabbit_quality": "Сообщённое качество воздуха",
+    "f_rabbit_quality": "Датчик качества воздуха Rabbit Air",
     "wm_weighing": "Взвешивание белья",
     "wm_detergent": "Отмеривание моющего средства",
     "wm_draining": "Слив воды",
@@ -2338,6 +2345,11 @@
     "battery": "Батареи"
   },
   "trv": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Термоголовка радиатора",
     "idle": "Температура достигнута",
     "heating": "Нагрев",
@@ -2443,7 +2455,7 @@
     "st_dial": "Стрелочный циферблат",
     "st_neon": "Неон",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-ink)",
+    "st_shelly": "Shelly (прежняя иллюстрация дисплея)",
     "st_tado_v3": "Tado V3+ (белый, матричный)",
     "st_tado_x": "Tado X (чёрный)",
     "shelly_white": "Белый корпус",
@@ -2476,7 +2488,13 @@
     "out_cold": "Холодно",
     "out_mild": "Умеренно",
     "out_warm": "Тепло",
-    "out_hot": "Очень жарко"
+    "out_hot": "Очень жарко",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "partial": "Частичные данные",
+    "reading": "Измерения"
   },
   "mailbox": {
     "name": "Почтовый ящик",
@@ -2582,6 +2600,9 @@
     "ok": "Норма"
   },
   "humidifier": {
+    "powered": "Включено",
+    "idle": "Простой",
+    "unknown": "Неизвестно",
     "name": "Увлажнитель воздуха",
     "off": "Выключен",
     "humidifying": "Увлажнение",
@@ -2841,6 +2862,9 @@
     "glass_break_unifi": "Разбитие стекла"
   },
   "air_quality": {
+    "unknown": "Неизвестно",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
     "name": "Качество воздуха",
     "good": "Хорошее",
     "moderate": "Умеренное",
@@ -3507,7 +3531,10 @@
     "fan_low": "Низкая",
     "fan_medium": "Средняя",
     "fan_high": "Высокая",
-    "fan_auto": "Авто"
+    "fan_auto": "Авто",
+    "selected_mode": "Выбранный режим",
+    "reported_enabled": "Сообщено о включении",
+    "native_humidity": "Влажность"
   },
   "camera": {
     "name_camera": "Камера",
@@ -5721,5 +5748,13 @@
     "p_more": "Не показано: {n}. Они подключены кабелем или не имеют включённого трекера в Home Assistant. Трекеры включаются на странице интеграции UniFi.",
     "p_off": "Отключено в Home Assistant",
     "p_anon": "Устройство без имени"
+  },
+  "inkbird": {
+    "temperature": "Температура",
+    "humidity": "Влажность",
+    "battery": "Батарея",
+    "pressure": "Давление",
+    "co2": "CO₂",
+    "probe": "Щуп"
   }
 }

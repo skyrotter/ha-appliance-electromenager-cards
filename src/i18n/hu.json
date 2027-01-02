@@ -3,6 +3,13 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "wp_mode_cool": "Hűtési mód",
+    "wp_mode_heat": "Fűtési mód",
+    "wp_mode_fan": "Csak ventilátor mód",
+    "rabbit_speed": "Jelentett ventilátorsebesség",
+    "rabbit_preset": "Jelentett üzemmód",
+    "rabbit_quality": "Jelentett levegőminőség",
+    "f_rabbit_quality": "Rabbit Air levegőminőség-érzékelő",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",
@@ -1306,6 +1313,11 @@
     "battery": "Akkumulátorok"
   },
   "trv": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiátorszelep",
     "idle": "Célértéken",
     "heating": "Fűtés",
@@ -1466,7 +1478,7 @@
     "st_dial": "Mutatós",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (korábbi kijelzőillusztráció)",
     "st_tado_v3": "Tado V3+ (fehér, pontmátrix)",
     "st_tado_x": "Tado X (fekete)",
     "shelly_white": "Fehér ház",
@@ -1499,7 +1511,13 @@
     "out_cold": "Hideg",
     "out_mild": "Enyhe",
     "out_warm": "Meleg",
-    "out_hot": "Nagyon meleg"
+    "out_hot": "Nagyon meleg",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "partial": "Részleges adatok",
+    "reading": "Mérések"
   },
   "mailbox": {
     "name": "Postaláda",
@@ -3733,6 +3751,9 @@
     "unknown": "Nem elérhető"
   },
   "humidifier": {
+    "powered": "Be",
+    "idle": "Tétlen",
+    "unknown": "Ismeretlen",
     "name": "Párásító",
     "off": "Ki",
     "humidifying": "Párásítás",
@@ -3960,6 +3981,9 @@
     "glass_break_unifi": "Üvegtörés"
   },
   "air_quality": {
+    "unknown": "Ismeretlen",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Levegőminőség",
     "good": "Jó",
     "moderate": "Közepes",
@@ -4271,7 +4295,10 @@
     "fan_low": "Alacsony",
     "fan_medium": "Közepes",
     "fan_high": "Magas",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Kiválasztott mód",
+    "reported_enabled": "Jelentett bekapcsolt állapot",
+    "native_humidity": "Páratartalom"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Nem szerepel a listán: {n}. Kábellel csatlakoznak, vagy nincs engedélyezett követőjük a Home Assistantban. A követők a UniFi integráció oldalán engedélyezhetők.",
     "p_off": "Letiltva a Home Assistantban",
     "p_anon": "Névtelen eszköz"
+  },
+  "inkbird": {
+    "temperature": "Hőmérséklet",
+    "humidity": "Páratartalom",
+    "battery": "Akkumulátor",
+    "pressure": "Nyomás",
+    "co2": "CO₂",
+    "probe": "Szonda"
   }
 }

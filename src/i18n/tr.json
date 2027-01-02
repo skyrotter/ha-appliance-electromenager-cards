@@ -3,6 +3,13 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "wp_mode_cool": "Soğutma modu",
+    "wp_mode_heat": "Isıtma modu",
+    "wp_mode_fan": "Sadece fan modu",
+    "rabbit_speed": "Bildirilen fan hızı",
+    "rabbit_preset": "Bildirilen mod",
+    "rabbit_quality": "Bildirilen hava kalitesi",
+    "f_rabbit_quality": "Rabbit Air hava kalitesi sensörü",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",
@@ -2338,6 +2345,11 @@
     "battery": "Piller"
   },
   "trv": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Termostatik vana",
     "idle": "Hedefte",
     "heating": "Isıtıyor",
@@ -2443,7 +2455,7 @@
     "st_dial": "İbreli kadran",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (eski ekran çizimi)",
     "st_tado_v3": "Tado V3+ (beyaz, nokta matris)",
     "st_tado_x": "Tado X (siyah)",
     "shelly_white": "Beyaz kasa",
@@ -2476,7 +2488,13 @@
     "out_cold": "Soğuk",
     "out_mild": "Ilıman",
     "out_warm": "Sıcak",
-    "out_hot": "Çok sıcak"
+    "out_hot": "Çok sıcak",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "partial": "Kısmi veriler",
+    "reading": "Ölçümler"
   },
   "mailbox": {
     "name": "Posta kutusu",
@@ -2582,6 +2600,9 @@
     "ok": "Tamam"
   },
   "humidifier": {
+    "powered": "Açık",
+    "idle": "Boşta",
+    "unknown": "Bilinmiyor",
     "name": "Nemlendirici",
     "off": "Kapalı",
     "humidifying": "Nemlendiriyor",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Cam kırılması"
   },
   "air_quality": {
+    "unknown": "Bilinmiyor",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Hava kalitesi",
     "good": "İyi",
     "moderate": "Orta",
@@ -3581,7 +3605,10 @@
     "fan_low": "Düşük",
     "fan_medium": "Orta",
     "fan_high": "Yüksek",
-    "fan_auto": "Otomatik"
+    "fan_auto": "Otomatik",
+    "selected_mode": "Seçilen mod",
+    "reported_enabled": "Etkin olarak bildirildi",
+    "native_humidity": "Nem"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Listelenmeyen: {n}. Kabloyla bağlılar ya da Home Assistant’ta etkin bir izleyicileri yok. İzleyiciler UniFi entegrasyonunun sayfasında etkinleştirilebilir.",
     "p_off": "Home Assistant’ta devre dışı",
     "p_anon": "Adsız cihaz"
+  },
+  "inkbird": {
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "battery": "Pil",
+    "pressure": "Basınç",
+    "co2": "CO₂",
+    "probe": "Prob"
   }
 }

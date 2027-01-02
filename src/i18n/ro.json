@@ -3,6 +3,13 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "wp_mode_cool": "Mod răcire",
+    "wp_mode_heat": "Mod încălzire",
+    "wp_mode_fan": "Mod doar ventilator",
+    "rabbit_speed": "Viteza ventilatorului raportată",
+    "rabbit_preset": "Mod raportat",
+    "rabbit_quality": "Calitatea aerului raportată",
+    "f_rabbit_quality": "Senzor calitate aer Rabbit Air",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",
@@ -2338,6 +2345,11 @@
     "battery": "Baterii"
   },
   "trv": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Cap termostatic",
     "idle": "Temperatură atinsă",
     "heating": "Încălzește",
@@ -2443,7 +2455,7 @@
     "st_dial": "Cadran cu ace",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ilustrație veche a ecranului)",
     "st_tado_v3": "Tado V3+ (alb, matrice de puncte)",
     "st_tado_x": "Tado X (negru)",
     "shelly_white": "Carcasă albă",
@@ -2476,7 +2488,13 @@
     "out_cold": "Frig",
     "out_mild": "Plăcut",
     "out_warm": "Cald",
-    "out_hot": "Foarte cald"
+    "out_hot": "Foarte cald",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "partial": "Date parțiale",
+    "reading": "Măsurători"
   },
   "mailbox": {
     "name": "Cutie poștală",
@@ -3576,6 +3594,9 @@
     "unknown": "Indisponibil"
   },
   "humidifier": {
+    "powered": "Pornit",
+    "idle": "Inactiv",
+    "unknown": "Necunoscut",
     "name": "Umidificator",
     "off": "Oprit",
     "humidifying": "Umidifică",
@@ -3877,6 +3898,9 @@
     "glass_break_unifi": "Geam spart"
   },
   "air_quality": {
+    "unknown": "Necunoscut",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Calitatea aerului",
     "good": "Bună",
     "moderate": "Moderată",
@@ -4382,7 +4406,10 @@
     "fan_low": "Slab",
     "fan_medium": "Mediu",
     "fan_high": "Puternic",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Mod selectat",
+    "reported_enabled": "Raportat activat",
+    "native_humidity": "Umiditate"
   },
   "camera": {
     "name_camera": "Cameră",
@@ -5721,5 +5748,13 @@
     "p_more": "Neafișate: {n}. Sunt conectate prin cablu sau nu au un tracker activat în Home Assistant. Trackerele se activează pe pagina integrării UniFi.",
     "p_off": "Dezactivat în Home Assistant",
     "p_anon": "Dispozitiv fără nume"
+  },
+  "inkbird": {
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+    "battery": "Baterie",
+    "pressure": "Presiune",
+    "co2": "CO₂",
+    "probe": "Sondă"
   }
 }

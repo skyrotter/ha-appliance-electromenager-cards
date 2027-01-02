@@ -1,5 +1,17 @@
 # Air purifier
 
+See [IKEA STARKVIND floor and table models](ikea-starkvind.md) for read-only ZHA fan reports.
+
+For Blueair cloud fans, see [DustMagnet 5240i](dustmagnet.md), [Blue Signature](blue-signature.md), [Classic Pro CP7i and CP9i](classic-pro.md) and [Blue Max UK models and textile options](blue-max.md).
+
+For the community WINIX integration, see [T500 and T800 WiFi](winix-towers.md).
+
+For Xiaomi Miio fans, see [Xiaomi Smart Air Purifier 4 and 4 Lite](xiaomi-air-4.md).
+
+For read-only Philips CoAP fan reports, see [2000i](philips-2000i.md), [3000i](philips-3000i.md), [PureProtect Mini 900 and Quiet 2200](philips-mini-quiet.md) and [PureProtect 3200 and Pro 4200](philips-pureprotect.md).
+
+For read-only VeSync fan reports, see [Levoit Core smart air purifiers](levoit-core.md) and [Levoit Vital](levoit-vital.md).
+
 `custom:appliance-air-purifier-card`: a slim column air purifier (IKEA FÖRNUFTIG style) with its fabric front, top outlet grille and 0-1-2-3 rotary knob. While running, dust is drawn into the front, air flows up through the filter and clean air blows out of the top; the knob turns to the current speed and everything moves faster at higher speeds.
 
 Made for purifiers that only sit on a **smart plug** (FÖRNUFTIG has no connectivity: the speed is guessed from the power), and also works with a `fan` entity (IKEA STARKVIND, Xiaomi, Levoit…).
@@ -50,3 +62,9 @@ Every tile opens the more-info dialog of its entity.
 **LG**: `model: lg_…` draws the LG PuriCare air purifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
 
 [← All cards](../../README.md#the-cards)
+
+**SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-purifier-models](switchbot-purifier-models.md).
+
+[Rabbit Air exact native models](../rabbitair-native.md).

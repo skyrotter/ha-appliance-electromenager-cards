@@ -10,17 +10,25 @@ ApplianceCardBase.prototype._render = function (m) {
   const hideWouldApply = this._applyHide(active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
-  const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
+  const unknown = m.dmUnknown || kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.bkWhole ? "bk-whole" : "", m.bkSync ? "bk-synced" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
+    m.wp ? `wp-${m.wp.cue}` : "", active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.bkWhole ? "bk-whole" : "", m.bkSync ? "bk-synced" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  const switchBotAir = (kind === "fan" && Object.hasOwn(CC_FANS,c.model)) || (kind === "air_purifier" && Object.hasOwn(CC_PURIFIERS,c.model));
+  if (switchBotAir) {
+    $("wrap").classList.toggle("sb-still",!m.sbMoving);
+    const la=m.light?.attributes;
+    const rgb=kind==="air_purifier"&&m.lights&&["rgb","rgbw","rgbww","hs","xy"].includes(la?.color_mode)?la?.rgb_color:null;
+    if(Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isFinite(v)&&v>=0&&v<=255)) $("wrap").style.setProperty("--cc-light",`rgb(${rgb.join(',')})`);
+    else $("wrap").style.removeProperty("--cc-light");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -366,8 +374,9 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if (m.wp?.text) statusTxt = m.wp.text;
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
-  if (unknown) statusTxt = tr(hass, "ams_unknown");
+  if (unknown) statusTxt = tr(hass, m.dmUnknown?"unknown":"ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
@@ -383,7 +392,11 @@ ApplianceCardBase.prototype._render = function (m) {
   if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);
   $("wrap").classList.toggle("unload", unload);
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
+  if (climateModelOf(kind,c) && m.acMode && m.main) { const reportedMode=stateText(hass,m.main);if(m.status==="on")statusTxt=reportedMode;else if(m.status==="idle")statusTxt += " · " + reportedMode; }
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
+  // Bands drive illustration only, not a device speed label.
+  if(switchBotAir&&/^fan_/.test(m.status)) statusTxt=m.main?.state==="on"?stateText(hass,m.main):tr(hass,"powered");
+  if(switchBotAir&&m.main?.state==="unknown") statusTxt=stateText(hass,m.main);
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
@@ -466,7 +479,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = m.wp ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -926,7 +939,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.dhMode) tile("mdi:tune-variant", m.dhMode, lb("mode"), c.mode || c.entity);
   } else if (kind === "air_purifier") {
     if (m.pm != null) tile("mdi:blur", `${fmtNum(hass, m.pm, 0, 0, c.pm25)} µg/m³`, lb("pm25"), c.pm25, m.alerts.includes("air_poor") ? "warn" : "");
-    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase())) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
+    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase()) && (!switchBotAir || m.sbSpeedReported && (domainOf(c.fan_speed)!=="fan" || m.pct!==null))) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, switchBotAir ? m.pct : Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
     if (m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase())) tile("mdi:air-filter", m.filterPct != null ? `${fmtNum(hass, m.filterPct, 0, 0, c.filter)} %` : tr(hass, m.filterBad ? "replace_short" : "tank_ok"), lb("filter"), c.filter, m.filterBad ? "warn" : "");
     if (m.care && m.mode && !BAD.includes(String(m.mode.state).toLowerCase())) tile("mdi:tune-variant", stateText(hass, m.mode), lb("mode"), c.mode);
   } else if (kind === "wet_vacuum") {

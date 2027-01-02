@@ -3,6 +3,13 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "wp_mode_cool": "Režim hlađenja",
+    "wp_mode_heat": "Režim grejanja",
+    "wp_mode_fan": "Režim samo ventilatora",
+    "rabbit_speed": "Prijavljena brzina ventilatora",
+    "rabbit_preset": "Prijavljeni režim",
+    "rabbit_quality": "Prijavljeni kvalitet vazduha",
+    "f_rabbit_quality": "Senzor kvaliteta vazduha Rabbit Air",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",
@@ -2338,6 +2345,11 @@
     "battery": "Baterije"
   },
   "trv": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Ventil radijatora",
     "idle": "Zadato dostignuto",
     "heating": "Grejanje",
@@ -2443,7 +2455,7 @@
     "st_dial": "Brojčanik sa kazaljkom",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ranija ilustracija ekrana)",
     "st_tado_v3": "Tado V3+ (beli, tačkasti prikaz)",
     "st_tado_x": "Tado X (crni)",
     "shelly_white": "Belo kućište",
@@ -2476,7 +2488,13 @@
     "out_cold": "Hladno",
     "out_mild": "Blago",
     "out_warm": "Toplo",
-    "out_hot": "Veoma toplo"
+    "out_hot": "Veoma toplo",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "partial": "Delimični podaci",
+    "reading": "Merenja"
   },
   "mailbox": {
     "name": "Poštansko sanduče",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Uključeno",
+    "idle": "Mirovanje",
+    "unknown": "Nepoznato",
     "name": "Ovlaživač vazduha",
     "off": "Isključeno",
     "humidifying": "Ovlaživanje",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Lom stakla"
   },
   "air_quality": {
+    "unknown": "Nepoznato",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Kvalitet vazduha",
     "good": "Dobar",
     "moderate": "Umeren",
@@ -3581,7 +3605,10 @@
     "fan_low": "Nisko",
     "fan_medium": "Srednje",
     "fan_high": "Visoko",
-    "fan_auto": "Automatski"
+    "fan_auto": "Automatski",
+    "selected_mode": "Izabrani režim",
+    "reported_enabled": "Prijavljeno uključeno",
+    "native_humidity": "Vlažnost"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Nije prikazano: {n}. Povezani su kablom ili nemaju omogućen tragač u Home Assistant-u. Tragači se omogućavaju na stranici UniFi integracije.",
     "p_off": "Onemogućeno u Home Assistant-u",
     "p_anon": "Neimenovan uređaj"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "battery": "Baterija",
+    "pressure": "Pritisak",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

@@ -3,6 +3,13 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "wp_mode_cool": "Kühlmodus",
+    "wp_mode_heat": "Heizmodus",
+    "wp_mode_fan": "Nur Lüfter",
+    "rabbit_speed": "Gemeldete Lüfterstufe",
+    "rabbit_preset": "Gemeldeter Modus",
+    "rabbit_quality": "Gemeldete Luftqualität",
+    "f_rabbit_quality": "Rabbit Air Luftqualitätssensor",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",
@@ -2338,6 +2345,11 @@
     "battery": "Batterien"
   },
   "trv": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Heizkörperthermostat",
     "idle": "Temperatur erreicht",
     "heating": "Heizt",
@@ -2443,7 +2455,7 @@
     "st_dial": "Zeigerinstrument",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-Ink)",
+    "st_shelly": "Shelly (frühere Display-Illustration)",
     "st_tado_v3": "Tado V3+ (weiß, Punktmatrix)",
     "st_tado_x": "Tado X (schwarz)",
     "shelly_white": "Weißes Gehäuse",
@@ -2476,7 +2488,13 @@
     "out_cold": "Kalt",
     "out_mild": "Mild",
     "out_warm": "Warm",
-    "out_hot": "Sehr heiß"
+    "out_hot": "Sehr heiß",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "partial": "Teildaten",
+    "reading": "Messwerte"
   },
   "mailbox": {
     "name": "Briefkasten",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "An",
+    "idle": "Inaktiv",
+    "unknown": "Unbekannt",
     "name": "Luftbefeuchter",
     "off": "Aus",
     "humidifying": "Befeuchtet",
@@ -3436,7 +3457,10 @@
     "fan_low": "Niedrig",
     "fan_medium": "Mittel",
     "fan_high": "Hoch",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Gewählter Modus",
+    "reported_enabled": "Als eingeschaltet gemeldet",
+    "native_humidity": "Luftfeuchtigkeit"
   },
   "htpc": {
     "f_switch": "PC-Steckdose (Schalter)",
@@ -4712,6 +4736,9 @@
     "glass_break_unifi": "Glasbruch"
   },
   "air_quality": {
+    "unknown": "Unbekannt",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Luftqualität",
     "good": "Gut",
     "moderate": "Mäßig",
@@ -5721,5 +5748,13 @@
     "p_more": "Nicht aufgeführt: {n}. Sie sind per Kabel verbunden oder haben keinen aktivierten Tracker in Home Assistant. Tracker lassen sich auf der Seite der UniFi-Integration aktivieren.",
     "p_off": "In Home Assistant deaktiviert",
     "p_anon": "Unbenanntes Gerät"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "battery": "Akku",
+    "pressure": "Druck",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

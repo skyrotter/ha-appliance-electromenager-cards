@@ -10,7 +10,25 @@
   const TAG = 'appliance-room-climate-card';
   if (customElements.get(TAG)) return;
 
+  function tpBody(side) {
+    return `<svg role="img" aria-label="SONOFF TP-WGZBA" data-view="${side?'side':'front'}" viewBox="0 0 200 164">
+      <defs>
+        <linearGradient id="tpBody" x2=".8" y2="1"><stop stop-color="#f1f1f2"/><stop offset=".48" stop-color="#dededf"/><stop offset="1" stop-color="#c8c8ca"/></linearGradient>
+        <radialGradient id="tpDial"><stop stop-color="#f0f0f1"/><stop offset=".8" stop-color="#e5e5e5"/><stop offset=".87" stop-color="#c4c4c5"/><stop offset=".93" stop-color="#fafafa"/><stop offset="1" stop-color="#a9aaab"/></radialGradient>
+      </defs>
+      <g transform="${side?'matrix(.85 .055 0 .93 6 0)':'translate(0 0)'}">
+        ${side?'<rect x="48" y="6" width="142" height="145" rx="12" fill="#b7b7ba"/>':''}
+        <rect x="28" y="9" width="144" height="144" rx="12" fill="url(#tpBody)" stroke="#b5b5b8"/>
+        <path d="M31 118V23Q31 12 42 12H159" fill="none" stroke="white" opacity=".64"/>
+        <defs><pattern id="tp-dots" width="2.3" height="2.3" patternUnits="userSpaceOnUse"><circle cx="1.15" cy="1.15" r="1.04" fill="#fff"/></pattern></defs>
+        <text id="tp-current" x="100" y="75" font-family="monospace" font-size="29" font-weight="bold" fill="url(#tp-dots)" stroke="#747479" stroke-width=".45"></text>
+        <ellipse cx="102" cy="130" rx="29" ry="27" fill="#88898e" opacity=".4"/>
+        <circle cx="${side?94:100}" cy="125" r="27" fill="url(#tpDial)"/>
+      </g></svg>`;
+  }
+
   const T = /*@i18n room_climate*/{};
+  /*@part inkbird*/
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
   const BAD = /^(unavailable|unknown|none|)$/i;
   const fin = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -26,6 +44,22 @@
   const RANGES = { 1: { n: 96 }, 7: { n: 168 }, 30: { n: 180 } }; // nombre de points du graphique par période
 
   const CSS = `
+.shelly-ht-card .shelly-ht-art{display:block;width:calc(210px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
+.shelly-ht-card.compact{padding:6px}.shelly-ht-card.compact .shelly-ht-art{max-width:145px}
+.shelly-ht-card .shht-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.shelly-ht-card .shht-cell{min-width:0;padding:5px;border-radius:8px;background:var(--ac-tile-bg,rgba(127,127,127,.09));font-size:10px;color:var(--secondary-text-color)}
+.shelly-ht-card .shht-cell b{display:block;color:var(--primary-text-color);font-size:15px;white-space:nowrap}
+.shelly-ht-card.compact .shht-cell{padding:3px}.shelly-ht-card.compact .shht-cell b{font-size:12px}
+.shelly-ht-card .head{flex-wrap:wrap}
+.shelly-ht-card .head .name{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex:1 1 125px}
+.shelly-ht-card .head .chip{color:#526e82;background:rgba(106,129,146,.18)}
+.shelly-ht-card .shht-cell span{display:block;overflow-wrap:anywhere}
+.shelly-ht-card .shht-cell b{white-space:normal;overflow-wrap:anywhere}
+.shelly-ht-card.compact .head .name{flex:1 0 100%;font-size:12px;text-align:center}
+.shelly-ht-card.compact .head .chip{margin:0 auto}
+.shelly-ht-card.compact .shht-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shelly-ht-card .shht-cue{opacity:.9;transition:stroke .25s,opacity .25s}.shelly-ht-card.unavailable .shelly-ht-art{opacity:.5}.shelly-ht-card.unavailable .shht-cue,.shelly-ht-card.unknown .shht-cue{opacity:0;transition:none}.shelly-ht-card.partial .shht-cue{stroke:#d99b42}.shelly-ht-card.noanim .shht-cue{transition:none}@media(prefers-reduced-motion:reduce){.shelly-ht-card .shht-cue{transition:none}}
+
 :host{display:block;height:100%}
 [hidden]{display:none!important}
 ha-card{height:100%;box-sizing:border-box;padding:12px 12px 8px;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:safe center;container-type:inline-size;
@@ -215,6 +249,8 @@ ha-card.st-double_ring{padding:14px 14px 0;--t9:var(--appliance-temperature-colo
 /* ---- illustration Netatmo (variant: netatmo) : halo + flamme animés quand le thermostat chauffe ---- */
 .st-netatmo .net{display:block;width:calc(190px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
 .st-netatmo .meta{justify-content:center}
+.st-shelly_wave_ht .wave-ht{display:block;width:calc(185px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto}.st-shelly_wave_ht .wave-ht-band{opacity:.8;transition:fill .35s,opacity .35s}.st-shelly_wave_ht.unavailable .wave-ht-band,.st-shelly_wave_ht.unknown .wave-ht-band{opacity:0;transition:none}.st-shelly_wave_ht.partial .wave-ht-band{opacity:.45}.st-shelly_wave_ht.noanim .wave-ht-band{transition:none!important}
+@media(prefers-reduced-motion:reduce){.st-shelly_wave_ht .wave-ht-band{transition:none!important}}
 /* ---- Shelly BLU H&T (variant: shelly) : boîtier blanc ou noir, écran e-ink normal ou inversé, entièrement dessiné ---- */
 .st-shelly .shy{display:block;width:calc(210px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
 .st-shelly .meta{justify-content:center}
@@ -255,6 +291,18 @@ ha-card.st-double_ring{padding:14px 14px 0;--t9:var(--appliance-temperature-colo
 /* ---- afficheurs numériques (variant: display_rect / display_round) : photo + écran redessiné ---- */
 .st-display_rect .disp,.st-display_round .disp{display:block;width:calc(170px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
 .st-display_rect .meta,.st-display_round .meta{justify-content:center}
+.eco-premium .eco-frame { transition: stroke .45s ease; }
+@media(prefers-reduced-motion:reduce){.eco-premium .eco-frame{transition:none}}
+/* ecobee: model-specific screen geometry and orange/blue active frame. */
+.ecobee-screen { display:block;width:calc(190px * var(--illus-scale,1));height:auto;max-width:100%;margin:4px auto; }
+@media(prefers-reduced-motion:no-preference){
+ .ecobee-screen .eco-frame {transition:stroke .32s ease,stroke-width .32s ease}
+}
+.ecobee-screen[data-action="heating"] .eco-frame {stroke:#ff9d56;stroke-width:3}
+.ecobee-screen[data-action="cooling"] .eco-frame {stroke:#56bcf4;stroke-width:3}
+.ecobee-screen[data-availability="lost"] .eco-content {opacity:.45}
+.ecobee-screen [data-target="missing"]{visibility:hidden}
+.noanim .ecobee-screen .eco-frame{transition:none!important}
 /* ---- Vaillant sensoCOMFORT VRC 720 (variant: vaillant_sensocomfort) : photo, écran et bande tactile redessinés, tuiles à côté en largeur ---- */
 .vlt{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:4px}
 svg.vsc{display:block;width:calc(320px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;overflow:visible}
@@ -371,7 +419,227 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
   const DROP = 'M15 3C15 3 4 17 4 26a11 11 0 0 0 22 0C26 17 15 3 15 3Z';
   const WAVE = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10H0Z" fill="#fff"/></svg>';
-  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort'];
+  const SHELLY_CLIMATE = {
+  "shelly_ht_white": [
+    "Shelly H&T White",
+    "sphere",
+    "white"
+  ],
+  "shelly_ht_black": [
+    "Shelly H&T Black",
+    "sphere",
+    "black"
+  ],
+  "shelly_plus_ht": [
+    "Shelly Plus H&T",
+    "display_plus",
+    "white"
+  ],
+  "shelly_ht_gen3_white": [
+    "Shelly H&T Gen3 Matte White",
+    "display_gen3",
+    "white"
+  ],
+  "shelly_ht_gen3_black": [
+    "Shelly H&T Gen3 Matte Black",
+    "display_gen3",
+    "black"
+  ],
+  "shelly_ht_gen3_ivory": [
+    "Shelly H&T Gen3 Ivory",
+    "display_gen3",
+    "ivory"
+  ],
+  "shelly_ht_gen3_mocha": [
+    "Shelly H&T Gen3 Mocha",
+    "display_gen3",
+    "mocha"
+  ],
+  "shelly_blu_ht_ivory": [
+    "Shelly BLU H&T Ivory",
+    "blu",
+    "ivory"
+  ],
+  "shelly_blu_ht_black": [
+    "Shelly BLU H&T Black",
+    "blu",
+    "black"
+  ],
+  "shelly_blu_ht_mocha": [
+    "Shelly BLU H&T Mocha",
+    "blu",
+    "mocha"
+  ],
+  "shelly_blu_ht_zb_ivory": [
+    "Shelly BLU H&T ZB Ivory",
+    "blu_zb",
+    "ivory"
+  ],
+  "shelly_blu_ht_zb_black": [
+    "Shelly BLU H&T ZB Black",
+    "blu_zb",
+    "black"
+  ],
+  "shelly_blu_ht_zb_mocha": [
+    "Shelly BLU H&T ZB Mocha",
+    "blu_zb",
+    "mocha"
+  ],
+  "shelly_blu_ht_display_zb_white": [
+    "Shelly BLU H&T Display ZB White",
+    "display_zb",
+    "white"
+  ],
+  "shelly_blu_ht_display_zb_black": [
+    "Shelly BLU H&T Display ZB Black",
+    "display_zb",
+    "black"
+  ]
+};
+
+  const shellyClimateArt=(model,view)=>{
+    const [title,kind,finish]=SHELLY_CLIMATE[model],side=view==='side',dark=finish==='black';
+    const colors={white:['#f4f4f5','#c1c4ca'],black:['#282b30','#121417'],ivory:['#e8deca','#bdb09a'],mocha:['#d5b697','#aa896a']};
+    const [body,edge]=colors[finish],display=kind.startsWith('display'),sphere=kind==='sphere',plus=kind==='display_plus',zb=kind==='display_zb';
+    let face;
+    if(sphere)face=`<circle cx="120" cy="88" r="65" fill="${body}" stroke="${edge}"/><path d="M58 79Q120 100 182 79" fill="none" stroke="${dark?'#c26b23':'#56aed4'}" stroke-width="3"/>
+       ${Array.from({length:10},(_,i)=>`<path d="M${82+i*8.4} 30q-2 8-1 15" stroke="${edge}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join('')}
+       <ellipse cx="120" cy="37" rx="40" ry="10" fill="none" stroke="#fff3"/>`;
+    else if(display){
+      const w=plus?150:zb?142:157,h=plus?153:zb?142:157,x=(240-w)/2,y=14;
+      face=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${plus?18:zb?16:14}" fill="${body}" stroke="${edge}"/>
+       <rect x="${x+14}" y="${y+13}" width="${w-28}" height="${h-36}" rx="3" fill="${dark&&zb?'#22262b':'#cbd0cf'}" stroke="#787e83"/>
+       <g fill="${dark&&zb?'#dbdfdf':'#34393e'}" font-family="monospace" text-anchor="middle">
+         <text id="shht-temp" x="120" y="${y+68}" font-size="36" font-weight="700">--</text>
+         <text id="shht-hum" x="120" y="${y+98}" font-size="19">--</text>
+       </g><circle cx="120" cy="${y+h-11}" r="3.5" fill="none" stroke="${edge}"/><circle cx="${x+w-10}" cy="${y+7}" r="1.9" fill="#8f9498"/>`;
+    } else face=`<rect x="52" y="22" width="136" height="136" rx="10" fill="${body}" stroke="${edge}"/>
+       ${Array.from({length:20},(_,i)=>`<rect x="${56+i*1.4}" y="${26+i*1.4}" width="${128-i*2.8}" height="${128-i*2.8}" rx="10" fill="none" stroke="${edge}" opacity=".16" stroke-width=".6"/>`).join('')}
+       <rect x="92" y="38" width="56" height="101" rx="27" fill="${body}" stroke="${edge}"/><circle cx="120" cy="59" r="5" fill="#4a4b4d" stroke="${edge}"/><circle cx="120" cy="112" r="10" fill="none" stroke="${edge}"/>`;
+    return `<svg class="shelly-ht-art" data-view="${side?'side':'front'}" data-finish="${finish}" data-has-display="${display?'true':'false'}" role="img" aria-label="${title}" viewBox="0 0 240 185">
+       <ellipse cx="120" cy="175" rx="70" ry="5" fill="#0002"/>
+       <g transform="${side?'matrix(.87 .05 0 .93 1 2)':'translate(0 0)'}">
+        ${side?sphere?`<circle cx="138" cy="85" r="65" fill="${edge}"/>`:`<rect x="68" y="12" width="150" height="152" rx="13" fill="${edge}" stroke="#9b9ba0"/>`:''}${face}
+       </g><path class="shht-cue" d="M90 181h60" stroke="var(--appliance-ok-color,#43a047)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`;
+  };
+  const WAVE_HT=Object.freeze({"shelly_wave_ht":{"label":"Wave H&T","type":"ht","shape":"sensor","case":"#e8eaec","n":0,"channels":0,"codes":["QLHT-0U2ZEU","QLHT-0U2ZUS","QNHT-0U2ZAU"]}});
+  const waveHT=c=>{const k=([c?.variant,c?.style,c?.model].find(v=>typeof v==='string'&&v.trim())||"").toLowerCase();return Object.hasOwn(WAVE_HT,k)?WAVE_HT[k]:Object.values(WAVE_HT).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
+
+  const waveHTMeasure=(s,kind)=>{const a=s?.attributes||{},raw=String(s?.state??''),range={temperature:[-60,160,['°C','°F']],humidity:[0,100,['%']],battery:[0,100,['%']]}[kind];if(!range||!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!==kind)||!range[2].includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return NaN;const v=Number(raw);return Number.isFinite(v)&&v>=range[0]&&v<=range[1]?v:NaN;};
+  const waveHTArt=(m)=>'<svg class="wave-ht" viewBox="0 0 240 200" data-view="front" data-model="'+esc(m.label)+'" data-order-codes="'+m.codes.join(' ')+'" role="img" aria-label="Shelly Wave H&amp;T"><defs><radialGradient id="wavehtface" cx=".35" cy=".22" r=".8"><stop stop-color="#fafbfc"/><stop offset=".72" stop-color="#e2e5e8"/><stop offset="1" stop-color="#b6bec5"/></radialGradient></defs><circle cx="120" cy="72" r="58" fill="url(#wavehtface)" stroke="#b0b7bd"/><path d="M65 84Q120 100 175 84" stroke="#bfc6cb" fill="none"/><path d="M65 85Q120 101 175 85" stroke="#a2bedc" opacity=".7" fill="none" stroke-width="1.5"/>'+Array.from({length:9},(_,i)=>'<path d="M'+(88+i*8)+' '+(36+Math.abs(i-4)*1.2)+'l'+((i-4)*.45)+' 6" stroke="#929aa1" stroke-width="1.8" stroke-linecap="round"/>').join('')+'<text x="120" y="157" text-anchor="middle" fill="var(--primary-text-color)" font-size="24" id="whttemp">--</text><text x="120" y="179" text-anchor="middle" fill="var(--secondary-text-color)" font-size="15" id="whthum">--</text><rect class="wave-ht-band" x="95" y="190" width="50" height="3" rx="1.5" fill="var(--tc,#808890)"/></svg>';
+
+  const ECOBEE_LABELS = {ecobee_premium:'ecobee Smart Thermostat Premium',ecobee_enhanced:'ecobee Smart Thermostat Enhanced',ecobee3_lite:'ecobee3 lite',ecobee_essential:'ecobee Smart Thermostat Essential'};
+  // Exact native sensor fronts (one verified finish per model). Independent HA values,
+  // not a synchronized physical display mode, clock, alarm or radio status.
+  const SENSOR_FRONTS = Object.assign(Object.create(null), {
+    xiaomi_lywsd03mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 2 (LYWSD03MMC)', w: 43, h: 43, sw: 29, sh: 29, radius: .16, tone: 'lcd', layout: 'small' },
+    xiaomi_mjwsd05mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 3 (MJWSD05MMC)', w: 79.6, h: 70.2, sw: 62.6, sh: 53.2, radius: .15, tone: 'lcd', layout: 'clock' },
+    xiaomi_mjwsd06mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 3 Mini (MJWSD06MMC)', w: 53, h: 45.3, sw: 42.8, sh: 35.1, radius: .12, tone: 'lcd', layout: 'small' },
+    miaomiaoce_mho_c401_white: { label: 'MiaoMiaoCe E-ink Thermo-Hygrometer (MHO-C401)', w: 64.5, h: 64.5, sw: 43, sh: 43, radius: .12, tone: 'eink', layout: 'vertical', bezel: true },
+    xiaomi_lywsdcgq_white: { label: 'Xiaomi Mi Temperature & Humidity Monitor (LYWSDCGQ)', w: 60.8, h: 60.8, sw: 46, sh: 46, round: true, tone: 'darklcd', layout: 'round', vent: true },
+    qingping_cgg1_white: { label: 'Qingping Temp & RH Monitor (CGG1)', w: 74, h: 74, sw: 55, sh: 55, round: true, tone: 'eink', layout: 'round' },
+    qingping_cgdk2_white: { label: 'Qingping Temp & RH Monitor Lite (CGDK2)', w: 60.5, h: 60.5, sw: 50, sh: 50, round: true, tone: 'lcd', layout: 'round' },
+    qingping_cgg3_white: { label: 'Qingping Temp & RH Monitor M (CGG3)', w: 70, h: 70, sw: 50, sh: 50, round: true, tone: 'eink', layout: 'round', inset: true },
+    qingping_cgdk3_white: { label: 'Qingping Temp & RH Monitor Lite (CGDK3)', w: 70, h: 70, sw: 50, sh: 50, round: true, tone: 'darklcd', layout: 'round', inset: true },
+  });
+  // Native Govee Bluetooth reports. The H5104 finish is a manual choice.
+  const GOVEE_FRONTS = Object.assign(Object.create(null), {
+    govee_h5075_white: {label:'Govee H5075 · White / Black', code:'H5075'},
+    govee_h5104_white: {label:'GoveeLife H5104 · White', code:'H5104'},
+    govee_h5104_black: {label:'GoveeLife H5104 · Black', code:'H5104', black:true},
+  });
+  const goveeSVG = (key,id,m) => {
+    const classic=m.code==='H5075',dark=classic||m.black, w=classic?106:102, x=120-w/2;
+    const edge=dark?'#17181a':'#e9edf1', ink=dark?'#e7e7e8':'#676b70';
+    return `<svg class="qfront" data-view="front" data-model="${key}" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="${id}rim" x2=".65" y2="1"><stop stop-color="${dark?'#525559':'#fff'}"/><stop offset=".5" stop-color="${edge}"/><stop offset="1" stop-color="${dark?'#0d0e10':'#cfd5da'}"/></linearGradient>
+        <linearGradient id="${id}lcd" x2=".25" y2="1"><stop stop-color="${classic?'#d5efdb':'#e0e2df'}"/><stop offset="1" stop-color="${classic?'#b0cdb8':'#c3c6c3'}"/></linearGradient>
+      </defs>
+      <ellipse cx="120" cy="153" rx="50" ry="4" opacity=".16"/>
+      <rect x="${x}" y="9" width="${w}" height="144" rx="13" fill="${m.black?'#28292b':'#f5f6f7'}" stroke="#939799" stroke-width=".55"/>
+      <rect x="${x}" y="8" width="${w}" height="${classic?144:130}" rx="13" fill="url(#${id}rim)" stroke="${edge}"/>
+      <rect x="77" y="${classic?21:17}" width="86" height="${classic?111:112}" rx="5" fill="url(#${id}lcd)" stroke="#767d7b" stroke-width="1"/>
+      <g class="q-ink" id="qtemp" data-x="145" data-y="30" data-h="34" data-w="62" data-digit="17"></g>
+      <text class="q-unit" id="qunit" x="147" y="39"></text>
+      <path d="M82 76H158" stroke="#47524c" stroke-width=".7"/>
+      <g class="q-ink" id="qhum" data-x="139" data-y="84" data-h="32" data-w="55" data-digit="16"></g>
+      <text class="q-unit" id="qhunit" x="142" y="114"></text>
+      <text x="120" y="${classic?145:148}" fill="${ink}" font-size="7.5" font-weight="600" text-anchor="middle">${classic?'Govee':'GoveeLife'}</text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+    </svg>`;
+  };
+  const SWITCHBOT_METERS = Object.assign(Object.create(null), {
+    switchbot_meter_white:{label:'SwitchBot Meter · White',code:'WoSensorTH'},
+    switchbot_meter_plus_white:{label:'SwitchBot Meter Plus · White',code:'WoMeterPlus',plus:true},
+  });
+  const THERMOPRO = Object.assign(Object.create(null), {
+    thermopro_tp357_white:{label:'TempPro TP357 · White',code:'TP357'},
+    thermopro_tp358_white_black:{label:'TempPro TP358 · White / Black',code:'TP358'},
+    thermopro_tp359_white:{label:'TempPro TP359 · White',code:'TP359'},
+  });
+  // Neutral LCD surfaces. No Bluetooth report indicates the physical backlight.
+  const thermoProSVG = (key,id,m) => {
+    const square=m.code==='TP357',black=m.code==='TP358';
+    const w=square?144:black?104:108,x=120-w/2,r=square?11:black?17:23;
+    const sx=x+(square?16:9),sw=240-2*sx,sy=square?28:black?30:26;
+    const tY=square?32:black?78:80,hY=square?77:32;
+    return `<svg class="qfront" data-view="front" data-model="${key}" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="${id}shell" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".83" stop-color="#eee"/><stop offset="1" stop-color="#c7c9ca"/></linearGradient>
+        <linearGradient id="${id}screen" x2=".3" y2="1"><stop stop-color="${square?'#c5d8ca':'#cccbbf'}"/><stop offset="1" stop-color="${square?'#a7bfaf':'#acaea2'}"/></linearGradient>
+      </defs>
+      <ellipse cx="120" cy="153" rx="${w*.45}" ry="4" opacity=".16"/>
+      <rect x="${x}" y="8" width="${w}" height="144" rx="${r}" fill="url(#${id}shell)" stroke="#b6b7b9"/>
+      ${black?`<path d="M88 16H99l4 7h34l4 -7h11q16 0 16 16v94q0 20 -17 20H89q-17 0 -17 -20V32q0 -16 16 -16Z" fill="#303033"/>
+        <g stroke="#eee" fill="none" stroke-width="1.1"><circle cx="120" cy="135" r="3.4"/><path d="M118 140h4m-3 2h2"/></g>`:''}
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${square?84:black?96:93}" rx="${square?6:9}" fill="url(#${id}screen)" stroke="#777c77"/>
+      ${square?`<rect x="${x+13}" y="25" width="${w-26}" height="90" rx="9" fill="none" stroke="#b5b7b7"/>`:''}
+      <path d="M${sx+4} ${square?72:69}h${sw-8}" stroke="#545850" stroke-width=".9"/>
+      ${black?'<path d="M81 114h78" stroke="#545850"/>':''}
+      ${!black&&!square?'<path d="M96 123v12m24 -12v12m24 -12v12" stroke="#c7c7c7"/><text x="84" y="132" font-size="6" text-anchor="middle" fill="#73777b">°F/°C</text><text x="155" y="132" font-size="5" text-anchor="middle" fill="#73777b">CLEAR</text>':''}
+      <text x="120" y="${square?138:19}" text-anchor="middle" font-size="${square?13:7}" font-weight="bold" font-style="italic" fill="#242425">Temp<tspan fill="#dc1738">Pro</tspan></text>
+      <g class="q-ink" id="qtemp" data-x="${square?153:148}" data-y="${tY}" data-h="${square?35:32}" data-w="${square?80:65}" data-digit="18"></g>
+      <text class="q-unit" id="qunit" x="${square?155:149}" y="${tY+31}"></text>
+      <g class="q-ink" id="qhum" data-x="${square?144:143}" data-y="${hY}" data-h="31" data-w="58" data-digit="17"></g>
+      <text class="q-unit" id="qhunit" x="147" y="${hY+30}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+    </svg>`;
+  };
+  const bleFront = key => GOVEE_FRONTS[key] || SWITCHBOT_METERS[key] || THERMOPRO[key];
+  const meterSVG = (key,id,m) => {
+    const plus=m.plus,w=plus?144*64.5/79:144,x=120-w/2,
+      sw=plus?96:102,sx=120-sw/2,r=plus?11:2;
+    return `<svg class="qfront" data-view="front" data-model="${key}" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="${id}shell" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".82" stop-color="#f6f6f5"/><stop offset="1" stop-color="#d8d9da"/></linearGradient>
+        <linearGradient id="${id}glass" x2=".6" y2="1"><stop stop-color="${plus?'#b7b6af':'#bfc0bf'}"/><stop offset="1" stop-color="${plus?'#999993':'#a3a6a6'}"/></linearGradient>
+      </defs>
+      <ellipse cx="120" cy="153" rx="${w*.45}" ry="4" fill="#000" opacity=".16"/>
+      <rect x="${x}" y="8" width="${w}" height="144" rx="${plus?16:12}" fill="url(#${id}shell)" stroke="#c6c7c8"/>
+      <rect x="${sx}" y="${plus?18:28}" width="${sw}" height="${plus?124:104}" rx="${r}" fill="url(#${id}glass)" stroke="#767779" stroke-width="1.2"/>
+      <path d="M${sx+5} 83H${sx+sw-5}" stroke="#404343" stroke-width="${plus?1.8:1}"/>
+      <g class="q-ink" id="qtemp" data-x="153" data-y="${plus?35:40}" data-h="${plus?40:34}" data-w="74" data-digit="19"></g>
+      <text class="q-unit" id="qunit" x="145" y="${plus?31:38}"></text>
+      <g class="q-ink" id="qhum" data-x="137" data-y="90" data-h="${plus?42:34}" data-w="54" data-digit="21"></g>
+      <text class="q-unit" id="qhunit" x="141" y="${plus?131:123}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+    </svg>`;
+  };
+  const ROOM_NATIVE = new Map([
+    ...Object.entries(SENSOR_FRONTS).map(([key,p])=>[key,{kind:'qingping',p,label:p.label,keys:['temperature','humidity','battery']}]),
+    ...Object.entries(SHELLY_CLIMATE).map(([key,p])=>[key,{kind:'shelly',p,label:p[0],keys:['temperature','humidity','battery']}]),
+    ['sonoff_tp_wgzba',{kind:'sonoff',label:'SONOFF TP-WGZBA',keys:['climate']}],
+    ['shelly_wave_ht',{kind:'wave',p:WAVE_HT.shelly_wave_ht,label:'Shelly Wave H&T',keys:['temperature','humidity','battery']}],
+    ...inkOptions('room').map(o=>[o.value,{kind:'ink',p:inkModel(o.value,'room'),label:o.label,keys:inkModel(o.value,'room').keys}]),
+    ...Object.entries(GOVEE_FRONTS).map(([key,p])=>[key,{kind:'govee',p,label:p.label,keys:['temperature','humidity','battery']}]),
+    ...Object.entries(SWITCHBOT_METERS).map(([key,p])=>[key,{kind:'meter',p,label:p.label,keys:['temperature','humidity','battery']}]),
+    ...Object.entries(THERMOPRO).map(([key,p])=>[key,{kind:'thermopro',p,label:p.label,keys:['temperature','humidity','battery']}]),
+  ]);
+  const roomStyle = c => { if(waveHT(c))return 'shelly_wave_ht'; const v=STYLES.includes(c?.variant)?c.variant:STYLES.includes(c?.style)?c.style:c?.model;return STYLES.includes(v)?v:'standard'; };
+  const roomProfile = c => ROOM_NATIVE.get(roomStyle(c));
+  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort', ...Object.keys(ECOBEE_LABELS), ...ROOM_NATIVE.keys()];
   // illustration Netatmo (même photo détourée que appliance-trv-card, model: netatmo) : écran e-ink redessiné en direct
   const NET_IMG = 'data:image/webp;base64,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';
   const SNOW = (x, y, s, col) => `<g class="tv-snow" stroke="${col}" stroke-width="${s / 8}" stroke-linecap="round"><path d="M${x} ${y - s / 2} v${s} M${x - s * .43} ${y - s / 4} l${s * .86} ${s / 2} M${x - s * .43} ${y + s / 4} l${s * .86} ${-s / 2}"/></g>`;
@@ -452,7 +720,54 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   const HVAC_ORDER = ['off', 'fan_only', 'dry', 'cool', 'heat', 'heat_cool', 'auto'];
   const MM = '<div class="mm" id="mm">' + ['min', 'avg', 'max'].map((k) => `<div data-k="${k}"><span></span><b></b><i></i></div>`).join('') + '</div>';
 
+  const ecobeeSvg = (model, id, view) => {
+    const large = /premium|enhanced/.test(model), premium = model === 'ecobee_premium', essential = model === 'ecobee_essential';
+    if (premium) return `${HEAD()}<svg class="ecobee-screen eco-premium" data-model="${model}" data-view="front" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+      <defs>
+        <linearGradient id="${id}ecoZinc" x2=".84" y2="1"><stop stop-color="#515052"/><stop offset=".16" stop-color="#8b8a88"/><stop offset=".34" stop-color="#403f3f"/><stop offset=".62" stop-color="#121214"/><stop offset=".95" stop-color="#898886"/></linearGradient>
+        <linearGradient id="${id}ecoReflect" x2=".86" y2=".43"><stop stop-color="#323235"/><stop offset=".33" stop-color="#19191a"/><stop offset=".87" stop-color="#212123"/><stop offset="1" stop-color="#151516"/></linearGradient>
+        <path id="${id}ecoBody" d="M110 13C185 13 207 34 207 110S185 207 110 207S13 185 13 110S35 13 110 13Z"/>
+      </defs>
+      <use href="#${id}ecoBody" y="4" opacity=".14"/>
+      <use href="#${id}ecoBody" fill="#0a0a0b" stroke="url(#${id}ecoZinc)" stroke-width="4"/>
+      <use href="#${id}ecoBody" transform="translate(4.4 4.4) scale(.96)" fill="url(#${id}ecoReflect)" stroke="#353437" stroke-width=".8"/>
+      <path d="M28 62Q35 23 91 22" stroke="#777" stroke-width=".65" fill="none"/>
+      <g class="eco-content" font-family="sans-serif" fill="#eee" text-anchor="middle">
+        <text id="ecostate" x="110" y="55" font-size="9"></text>
+        <text id="h" x="110" y="74" font-size="8" fill="#bbb"></text>
+        <text id="t" x="108" y="129" font-size="48" font-weight="300">--</text>
+        <text id="tu" x="110" y="141" font-size="8"></text>
+        <rect class="eco-frame" x="71" y="149" width="78" height="21" rx="10.5" stroke="#555" fill="#161618"/>
+        <text id="ecotarget" x="110" y="163" font-size="10"></text>
+        <text x="110" y="191" font-size="7" fill="#777">ecobee</text>
+      </g></svg>${META}${NOTES}`;
+    const lite = model === 'ecobee3_lite';
+    const outline = essential
+      ? 'M110 24C170 24 196 49 196 110S170 196 110 196S24 171 24 110S50 24 110 24Z'
+      : lite ? 'M110 19C172 19 201 43 201 110S172 201 110 201S19 177 19 110S48 19 110 19Z'
+      : 'M110 14C182 14 206 36 206 110S182 206 110 206S14 184 14 110S38 14 110 14Z';
+    return `${HEAD()}<svg class="ecobee-screen" data-model="${model}" data-view="${view==='angled'?'angled':'front'}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+      <defs>
+        <path id="${id}ecoFront" d="${outline}"/>
+        <linearGradient id="${id}ecoIvory" x2=".12" y2="1"><stop stop-color="#e8e7e5"/><stop offset=".28" stop-color="#fff"/><stop offset=".68" stop-color="#dedcda"/><stop offset="1" stop-color="#aaa9a9"/></linearGradient>
+        <radialGradient id="${id}ecoGlass" cx=".04" cy=".07" r=".97"><stop stop-color="#404044"/><stop offset=".46" stop-color="#1b1b1d"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+      </defs>
+      <use href="#${id}ecoFront" x="${view==='angled'?-5:0}" y="6" opacity=".14"/>
+      ${view==='angled'?`<use class="eco-side-housing" href="#${id}ecoFront" x="${lite?-3:essential?-8:-7}" y="2" fill="url(#${id}ecoIvory)" stroke="#bdbcb9"/>`:''}
+      <use href="#${id}ecoFront" fill="url(#${id}ecoGlass)" stroke="#0b0b0c" stroke-width="2"/>
+      <use href="#${id}ecoFront" transform="translate(2.2 2.2) scale(.98)" stroke="#fff" stroke-opacity=".095" fill="none"/>
+      <g class="eco-content" fill="#fafafa" text-anchor="middle" font-family="sans-serif" transform="${large?'':'translate(18.7 16.5) scale(.83 .85)'}">
+        <text id="ecostate" x="110" y="57" font-size="10"></text>
+        <text id="h" x="110" y="74" font-size="9" fill="#c7c7ca"></text>
+        <text id="t" x="${lite?84:108}" y="125" font-size="${large?46:lite?37:39}" font-weight="300">--</text>
+        <text id="tu" x="${lite?84:110}" y="137" font-size="9"></text>
+        ${lite?'<g id="eco-rail" data-target="missing"><path d="M155 55V169" stroke="#777" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 4.2" fill="none"/><g id="eco-lite-marker"><rect id="eco-lite-frame" class="eco-frame" x="131" y="101" width="48" height="20" rx="10" stroke="#505054" fill="#141416"/><text id="ecotarget" x="155" y="115" font-size="10"></text></g></g>':'<rect class="eco-frame" x="71" y="145" width="78" height="22" rx="11" stroke="#505054" fill="#141416"/><text id="ecotarget" x="110" y="160" font-size="10"></text>'}
+      </g>
+      <text x="110" y="${essential?181:lite?185:191}" font-size="7" font-family="sans-serif" text-anchor="middle" fill="#888">ecobee</text>
+    </svg>${META}${NOTES}`;
+  };
   const TPL = {
+    ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,(id,_tmp,_scale,view)=>ecobeeSvg(k,id,view)])),
     standard: (id) => `<div class="halo"></div>${HEAD()}
       <div class="body"><div class="vals">${VT}<div class="vh"><span id="h"></span><span class="trend" id="trend"></span></div>${META}</div>
         <div class="gfx">
@@ -560,6 +875,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         ${SNOW(170, 116, 20, '#222')}</svg>${META}${NOTES}`,
     // Shelly BLU H&T : boîtier blanc (shelly_case: white) ou noir (black), écran e-ink standard (shelly_display: normal) ou inversé (inverted) ;
     // grande température, humidité, pile et visage de confort
+    shelly_wave_ht: () => `${HEAD()}${waveHTArt(WAVE_HT.shelly_wave_ht)}${META}${NOTES}`,
     shelly: (id) => `${HEAD()}<svg class="shy" id="shy" viewBox="0 0 240 250" aria-hidden="true">
         <defs><linearGradient id="${id}w" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
           <linearGradient id="${id}b" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#15171a"/></linearGradient></defs>
@@ -633,9 +949,61 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         <div class="side"><span class="trend" id="trend"></span>${META}${NOTES}</div></div>`,
   };
 
+  const QCSS = `
+ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;container-type:inline-size;justify-content:flex-start;cursor:default}
+.q-native .qtitle{display:grid;place-items:center;min-height:2.5em;font-size:13px;line-height:1.25;font-weight:600;color:var(--primary-text-color);overflow-wrap:anywhere;text-align:center}
+.q-native .qfront{display:block;width:calc(210px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;cursor:pointer}
+.q-native .q-ink{fill:#253337}.q-native .q-unit{font:600 9px system-ui,sans-serif;fill:#26332c}
+.q-native .q-ink .dglow{fill:#253337;filter:none;animation:none}
+.q-native .qreading-cue{fill:#9aa3ad;opacity:.25}
+.q-native .qreading-cue.q-changed{fill:#3593cc;opacity:1}
+.q-native .qbattery{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px;color:var(--secondary-text-color);min-height:16px}
+.q-native .qbattery ha-icon{--mdc-icon-size:16px}.q-native .qbattery.low{color:var(--rc-alert)}
+.q-native .qbat-alert{opacity:0}.q-native.q-low .qbat-alert{opacity:1;animation:qbatpulse 1.6s ease-in-out infinite}
+.q-native .qstatus{font-size:10px;color:var(--secondary-text-color);text-align:center}
+@keyframes qbatpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.q-native.noanim *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.q-native *{animation:none!important;transition:none!important}}
+@container(max-width:175px){.q-native .qtitle{font-size:12px}.q-native .qbattery{font-size:10px}}
+`;
+  const sensorSVG = (key, id) => {
+    if(THERMOPRO[key])return thermoProSVG(key,id,THERMOPRO[key]);
+    if(SWITCHBOT_METERS[key])return meterSVG(key,id,SWITCHBOT_METERS[key]);
+    if(GOVEE_FRONTS[key])return goveeSVG(key,id,GOVEE_FRONTS[key]);
+    const m = SENSOR_FRONTS[key], k=Math.min(162/m.w,144/m.h), w=m.w*k,h=m.h*k,x=(240-w)/2,y=8+(144-h)/2,
+      sw=m.sw*k,sh=m.sh*k,sx=(240-sw)/2,sy=y+(h-sh)/2,rx=m.round?w/2:w*m.radius;
+    const face=m.tone==='eink'?'#e2e6e3':m.tone==='darklcd'?'#a3aca7':'#b5bfba';
+    const top=sy+sh*(m.round?.18:.12), th=m.layout==='small'?sh*.46:m.layout==='clock'?sh*.55:m.round?sh*.32:sh*.42;
+    const bottom=m.layout==='clock'?sy+sh*.75:sy+sh*.61,hh=m.layout==='small'||m.layout==='clock'?sh*.19:m.round?sh*.24:sh*.28;
+    const maxW=m.round?sw*.61:sw*.68,unitX=m.round?120+sw*.25:sx+sw*.81;
+    const tX=m.layout==='clock'?sx+sw*.78:unitX-3, hX=m.layout==='clock'?sx+sw*.82:unitX-3;
+    return `<svg class="qfront" data-model="${key}" data-view="front" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="${id}qbody" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f5f6f7"/><stop offset="1" stop-color="#c7cfd3"/></linearGradient>
+        <linearGradient id="${id}qface" x2=".8" y2="1"><stop stop-color="${face}"/><stop offset="1" stop-color="${m.tone==='eink'?'#cbd3cf':m.tone==='darklcd'?'#88948d':'#9daaa4'}"/></linearGradient></defs>
+      <ellipse cx="120" cy="${y+h+3}" rx="${w*.41}" ry="4" fill="#000" opacity=".16"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#${id}qbody)" stroke="#b5c0c5" stroke-width=".8"/>
+      <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="${Math.max(2,rx-3)}" fill="none" stroke="#fff" stroke-opacity=".8"/>
+      ${m.bezel?`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="${rx-3}" fill="#a8b4be"/>`:''}
+      ${m.inset?`<circle cx="120" cy="${y+h/2}" r="${w/2-4}" fill="#e3e8eb" stroke="#c2cbd0" stroke-width=".6"/>`:''}
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${m.round?sw/2:m.layout==='clock'?8:3}" fill="url(#${id}qface)" stroke="${m.tone==='eink'?'#a7b2b3':'#7e8c86'}" stroke-width="1"/>
+      ${m.layout==='round'? `<path d="M${sx+sw*.08} ${sy+sh*.55} H${sx+sw*.92}" stroke="#66786e" stroke-width=".65"/>`:''}
+      ${m.layout==='clock'? `<path d="M${x+w-3} ${y+h*.32}v${h*.11}m0 ${h*.12}v${h*.11}" stroke="#aeb9c0" stroke-width="1.4" stroke-linecap="round"/>`:''}
+      ${m.vent?`<rect x="115" y="${y+h-6}" width="10" height="1.9" rx=".8" fill="#8e9aa0"/>`:''}
+      <g class="q-ink" id="qtemp" data-x="${tX}" data-y="${top}" data-h="${th}" data-w="${maxW}" data-digit="${th*.53}"></g>
+      <text class="q-unit" id="qunit" x="${m.layout==='clock'?sx+sw*.81:unitX}" y="${top+9}"></text>
+      <g class="q-ink" id="qhum" data-x="${hX}" data-y="${bottom}" data-h="${hh}" data-w="${m.layout==='clock'?maxW*.56:maxW}" data-digit="${hh*.54}"></g>
+      <text class="q-unit" id="qhunit" x="${m.layout==='clock'?sx+sw*.86:unitX}" y="${bottom+8}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+      <g class="qbat-alert" aria-hidden="true" transform="translate(153 160)" stroke="#db4437" stroke-width="1.8" fill="none"><rect width="19" height="11" rx="2"/><rect x="19" y="3" width="3" height="5" fill="#db4437" stroke="none"/><rect x="3" y="3" width="4" height="5" fill="#db4437" stroke="none"/></g>
+    </svg>`;
+  };
+
   class ApplianceRoomClimateCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(c) {
+      const native=roomProfile(c);
+      if(native?.kind==='sonoff')return {entity_climate:'climate+one'};
+      if (native) return Object.fromEntries(native.keys.map(k=>['entity_'+k,'sensor@'+k+'+one']));
       if (c?.outdoor_mode === true) return {
         _: 'battery',
         entity_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature;$temperature',
@@ -661,8 +1029,30 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const h = (twin && S[twin] && twin) || ids.find((i) => dc(i, 'humidity') && !out.test(i)) || '';
       return { entity_temperature: t, entity_humidity: h };
     }
+    _cancelEcoTarget() {
+      clearTimeout(this._climTimer); clearTimeout(this._climClr);
+      this._climTimer = this._climClr = this._pending = null;
+    }
+    _ecoWritable(k) {
+      return !!k && fin(k.t) && /^(heat|cool)$/i.test(k.cs.state) && !!(Number(k.a.supported_features) & 1) && !(fin(k.min)&&fin(k.max)&&k.min>k.max);
+    }
     setConfig(c) {
+      if (this._c && Object.hasOwn(ECOBEE_LABELS,this._style())) this._cancelEcoTarget();
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      const native=roomProfile(c);
+      if(native){
+        const discovered=c, input=this._dvIn||c, one=[].concat(input.device||[]).filter(Boolean).length===1,
+          keys=native.keys.map(k=>'entity_'+k),variant=roomStyle(c);
+        if(native.kind==='ink')c=inkSafeConfig(c,native.p);
+        c={...c,variant,entity:false,entity_climate:false,entity_window:false,entity_outdoor_mode:false,outdoor_mode:false,
+          entity_pressure:false,entity_co2:false,entity_valve_position:false,entity_outdoor_temperature:false,entity_outdoor_humidity:false,entity_outdoor_temp:false,
+          show_graph:false,show_dew_point:false,show_advice:false,show_status:c.show_status!==false,rotate_seconds:0,tap_action:'more-info',
+          hold_action:null,double_tap_action:null,extra_controls:[],extra_tiles:[]};
+        for(const k of Object.keys(c))if(k.startsWith('entity_')&&!keys.includes(k))c[k]=false;
+        for(const k of keys)c[k]=Object.prototype.hasOwnProperty.call(input,k)?input[k]:(one?discovered[k]:undefined);
+        // No delayed climate command survives a switch to a read-only sensor.
+        clearTimeout(this._climTimer);clearTimeout(this._climClr);this._climTimer=null;this._climClr=null;this._pending=null;
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       this._c = { show_status: true, show_outdoor: true, show_dew_point: true, show_advice: true, show_graph: true,
         humidity_min: 35, humidity_max: 65, mold_humidity: 70, battery_low: 20, history_days: 7, history_mode: 'both', ...c };
@@ -684,7 +1074,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         }
         ROOM_ONLY.forEach((k) => { delete o[k]; });
       }
-      this._built = false; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
+      this._built = false; this._qCue?.cancel(); this._qLast = null; this._qCue = null; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
       if (this._hass) this._render();
     }
     // Home Assistant renvoie hass à chaque changement d'état de toute l'installation : on ne redessine que si
@@ -697,10 +1087,11 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (!this._c) return;
       if (!(this._built && old && !this._changed(old, h))) this._render();
       // extra_controls (#1027) : cette carte ne passe pas par applianceChanged (rien n'est redessiné si les commandes n'ont pas changé)
-      if (window.applianceExtraControls) window.applianceExtraControls(this, this._c, h);
+      if (!roomProfile(this._c) && window.applianceExtraControls) window.applianceExtraControls(this, this._c, h);
     }
     _changed(o, h) {
       const c = this._c;
+      if(bleFront(this._style())&&(o.entities!==h.entities||o.devices!==h.devices))return true;
       if (o.locale !== h.locale || o.language !== h.language || o.config !== h.config) return true;
       return ['entity_temperature', 'entity_humidity', 'entity_outdoor_temperature', 'entity_outdoor_humidity', 'entity_window', 'entity_battery', 'entity_climate', 'entity_valve_position', 'entity_pressure', 'entity_co2', 'entity_flow_temp', 'entity_status', 'entity_target']
         .some((k) => c[k] && o.states[c[k]] !== h.states[c[k]]);
@@ -708,6 +1099,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     get hass() { return this._hass; }
     connectedCallback() { this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 60000); this._startRot(); }
     disconnectedCallback() {
+      if (this._c && Object.hasOwn(ECOBEE_LABELS,this._style())) this._cancelEcoTarget();
       clearInterval(this._tick); clearInterval(this._rotTimer); this._rotTimer = null;
       // consigne déjà envoyée : on lâche tout de suite la valeur en attente au lieu de laisser courir le minuteur de 4 s
       if (this._climClr) { clearTimeout(this._climClr); this._climClr = null; this._pending = null; }
@@ -720,13 +1112,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     }
     // variant : nom du style ; « style » reste accepté (anciennes configs) quand c'est un nom de style,
     // car dans une carte picture-elements, style est l'objet CSS de positionnement de Home Assistant
-    _style() { const c = this._c || {}, v = STYLES.includes(c.variant) ? c.variant : STYLES.includes(c.style) ? c.style : c.model; return STYLES.includes(v) ? v : 'standard'; }
+    _style() { return roomStyle(this._c); }
     _out() { return !!this._c && this._c.outdoor_mode === true; }
     // bornes de l'échelle dessinée : celles du dehors en outdoor_mode, sinon celles du style
     _scale(loC, hiC, tmp) { const [a, b] = this._out() ? OUT : [loC, hiC]; return [tmp.c(a), tmp.c(b)]; }
-    getCardSize() { return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
+    getCardSize() { if(Object.hasOwn(ECOBEE_LABELS,this._style()))return 5; if(roomProfile(this._c)?.kind==='ink')return 4;return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
     getGridOptions() {
       const st = this._style();
+      if (ROOM_NATIVE.has(st)) return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 2 };
       if (st === 'tile') return { columns: 3, min_columns: 2, rows: 'auto', min_rows: 2 };
       if (st === 'thermometer') return { columns: 4, min_columns: 3, rows: 'auto', min_rows: 4 };
       if (st === 'vaillant_sensocomfort') return { columns: 12, min_columns: 6, rows: 'auto', min_rows: 3 }; // pensé pour la pleine largeur
@@ -740,7 +1133,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _fmt(v, d = 1) { return fin(v) ? v.toLocaleString(window.applianceLocale(this._c, this._hass), { minimumFractionDigits: d, maximumFractionDigits: d }) : '--'; }
     _tmp() { return window.applianceTemp(this._hass, this._c); }
     _st(id) { return id && this._hass && this._hass.states[id]; }
-    _raw(id) { const s = this._st(id); if (!s || BAD.test(String(s.state))) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return Number.isFinite(v) ? v : NaN; }
+    _raw(id) { const s = this._st(id);if(waveHT(this._c)){const c=this._c,kind=id===c.entity_temperature||id===c.entity_outdoor_temperature?'temperature':id===c.entity_humidity||id===c.entity_outdoor_humidity?'humidity':id===c.entity_battery?'battery':null;return waveHTMeasure(s,kind);} if (!s || BAD.test(String(s.state))) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return Number.isFinite(v) ? v : NaN; }
     // température d'une entité dans l'unité d'affichage
     _temp(id) { const v = this._raw(id); return fin(v) ? this._tmp().conv(v, this._st(id)) : NaN; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -748,10 +1141,47 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _thr(k, defC) { const v = this._c[k]; return v === '' || v == null || !Number.isFinite(Number(v)) ? (defC == null ? NaN : this._tmp().c(defC)) : Number(v); }
     _num(k, def) { const v = this._c[k]; return v === '' || v == null || !Number.isFinite(Number(v)) ? def : Number(v); }
 
+
+    _namedShellyReading(id,kind,units,min=-Infinity,max=Infinity){
+      if(typeof id!=='string'||!/^sensor[.][a-z0-9_]+$/.test(id))return NaN;
+      const st=this._st(id),a=st?.attributes||{},raw=String(st?.state??'').trim();
+      if((a.device_class!=null&&a.device_class!==kind)||!units.includes(a.unit_of_measurement)||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)))return NaN;
+      const n=Number(raw);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;
+    }
+    _buildShellyClimate(){
+      const root=this.shadowRoot||this.attachShadow({mode:'open'}),st=this._style();
+      root.innerHTML=`<style>${CSS}</style><ha-card class="shelly-ht-card">${HEAD()}${st==='shelly_wave_ht'?waveHTArt(WAVE_HT.shelly_wave_ht):shellyClimateArt(st,this._c.view)}
+       <div class="shht-grid">${['temperature','humidity','battery'].map(k=>`<div class="shht-cell" data-k="${k}"><span></span><b>--</b></div>`).join('')}</div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;this._unit=this._tmp().unit;
+    }
+    _renderShellyClimate(){
+      if(!this._built||this._unit!==this._tmp().unit)this._buildShellyClimate();
+      const c=this._c,r=this._root,card=this._card,model=this._style(),tmp=this._tmp();
+      const tr=model==='shelly_wave_ht'?waveHTMeasure(this._st(c.entity_temperature),'temperature'):this._namedShellyReading(c.entity_temperature,'temperature',['°C','°F','K']);
+      const temp=Number.isFinite(tr)?tmp.conv(tr,this._st(c.entity_temperature)):NaN;
+      const hum=model==='shelly_wave_ht'?waveHTMeasure(this._st(c.entity_humidity),'humidity'):this._namedShellyReading(c.entity_humidity,'humidity',['%'],0,100);
+      const battery=model==='shelly_wave_ht'?waveHTMeasure(this._st(c.entity_battery),'battery'):this._namedShellyReading(c.entity_battery,'battery',['%'],0,100);
+      const configured=[c.entity_temperature,c.entity_humidity,c.entity_battery].filter(Boolean),vals=[temp,hum,battery];
+      const ids=[c.entity_temperature,c.entity_humidity,c.entity_battery],count=vals.filter(Number.isFinite).length;
+      const status=count===0?(configured.length&&configured.every(id=>this._st(id)?.state==='unknown')?'unknown':'unavailable'):count<configured.length?'partial':'reading';
+      card.className='shelly-ht-card '+(model==='shelly_wave_ht'?'st-shelly_wave_ht ':'')+status+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      card.dataset.state=status;
+      r.getElementById('name').textContent=c.name||roomProfile(c).label;card.style.setProperty('--tc','#7892a4');
+      const chip=r.getElementById('chip');chip.textContent=this._t(status);chip.classList.toggle('hide',c.show_status===false);
+      for(const [i,k] of ['temperature','humidity','battery'].entries()){
+        const cell=r.querySelector('[data-k="'+k+'"]');cell.hidden=!ids[i]||(k==='humidity'&&c.show_humidity===false);
+        cell.querySelector('span').textContent=this._l(k);cell.querySelector('b').textContent=Number.isFinite(vals[i])?this._fmt(vals[i],i===0?1:0)+(i===0?' '+tmp.unit:'%'):'--';
+      }
+      const t=r.getElementById('shht-temp')||r.getElementById('whttemp'),h=r.getElementById('shht-hum')||r.getElementById('whthum');
+      if(t)t.textContent=Number.isFinite(temp)?this._fmt(temp,1)+(model==='shelly_wave_ht'?' '+tmp.unit:'°'):'--';
+      if(h)h.textContent=c.show_humidity!==false&&Number.isFinite(hum)?this._fmt(hum,0)+'%':'--';
+      for(const id of ['win','bat','ric']){const el=r.getElementById(id);if(el)el.hidden=true;}
+    }
     _build() {
+      if(['shelly','wave'].includes(roomProfile(this._c)?.kind))return this._buildShellyClimate();
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), id = `rc${++uid}`, st = this._style();
       this._unit = this._tmp().unit;
-      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp(), (a, b) => this._scale(a, b, this._tmp()))}${CLIM}</ha-card>`;
+      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp(), (a, b) => this._scale(a, b, this._tmp()), this._c.view)}${CLIM}</ha-card>`;
       const card = root.querySelector('ha-card');
       card.addEventListener('click', () => this._tap());
       card.addEventListener('keydown', (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this._tap(); } });
@@ -834,7 +1264,15 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
     _compute() {
       const c = this._c, now = Date.now(), tmp = this._tmp();
-      const t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      let t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      if (Object.hasOwn(ECOBEE_LABELS,this._style())) {
+        const cl = String(c.entity_climate||'').startsWith('climate.') && this._st(c.entity_climate), a = cl?.attributes || {};
+        if (cl && !/^(unavailable|unknown)$/i.test(String(cl.state))) {
+          if (!c.entity_temperature && c.entity_temperature!==false && this._dvIn?.entity_temperature!==false && a.current_temperature != null && String(a.current_temperature).trim() && typeof a.current_temperature !== "boolean" && Number.isFinite(Number(a.current_temperature))) t = tmp.conv(Number(a.current_temperature),cl);
+          if (!c.entity_humidity && c.entity_humidity!==false && this._dvIn?.entity_humidity!==false && a.current_humidity != null && String(a.current_humidity).trim() && typeof a.current_humidity !== "boolean" && Number(a.current_humidity)>=0 && Number(a.current_humidity)<=100 && Number.isFinite(Number(a.current_humidity))) h = Number(a.current_humidity);
+        }
+        if (fin(h)&&(h<0||h>100))h=NaN;
+      }
       const tOut = this._temp(c.entity_outdoor_temperature), hOut = this._raw(c.entity_outdoor_humidity);
       const toC = (v) => tmp.toC(v);
       const sT = this._series('t', now, t), sH = this._series('h', now, h);
@@ -1031,7 +1469,104 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (tl._html !== h) { tl.innerHTML = h; tl._html = h; }
     }
 
+    _qRead(id, kind) {
+      const e = typeof id==='string' && /^sensor[.]/.test(id) ? this._st(id) : null, raw = e?.state, a = e?.attributes || {};
+      const key=this._style(),profile=bleFront(key);
+      if(profile){
+        const meter=SWITCHBOT_METERS[key],tp=THERMOPRO[key];
+        const platform=tp?'thermopro':meter?'switchbot':'govee_ble';
+        const maker=tp?'ThermoPro':meter?'switchbot':'Govee';
+        const h=this._hass,c=this._c,reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
+        const selected=[].concat(c.device||[]).filter(Boolean);
+        const ids=[c.entity_temperature,c.entity_humidity,c.entity_battery].filter(Boolean);
+        const mapped=ids.map(k=>h.entities?.[k]?.device_id).filter(Boolean);
+        if(!e||e.entity_id!==id||a.device_class!==kind||e.assumed_state||e.restored||a.assumed_state||a.restored||
+          (reg?.platform&&reg.platform!==platform)||(device?.model&&device.model!==profile.code)||
+          (device?.manufacturer&&(meter?String(device.manufacturer).toLowerCase():device.manufacturer)!==maker)||
+          (selected.length&&(selected.length!==1||reg?.device_id!==selected[0]))||
+          (!selected.length&&new Set(mapped).size>1))return NaN;
+      }
+      const accepted = kind==='temperature'?['°C','°F']:['%'];
+      if (!e || (a.device_class && a.device_class!==kind) || !accepted.includes(a.unit_of_measurement) || !/^-?[0-9]+(?:[.][0-9]+)?$/.test(String(raw))) return NaN;
+      const v = Number(raw);
+      if (!fin(v) || (kind!=='temperature' && (v<0 || v>100))) return NaN;
+      if (kind==='temperature') {
+        const tmp=this._tmp(),t=tmp.conv(v,e),tc=tmp.toC(t); return fin(t)&&tc>=-80&&tc<=100?t:NaN;
+      }
+      return v;
+    }
+    _buildNative(st) {
+      const r=this.shadowRoot || this.attachShadow({mode:'open'}),id=`rcq${++uid}`;
+      this._unit=this._tmp().unit;
+      r.innerHTML=`<style>${CSS}${QCSS}</style><ha-card class="q-native"><div class="qtitle" id="qtitle"></div>
+        ${sensorSVG(st,id)}
+        <div class="qstatus" id="qstatus" hidden></div><div class="qbattery" id="qbattery" hidden><ha-icon icon="mdi:battery"></ha-icon><span id="qbattext"></span></div></ha-card>`;
+      const front=r.querySelector('.qfront'),battery=r.getElementById('qbattery');
+      for(const [el,action] of [[front,()=>this._more(this._c.entity_temperature || this._c.entity_humidity)],[battery,()=>this._more(this._c.entity_battery)]]){
+        el.setAttribute('tabindex','0');el.setAttribute('role','button');el.addEventListener('click',action);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});
+      }
+      this._root=r;this._card=r.querySelector('ha-card');this._built=true;
+    }
+    _renderNative(st) {
+      if(!this._built || this._unit!==this._tmp().unit){this._qLast=null;this._buildNative(st);}
+      const c=this._c,r=this._root,$=id=>r.getElementById(id),t=this._qRead(c.entity_temperature,'temperature'),h=c.show_humidity===false?NaN:this._qRead(c.entity_humidity,'humidity'),bat=this._qRead(c.entity_battery,'battery');
+      const tf=fin(t)?this._fmt(t,1):'--',hf=fin(h)?this._fmt(h,st.startsWith('qingping_')?1:0):'--',low=fin(bat)&&bat<this._num('battery_low',20);
+      const newRead=[t,h].map(v=>fin(v)?v:null),changed=!!this._qLast&&newRead.some((v,i)=>v!==null&&v!==this._qLast[i]),lost=!!this._qLast&&newRead.some((v,i)=>v===null&&this._qLast[i]!==null);
+      this._card.className=`q-native st-${st}${low?' q-low':''}${c.animations===false?' noanim':''}${c.transparent?' transparent':''}`;
+      $('qtitle').textContent=c.name || roomProfile(c).label;
+      for(const [id,v] of [['qtemp',tf],['qhum',hf]]){const g=$(id),d=g.dataset;if(g.dataset.reading!==v){g.dataset.reading=v;g.innerHTML=num7(v,+d.x,+d.y,+d.h,+d.w,+d.digit,0);}}
+      $('qunit').textContent=fin(t)?this._tmp().unit:'';
+      $('qhunit').textContent=fin(h)?'%':'';
+      r.querySelector('.qfront').setAttribute('aria-label',[c.name||roomProfile(c).label,this._t('temperature')+' '+(fin(t)?tf+' '+this._tmp().unit:this._t('unavailable')),...(c.show_humidity===false?[]:[this._t('humidity')+' '+(fin(h)?hf+'%':this._t('unavailable'))])].join(' · '));
+      $('qhum').style.display=c.show_humidity===false?'none':'';
+      $('qstatus').hidden=fin(t)||fin(h);$('qstatus').textContent=this._t('unavailable');
+      const b=$('qbattery');b.hidden=!c.entity_battery || c.show_battery===false;b.classList.toggle('low',low);
+      $('qbattext').textContent=fin(bat)?`${this._fmt(bat,0)}%${low?' · '+this._t('battery_low'):''}`:'--';
+      b.setAttribute('aria-label',window.applianceEditorLabel('entity_battery',this._hass)+' '+$('qbattext').textContent);
+      const cue=$('qcue');if(this._qCue && (lost || c.animations===false || matchMedia('(prefers-reduced-motion: reduce)').matches)){this._qCue.cancel();this._qCue=null;cue.classList.remove('q-changed');}
+      if(changed&&(!bleFront(st)||!this.hasAttribute('offscreen'))&&c.animations!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        if(this._qCue)this._qCue.cancel();cue.classList.add('q-changed');
+        const a=cue.animate([{opacity:1},{opacity:.25}],{duration:550,easing:'ease-out'});this._qCue=a;a.onfinish=()=>{if(this._qCue===a){cue.classList.remove('q-changed');this._qCue=null;}};
+      }
+      this._qLast=newRead;
+    }
+
+    _sonoffThermostat() {
+      const c=this._c, root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if (!this._built) {
+        root.innerHTML=`<style>
+          :host{display:block}ha-card{display:block;padding:12px;box-sizing:border-box}
+          .sn-head,.sn-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
+          .sn-head strong{overflow-wrap:anywhere}.sn-info{justify-content:center;margin-top:4px}
+          .sn-state{padding:3px 9px;background:rgba(128,128,128,.14);border-radius:14px;transition:background-color .28s}
+          .sn-state[data-active="true"]{background:color-mix(in srgb,var(--primary-color,#0284c7) 24%,transparent)}
+          svg{display:block;margin:6px auto;width:100%;height:${c.compact?'108px':'190px'};font:10px sans-serif;text-anchor:middle}
+          @media(prefers-reduced-motion:reduce){.sn-state{transition:none}}
+          ${c.animations===false?'.sn-state{transition:none}':''}
+        </style><ha-card><div class="sn-head"><strong></strong><span role="status" class="sn-state"></span></div>${tpBody(c.view==='side')}<div class="sn-info"></div></ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const badge=root.querySelector('.sn-state'), info=root.querySelector('.sn-info');
+      root.querySelector('strong').textContent=c.name||'SONOFF '+'TP-WGZBA';
+      const label=(s,k)=>['unavailable','unknown'].includes(k)?this._t(k):this._hass.formatEntityState?.(s)||k;
+
+      const s=typeof c.entity_climate==='string'&&/^climate[.][a-z0-9_]+$/.test(c.entity_climate)?this._hass.states[c.entity_climate]:null;
+      const state=!s||s.state==='unavailable'?'unavailable':['off','auto','heat'].includes(s.state)?s.state:'unknown';
+      const a=s?.attributes||{}, unit=a.temperature_unit||this._hass.config?.unit_system?.temperature;
+      const good=['off','auto','heat'].includes(state);
+      const value=v=>good&&['°C','°F'].includes(unit)&&Number.isFinite(v)?v+unit:'';
+      const active=good&&state!=='off'&&a.hvac_action==='heating';
+      badge.dataset.state=state;badge.dataset.active=String(active);
+      badge.textContent=active && state==='heat'?this._t('heating'):label(s,state)+(active?' · '+this._t('heating'):'');
+      root.querySelector('#tp-current').textContent=value(a.current_temperature)||'—';
+      info.textContent=value(a.temperature)?this._t('target')+' · '+value(a.temperature):'';
+    }
     _render() {
+      const native=roomProfile(this._c);
+      if(native?.kind==='sonoff')return this._sonoffThermostat();
+      if(native?.kind==='qingping'||bleFront(this._style()))return this._renderNative(roomStyle(this._c));
+      if(native?.kind==='ink')return inkRender(this,native.p);
+      if(native?.kind==='shelly'||native?.kind==='wave')return this._renderShellyClimate();
       if (this._built && this._unit !== this._tmp().unit) this._built = false; // les échelles dessinées dépendent de l'unité
       // carte reconstruite : les extra_controls (#1027) sont reposés après le rendu
       if (!this._built) { this._build(); if (window.applianceExtraControls) queueMicrotask(() => window.applianceExtraControls(this, this._c, this._hass)); }
@@ -1040,7 +1575,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const $ = (id) => r.getElementById(id), txt = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
       const html = (id, v) => { const e = $(id); if (e && e._html !== v) { e.innerHTML = v; e._html = v; } };
       const icon_ = (e, v) => { if (e && e.getAttribute('icon') !== v) e.setAttribute('icon', v); };
-      const ck = c.entity_climate && this._climTarget(tmp), heat = !!ck && /^(heating|preheating)$/.test(String(ck.a.hvac_action || ''));
+      const ck = c.entity_climate && this._climTarget(tmp), heat = !!ck && /^(heating|preheating)$/.test(String(ck.a.hvac_action || '')) && (!Object.hasOwn(ECOBEE_LABELS,st) || !/^(off|unknown|unavailable)$/i.test(ck.cs.state));
       this._card.className = `st-${st} ${s.cls}${s.band ? ` o-${s.band}` : ''}${heat ? ' heating' : ''}${s.winOpen ? ' winopen' : ''}${c.animations === false ? ' noanim' : ''}${c.transparent ? ' transparent' : ''}`;
       this._card.style.setProperty('--tc', s.tcol);
       // couleurs personnalisées (éditeur) : variables --appliance-*, lues aussi par le pop-up
@@ -1115,7 +1650,31 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       const [pLo, pHi] = this._out() ? OUT : [10, 30], pT = clamp01((tmp.toC(s.t) - pLo) / (pHi - pLo)); // 10 → 30 °C (outdoor_mode : −20 → 45 °C) : remplissage des anneaux
       const ring = (id, p) => { const e = $(id); if (e) e.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; };
+      const paintEcobee = () => {
+        const v = r.querySelector('.ecobee-screen'); const dead = !ck || /^(unknown|unavailable)$/i.test(String(ck.cs.state));
+        const raw = dead ? (ck?.cs?.state === 'unknown' ? 'unknown' : 'unavailable') : ck.cs.state === 'off' ? 'off' : String(ck.a.hvac_action || 'unknown');
+        const phase = /^(heating|preheating)$/.test(raw) ? 'heating' : /^(cooling|idle|off|fan|drying|defrosting|unavailable)$/.test(raw) ? raw : 'unknown';
+        v.dataset.action = phase; v.dataset.availability = dead ? 'lost' : 'available';
+        const deadLabel = ck ? this._climLabel(ck.cs,null,phase) : this._t('unavailable');
+        if (dead && chip && !fin(s.t) && !fin(s.h)) chip.textContent = deadLabel;
+        txt('ecostate', dead ? deadLabel : this._climLabel(ck.cs, phase==='off' ? null : 'hvac_action', phase==='unknown' ? String(ck.cs.state) : phase));
+        const shown = ck && this._pending != null ? this._pending : ck?.t;
+        const validRange = ck && fin(ck.lo) && fin(ck.hi) && ck.lo <= ck.hi;
+        const target = phase==='off'||dead ? '' : fin(shown) ? `${this._fmt(shown,ck.step<1?1:0)}°` : validRange ? `${this._fmt(ck.lo,ck.step<1?1:0)}–${this._fmt(ck.hi,ck.step<1?1:0)}°` : '';
+        txt('ecotarget',target);
+        const rail = $('eco-rail'), marker = $('eco-lite-marker');
+        if (rail && marker) {
+          rail.dataset.target = target ? 'present' : 'missing';
+          // OEM-shaped vertical indicator; use the actual limits only if supplied.
+          const rangeOnly=target && !fin(shown) && validRange, pos = rangeOnly ? 155 : target && fin(shown) && fin(ck.min) && fin(ck.max) && ck.max>ck.min ? 62+100*(1-clamp01((shown-ck.min)/(ck.max-ck.min))) : 111;
+          const box=$('eco-lite-frame');box.setAttribute('x',rangeOnly?'122':'131');box.setAttribute('width',rangeOnly?'66':'48');
+          marker.setAttribute('transform',`translate(0 ${pos-111})`);
+        }
+        txt('t',fin(s.t)?this._fmt(s.t):'--');txt('tu',fin(s.t)?tmp.unit:'');
+        txt('h',c.show_humidity!==false&&fin(s.h)?`${this._fmt(s.h,0)} %`:'');
+      };
       const paint = {
+        ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,paintEcobee])),
         standard: () => {
           const pct = fin(s.t) ? Math.max(0.12, pT) : 0.12, mh = 34 * pct;
           $('merc').setAttribute('y', (36 - mh).toFixed(1)); $('merc').setAttribute('height', (mh + 2).toFixed(1));
@@ -1170,11 +1729,15 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         },
         neon: () => {},
         netatmo: () => {},
+        shelly_wave_ht: () => {
+          txt('whttemp',fin(s.t)?this._fmt(s.t)+' '+tmp.unit:'--');
+          txt('whthum',c.show_humidity!==false&&fin(s.h)?this._fmt(s.h,0)+' %':'--');
+        },
         shelly: () => {
           const sv = $('shy'); if (!sv) return;
           sv.classList.toggle('blk', c.shelly_case === 'black'); sv.classList.toggle('inv', c.shelly_display === 'inverted');
           // pile : barre proportionnelle au niveau (pleine si le niveau est inconnu)
-          $('shbatf').setAttribute('width', (21 * (fin(s.bat) ? Math.max(0.08, clamp01(s.bat / 100)) : 1)).toFixed(1));
+          $('shbatf').setAttribute('width', (21 * (fin(s.bat) ? clamp01(s.bat / 100) : 0)).toFixed(1));
           // visage de confort : sourire (confort), neutre (écart d'humidité ou de température), triste (alerte)
           $('shmouth').setAttribute('d', s.cls === 'ok' || (s.band === 'warm' && s.cls !== 'alert') ? 'M-5.5 4Q0 8.5 5.5 4' : s.cls === 'alert' ? 'M-5.5 7Q0 2.5 5.5 7' : 'M-5 5.5H5');
           $('shmouth').parentNode.style.display = s.cls === 'unavailable' ? 'none' : '';
@@ -1228,7 +1791,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
     // action au clic : pop-up d'historique (défaut), fiche de l'entité, navigation ou rien
     _tap() {
-      const c = this._c, a = c.tap_action || 'history';
+      const c = this._c, a = c.tap_action || 'history'; if(Object.hasOwn(SHELLY_CLIMATE,this._style()))return;
       if (a === 'none') return;
       if (a === 'more-info') { this._more(c.entity_temperature || c.entity_humidity); return; }
       if (a === 'navigate') {
@@ -1244,14 +1807,17 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     // unité des attributs d'une entité climate = unité de Home Assistant
     _sysF() { const u = String(this._hass?.config?.unit_system?.temperature || '').toLowerCase(); return u.includes('f'); }
     _climTarget(tmp) {
-      const cs = this._st(this._c.entity_climate);
-      if (!cs) return null;
-      const a = cs.attributes || {}, cv = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? tmp.conv(n, cs) : NaN; };
+      const cs = this._st(this._c.entity_climate), eco = Object.hasOwn(ECOBEE_LABELS,this._style());
+      if (!cs || (eco && !String(this._c.entity_climate||'').startsWith('climate.'))) return null;
+      const a = cs.attributes || {}, cv = (v) => {
+        const n = eco ? (v == null || typeof v === 'boolean' || !String(v).trim() ? NaN : Number(v)) : parseFloat(v);
+        return Number.isFinite(n) ? tmp.conv(n, cs) : NaN;
+      };
       // target_temp_step est dans l'unité de Home Assistant (sstep) : converti dans l'unité d'affichage (step) quand elle diffère,
       // puis arrondi à un pas lisible (0,5 °F → 0,5 °C, 0,5 °C → 1 °F, 1 °C → 2 °F…)
       const sf = this._sysF(), df = tmp.unit === '°F', sstep = Number(a.target_temp_step) > 0 ? Number(a.target_temp_step) : (sf ? 1 : 0.5);
       const nice = (x) => [0.1, 0.2, 0.5, 1, 2, 5].find((n) => n >= x * 0.9) || Math.ceil(x);
-      return { cs, a, t: cv(a.temperature), lo: cv(a.target_temp_low), hi: cv(a.target_temp_high), min: cv(a.min_temp), max: cv(a.max_temp),
+      return { cs, a, t: eco && /^(heat_cool|auto)$/i.test(cs.state) ? NaN : cv(a.temperature), lo: cv(a.target_temp_low), hi: cv(a.target_temp_high), min: cv(a.min_temp), max: cv(a.max_temp),
         step: sf === df ? sstep : nice(df ? sstep * 1.8 : sstep / 1.8), sstep };
     }
     // styles Tado : état du thermostat (Inattivo / Riscaldamento…) et boutons de mode affichés par défaut (désactivables avec false)
@@ -1268,10 +1834,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _isTado() { return /^tado_/.test(this._style()); }
     _renderClimate(tmp) {
       const r = this._root, el = r.getElementById('clim'), c = this._c, k = c.entity_climate && this._climTarget(tmp);
+      const eco = Object.hasOwn(ECOBEE_LABELS,this._style());
+      const lost = eco && k && /^(unknown|unavailable)$/i.test(k.cs.state);
+      const silent = eco && (lost || k?.cs?.state === 'off');
+      if (eco && !this._ecoWritable(k)) this._cancelEcoTarget();
       el.hidden = !k;
       const cst = r.getElementById('cstat');
       if (cst) {
-        const showAct = !!k && (c.show_hvac_action ?? this._isTado()) === true, act0 = k ? String(k.a.hvac_action || '') : '';
+        const showAct = !!k && (c.show_hvac_action ?? this._isTado()) === true, act0 = k && !silent ? String(k.a.hvac_action || '') : '';
         cst.hidden = !showAct;
         if (showAct) {
           cst.textContent = act0 && act0 !== 'off' ? this._climLabel(k.cs, 'hvac_action', act0) : this._climLabel(k.cs, null, k.cs.state);
@@ -1280,19 +1850,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       this._renderModes(k);
       if (!k) return;
-      const off = /^(off|unavailable|unknown)$/i.test(String(k.cs.state)), act = String(k.a.hvac_action || '');
+      const off = /^(off|unavailable|unknown)$/i.test(String(k.cs.state)), act = silent ? '' : String(k.a.hvac_action || '');
       const heating = act === 'heating' || act === 'preheating', cooling = act === 'cooling';
       el.className = `clim${heating ? ' heating' : cooling ? ' cooling' : ''}`;
       const cico = r.getElementById('cico'), ci = off ? 'mdi:power' : heating ? 'mdi:fire' : cooling ? 'mdi:snowflake' : act === 'drying' ? 'mdi:water-percent' : 'mdi:thermostat';
       if (cico.getAttribute('icon') !== ci) cico.setAttribute('icon', ci);
       const cl = r.getElementById('cl');
-      cl.textContent = off ? this._l('thermostat_off') : this._l('target');
+      cl.textContent = lost ? this._climLabel(k.cs,null,k.cs.state) : off ? this._l('thermostat_off') : this._l('target');
       el.title = `${cl.textContent}${heating ? ` · ${this._t('heating')}` : cooling ? ` · ${this._t('cooling')}` : ''}`;
       const single = fin(k.t), shown = this._pending != null ? this._pending : k.t;
       const ct = r.getElementById('ct');
-      ct.textContent = single ? `${this._fmt(shown, k.step < 1 ? 1 : 0)}°` : fin(k.lo) && fin(k.hi) ? `${this._fmt(k.lo, 0)}–${this._fmt(k.hi, 0)}°` : '--';
+      ct.textContent = silent ? '--' : single ? `${this._fmt(shown, k.step < 1 ? 1 : 0)}°` : fin(k.lo) && fin(k.hi) && (!eco || k.lo<=k.hi) ? `${this._fmt(k.lo, eco&&k.step<1?1:0)}–${this._fmt(k.hi, eco&&k.step<1?1:0)}°` : '--';
       ct.classList.toggle('pending', this._pending != null);
-      r.getElementById('cm').disabled = r.getElementById('cp').disabled = off || !single;
+      r.getElementById('cm').disabled = r.getElementById('cp').disabled = off || !single || (eco && !this._ecoWritable(k));
       r.getElementById('cm').hidden = r.getElementById('cp').hidden = !single;
     }
     /* ---- commandes du thermostat : modes (boutons), ventilation et préréglage (listes) ---- */
@@ -1305,10 +1875,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       } catch (e) { /* ancienne version de Home Assistant */ }
       const t = String(v).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1);
     }
-    _climCall(service, data) { if (this._hass && this._c.entity_climate) this._hass.callService('climate', service, { entity_id: this._c.entity_climate, ...data }); }
+    _climCall(service, data) {
+      if (roomProfile(this._c) || !this._hass || !this._c.entity_climate) return;
+      if (Object.hasOwn(ECOBEE_LABELS,this._style())) {
+        const k=this._climTarget(this._tmp()), rule={set_hvac_mode:['hvac_modes','hvac_mode',0],set_fan_mode:['fan_modes','fan_mode',8],set_preset_mode:['preset_modes','preset_mode',16]}[service];
+        if (!k || /^(unknown|unavailable)$/i.test(k.cs.state) || !rule || !Array.isArray(k.a[rule[0]]) || !k.a[rule[0]].includes(data[rule[1]]) || (rule[2] && !(Number(k.a.supported_features)&rule[2]))) return;
+        // A mode/preset change can change the target: never send an older pending setpoint after it.
+        this._cancelEcoTarget();this._render();
+      }
+      this._hass.callService('climate', service, { entity_id: this._c.entity_climate, ...data });
+    }
     _renderModes(k) {
       const r = this._root, c = this._c, a = (k && k.a) || {}, cs = k && k.cs;
-      const dead = !cs || /^(unavailable|unknown)$/i.test(String(cs.state));
+      const dead = !cs || /^(unavailable|unknown)$/i.test(String(cs.state)), eco = Object.hasOwn(ECOBEE_LABELS,this._style());
       // boutons de mode : seulement les modes que propose le thermostat, dans l'ordre de Home Assistant
       const box = r.getElementById('cmodes');
       const modes = Array.isArray(a.hvac_modes) ? a.hvac_modes.toSorted((x, y) => (HVAC_ORDER.indexOf(x) + 1 || 99) - (HVAC_ORDER.indexOf(y) + 1 || 99)) : [];
@@ -1336,8 +1915,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         sel.disabled = dead; sel.title = this._t(attr); sel.setAttribute('aria-label', this._t(attr));
       };
       const lfan = r.getElementById('lfan'), lpre = r.getElementById('lpre');
-      fill(lfan, r.getElementById('sfan'), 'fan_mode', a.fan_modes, a.fan_mode, c.show_fan_modes === true);
-      fill(lpre, r.getElementById('spre'), 'preset_mode', a.preset_modes, a.preset_mode, c.show_preset_modes === true);
+      fill(lfan, r.getElementById('sfan'), 'fan_mode', a.fan_modes, a.fan_mode, c.show_fan_modes === true && (!eco || !!(Number(a.supported_features)&8)));
+      fill(lpre, r.getElementById('spre'), 'preset_mode', a.preset_modes, a.preset_mode, c.show_preset_modes === true && (!eco || !!(Number(a.supported_features)&16)));
       // ventilation sur la ligne du thermostat (ligne 1), préréglage seul sur la ligne des modes (ligne 2)
       r.getElementById('cfan').hidden = lfan.hidden;
       r.getElementById('csel').hidden = lpre.hidden;
@@ -1345,21 +1924,29 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     // − / + : la consigne change tout de suite à l'écran, l'appel part 0,8 s après le dernier clic
     _setTarget(dir) {
       const tmp = this._tmp(), k = this._climTarget(tmp);
-      if (!k || !fin(k.t)) return;
+      const eco = Object.hasOwn(ECOBEE_LABELS,this._style()), target = this._c.entity_climate, targetMode=k?.cs?.state, targetSysF=this._sysF();
+      if (!k || !fin(k.t) || (eco && !this._ecoWritable(k))) return;
       let v = (this._pending != null ? this._pending : k.t) + dir * k.step;
       if (fin(k.min)) v = Math.max(k.min, v); if (fin(k.max)) v = Math.min(k.max, v);
       this._pending = Math.round(v / k.step) * k.step;
-      if (this._style() === 'vaillant_sensocomfort') this._render(); else this._renderClimate(tmp);
+      if (eco || this._style() === 'vaillant_sensocomfort') this._render(); else this._renderClimate(tmp);
       clearTimeout(this._climTimer);
       // un nouvel appui annule la remise à zéro programmée par l'envoi précédent (sinon la consigne en attente disparaît avant l'envoi)
       clearTimeout(this._climClr); this._climClr = null;
       this._climTimer = setTimeout(() => {
         this._climTimer = null;
-        const disp = this._pending, f = tmp.unit === '°F', sf = this._sysF();
+        const latest=eco?this._climTarget(this._tmp()):k;
+        if (eco && (target !== this._c.entity_climate || !this._ecoWritable(latest) || latest.cs.state!==targetMode || latest.t!==k.t || this._tmp().unit!==tmp.unit || this._sysF()!==targetSysF)) {
+          this._cancelEcoTarget();if(this._hass)this._render();return;
+        }
+        let disp = this._pending;
+        if (eco && fin(disp)) {if(fin(latest.min))disp=Math.max(latest.min,disp);if(fin(latest.max))disp=Math.min(latest.max,disp);}
+        const f = tmp.unit === '°F', sf = this._sysF();
         if (!fin(disp) || !this._hass) return; // jamais d'envoi sans consigne (0 °C ou -17,8 °C)
         const sys = f === sf ? disp : f ? (disp - 32) / 1.8 : disp * 1.8 + 32;
         // valeur envoyée arrondie au pas de l'entité (dans l'unité de Home Assistant)
-        const send = Math.round(Math.round(sys / k.sstep) * k.sstep * 100) / 100;
+        let send = Math.round(Math.round(sys / latest.sstep) * latest.sstep * 100) / 100;
+        if(eco){if(fin(latest.min))send=Math.max(Number(latest.a.min_temp),send);if(fin(latest.max))send=Math.min(Number(latest.a.max_temp),send);}
         this._hass.callService('climate', 'set_temperature', { entity_id: this._c.entity_climate, temperature: send });
         this._climClr = setTimeout(() => { this._climClr = null; this._pending = null; if (this._hass) this._render(); }, 4000);
       }, 800);
@@ -1720,7 +2307,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const prior=this._c.variant; this._c = e.detail.value; if (prior!==this._c.variant||prior==="sonoff_tp_wgzba") this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1730,15 +2317,17 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const num = (name, min, max, step, unit, def) => ({ name, ...(def != null ? { default: def } : {}), selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const tr = (name, minC, maxC, def) => { const g = tmp.range(minC, maxC); return num(name, g.min, g.max, 0.5, u, def); };
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
-      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] })) } } });
+      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: ROOM_NATIVE.get(value)?.label || (T[this._lang()] || T.en)[k] || T.en[k] || ECOBEE_LABELS[value] || value })) } } });
       this._form.hass = this._hass;
       const d = { ...this._c };
       if (!d.variant && typeof d.style === 'string' && STYLES.includes(d.style)) { d.variant = d.style; delete d.style; }
+      if (!d.variant && (ROOM_NATIVE.has(d.model)||Object.hasOwn(ECOBEE_LABELS,d.model))) d.variant=d.model;
       this._form.data = d;
       const color = (name) => ({ name, selector: { color_rgb: {} } });
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { type: 'grid', name: '', schema: [sel('variant', STYLES.map((v) => [v, `st_${v}`])), { name: 'icon', selector: { icon: {} } }] },
+        ...(['ecobee_enhanced','ecobee3_lite','ecobee_essential'].includes(String(d.variant || d.style || d.model || '')) ? [{name:'view',selector:{select:{mode:'dropdown',options:[{value:'front',label:'Vue de face / Front view'},{value:'angled',label:'Vue en perspective / Angled view'}]}}}] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'outdoor_mode', selector: { boolean: {} }, default: false },
         ent('entity_temperature', 'sensor', 'temperature'), ent('entity_humidity', 'sensor', 'humidity'),
@@ -1769,6 +2358,26 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
+      if (['qingping','govee','meter','thermopro'].includes(roomProfile(d)?.kind)) this._form.schema = [
+        {name:'device', selector:{device:{multiple:false}}}, sel('variant', STYLES.map(v=>[v,`st_${v}`])), {name:'name',selector:{text:{}}},
+        ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),
+        num('battery_low',1,100,1,'%',20), window.applianceTempField,window.applianceLanguageField(T),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {type:'grid',name:'',schema:[bool('show_humidity'),bool('show_battery'),bool('animations'),{name:'transparent',selector:{boolean:{}}}]}
+      ];
+      const named=roomProfile(d)?.kind==='shelly';
+      if(waveHT(d)){
+        this._form.data={...d,variant:'shelly_wave_ht'};
+        this._form.schema=[{name:'device',selector:{device:{multiple:false}}},sel('variant',STYLES.map(v=>[v,'st_'+v])),{name:'name',selector:{text:{}}},ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),window.applianceTempField,bool('compact'),bool('show_status'),bool('show_humidity'),bool('animations'),window.applianceLanguageField(T)].filter(Boolean);
+      }else if(named){
+        const trn={...T.en,...T[this._lang()]};
+        this._form.data={...d,variant:d.variant||d.style||d.model,view:d.view==='side'?'side':'front'};
+        this._form.schema=[
+          {name:'device',selector:{device:{multiple:false}}},sel('variant',STYLES.map(v=>[v,'st_'+v])),{name:'name',selector:{text:{}}},
+          {name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:trn['v_'+value]}))}}},
+          ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),
+          window.applianceTempField,bool('compact'),bool('show_status'),bool('show_humidity'),bool('animations'),window.applianceLanguageField(T)].filter(Boolean);
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       // outdoor_mode : les réglages d'une pièce ne servent pas, l'éditeur les masque (la configuration les garde)
       if (this._c && this._c.outdoor_mode === true) {
@@ -1776,7 +2385,20 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         const keep = (l) => l.filter((f) => !hide.has(f.name)).map((f) => (f.schema ? { ...f, schema: keep(f.schema) } : f)).filter((f) => !f.schema || f.schema.length);
         this._form.schema = keep(this._form.schema);
       }
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      const ink=roomProfile(d)?.kind==='ink'?roomProfile(d).p:null;
+      if(ink) this._form.schema=[
+        {name:'device',selector:{device:{multiple:false}}}, sel('variant',STYLES.map(v=>[v,`st_${v}`])),
+        {name:'name',selector:{text:{}}}, ...ink.keys.map(k=>ent('entity_'+k,'sensor',k)),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('animations'),{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T)
+      ];
+      if(roomProfile(d)?.kind==='sonoff'){
+        this._form.data={view:'front',...d,variant:'sonoff_tp_wgzba'};
+        this._form.schema=[{name:'device',selector:{device:{multiple:false}}},sel('variant',STYLES.map(v=>[v,'st_'+v])),
+          {name:'view',default:'front',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:(T[this._lang()]||T.en)['v_'+value]}))}}},
+          ent('entity_climate','climate'),{name:'name',selector:{text:{}}},bool('animations'),window.applianceLanguageField(T)];
+      }
+      this._form.computeLabel = (s) => s.name==='view'?(T[this._lang()]||T.en).view:window.applianceEditorLabel(s.name,this._hass);
     }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
   }

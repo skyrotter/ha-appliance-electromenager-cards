@@ -3,6 +3,13 @@
     "retry": "Помилка завантаження. Повторити"
   },
   "common": {
+    "wp_mode_cool": "Режим охолодження",
+    "wp_mode_heat": "Режим нагрівання",
+    "wp_mode_fan": "Режим вентилятора",
+    "rabbit_speed": "Повідомлена швидкість вентилятора",
+    "rabbit_preset": "Повідомлений режим",
+    "rabbit_quality": "Повідомлена якість повітря",
+    "f_rabbit_quality": "Датчик якості повітря Rabbit Air",
     "wm_weighing": "Зважування білизни",
     "wm_detergent": "Відмірювання мийного засобу",
     "wm_draining": "Злив води",
@@ -2338,6 +2345,11 @@
     "battery": "Батареї"
   },
   "trv": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Радіаторний клапан",
     "idle": "Ціль досягнуто",
     "heating": "Нагрівання",
@@ -2443,7 +2455,7 @@
     "st_dial": "Стрілковий циферблат",
     "st_neon": "Неон",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-ink)",
+    "st_shelly": "Shelly (попередня ілюстрація дисплея)",
     "st_tado_v3": "Tado V3+ (білий, матричний)",
     "st_tado_x": "Tado X (чорний)",
     "shelly_white": "Білий корпус",
@@ -2476,7 +2488,13 @@
     "out_cold": "Холодно",
     "out_mild": "Помірно",
     "out_warm": "Тепло",
-    "out_hot": "Дуже спекотно"
+    "out_hot": "Дуже спекотно",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "partial": "Часткові дані",
+    "reading": "Вимірювання"
   },
   "mailbox": {
     "name": "Поштова скринька",
@@ -2582,6 +2600,9 @@
     "ok": "ОК"
   },
   "humidifier": {
+    "powered": "Увімк.",
+    "idle": "Очікування",
+    "unknown": "Невідомо",
     "name": "Зволожувач",
     "off": "Вимк.",
     "humidifying": "Зволоження",
@@ -2841,6 +2862,9 @@
     "glass_break_unifi": "Розбиття скла"
   },
   "air_quality": {
+    "unknown": "Невідомо",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Якість повітря",
     "good": "Добра",
     "moderate": "Помірна",
@@ -3507,7 +3531,10 @@
     "fan_low": "Низька",
     "fan_medium": "Середня",
     "fan_high": "Висока",
-    "fan_auto": "Авто"
+    "fan_auto": "Авто",
+    "selected_mode": "Вибраний режим",
+    "reported_enabled": "Повідомлено про увімкнення",
+    "native_humidity": "Вологість"
   },
   "camera": {
     "name_camera": "Камера",
@@ -5721,5 +5748,13 @@
     "p_more": "Не показано: {n}. Вони підключені кабелем або не мають увімкненого трекера в Home Assistant. Трекери вмикаються на сторінці інтеграції UniFi.",
     "p_off": "Вимкнено в Home Assistant",
     "p_anon": "Пристрій без назви"
+  },
+  "inkbird": {
+    "temperature": "Температура",
+    "humidity": "Вологість",
+    "battery": "Батарея",
+    "pressure": "Тиск",
+    "co2": "CO₂",
+    "probe": "Щуп"
   }
 }

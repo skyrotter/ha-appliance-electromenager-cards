@@ -3,6 +3,13 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "wp_mode_cool": "Tryb chłodzenia",
+    "wp_mode_heat": "Tryb ogrzewania",
+    "wp_mode_fan": "Tryb samego wentylatora",
+    "rabbit_speed": "Zgłoszona prędkość wentylatora",
+    "rabbit_preset": "Zgłoszony tryb",
+    "rabbit_quality": "Zgłoszona jakość powietrza",
+    "f_rabbit_quality": "Czujnik jakości powietrza Rabbit Air",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",
@@ -2338,6 +2345,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Zawór grzejnikowy",
     "idle": "Osiągnięto cel",
     "heating": "Grzanie",
@@ -2443,7 +2455,7 @@
     "st_dial": "Tarcza ze wskazówką",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (dawna ilustracja wyświetlacza)",
     "st_tado_v3": "Tado V3+ (biały, matryca punktowa)",
     "st_tado_x": "Tado X (czarny)",
     "shelly_white": "Biała obudowa",
@@ -2476,7 +2488,13 @@
     "out_cold": "Zimno",
     "out_mild": "Łagodnie",
     "out_warm": "Ciepło",
-    "out_hot": "Bardzo gorąco"
+    "out_hot": "Bardzo gorąco",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "partial": "Częściowe dane",
+    "reading": "Pomiary"
   },
   "mailbox": {
     "name": "Skrzynka pocztowa",
@@ -3553,6 +3571,9 @@
     "unknown": "Niedostępny"
   },
   "humidifier": {
+    "powered": "Wł.",
+    "idle": "Bezczynny",
+    "unknown": "Nieznane",
     "name": "Nawilżacz",
     "off": "Wyłączony",
     "humidifying": "Nawilża",
@@ -3854,6 +3875,9 @@
     "glass_break_unifi": "Tłuczone szkło"
   },
   "air_quality": {
+    "unknown": "Nieznany",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Jakość powietrza",
     "good": "Dobra",
     "moderate": "Umiarkowana",
@@ -4271,7 +4295,10 @@
     "fan_low": "Niski",
     "fan_medium": "Średni",
     "fan_high": "Wysoki",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Wybrany tryb",
+    "reported_enabled": "Zgłoszono włączenie",
+    "native_humidity": "Wilgotność"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Poza listą: {n}. Są połączone kablem albo nie mają włączonego trackera w Home Assistant. Trackery można włączyć na stronie integracji UniFi.",
     "p_off": "Wyłączone w Home Assistant",
     "p_anon": "Urządzenie bez nazwy"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "battery": "Bateria",
+    "pressure": "Ciśnienie",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

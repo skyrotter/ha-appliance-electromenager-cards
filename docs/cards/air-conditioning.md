@@ -1,5 +1,9 @@
 # Air conditioning pack (indoor split + outdoor heat pump)
 
+See [Panasonic Etherea and Fujitsu KMCC](etherea-kmcc.md) for indoor units that display the selected mode only.
+
+See [Toshiba SHORAI Edge White](toshiba-shorai-edge.md) for the five exact indoor profiles, static hardware and reported mode cues.
+
 <p align="center"><img src="../air-conditioning.gif" width="560" alt="Air conditioning cards"></p>
 
 Two cards meant to sit side by side, both driven by the same `climate` entity (and/or a power sensor).
@@ -101,3 +105,23 @@ lamps:
 
 
 [← All cards](../../README.md#the-cards)
+
+## Daikin and Mitsubishi Electric exact fronts
+
+See [the verified Daikin and Mitsubishi Electric model range](daikin-mitsubishi-climate.md), including exact OEM SKU/finish options, conditional HA adapters and truthful reported-state animations. Existing generic and LG options are unchanged.
+
+## Whirlpool connected AC
+
+| Type | Model | Source | Selector |
+|---|---|---|---|
+| Air conditioner | SPIW309A2WF, EU white | [Whirlpool Spain product](https://www.whirlpool.es/w/aire-acondicionado-whirlpool-spiw309a2wf/853120201070) | `whirlpool_spiw309a2wf` |
+| Air conditioner | SPIW312A2WF, EU white | [Whirlpool Spain product](https://www.whirlpool.es/w/aire-acondicionado-whirlpool-spiw312a2wf/853120201080) | `whirlpool_spiw312a2wf` |
+| Air conditioner | SPIW409A2WF, EU white | [OEM exact product sheet (archived copy)](https://manualzz.com/doc/58467742/whirlpool-spiw409a2wf-air-conditioner-product-data-sheet), [OEM manual](https://whirlpool-cdn.thron.com/static/LQM2DP_Ifu1_2EXZ5Z.pdf) | `whirlpool_spiw409a2wf` |
+
+Map the native climate entity. Core 2026.12.4 exposes HVAC **mode**, current and target temperatures, and optionally humidity; it does not publish an actual compressor `hvac_action`. The external teal/blue/amber cue depicts the reported fan-only/cool/heat **mode**, not active airflow or compressor operation. The unit itself does not animate a flap, fan or air stream; no target-temperature, power or fan service is offered by this card.
+
+```yaml
+type: custom:appliance-ac-split-card
+model: whirlpool_spiw312a2wf
+entity: climate.whirlpool_aircon
+```

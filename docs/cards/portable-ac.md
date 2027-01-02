@@ -37,3 +37,7 @@ entity: switch.portable_ac
 entity_temperature: sensor.living_room_temperature
 entity_tank: binary_sensor.portable_ac_tank_full
 ```
+
+### Midea and Comfee exact front drawings
+
+The optional regional read-only model choices use explicitly mapped climate telemetry (selected HVAC mode and reported temperatures); they do not infer compressor activity or expose remote commands. See the [exact model ledger and animated preview](../midea-comfee-native.md). The default generic model remains unchanged.

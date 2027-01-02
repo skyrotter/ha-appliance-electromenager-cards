@@ -3,6 +3,13 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "wp_mode_cool": "Køletilstand",
+    "wp_mode_heat": "Varmetilstand",
+    "wp_mode_fan": "Kun ventilatortilstand",
+    "rabbit_speed": "Rapporteret ventilatorhastighed",
+    "rabbit_preset": "Rapporteret forvalg",
+    "rabbit_quality": "Rapporteret luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",
@@ -2338,6 +2345,11 @@
     "battery": "Batterier"
   },
   "trv": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiatortermostat",
     "idle": "Mål nået",
     "heating": "Varmer",
@@ -2443,7 +2455,7 @@
     "st_dial": "Viserskive",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (tidligere skærmillustration)",
     "st_tado_v3": "Tado V3+ (hvid, punktmatrix)",
     "st_tado_x": "Tado X (sort)",
     "shelly_white": "Hvidt kabinet",
@@ -2476,7 +2488,13 @@
     "out_cold": "Koldt",
     "out_mild": "Mildt",
     "out_warm": "Varmt",
-    "out_hot": "Meget varmt"
+    "out_hot": "Meget varmt",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "partial": "Delvise data",
+    "reading": "Målinger"
   },
   "mailbox": {
     "name": "Postkasse",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Tændt",
+    "idle": "Inaktiv",
+    "unknown": "Ukendt",
     "name": "Luftfugter",
     "off": "Slukket",
     "humidifying": "Fugter",
@@ -4075,6 +4096,9 @@
     "glass_break_unifi": "Glasbrud"
   },
   "air_quality": {
+    "unknown": "Ukendt",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Luftkvalitet",
     "good": "God",
     "moderate": "Moderat",
@@ -4271,7 +4295,10 @@
     "fan_low": "Lav",
     "fan_medium": "Middel",
     "fan_high": "Høj",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valgt tilstand",
+    "reported_enabled": "Rapporteret aktiveret",
+    "native_humidity": "Luftfugtighed"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Ikke vist: {n}. De er forbundet med kabel eller har ingen aktiveret tracker i Home Assistant. Trackere kan aktiveres på siden for UniFi-integrationen.",
     "p_off": "Deaktiveret i Home Assistant",
     "p_anon": "Enhed uden navn"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "battery": "Batteri",
+    "pressure": "Tryk",
+    "co2": "CO₂",
+    "probe": "Probe"
   }
 }

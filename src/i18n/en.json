@@ -3,6 +3,13 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "wp_mode_cool": "Cooling mode",
+    "wp_mode_heat": "Heating mode",
+    "wp_mode_fan": "Fan-only mode",
+    "rabbit_speed": "Reported fan speed",
+    "rabbit_preset": "Reported preset",
+    "rabbit_quality": "Reported air quality",
+    "f_rabbit_quality": "Rabbit Air air quality enum sensor",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",
@@ -2338,6 +2345,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiator valve",
     "idle": "At target",
     "heating": "Heating",
@@ -2443,7 +2455,7 @@
     "st_dial": "Needle dial",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (legacy display illustration)",
     "st_tado_v3": "Tado V3+ (white, dot matrix)",
     "st_tado_x": "Tado X (black)",
     "shelly_white": "White case",
@@ -2476,7 +2488,13 @@
     "out_cold": "Cold",
     "out_mild": "Mild",
     "out_warm": "Warm",
-    "out_hot": "Very hot"
+    "out_hot": "Very hot",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "partial": "Partial data",
+    "reading": "Measurements"
   },
   "mailbox": {
     "name": "Mailbox",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "On",
+    "idle": "Idle",
+    "unknown": "Unknown",
     "name": "Humidifier",
     "off": "Off",
     "humidifying": "Humidifying",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Glass break"
   },
   "air_quality": {
+    "unknown": "Unknown",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Air quality",
     "good": "Good",
     "moderate": "Moderate",
@@ -3581,7 +3605,10 @@
     "fan_low": "Low",
     "fan_medium": "Medium",
     "fan_high": "High",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Selected mode",
+    "reported_enabled": "Reported enabled",
+    "native_humidity": "Humidity"
   },
   "camera": {
     "name_camera": "Camera",
@@ -5721,5 +5748,13 @@
     "p_more": "Not listed: {n}. They are connected by cable, or have no enabled tracker in Home Assistant. Trackers can be enabled on the page of the UniFi integration.",
     "p_off": "Disabled in Home Assistant",
     "p_anon": "Unnamed device"
+  },
+  "inkbird": {
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "battery": "Battery",
+    "pressure": "Pressure",
+    "co2": "CO₂",
+    "probe": "Probe"
   }
 }

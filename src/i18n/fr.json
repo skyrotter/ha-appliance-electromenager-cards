@@ -3,6 +3,13 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "wp_mode_cool": "Mode refroidissement",
+    "wp_mode_heat": "Mode chauffage",
+    "wp_mode_fan": "Mode ventilation seule",
+    "rabbit_speed": "Vitesse du ventilateur rapportée",
+    "rabbit_preset": "Mode rapporté",
+    "rabbit_quality": "Qualité de l’air rapportée",
+    "f_rabbit_quality": "Capteur de qualité de l’air Rabbit Air",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",
@@ -2338,6 +2345,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Tête thermostatique",
     "idle": "En pause",
     "heating": "En chauffe",
@@ -2443,7 +2455,7 @@
     "st_dial": "Cadran à aiguilles",
     "st_neon": "Néon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ancienne illustration écran)",
     "st_tado_v3": "Tado V3+ (blanc, matrice de points)",
     "st_tado_x": "Tado X (noir)",
     "shelly_white": "Boîtier blanc",
@@ -2476,7 +2488,13 @@
     "out_cold": "Froid",
     "out_mild": "Doux",
     "out_warm": "Chaud",
-    "out_hot": "Très chaud"
+    "out_hot": "Très chaud",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "partial": "Données partielles",
+    "reading": "Mesures"
   },
   "mailbox": {
     "name": "Boîte aux lettres",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "En marche",
+    "idle": "Inactif",
+    "unknown": "Inconnu",
     "name": "Humidificateur",
     "off": "Arrêt",
     "humidifying": "Humidification",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Bris de verre"
   },
   "air_quality": {
+    "unknown": "Inconnu",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Qualité de l'air",
     "good": "Bon",
     "moderate": "Moyen",
@@ -3581,7 +3605,10 @@
     "fan_low": "Basse",
     "fan_medium": "Moyenne",
     "fan_high": "Haute",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Mode sélectionné",
+    "reported_enabled": "Activé selon état",
+    "native_humidity": "Humidité"
   },
   "camera": {
     "name_camera": "Caméra",
@@ -5721,5 +5748,13 @@
     "p_more": "Non affichés : {n}. Ils sont connectés par câble, ou n’ont pas de traqueur activé dans Home Assistant. Les traqueurs s’activent sur la page de l’intégration UniFi.",
     "p_off": "Désactivé dans Home Assistant",
     "p_anon": "Appareil sans nom"
+  },
+  "inkbird": {
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "battery": "Batterie",
+    "pressure": "Pression",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

@@ -3,6 +3,13 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "wp_mode_cool": "Režim chlazení",
+    "wp_mode_heat": "Režim topení",
+    "wp_mode_fan": "Režim pouze ventilátoru",
+    "rabbit_speed": "Hlášená rychlost ventilátoru",
+    "rabbit_preset": "Hlášený režim",
+    "rabbit_quality": "Hlášená kvalita vzduchu",
+    "f_rabbit_quality": "Snímač kvality vzduchu Rabbit Air",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",
@@ -2338,6 +2345,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Termostatická hlavice",
     "idle": "Na cílové teplotě",
     "heating": "Topí",
@@ -2443,7 +2455,7 @@
     "st_dial": "Ručičkový číselník",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (původní ilustrace displeje)",
     "st_tado_v3": "Tado V3+ (bílý, bodová matice)",
     "st_tado_x": "Tado X (černý)",
     "shelly_white": "Bílý kryt",
@@ -2476,7 +2488,13 @@
     "out_cold": "Zima",
     "out_mild": "Mírně",
     "out_warm": "Teplo",
-    "out_hot": "Velmi horko"
+    "out_hot": "Velmi horko",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "partial": "Částečná data",
+    "reading": "Měření"
   },
   "mailbox": {
     "name": "Poštovní schránka",
@@ -3465,6 +3483,9 @@
     "unknown": "Nedostupné"
   },
   "humidifier": {
+    "powered": "Zapnuto",
+    "idle": "Nečinný",
+    "unknown": "Neznámé",
     "name": "Zvlhčovač",
     "off": "Vypnuto",
     "humidifying": "Zvlhčuje",
@@ -3766,6 +3787,9 @@
     "glass_break_unifi": "Rozbití skla"
   },
   "air_quality": {
+    "unknown": "Neznámé",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Kvalita vzduchu",
     "good": "Dobrá",
     "moderate": "Střední",
@@ -4271,7 +4295,10 @@
     "fan_low": "Nízká",
     "fan_medium": "Střední",
     "fan_high": "Vysoká",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Zvolený režim",
+    "reported_enabled": "Hlášeno zapnuto",
+    "native_humidity": "Vlhkost"
   },
   "camera": {
     "name_camera": "Kamera",
@@ -5721,5 +5748,13 @@
     "p_more": "Mimo seznam: {n}. Jsou připojena kabelem, nebo nemají v Home Assistantu povolený sledovač. Sledovače lze povolit na stránce integrace UniFi.",
     "p_off": "Zakázáno v Home Assistantu",
     "p_anon": "Nepojmenované zařízení"
+  },
+  "inkbird": {
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "battery": "Baterie",
+    "pressure": "Tlak",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

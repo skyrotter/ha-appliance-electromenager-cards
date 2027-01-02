@@ -3,6 +3,13 @@
     "retry": "Учитавање није успело. Покушај поново"
   },
   "common": {
+    "wp_mode_cool": "Режим хлађења",
+    "wp_mode_heat": "Режим грејања",
+    "wp_mode_fan": "Режим само вентилатора",
+    "rabbit_speed": "Пријављена брзина вентилатора",
+    "rabbit_preset": "Пријављени режим",
+    "rabbit_quality": "Пријављени квалитет ваздуха",
+    "f_rabbit_quality": "Сензор квалитета ваздуха Rabbit Air",
     "wm_weighing": "Мерење веша",
     "wm_detergent": "Одмеравање детерџента",
     "wm_draining": "Испуштање воде",
@@ -2338,6 +2345,11 @@
     "battery": "Батерије"
   },
   "trv": {
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "unknown": "Непознато",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Вентил радијатора",
     "idle": "Задато достигнуто",
     "heating": "Грејање",
@@ -2443,7 +2455,7 @@
     "st_dial": "Бројчаник са казаљком",
     "st_neon": "Неон",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ранија илустрација екрана)",
     "st_tado_v3": "Tado V3+ (бели, тачкасти приказ)",
     "st_tado_x": "Tado X (црни)",
     "shelly_white": "Бело кућиште",
@@ -2476,7 +2488,13 @@
     "out_cold": "Хладно",
     "out_mild": "Благо",
     "out_warm": "Топло",
-    "out_hot": "Веома топло"
+    "out_hot": "Веома топло",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "unknown": "Непознато",
+    "partial": "Делимични подаци",
+    "reading": "Мерења"
   },
   "mailbox": {
     "name": "Поштанско сандуче",
@@ -2582,6 +2600,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Укључено",
+    "idle": "Мировање",
+    "unknown": "Непознато",
     "name": "Овлаживач ваздуха",
     "off": "Искључено",
     "humidifying": "Овлаживање",
@@ -2915,6 +2936,9 @@
     "glass_break_unifi": "Лом стакла"
   },
   "air_quality": {
+    "unknown": "Непознато",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
     "name": "Квалитет ваздуха",
     "good": "Добар",
     "moderate": "Умерен",
@@ -3581,7 +3605,10 @@
     "fan_low": "Ниско",
     "fan_medium": "Средње",
     "fan_high": "Високо",
-    "fan_auto": "Аутоматски"
+    "fan_auto": "Аутоматски",
+    "selected_mode": "Изабрани режим",
+    "reported_enabled": "Пријављено укључено",
+    "native_humidity": "Влажност"
   },
   "camera": {
     "name_camera": "Камера",
@@ -5721,5 +5748,13 @@
     "p_more": "Није приказано: {n}. Повезани су каблом или немају омогућен трагач у Home Assistant-у. Трагачи се омогућавају на страници UniFi интеграције.",
     "p_off": "Онемогућено у Home Assistant-у",
     "p_anon": "Неименован уређај"
+  },
+  "inkbird": {
+    "temperature": "Температура",
+    "humidity": "Влажност",
+    "battery": "Батерија",
+    "pressure": "Притисак",
+    "co2": "CO₂",
+    "probe": "Сонда"
   }
 }

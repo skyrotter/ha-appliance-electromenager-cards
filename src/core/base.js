@@ -2,6 +2,7 @@
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
+const purifierMonitor = c => blueMax.profile(c) ? blueMax : winixPurifier.profile(c) ? winixPurifier : miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -100,11 +101,28 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) && !(this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config,true)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
+    if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
+      // Exact Rabbit Air, Levoit, IKEA, Blueair, Xiaomi, WINIX and Philips profiles are monitor-only and never discover or operate actuators.
+      this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
+      this._def = DEF[this._kind]; this._lastKey = null;
+      this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
+      purifierMonitor(config).build(this, this._config);
+      if (this._hass) this._update(true);
+      return;
+    } else if (this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config, true)) {
+      // Native model is monitor-only, strictly manual entities; no device discovery or generic actuator controls.
+      this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
+      this._def = DEF[this._kind]; this._lastKey = null;
+      this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
+      window.applianceMideaNative.build(this, this._config, true);
+      if (this._hass) this._update(true);
+      return;
+    }
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
@@ -133,6 +151,10 @@ class ApplianceCardBase extends HTMLElement {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
     // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config) || (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true))) {
+      if (hass) this._update(false);
+      return;
+    }
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
@@ -267,7 +289,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const svg = (whirlpoolModel(this._kind,this._config) ? whirlpoolSvg(this._kind,this._config) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -354,6 +376,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
+    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config)||winixPurifier.profile(this._config)||blueMax.profile(this._config))) return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -395,6 +418,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _toggleSw() {
+    if (whirlpoolModel(this._kind,this._config)) return;
     const sw = this._sw, hass = this._hass;
     if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
       this._clearConfirmation();
@@ -650,6 +674,14 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config)) {
+      if (hass) purifierMonitor(this._config).render(this, this._config, hass);
+      return;
+    }
+    if (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true)) {
+      if (hass) window.applianceMideaNative.render(this, this._config, hass, true);
+      return;
+    }
     if (window.applianceMenuOpen && window.applianceMenuOpen(this)) return; // menu d'une tuile ouvert (#1067)
     this._fetchPeriod();
     this._fetchUsage();
@@ -657,7 +689,7 @@ class ApplianceCardBase extends HTMLElement {
     // clé de rendu : last_updated change à chaque changement d'état OU d'attribut de l'entité (Home Assistant) ;
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
-      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "color_mode", "effect", "status", "device_class", "unit_of_measurement"];
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";

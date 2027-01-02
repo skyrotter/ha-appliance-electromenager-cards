@@ -2,7 +2,13 @@
 
 `custom:appliance-room-climate-card`: a compact card for one room's temperature and humidity. The thermometer's mercury rises to the temperature, water ripples in the drop up to the humidity level, a coloured halo breathes with the comfort state and the last 24 hours are drawn under the values. **Click the card** to open the history pop-up.
 
-**14 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
+[Govee Bluetooth H5075 and H5104](govee-ble.md) adds three front views with reported temperature, humidity and battery.
+
+[SwitchBot Meter and Meter Plus](switchbot-meters.md) use temperature, humidity and optional battery reports from SwitchBot Bluetooth.
+
+[TempPro TP357, TP358 and TP359](thermopro-ble.md) use the native ThermoPro Bluetooth integration.
+
+**65 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
 
 | `variant` | Look |
 |---|---|
@@ -26,8 +32,10 @@
 | `display_round` | same digital display in a round case: the light at the top turns orange while heating, flame next to the temperature |
 | `vaillant_sensocomfort` | Vaillant sensoCOMFORT VRC 720 (cut-out photo, screen redrawn live): outdoor temperature, flame while heating, clock, thermostat target in large digits, "Current room temperature" at the bottom; the green dots of the touch strip light up with the target and its **+ / −** areas change it. Tiles beside the photo (room, target, outdoor, flow temperature, heating circuit state), **made for a full-width card**. See [below](#vaillant-sensocomfort) |
 
-<p align="center"><img src="../thermostat-display.gif" width="480" alt="Digital display thermostat variants"></p>
 | `bars` | two columns filling up (temperature and humidity) with the comfort zone marked |
+| `ecobee_premium`, `ecobee_enhanced`, `ecobee3_lite`, `ecobee_essential` | Exact ecobee thermostat housings and live climate readout, actual heating/cooling cue and feature-gated target controls. See [ecobee thermostats](../ecobee.md). |
+
+<p align="center"><img src="../thermostat-display.gif" width="480" alt="Digital display thermostat variants"></p>
 
 **Card**
 - `icon`: room icon shown next to the name in every style (in the middle of `double_ring`).
@@ -67,7 +75,7 @@
 | `history_popup_opacity` | opacity of the pop-up background, 0 to 100 (95 as soon as a colour is set; alone, it applies to the solid background colour of the theme, or to a neutral dark / light one when that colour is itself translucent) |
 | `history_days` | pop-up period when it opens: `1`, `7` (default) or `30` |
 | `history_mode` | pop-up graph when it opens: `both` (default), `temperature`, `humidity` |
-| `variant` | one of the 12 styles above (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
+| `variant` | one of the 65 styles documented here (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
 | `icon` | room icon (`mdi:sofa`, `mdi:bed`…) |
 | `lcd_color` | screen colour of the `lcd` style: `auto`, `green`, `blue`, `amber` |
 | `tap_action` | `history` (pop-up, default), `more-info`, `navigate` (with `navigation_path`), `none` |
@@ -131,6 +139,37 @@ entity_pressure: sensor.home_pressure   # optional
 entity_co2: sensor.living_room_co2      # optional
 ```
 
+## Xiaomi/MiaoMiaoCe/Qingping native sensor fronts
+
+See the combined category gallery below for actual rendered sensor states.
+
+Select an exact hardware variant via `variant` (or the legacy `model` alias). The original thermostat and generic styles are unchanged. Each front is a new original illustration based on the named product's documented dimensions and/or hardware photographs. White housing only is verified; the MiaoMiaoCe model has its distinctive silver-grey bezel. The card's screen **represents the reported HA measurements**, not the physical screen's current page, brightness, units, clock, date, Bluetooth, comfort-face, or alert icons.
+
+| Variant | Exact model and reference | Front geometry |
+|---|---|---|
+| `xiaomi_lywsd03mmc_white` | [Xiaomi Monitor 2 LYWSD03MMC](https://www.mi.com/uk/support/user-guide-pdf/mi-temperature-and-humidity-monitor-2/) | White 43 × 43 mm; square LCD |
+| `xiaomi_mjwsd05mmc_white` | [Xiaomi Monitor 3 MJWSD05MMC](https://www.mi.com/uk/product/xiaomi-smart-temperature-and-humidity-monitor-3/specs/) | White 79.6 × 70.2 mm, 62.6 × 53.2 LCD |
+| `xiaomi_mjwsd06mmc_white` | [Xiaomi Monitor 3 Mini MJWSD06MMC](https://www.mi.com/uk/product/xiaomi-smart-temperature-and-humidity-monitor-3-mini/specs/) | White 53 × 45.3 mm, 42.8 × 35.1 LCD |
+| `miaomiaoce_mho_c401_white` | [MiaoMiaoCe MHO-C401 original hardware photo](https://pvvx.github.io/MHO_C401/img/MHO-C401.png) and [manufacturer brochure](https://cdn-files.myshopline.com/file/store/2004939806/1677649138242/Brochure_2022_v221122.pdf) | White 64.5 × 64.5 mm, grey bezel, square e-ink |
+| `xiaomi_lywsdcgq_white` | [Xiaomi Mi Temperature & Humidity Monitor LYWSDCGQ/01ZM](https://www.mi.com/uk/mi-temperature-and-humidity-monitor) | White 60.8 × 60.8 mm round LCD |
+| `qingping_cgg1_white` | [Qingping CGG1 hardware photo](https://pvvx.github.io/CGG1/img/CGG1-M.jpg) and [manufacturer manual](https://mi-house.ru/asserts/instructions/2321/1/CGG1.pdf) | White 74 mm round, 55 mm e-ink |
+| `qingping_cgdk2_white` | [Qingping CGDK2 declaration](https://qingping.co/static/media/duck2_eu_doc.pdf), [manufacturer manual](https://fcc.report/FCC-ID/2AQ3F-CGDK2/4716368.pdf), [hardware photo](https://github.com/pvvx/pvvx.github.io/blob/master/CGDK2/img/CGDK2.jpg) | White 60.5 mm round, 50 mm LCD |
+| `qingping_cgg3_white` | [Qingping CGG3](https://qingping.co/temp-rh-monitor-3/specifications/) | White 70 mm, 50 mm e-ink |
+| `qingping_cgdk3_white` | [Qingping CGDK3](https://qingping.co/temp-rh-monitor-3/specifications/) | White 70 mm, 50 mm LCD |
+
+The exact housing proportions are based on vendor data, with the visible old-model screen dimensions estimated from reference photographs where not published. The Xiaomi variants and CGDK3 are recognized in [Xiaomi BLE 1.28.0's exact model table](https://github.com/Bluetooth-Devices/xiaomi-ble/blob/v1.28.0/src/xiaomi_ble/devices.py), used by the [official Home Assistant Xiaomi BLE integration](https://www.home-assistant.io/integrations/xiaomi_ble/). CGG1/CGDK2 are also recognized by [Qingping BLE 1.3.1](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/src/qingping_ble/parser.py); CGG3 is tested by the [Qingping library's actual advertisement fixture](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/tests/test_parser.py). Recognition is not proof that every firmware emits every reading. In particular, the CGDK3 Xiaomi BLE fixture proves temperature; humidity and battery only appear if this exact device reports the corresponding actual sensor. Xiaomi BLE advertisements may be encrypted; native Home Assistant setup may require the device's existing authorized bindkey. Xiaomi BLE Mesh is not supported by the native integration. No keys, credentials, custom firmware, hardware reconfiguration or cloud setup are needed by the card itself. The non-BLE lookalike CGDK2 variant, CGG1T/CGG3T Thread variants and undocumented finishes are not asserted compatible here.
+
+```yaml
+type: custom:appliance-room-climate-card
+variant: xiaomi_lywsd03mmc_white
+entity_temperature: sensor.living_room_temperature
+entity_humidity: sensor.living_room_humidity
+entity_battery: sensor.living_room_battery
+battery_low: 20
+```
+
+Choose one exact device, or explicitly map sensor entities (manual overrides take precedence). Confirm that the selected device is the sensor, not the room's climate appliance. Only valid numerical HA values with appropriate sensor units are shown; missing, malformed, unavailable or physically implausible temperature values are dashes. Temperature respects the card’s chosen °C/°F display unit, which need not match the actual sensor's LCD setting. Humidity and battery percentages are independent and invalid values are not inferred. A separate symbolic update bar fades only on a newly reported value; the external battery warning pulses only below the configured threshold when a valid percentage is reported. The sensor and screen housing stay stationary and idle/unknown values are not animated. Reduced motion and `animations: false` disable both cues. Click opens HA entity details. No HVAC, clock/comfort/occupancy, device commands, extra commands or fake window state; no thermostat history/controls shown on these exact sensor fronts. The native BLE integrations may retain the last readings while asleep/out of range; no fabricated connectivity or freshness indicator. Actual hardware not exercised: rendered using native entity-shaped mock states and regression tests.
+
 [← All cards](../../README.md#the-cards)
 
 ## Tado V3+ and Tado X styles
@@ -172,3 +211,50 @@ grid_options:
 | `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
 
 The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).
+
+
+## INKBIRD native Bluetooth room sensors
+
+Select the exact read-only hardware variant and map one device (or explicitly choose each real sensor). Enable the native [Home Assistant INKBIRD integration](https://www.home-assistant.io/integrations/inkbird/) and Bluetooth; some models need active scanning. The original white front illustrations represent the native reported measurements, not actual sensor LCD mode, alarm or occupancy. Missing/invalid data display a dash; the progress cue is cleared immediately rather than retaining a transient stale reading. The IBS-P01B is a water thermometer, not a humidity sensor. The IBS-TH2 was also sold as temperature-only: map RH only when the same device actually reports it. No thermostat, comfort or condensation inference, or device commands.
+
+| Exact model/finish | Native data | OEM source |
+| --- | --- | --- |
+| `inkbird_ibs_th1` — white | temperature, humidity, battery | [UK product](https://uk.inkbird.com/products/bluetooth-thermometer-ibs-th1) |
+| `inkbird_ibs_th2` — white | temperature, optional humidity, battery | [UK temperature / thermo-hygrometer variants](https://uk.inkbird.com/products/ibs-th2-temp) |
+| `inkbird_ibs_p01b` — white | water temperature, battery | [UK product](https://uk.inkbird.com/products/bluetooth-pool-thermometer-ibs-p01b) |
+| `inkbird_ith_12s` — white | temperature, humidity, battery when available | [EU discontinued product front](https://eu.inkbird.com/products/bluetooth-smart-sensor-ith-12s), [archived OEM photo](https://cdn.shopifycdn.net/s/files/1/0067/6950/8415/files/ITH-12S.jpg?v=1651829781), [German manual page](https://www.inkbird.com/de/pages/ith-12s-manual) |
+| `inkbird_ith_11_b` — white | temperature, humidity, battery | [UK product](https://uk.inkbird.com/products/bluetooth-hygrometer-thermometer-ith-11-b) |
+| `inkbird_ith_13_b` — white | temperature, humidity, battery | [UK product](https://uk.inkbird.com/products/bluetooth-hygrometer-thermometer-ith-13-b) |
+| `inkbird_ith_21_b` — white | temperature, humidity, battery | [UK product](https://uk.inkbird.com/products/bluetooth-hygrometer-thermometer-ith-21-b) |
+
+Native units/entities are supported by [Home Assistant Core sensor descriptions](https://github.com/home-assistant/core/blob/dev/homeassistant/components/inkbird/sensor.py) and [inkbird-ble model parser](https://github.com/Bluetooth-Devices/inkbird-ble/blob/main/src/inkbird_ble/parser.py). The shared helper also serves other categories, but this card exposes room sensors only.
+
+## Combined room-climate native sensor category
+
+![Actual room-climate native front gallery](../room-climate-native-category.gif)
+
+16 exact new model/finish choices (9 Xiaomi/MiaoMiaoCe/Qingping and 7 INKBIRD), retaining all existing generic and thermostat styles. An explicit mapping including false wins; selecting multiple devices does not combine their readings. No automatic HVAC command, inferred comfort, window, occupancy, timestamp, clock/physical screen mode or connectivity. The Q-family uses its configured display temperature unit; INKBIRD preserves the actual reported units. The finite value-change cue and percentage battery cue (where genuinely reported) respect reduced motion. The shared INKBIRD helper reuses the previously verified strict-mapping guards and adds immediate neutral clearing of unknown progress cues, with no BBQ or air-quality choices exposed on this card. Fixture-based render and regression evidence; no physical hardware testing.
+
+### Exact Shelly H&T sensor families
+The existing `variant: shelly` remains a legacy e-ink-inspired generic illustration, not the actual screenless BLU H&T enclosure. For exact manufacturer cases use these read-only sensor profiles:
+- `shelly_ht_white`, `shelly_ht_black`: original spherical H&T.
+- `shelly_plus_ht`: Plus H&T.
+- `shelly_ht_gen3_white`, `shelly_ht_gen3_black`, `shelly_ht_gen3_ivory`, `shelly_ht_gen3_mocha`: Gen3 marketed finishes.
+- `shelly_blu_ht_ivory`, `shelly_blu_ht_black`, `shelly_blu_ht_mocha`: actual screenless BLU H&T.
+- `shelly_blu_ht_zb_ivory`, `shelly_blu_ht_zb_black`, `shelly_blu_ht_zb_mocha`: screenless BLU H&T ZB.
+- `shelly_blu_ht_display_zb_white`, `shelly_blu_ht_display_zb_black`: actual display ZB cases.
+Native H&T/Plus/Gen3 use actual [Shelly](https://www.home-assistant.io/integrations/shelly/) sensors; BLU/ZB models use actual [BTHome](https://www.home-assistant.io/integrations/bthome/) entities when available, not assumed Zigbee quirks. Explicit `entity_temperature` (temperature units), `entity_humidity` (%), `entity_battery` (%) only. Missing, malformed and unknown readings never imply comfort, present battery level or physical device state; partial measurements are distinct. The display graphics illustrate actual HA readings, not the original live device display or clock. Screenless models use values below the case. No HVAC, heater, relay, custom action, or fabricated sensor data. Front default, optional `view: side` and `compact: true` (wrapped model name and a two-column reading grid). The availability badge is neutral and is not a safety evaluation.
+
+### Shelly Wave H&T exact front model
+One physical model option `shelly_wave_ht` with three exact region order-code aliases: [QLHT-0U2ZEU](https://kb.shelly.cloud/knowledge-base/shelly-wave-h-t-eu-lr), [QLHT-0U2ZUS](https://kb.shelly.cloud/knowledge-base/shelly-wave-h-t-us-lr), [QNHT-0U2ZAU](https://kb.shelly.cloud/knowledge-base/shelly-wave-h-t-anz), 35×46 mm. Verified [Z-Wave JS device configuration](https://github.com/zwave-js/zwave-js/blob/master/packages/config/config/devices/0x0460/qlht-OU2Z.json): manufacturer 0x0460, product type 0x0100, product ID 0x0083. The exact front shows the actual measured temperature, RH and battery when mapped. No inferred comfort, window, occupancy, alarm or physical mode. An alias uses the same front and state rules. Region-specific radio support/configuration still matters.
+
+### SONOFF TP-WGZBA read-only variant
+
+Set `variant: sonoff_tp_wgzba` and map `entity_climate` to the actual climate entity. The panel uses numeric current temperature and a separately reported target. Only a reported heating action activates the heating cue. A configured heat mode alone does not prove boiler activity. This variant has no setpoint, schedule, calibration or mode commands.
+
+- [TP-WGZBA](https://sonoff.tech/products/sonoff-thermostat-core-zigbee-smart-thermostat-tp-wgzba) — `sonoff_tp_wgzba`
+
+## Complete room-climate category gallery
+![Actual combined room-climate category front gallery](../room-climate-combined-category.gif)
+
+37 new model/finish choices: four ecobee thermostat variants, 16 Shelly native H&T choices (including Wave), one SONOFF TP-WGZBA read-only thermostat, nine Xiaomi/MiaoMiaoCe/Qingping and seven INKBIRD sensor choices. All 20 existing styles preserved, 57 selectors total. The named read-only sensor registry is deliberately separate from existing generic thermostat functionality. Manual mappings, false and single-device auto-discovery are respected; named native sensor styles cannot dispatch climate commands. ecobee retains advertised feature-dependent target/mode/fan/preset actions and cancellation of stale target changes; SONOFF remains read-only as originally submitted. No inferred comfort or occupancy for new native sensor styles. Exact front default, optional original angles/side views retained where supported. The combined gallery samples representative exact housings across each manufacturer; scoped browser fixtures cover all 37 additional options. No physical hardware test is claimed.

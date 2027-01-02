@@ -1,5 +1,7 @@
 # Humidifier
 
+See [Blueair H35i](h35i.md) for the read-only connected style and its manual entity mapping.
+
 `custom:appliance-humidifier-card`: an evaporative humidifier (Xiaomi Smartmi Evaporative Humidifier 2 and similar) with its LCD, the mist that rises from the top opening, the water tank level and its buttons: power, target humidity − / +, one button per mode (Auto, Dry, Clean…) and one per fan speed (auto, 1, 2, 3).
 
 ![Humidifier card: off, humidifying, target reached, Dry mode with low water, Clean mode](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/humidifier.gif)
@@ -61,3 +63,7 @@ water_low: 20
 **LG**: `model: lg_…` draws the LG HydroTower and HydroEssential, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md). It takes the place of `style`.
 
 [← All cards](../../README.md#the-cards)
+
+**SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-humidifier-models](switchbot-humidifier-models.md).

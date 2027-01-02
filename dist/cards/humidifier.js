@@ -13,12 +13,17 @@
   const TAG = 'appliance-humidifier-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Humidifier","off":"Off","humidifying":"Humidifying","target":"Target reached","dry":"Dry mode","clean":"Cleaning","unavailable":"Unavailable","low_water":"Low water","low_water_alert":"Water tank almost empty","turn_on":"Turn on","turn_off":"Turn off","humidity":"Humidity","temperature":"Temperature","tank":"Water tank","fan":"Fan","mode":"Mode","low":"Low","ok":"OK","style_svg":"Drawing (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (photo)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Target"},"cs":{"name":"Zvlhčovač","off":"Vypnuto","humidifying":"Zvlhčuje","target":"Cíle dosaženo","dry":"Režim sušení","clean":"Čištění","unavailable":"Nedostupné","low_water":"Málo vody","low_water_alert":"Nádrž na vodu je téměř prázdná","turn_on":"Zapnout","turn_off":"Vypnout","humidity":"Vlhkost","temperature":"Teplota","tank":"Nádrž na vodu","fan":"Ventilátor","mode":"Režim","low":"Nízká","ok":"OK","style_svg":"Kresba (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cíl"},"da":{"name":"Luftfugter","off":"Slukket","humidifying":"Fugter","target":"Mål nået","dry":"Tørretilstand","clean":"Rengøring","unavailable":"Utilgængelig","low_water":"Lavt vand","low_water_alert":"Vandtanken er næsten tom","turn_on":"Tænd","turn_off":"Sluk","humidity":"Luftfugtighed","temperature":"Temperatur","tank":"Vandtank","fan":"Ventilator","mode":"Tilstand","low":"Lav","ok":"OK","style_svg":"Tegning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"de":{"name":"Luftbefeuchter","off":"Aus","humidifying":"Befeuchtet","target":"Zielwert erreicht","dry":"Dry-Modus","clean":"Reinigung","unavailable":"Nicht verfügbar","low_water":"Wenig Wasser","low_water_alert":"Wassertank fast leer","turn_on":"Einschalten","turn_off":"Ausschalten","humidity":"Luftfeuchte","temperature":"Temperatur","tank":"Wassertank","fan":"Lüfter","mode":"Modus","low":"Niedrig","ok":"OK","style_svg":"Zeichnung (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (Foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Ziel"},"es":{"name":"Humidificador","off":"Apagado","humidifying":"Humidificando","target":"Objetivo alcanzado","dry":"Modo seco","clean":"Limpiando","unavailable":"No disponible","low_water":"Agua baja","low_water_alert":"Depósito de agua casi vacío","turn_on":"Encender","turn_off":"Apagar","humidity":"Humedad","temperature":"Temperatura","tank":"Depósito de agua","fan":"Ventilador","mode":"Modo","low":"Baja","ok":"OK","style_svg":"Dibujo (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Objetivo"},"fr":{"name":"Humidificateur","off":"Arrêt","humidifying":"Humidification","target":"Cible atteinte","dry":"Mode Dry","clean":"Nettoyage","unavailable":"Indisponible","low_water":"Eau basse","low_water_alert":"Réservoir d'eau presque vide","turn_on":"Allumer","turn_off":"Éteindre","humidity":"Humidité","temperature":"Température","tank":"Réservoir","fan":"Ventilateur","mode":"Mode","low":"Bas","ok":"OK","style_svg":"Dessin (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (photo)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cible"},"hu":{"name":"Párásító","off":"Ki","humidifying":"Párásítás","target":"Cél elérve","dry":"Szárító mód","clean":"Tisztítás","unavailable":"Nem elérhető","low_water":"Kevés víz","low_water_alert":"A víztartály majdnem üres","turn_on":"Bekapcsolás","turn_off":"Kikapcsolás","humidity":"Páratartalom","temperature":"Hőmérséklet","tank":"Víztartály","fan":"Ventilátor","mode":"Mód","low":"Alacsony","ok":"OK","style_svg":"Rajz (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotó)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cél"},"it":{"name":"Umidificatore","off":"Spento","humidifying":"Umidifica","target":"Obiettivo raggiunto","dry":"Modalità Dry","clean":"Pulizia","unavailable":"Non disponibile","low_water":"Poca acqua","low_water_alert":"Serbatoio quasi vuoto","turn_on":"Accendi","turn_off":"Spegni","humidity":"Umidità","temperature":"Temperatura","tank":"Serbatoio","fan":"Ventola","mode":"Modalità","low":"Basso","ok":"OK","style_svg":"Disegno (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Obiettivo"},"nb":{"name":"Luftfukter","off":"Av","humidifying":"Fukter","target":"Mål nådd","dry":"Tørkemodus","clean":"Rengjør","unavailable":"Utilgjengelig","low_water":"Lite vann","low_water_alert":"Vanntanken er nesten tom","turn_on":"Slå på","turn_off":"Slå av","humidity":"Fuktighet","temperature":"Temperatur","tank":"Vanntank","fan":"Vifte","mode":"Modus","low":"Lav","ok":"OK","style_svg":"Tegning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"nl":{"name":"Luchtbevochtiger","off":"Uit","humidifying":"Bevochtigt","target":"Doel bereikt","dry":"Dry-modus","clean":"Reiniging","unavailable":"Niet beschikbaar","low_water":"Weinig water","low_water_alert":"Watertank bijna leeg","turn_on":"Aanzetten","turn_off":"Uitzetten","humidity":"Vochtigheid","temperature":"Temperatuur","tank":"Watertank","fan":"Ventilator","mode":"Modus","low":"Laag","ok":"OK","style_svg":"Tekening (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Doel"},"pl":{"name":"Nawilżacz","off":"Wyłączony","humidifying":"Nawilża","target":"Cel osiągnięty","dry":"Tryb suszenia","clean":"Czyszczenie","unavailable":"Niedostępny","low_water":"Mało wody","low_water_alert":"Zbiornik wody prawie pusty","turn_on":"Włącz","turn_off":"Wyłącz","humidity":"Wilgotność","temperature":"Temperatura","tank":"Zbiornik wody","fan":"Wentylator","mode":"Tryb","low":"Niski","ok":"OK","style_svg":"Rysunek (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (zdjęcie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cel"},"pt-BR":{"name":"Umidificador","off":"Desligado","humidifying":"Umidificando","target":"Umidade desejada atingida","dry":"Modo de secagem","clean":"Limpeza","unavailable":"Indisponível","low_water":"Pouca água","low_water_alert":"Reservatório de água quase vazio","turn_on":"Ligar","turn_off":"Desligar","humidity":"Umidade","temperature":"Temperatura","tank":"Reservatório de água","fan":"Ventilador","mode":"Modo","low":"Baixo","ok":"OK","style_svg":"Desenho (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Desejada"},"pt-PT":{"name":"Humidificador","off":"Desligado","humidifying":"A humidificar","target":"Humidade pretendida atingida","dry":"Modo de secagem","clean":"Limpeza","unavailable":"Indisponível","low_water":"Pouca água","low_water_alert":"Depósito de água quase vazio","turn_on":"Ligar","turn_off":"Desligar","humidity":"Humidade","temperature":"Temperatura","tank":"Depósito de água","fan":"Ventoinha","mode":"Modo","low":"Baixo","ok":"OK","style_svg":"Desenho (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografia)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Pretendida"},"ro":{"name":"Umidificator","off":"Oprit","humidifying":"Umidifică","target":"Țintă atinsă","dry":"Mod uscare","clean":"Curățare","unavailable":"Indisponibil","low_water":"Apă puțină","low_water_alert":"Rezervorul de apă e aproape gol","turn_on":"Pornește","turn_off":"Oprește","humidity":"Umiditate","temperature":"Temperatură","tank":"Rezervor de apă","fan":"Ventilator","mode":"Mod","low":"Scăzut","ok":"OK","style_svg":"Desen (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Țintă"},"ru":{"name":"Увлажнитель воздуха","off":"Выключен","humidifying":"Увлажнение","target":"Цель достигнута","dry":"Сушка","clean":"Очистка","unavailable":"Недоступно","low_water":"Мало воды","low_water_alert":"Бак для воды почти пуст","turn_on":"Включить","turn_off":"Выключить","humidity":"Влажность","temperature":"Температура","tank":"Резервуар","fan":"Вентилятор","mode":"Режим","low":"Мало","ok":"ОК","style_svg":"Рисунок (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фото)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Цель"},"sr":{"name":"Овлаживач ваздуха","off":"Искључено","humidifying":"Овлаживање","target":"Задато достигнуто","dry":"Суви режим","clean":"Чишћење","unavailable":"Недоступно","low_water":"Мало воде","low_water_alert":"Резервоар за воду је скоро празан","turn_on":"Укључи","turn_off":"Искључи","humidity":"Влажност","temperature":"Температура","tank":"Резервоар за воду","fan":"Вентилатор","mode":"Режим","low":"Ниско","ok":"OK","style_svg":"Цртеж (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фотографија)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Задато"},"sr-Latn":{"name":"Ovlaživač vazduha","off":"Isključeno","humidifying":"Ovlaživanje","target":"Zadato dostignuto","dry":"Suvi režim","clean":"Čišćenje","unavailable":"Nedostupno","low_water":"Malo vode","low_water_alert":"Rezervoar za vodu je skoro prazan","turn_on":"Uključi","turn_off":"Isključi","humidity":"Vlažnost","temperature":"Temperatura","tank":"Rezervoar za vodu","fan":"Ventilator","mode":"Režim","low":"Nisko","ok":"OK","style_svg":"Crtež (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografija)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Zadato"},"sv":{"name":"Luftfuktare","off":"Av","humidifying":"Fuktar","target":"Målet uppnått","dry":"Torrläge","clean":"Städar","unavailable":"Otillgänglig","low_water":"Lite vatten","low_water_alert":"Vattentanken nästan tom","turn_on":"Slå på","turn_off":"Slå av","humidity":"Luftfuktighet","temperature":"Temperatur","tank":"Vattentank","fan":"Fläkt","mode":"Läge","low":"Låg","ok":"OK","style_svg":"Teckning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"tr":{"name":"Nemlendirici","off":"Kapalı","humidifying":"Nemlendiriyor","target":"Hedefe ulaşıldı","dry":"Kuru mod","clean":"Temizleniyor","unavailable":"Kullanılamıyor","low_water":"Su az","low_water_alert":"Su haznesi neredeyse boş","turn_on":"Aç","turn_off":"Kapat","humidity":"Nem","temperature":"Sıcaklık","tank":"Su haznesi","fan":"Fan","mode":"Mod","low":"Düşük","ok":"Tamam","style_svg":"Çizim (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotoğraf)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Hedef"},"uk":{"name":"Зволожувач","off":"Вимк.","humidifying":"Зволоження","target":"Ціль досягнуто","dry":"Режим сушіння","clean":"Очищення","unavailable":"Недоступно","low_water":"Мало води","low_water_alert":"Бак для води майже порожній","turn_on":"Увімкнути","turn_off":"Вимкнути","humidity":"Вологість","temperature":"Температура","tank":"Бак для води","fan":"Вентилятор","mode":"Режим","low":"Низький","ok":"ОК","style_svg":"Малюнок (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фото)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Ціль"}};
+  const T = {"en":{"powered":"On","idle":"Idle","unknown":"Unknown","name":"Humidifier","off":"Off","humidifying":"Humidifying","target":"Target reached","dry":"Dry mode","clean":"Cleaning","unavailable":"Unavailable","low_water":"Low water","low_water_alert":"Water tank almost empty","turn_on":"Turn on","turn_off":"Turn off","humidity":"Humidity","temperature":"Temperature","tank":"Water tank","fan":"Fan","mode":"Mode","low":"Low","ok":"OK","style_svg":"Drawing (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (photo)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Target"},"cs":{"powered":"Zapnuto","idle":"Nečinný","unknown":"Neznámé","name":"Zvlhčovač","off":"Vypnuto","humidifying":"Zvlhčuje","target":"Cíle dosaženo","dry":"Režim sušení","clean":"Čištění","unavailable":"Nedostupné","low_water":"Málo vody","low_water_alert":"Nádrž na vodu je téměř prázdná","turn_on":"Zapnout","turn_off":"Vypnout","humidity":"Vlhkost","temperature":"Teplota","tank":"Nádrž na vodu","fan":"Ventilátor","mode":"Režim","low":"Nízká","ok":"OK","style_svg":"Kresba (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cíl"},"da":{"powered":"Tændt","idle":"Inaktiv","unknown":"Ukendt","name":"Luftfugter","off":"Slukket","humidifying":"Fugter","target":"Mål nået","dry":"Tørretilstand","clean":"Rengøring","unavailable":"Utilgængelig","low_water":"Lavt vand","low_water_alert":"Vandtanken er næsten tom","turn_on":"Tænd","turn_off":"Sluk","humidity":"Luftfugtighed","temperature":"Temperatur","tank":"Vandtank","fan":"Ventilator","mode":"Tilstand","low":"Lav","ok":"OK","style_svg":"Tegning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"de":{"powered":"An","idle":"Inaktiv","unknown":"Unbekannt","name":"Luftbefeuchter","off":"Aus","humidifying":"Befeuchtet","target":"Zielwert erreicht","dry":"Dry-Modus","clean":"Reinigung","unavailable":"Nicht verfügbar","low_water":"Wenig Wasser","low_water_alert":"Wassertank fast leer","turn_on":"Einschalten","turn_off":"Ausschalten","humidity":"Luftfeuchte","temperature":"Temperatur","tank":"Wassertank","fan":"Lüfter","mode":"Modus","low":"Niedrig","ok":"OK","style_svg":"Zeichnung (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (Foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Ziel"},"es":{"powered":"Encendida","idle":"Inactivo","unknown":"Desconocido","name":"Humidificador","off":"Apagado","humidifying":"Humidificando","target":"Objetivo alcanzado","dry":"Modo seco","clean":"Limpiando","unavailable":"No disponible","low_water":"Agua baja","low_water_alert":"Depósito de agua casi vacío","turn_on":"Encender","turn_off":"Apagar","humidity":"Humedad","temperature":"Temperatura","tank":"Depósito de agua","fan":"Ventilador","mode":"Modo","low":"Baja","ok":"OK","style_svg":"Dibujo (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Objetivo"},"fr":{"powered":"En marche","idle":"Inactif","unknown":"Inconnu","name":"Humidificateur","off":"Arrêt","humidifying":"Humidification","target":"Cible atteinte","dry":"Mode Dry","clean":"Nettoyage","unavailable":"Indisponible","low_water":"Eau basse","low_water_alert":"Réservoir d'eau presque vide","turn_on":"Allumer","turn_off":"Éteindre","humidity":"Humidité","temperature":"Température","tank":"Réservoir","fan":"Ventilateur","mode":"Mode","low":"Bas","ok":"OK","style_svg":"Dessin (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (photo)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cible"},"hu":{"powered":"Be","idle":"Tétlen","unknown":"Ismeretlen","name":"Párásító","off":"Ki","humidifying":"Párásítás","target":"Cél elérve","dry":"Szárító mód","clean":"Tisztítás","unavailable":"Nem elérhető","low_water":"Kevés víz","low_water_alert":"A víztartály majdnem üres","turn_on":"Bekapcsolás","turn_off":"Kikapcsolás","humidity":"Páratartalom","temperature":"Hőmérséklet","tank":"Víztartály","fan":"Ventilátor","mode":"Mód","low":"Alacsony","ok":"OK","style_svg":"Rajz (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotó)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cél"},"it":{"powered":"Acceso","idle":"Inattivo","unknown":"Sconosciuto","name":"Umidificatore","off":"Spento","humidifying":"Umidifica","target":"Obiettivo raggiunto","dry":"Modalità Dry","clean":"Pulizia","unavailable":"Non disponibile","low_water":"Poca acqua","low_water_alert":"Serbatoio quasi vuoto","turn_on":"Accendi","turn_off":"Spegni","humidity":"Umidità","temperature":"Temperatura","tank":"Serbatoio","fan":"Ventola","mode":"Modalità","low":"Basso","ok":"OK","style_svg":"Disegno (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Obiettivo"},"nb":{"powered":"På","idle":"Inaktiv","unknown":"Ukjent","name":"Luftfukter","off":"Av","humidifying":"Fukter","target":"Mål nådd","dry":"Tørkemodus","clean":"Rengjør","unavailable":"Utilgjengelig","low_water":"Lite vann","low_water_alert":"Vanntanken er nesten tom","turn_on":"Slå på","turn_off":"Slå av","humidity":"Fuktighet","temperature":"Temperatur","tank":"Vanntank","fan":"Vifte","mode":"Modus","low":"Lav","ok":"OK","style_svg":"Tegning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"nl":{"powered":"Aan","idle":"Inactief","unknown":"Onbekend","name":"Luchtbevochtiger","off":"Uit","humidifying":"Bevochtigt","target":"Doel bereikt","dry":"Dry-modus","clean":"Reiniging","unavailable":"Niet beschikbaar","low_water":"Weinig water","low_water_alert":"Watertank bijna leeg","turn_on":"Aanzetten","turn_off":"Uitzetten","humidity":"Vochtigheid","temperature":"Temperatuur","tank":"Watertank","fan":"Ventilator","mode":"Modus","low":"Laag","ok":"OK","style_svg":"Tekening (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Doel"},"pl":{"powered":"Wł.","idle":"Bezczynny","unknown":"Nieznane","name":"Nawilżacz","off":"Wyłączony","humidifying":"Nawilża","target":"Cel osiągnięty","dry":"Tryb suszenia","clean":"Czyszczenie","unavailable":"Niedostępny","low_water":"Mało wody","low_water_alert":"Zbiornik wody prawie pusty","turn_on":"Włącz","turn_off":"Wyłącz","humidity":"Wilgotność","temperature":"Temperatura","tank":"Zbiornik wody","fan":"Wentylator","mode":"Tryb","low":"Niski","ok":"OK","style_svg":"Rysunek (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (zdjęcie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Cel"},"pt-BR":{"powered":"Ligado","idle":"Inativo","unknown":"Desconhecido","name":"Umidificador","off":"Desligado","humidifying":"Umidificando","target":"Umidade desejada atingida","dry":"Modo de secagem","clean":"Limpeza","unavailable":"Indisponível","low_water":"Pouca água","low_water_alert":"Reservatório de água quase vazio","turn_on":"Ligar","turn_off":"Desligar","humidity":"Umidade","temperature":"Temperatura","tank":"Reservatório de água","fan":"Ventilador","mode":"Modo","low":"Baixo","ok":"OK","style_svg":"Desenho (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Desejada"},"pt-PT":{"powered":"Ligado","idle":"Inativo","unknown":"Desconhecido","name":"Humidificador","off":"Desligado","humidifying":"A humidificar","target":"Humidade pretendida atingida","dry":"Modo de secagem","clean":"Limpeza","unavailable":"Indisponível","low_water":"Pouca água","low_water_alert":"Depósito de água quase vazio","turn_on":"Ligar","turn_off":"Desligar","humidity":"Humidade","temperature":"Temperatura","tank":"Depósito de água","fan":"Ventoinha","mode":"Modo","low":"Baixo","ok":"OK","style_svg":"Desenho (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografia)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Pretendida"},"ro":{"powered":"Pornit","idle":"Inactiv","unknown":"Necunoscut","name":"Umidificator","off":"Oprit","humidifying":"Umidifică","target":"Țintă atinsă","dry":"Mod uscare","clean":"Curățare","unavailable":"Indisponibil","low_water":"Apă puțină","low_water_alert":"Rezervorul de apă e aproape gol","turn_on":"Pornește","turn_off":"Oprește","humidity":"Umiditate","temperature":"Temperatură","tank":"Rezervor de apă","fan":"Ventilator","mode":"Mod","low":"Scăzut","ok":"OK","style_svg":"Desen (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografie)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Țintă"},"ru":{"powered":"Включено","idle":"Простой","unknown":"Неизвестно","name":"Увлажнитель воздуха","off":"Выключен","humidifying":"Увлажнение","target":"Цель достигнута","dry":"Сушка","clean":"Очистка","unavailable":"Недоступно","low_water":"Мало воды","low_water_alert":"Бак для воды почти пуст","turn_on":"Включить","turn_off":"Выключить","humidity":"Влажность","temperature":"Температура","tank":"Резервуар","fan":"Вентилятор","mode":"Режим","low":"Мало","ok":"ОК","style_svg":"Рисунок (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фото)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Цель"},"sr":{"powered":"Укључено","idle":"Мировање","unknown":"Непознато","name":"Овлаживач ваздуха","off":"Искључено","humidifying":"Овлаживање","target":"Задато достигнуто","dry":"Суви режим","clean":"Чишћење","unavailable":"Недоступно","low_water":"Мало воде","low_water_alert":"Резервоар за воду је скоро празан","turn_on":"Укључи","turn_off":"Искључи","humidity":"Влажност","temperature":"Температура","tank":"Резервоар за воду","fan":"Вентилатор","mode":"Режим","low":"Ниско","ok":"OK","style_svg":"Цртеж (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фотографија)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Задато"},"sr-Latn":{"powered":"Uključeno","idle":"Mirovanje","unknown":"Nepoznato","name":"Ovlaživač vazduha","off":"Isključeno","humidifying":"Ovlaživanje","target":"Zadato dostignuto","dry":"Suvi režim","clean":"Čišćenje","unavailable":"Nedostupno","low_water":"Malo vode","low_water_alert":"Rezervoar za vodu je skoro prazan","turn_on":"Uključi","turn_off":"Isključi","humidity":"Vlažnost","temperature":"Temperatura","tank":"Rezervoar za vodu","fan":"Ventilator","mode":"Režim","low":"Nisko","ok":"OK","style_svg":"Crtež (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotografija)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Zadato"},"sv":{"powered":"På","idle":"Inaktiv","unknown":"Okänt","name":"Luftfuktare","off":"Av","humidifying":"Fuktar","target":"Målet uppnått","dry":"Torrläge","clean":"Städar","unavailable":"Otillgänglig","low_water":"Lite vatten","low_water_alert":"Vattentanken nästan tom","turn_on":"Slå på","turn_off":"Slå av","humidity":"Luftfuktighet","temperature":"Temperatur","tank":"Vattentank","fan":"Fläkt","mode":"Läge","low":"Låg","ok":"OK","style_svg":"Teckning (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (foto)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Mål"},"tr":{"powered":"Açık","idle":"Boşta","unknown":"Bilinmiyor","name":"Nemlendirici","off":"Kapalı","humidifying":"Nemlendiriyor","target":"Hedefe ulaşıldı","dry":"Kuru mod","clean":"Temizleniyor","unavailable":"Kullanılamıyor","low_water":"Su az","low_water_alert":"Su haznesi neredeyse boş","turn_on":"Aç","turn_off":"Kapat","humidity":"Nem","temperature":"Sıcaklık","tank":"Su haznesi","fan":"Fan","mode":"Mod","low":"Düşük","ok":"Tamam","style_svg":"Çizim (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (fotoğraf)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Hedef"},"uk":{"powered":"Увімк.","idle":"Очікування","unknown":"Невідомо","name":"Зволожувач","off":"Вимк.","humidifying":"Зволоження","target":"Ціль досягнуто","dry":"Режим сушіння","clean":"Очищення","unavailable":"Недоступно","low_water":"Мало води","low_water_alert":"Бак для води майже порожній","turn_on":"Увімкнути","turn_off":"Вимкнути","humidity":"Вологість","temperature":"Температура","tank":"Бак для води","fan":"Вентилятор","mode":"Режим","low":"Низький","ok":"ОК","style_svg":"Малюнок (SVG)","style_smartmi":"Smartmi Evaporative Humidifier 2 (фото)","style_xiaomi2":"Xiaomi Smart Humidifier 2","style_mijiapro":"Mijia Smart Evaporative Humidifier Pro","target_tile":"Ціль"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const IMG = window.__acImg("humidifier",0);
   // photo officielle détourée du Xiaomi Smart Humidifier 2 (645 × 1163 à l'origine, fenêtre de niveau d'eau en x 315-329, y 78-648)
   const IMG2 = window.__acImg("humidifier",1);
-  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro'];
+  const H35='blueair_h35i_white';
+  const monitorVisibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.target._config?.style===H35)e.target.toggleAttribute('offscreen',!e.isIntersecting);
+  }):null;
+  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro', 'switchbot_humidifier', 'switchbot_evaporative', 'switchbot_evaporative_standalone', H35];
+  const SWITCHBOT_STYLES = {switchbot_humidifier:'SwitchBot Smart Humidifier (WoHumi)',switchbot_evaporative:'SwitchBot Evaporative Humidifier (Auto-refill / Plus)',switchbot_evaporative_standalone:'SwitchBot Evaporative Humidifier (Standalone)'};
   const OFF_RE = /^(off|false|0|standby|idle_off)$/i, BAD_RE = /^(unavailable|unknown|none|)$/i;
   const CLEAN_RE = /clean|nettoy|reinig|pulizia|schoon|czysz|curat|очист|clea/i, DRY_RE = /^(dry|sec|trocken|secco|droog|suchy|uscat|сух)|dry/i;
 
@@ -34,6 +39,9 @@
 .lowwater .badge{background:color-mix(in srgb,var(--hm-alert) 22%,transparent);color:var(--hm-alert)}
 .alert-line{display:none;margin-top:4px;font-size:12px;font-weight:600;color:var(--hm-alert);align-items:center;gap:4px}.lowwater .alert-line{display:flex}.alert-line ha-icon{--mdc-icon-size:16px}
 .body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+ha-card.lowwater:not(.dry):has([data-model^="switchbot_"]) :is(.mist,.pfan,.hm-evap-air){animation:none!important;opacity:0}
+@media(prefers-reduced-motion:reduce) { ha-card:has([data-model^="switchbot_"]) * { animation:none!important; transition:none!important; } }
+.noanim:has([data-model^="switchbot_"]) * { transition:none!important; }
 svg{display:block;flex:0 1 calc(190px * var(--illus-scale,1));width:calc(190px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;cursor:pointer;overflow:visible}
 .tiles{flex:1 1 130px;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;min-width:0}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
@@ -70,6 +78,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .unavailable svg{filter:grayscale(.85) opacity(.65)}
 .noanim *{animation:none!important}
 .pfan{transform-box:fill-box;transform-origin:center}.humidifying .pfan,.dry .pfan,.clean .pfan{animation:hmspin calc(2.4s * var(--spd)) linear infinite}
+.hm-evap-air{opacity:0}.humidifying .hm-evap-air,.dry .hm-evap-air{opacity:.65;animation:hm-airflow 1.8s linear infinite}
+@keyframes hm-airflow{to{stroke-dashoffset:-108}}
 @keyframes hmspin{to{transform:rotate(360deg)}}
 @keyframes hmrise{0%{opacity:0;transform:translateY(40px) scale(.6)}15%{opacity:.8}100%{opacity:0;transform:translateY(-260px) scale(1.7)}}
 @keyframes hmpulse{50%{opacity:.3}}
@@ -77,7 +87,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 `;
 
   // corps : photo détourée (smartmi) ou dessin générique, dans le repère 1023 × 1590
+  const sbEvaporativeBody = (style, autoRefill) => `<defs><linearGradient id="hmsbew"><stop stop-color="#d5dade"/><stop offset=".32" stop-color="#fff"/><stop offset=".82" stop-color="#f4f5f6"/><stop offset="1" stop-color="#d3d8db"/></linearGradient><linearGradient id="hmsbet"><stop stop-color="#96999e" stop-opacity=".88"/><stop offset=".25" stop-color="#e4e8ec" stop-opacity=".8"/><stop offset=".72" stop-color="#83868b" stop-opacity=".58"/><stop offset="1" stop-color="#e8ebec" stop-opacity=".7"/></linearGradient><clipPath id="hmsbwc"><rect x="83" y="204" width="532" height="1040" rx="40"/></clipPath></defs>
+      <g class="sb-detail" data-model="${style}" data-view="angled"><path d="M70 134Q70 90 260 75H936Q978 75 978 123V1444L791 1550H70Z" fill="#e7eaed" stroke="#c6cdd3" stroke-width="6"/><path d="M621 143L978 123V1444L621 1548Z" fill="#e0e3e6" stroke="#c0c7cb" stroke-width="5"/><path d="M70 134Q77 96 260 75H936Q972 78 978 123L621 143Z" fill="#f2f4f5" stroke="#c6ccd0" stroke-width="5"/><path d="M70 134Q332 121 621 143V1548Q326 1552 70 1534Z" fill="url(#hmsbew)" stroke="#c6cdd3" stroke-width="5"/>
+      <rect x="83" y="204" width="532" height="1040" rx="40" fill="url(#hmsbet)" stroke="#bfc8cc" stroke-width="4"/><rect id="hmxw" x="83" y="1244" width="532" height="0" opacity=".3" clip-path="url(#hmsbwc)" data-y="204" data-h="1040"/><path d="M246 240H450" stroke="#fff" stroke-width="7"/><text x="349" y="277" fill="#fff" text-anchor="middle" font-size="32" font-family="sans-serif">MAX</text><path d="M136 1540Q135 1484 177 1484H470Q510 1484 510 1545Z" fill="#6a6d72"/>
+      <g stroke="#a9b3b9" stroke-width="5" fill="none" opacity=".55">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${350+i*45} ${90+i}l170 37"/>`).join('')}</g><path d="M621 1242L976 1165M620 144V1546" fill="none" stroke="#bec1c4" stroke-width="4"/>
+      <path d="M128 221V1215M572 226V1214" stroke="white" stroke-width="19" opacity=".29"/>
+      <ellipse cx="282" cy="116" rx="49" ry="11" fill="#bebfc1" stroke="white" stroke-width="6"/>
+      ${autoRefill?`<g class="hm-refill-port" data-physical="auto-refill"><path d="M662 1323L897 1298V1419L662 1482Z" fill="#eef0f1" stroke="#c7c9ca" stroke-width="5"/><path d="M679 1344L872 1321V1349L679 1386Z" fill="#282b30" stroke="#777d82" stroke-width="4"/><path d="M701 1425L856 1389V1418L701 1458Z" fill="#d4d7da" stroke="#c1c4c6" stroke-width="3"/></g>`:''}<text x="798" y="1150" fill="#adb6bd" font-size="38" text-anchor="middle" font-family="sans-serif">SwitchBot</text><g class="hm-evap-air" stroke="#81b7d0" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="24 30"><path d="M240 83Q188 7 218 -108M440 76Q410 -10 447 -124M640 83Q667 -10 635 -115"/></g></g>`;
   const BODY = {
+    // WoHumi: tall ultrasonic unit with 3.5 L removable tank and 360° outlet.
+    switchbot_humidifier: () => `<defs><linearGradient id="hmsbw"><stop stop-color="#d2d8dd"/><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#f7f8f9"/><stop offset="1" stop-color="#d0d5da"/></linearGradient><linearGradient id="hmsbt"><stop stop-color="#171d23"/><stop offset=".28" stop-color="#78828a"/><stop offset=".63" stop-color="#343e47"/><stop offset="1" stop-color="#192026"/></linearGradient><clipPath id="hmsbwc"><path d="M156 160Q166 86 512 84Q858 86 868 160Q934 584 912 1052Q510 1105 111 1052Q90 584 156 160Z"/></clipPath></defs>
+      <g class="sb-detail" data-model="switchbot_humidifier" data-view="angled">
+      <path d="M156 160Q166 86 512 84Q858 86 868 160Q934 584 912 1052Q510 1105 111 1052Q90 584 156 160Z" fill="url(#hmsbt)" stroke="#60696f" stroke-width="7"/><rect id="hmxw" x="80" y="1055" width="864" height="0" opacity=".35" clip-path="url(#hmsbwc)" data-y="175" data-h="880"/><path d="M427 158H592L623 1025Q536 1045 406 1025Z" fill="url(#hmsbw)" opacity=".24"/>
+      <path d="M167 200Q489 253 861 197M128 965Q490 1024 896 965" stroke="#dce3e8" fill="none" opacity=".3" stroke-width="6"/>
+      <path d="M211 202Q152 652 170 989L199 992Q183 640 246 204Z" fill="#fff" opacity=".22"/>
+      <path d="M825 214Q875 616 856 959" fill="none" stroke="#fff" opacity=".25" stroke-width="7"/>
+      <ellipse cx="512" cy="126" rx="354" ry="57" fill="url(#hmsbw)" stroke="#aab5bc" stroke-width="6"/>
+      <ellipse cx="512" cy="117" rx="303" ry="42" fill="#edeeef" stroke="#c7c8c9" stroke-width="5"/>
+      <ellipse cx="512" cy="112" rx="91" ry="17" fill="#36373a" stroke="#c6c7ce" stroke-width="7"/>
+      <path d="M111 1052Q512 1100 912 1052L898 1440Q512 1515 126 1440Z" fill="url(#hmsbw)" stroke="#cad1d5" stroke-width="5"/><path d="M114 1058Q512 1100 910 1058" stroke="#f7f9fa" stroke-width="5" fill="none"/><circle cx="512" cy="1257" r="49" fill="#eef2f4" stroke="#acb8c1" stroke-width="8"/><path d="M512 1225v25M490 1240a30 30 0 1 0 44 0" stroke="#82959f" stroke-width="6" fill="none" stroke-linecap="round"/><text x="512" y="1032" text-anchor="middle" fill="#a9b2b7" font-size="36" font-family="sans-serif">SwitchBot</text></g>`,
+    // Tall translucent reservoir, white rectangular shell; mist-free airflow only.
+    switchbot_evaporative: () => sbEvaporativeBody('switchbot_evaporative',true),
+    switchbot_evaporative_standalone: () => sbEvaporativeBody('switchbot_evaporative_standalone',false),
     smartmi: () => `<image href="${IMG}" x="0" y="0" width="1023" height="1590"/>`,
     // Xiaomi Smart Humidifier 2 : photo mise à la hauteur du repère, fenêtre verticale de niveau d'eau qui se remplit en bleu
     xiaomi2: () => { const k = 1590 / 1163, x0 = (1023 - 645 * k) / 2, wx = x0 + 315 * k, ww = 14 * k, wy = 78 * k, wh = 570 * k;
@@ -139,15 +170,24 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       <circle cx="763" cy="372" r="30" fill="none" stroke="#8d949b" stroke-width="3"/>`,
   };
 
-  const SVG = (style, label) => `<svg viewBox="-40 -250 1103 1890" role="img" aria-label="${esc(label)}"><defs>
+  // Orthographic front, only the actual front face. Refill port is on the side
+  // and therefore stays visible in the optional angled portrait only.
+  const sbFrontBody = style => {
+    const evap=style.startsWith('switchbot_evaporative');
+    const x=evap?160:111,w=evap?703:802;
+    return `<defs><linearGradient id="hmsbfrontwhite"><stop stop-color="#c9cfd1"/><stop offset=".2" stop-color="#fdfdfd"/><stop offset=".55" stop-color="#f4f5f5"/><stop offset="1" stop-color="#d8dbdc"/></linearGradient><linearGradient id="hmsbfronttank"><stop stop-color="${evap?'#a9adb3':'#202831'}"/><stop offset=".3" stop-color="${evap?'#dedfe3':'#79828a'}"/><stop offset=".72" stop-color="${evap?'#a6aab0':'#3b454d'}"/><stop offset="1" stop-color="${evap?'#d0d4d8':'#202831'}"/></linearGradient><clipPath id="hmsbwc">${evap?`<rect x="${x+14}" y="205" width="${w-28}" height="1040" rx="36"/>`:'<path d="M156 155Q160 110 202 110H820Q862 110 866 155Q929 584 912 1055H111Q94 584 156 155Z"/>'}</clipPath></defs><g class="sb-detail" data-model="${style}" data-view="front">${evap?
+      `<rect x="${x}" y="110" width="${w}" height="1435" rx="42" fill="url(#hmsbfrontwhite)" stroke="#c3c9cc" stroke-width="7"/><path d="M${x+15} 188H${x+w-15}" stroke="#bfc6c9" stroke-width="5"/><rect x="${x+14}" y="205" width="${w-28}" height="1040" rx="36" fill="url(#hmsbfronttank)" stroke="#bec6ca" stroke-width="5"/><rect id="hmxw" x="${x+14}" y="1245" width="${w-28}" height="0" opacity=".35" clip-path="url(#hmsbwc)" data-y="205" data-h="1040"/><path d="M${x+70} 239V1208M${x+w-70} 239V1208" stroke="#fff" stroke-width="19" opacity=".3"/><path d="M400 240H623" stroke="#fff" stroke-width="7"/><text x="512" y="275" fill="#fff" font-size="32" font-family="sans-serif" text-anchor="middle">MAX</text><path d="M${x+15} 1248H${x+w-15}" stroke="#c3c9cc" stroke-width="5"/><path d="M322 1543Q322 1486 361 1486H662Q701 1486 701 1543Z" fill="#686a6e"/><g class="hm-evap-air" stroke="#81b7d0" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="24 30"><path d="M300 109Q248 7 278 -108M512 109Q482 -10 519 -124M724 109Q751 -10 719 -115"/></g>`
+      :`<path d="M156 155Q160 110 202 110H820Q862 110 866 155Q929 584 912 1055H111Q94 584 156 155Z" fill="url(#hmsbfronttank)" stroke="#626c72" stroke-width="7"/><rect id="hmxw" x="125" y="1055" width="774" height="0" opacity=".35" clip-path="url(#hmsbwc)" data-y="155" data-h="900"/><path d="M166 150H856L850 109Q846 89 811 89H211Q176 89 172 109Z" fill="url(#hmsbfrontwhite)" stroke="#b1bac0" stroke-width="5"/><path d="M200 187Q152 652 170 989M823 187Q871 652 851 989" fill="none" stroke="#fff" stroke-width="16" opacity=".2"/><path d="M111 1055H912L898 1440Q895 1465 867 1467H158Q130 1465 126 1440Z" fill="url(#hmsbfrontwhite)" stroke="#cad1d5" stroke-width="5"/><circle cx="512" cy="1257" r="49" fill="#eef2f4" stroke="#acb8c1" stroke-width="8"/><path d="M512 1225v25M490 1240a30 30 0 1 0 44 0" stroke="#82959f" stroke-width="6" fill="none" stroke-linecap="round"/><text x="512" y="1032" text-anchor="middle" fill="#a9b2b7" font-size="36" font-family="sans-serif">SwitchBot</text>`}</g>`;
+  };
+  const SVG = (style, label, view) => `<svg viewBox="-40 -250 1103 1890" role="img" aria-label="${esc(label)}"><defs>
     <linearGradient id="hmlcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25272b"/><stop offset=".5" stop-color="#0d0e10"/><stop offset="1" stop-color="#050506"/></linearGradient>
     <filter id="hmblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs>
-    <ellipse class="shadow" cx="511" cy="1590" rx="470" ry="26" fill="#000"/>
-    ${(BODY[style] || BODY.svg)()}
+    <ellipse class="shadow" cx="511" cy="${style === 'switchbot_humidifier' ? 1470 : 1590}" rx="470" ry="26" fill="#000"/>
+    ${Object.hasOwn(SWITCHBOT_STYLES,style)&&view!=='angled'?sbFrontBody(style):(BODY[style] || BODY.svg)()}
     <!-- brume : monte de l'ouverture du dessus -->
-    <g filter="url(#hmblur)" fill="#8fc2e8"><ellipse class="mist m1" cx="330" cy="90" rx="95" ry="48"/><ellipse class="mist m2" cx="520" cy="80" rx="110" ry="50"/><ellipse class="mist m3" cx="700" cy="92" rx="95" ry="46"/><ellipse class="mist m4" cx="450" cy="86" rx="80" ry="42"/></g>
+    <g${style.startsWith('switchbot_evaporative') ? ' display="none"' : ''} filter="url(#hmblur)" fill="#8fc2e8"><ellipse class="mist m1" cx="330" cy="90" rx="95" ry="48"/><ellipse class="mist m2" cx="520" cy="80" rx="110" ry="50"/><ellipse class="mist m3" cx="700" cy="92" rx="95" ry="46"/><ellipse class="mist m4" cx="450" cy="86" rx="80" ry="42"/></g>
     <!-- écran LCD redessiné : humidité, wifi, barre d'eau, vitesse, mode (le Xiaomi Smart Humidifier 2 n'a pas d'écran) -->
-    <g${style === 'xiaomi2' || style === 'mijiapro' ? ' display="none"' : ''}>
+    <g${style === 'xiaomi2' || style === 'mijiapro' || Object.hasOwn(SWITCHBOT_STYLES,style) ? ' display="none"' : ''}>
     <rect x="322" y="334" width="400" height="76" rx="14" fill="url(#hmlcd)"/>
     <g class="lcd" fill="#f4f7f9">
       <text id="hmv" x="362" y="394" font-size="68" font-family="Roboto,Arial,sans-serif" font-weight="300" letter-spacing="-2">--</text>
@@ -168,7 +208,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   class ApplianceHumidifierCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if(c?.style===H35)return null;
       return {
         entity: 'humidifier', humidity: '$humidity', temperature: '$temperature', water_level: 'sensor:water_level', low_water: 'binary_sensor:water_lacks|no_water|is_water_shortage',
       };
@@ -179,14 +220,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ids = Object.keys((hass && hass.states) || {});
       return { entity: ids.find((i) => /^humidifier\./.test(i) && !/dehum|deshum/i.test(i)) || '' };
     }
+    connectedCallback(){if(this._c?.style===H35)monitorVisibility?.observe(this);}
+    disconnectedCallback(){monitorVisibility?.unobserve(this);}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { style: 'svg', water_low: 20, target_step: 5, show_controls: true, ...Object.fromEntries(TILES.map(([, , o]) => [o, true])), ...c };
+      if(c.style===H35&&this.isConnected)monitorVisibility?.observe(this);
+      else if(this._c.style!==H35){monitorVisibility?.unobserve(this);this.removeAttribute('offscreen');}
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && (this._c.style===H35 || window.applianceChanged(this, h, this._c)); this._hass = h; if (ch) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -219,18 +264,24 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _modeId() { const c = this._c; return c.mode || (this._dom(c.entity) === 'humidifier' ? c.entity : ''); }
     _fanId() { return this._c.fan_speed || ''; }
     _pick(id, opt) {
+      if(this._c.style===H35)return;
       if (!this._hass || !id) return;
+      if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && (!this._ok(this._st(id))||this._compute().st==='unavailable'||!this._opts(id).includes(opt))) return;
       const d = this._dom(id), svc = { select: ['select', 'select_option', { option: opt }], input_select: ['input_select', 'select_option', { option: opt }],
         fan: ['fan', 'set_preset_mode', { preset_mode: opt }], humidifier: ['humidifier', 'set_mode', { mode: opt }] }[d];
       if (svc) this._hass.callService(svc[0], svc[1], { entity_id: id, ...svc[2] });
     }
     _power() {
+      if(this._c.style===H35)return;
       const id = this._c.switch || this._c.entity; if (!this._hass || !id) return;
+      if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && (!this._ok(this._st(id))||this._compute().st==='unavailable')) return;
       this._hass.callService('homeassistant', 'toggle', { entity_id: id });
     }
     // humidité cible : number / input_number ; à défaut l'attribut humidity de l'entité humidifier
     _setTarget(v) {
+      if(this._c.style===H35)return;
       const c = this._c; if (!this._hass) return;
+      if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && !this._sbTargetReady(this._compute().tgt)) return;
       const t = c.target_humidity, d = this._dom(t);
       const lo = this._lim('min'), hi = this._lim('max'); v = Math.max(lo, Math.min(hi, Math.round(v)));
       if (t && (d === 'number' || d === 'input_number')) this._hass.callService(d, 'set_value', { entity_id: t, value: v });
@@ -241,6 +292,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const v = Number(a[k] ?? b[`${k}_humidity`] ?? NaN);
       return isFinite(v) ? v : k === 'min' ? 30 : 80;
     }
+    _sbTargetReady(value) {
+      const c = this._c;
+      const id = ['number','input_number'].includes(this._dom(c.target_humidity)) ? c.target_humidity : c.entity;
+      return Number.isFinite(value) && (!c.entity||this._ok(this._st(c.entity))) && this._ok(this._st(id)) && (!c.target_humidity || this._ok(this._st(c.target_humidity)));
+    }
     _targetCtl() {
       const c = this._c;
       return !!(c.target_humidity && ['number', 'input_number'].includes(this._dom(c.target_humidity))) || this._dom(c.entity) === 'humidifier';
@@ -248,22 +304,30 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _compute() {
       const c = this._c, e = this._st(c.entity), sw = this._st(c.switch), a = (e && e.attributes) || {};
-      const mainOk = this._ok(e) || this._ok(sw);
+      const sb=Object.hasOwn(SWITCHBOT_STYLES,this._style());
+      const mainOk = sb ? (!!c.entity||!!c.switch) && (!c.entity||this._ok(e)) && (!c.switch||this._ok(sw)) : this._ok(e)||this._ok(sw);
       const stateOf = (s) => (this._ok(s) ? String(s.state).toLowerCase() : '');
       const swS = stateOf(sw), eS = stateOf(e);
       const on = swS ? !OFF_RE.test(swS) : eS ? !OFF_RE.test(eS) : false;
-      const hum = !isNaN(this._val(c.humidity)) ? this._val(c.humidity) : isFinite(Number(a.current_humidity)) ? Number(a.current_humidity) : NaN;
-      const tgt = !isNaN(this._val(c.target_humidity)) ? this._val(c.target_humidity) : isFinite(Number(a.humidity)) ? Number(a.humidity) : NaN;
+      const reading = v => !sb ? isFinite(Number(v)) : this._ok(e) && (typeof v === 'number' || typeof v === 'string' && v.trim()) && Number(v) >= 0 && Number(v) <= 100;
+      const percentSensor=id=>{const o=this._st(id),u=String(o?.attributes?.unit_of_measurement||'').trim(),raw=o?.state,v=typeof raw==='number'||typeof raw==='string'&&raw.trim()?Number(raw):NaN;return this._ok(o)&&(!u||u==='%')&&v>=0&&v<=100?v:NaN;};
+      const hum = sb&&c.humidity?percentSensor(c.humidity):!isNaN(this._val(c.humidity)) ? this._val(c.humidity) : reading(a.current_humidity) ? Number(a.current_humidity) : NaN;
+      const tgt = sb&&c.target_humidity?percentSensor(c.target_humidity):!isNaN(this._val(c.target_humidity)) ? this._val(c.target_humidity) : reading(a.humidity) ? Number(a.humidity) : NaN;
       const mode = this._cur(this._modeId()).toLowerCase(), action = String(a.action || '').toLowerCase();
       const fanTxt = this._cur(this._fanId());
-      const water = this._val(c.water_level), lowS = this._st(c.low_water);
+      const water = sb?percentSensor(c.water_level):this._val(c.water_level), lowS = this._st(c.low_water);
+      const lowKnown=this._ok(lowS)&&/^(on|off|true|false|low|empty|vide|bas|ok|normal)$/i.test(String(lowS.state));
       const wl = Number(c.water_low) > 0 ? Number(c.water_low) : 20;
       const low = (this._ok(lowS) && /^(on|true|low|empty|vide|bas)$/i.test(String(lowS.state))) || (!isNaN(water) && water <= wl);
       const lg = !!this._lgOwn; // LG: "air_clean" cleans the air of the room, the appliance has no cleaning mode
       let st = !mainOk ? 'unavailable' : !on ? 'off' : (lg ? /^air.?clean$/ : CLEAN_RE).test(mode) ? 'clean' : !lg && DRY_RE.test(mode) ? 'dry'
         : action === 'idle' || (!isNaN(hum) && !isNaN(tgt) && hum >= tgt) ? 'target' : 'humidifying';
       if (st === 'unavailable' || st === 'off') { /* pas d'alerte réservoir quand l'appareil est éteint */ }
-      return { st, on, hum, tgt, mode, fanTxt, water, low: low && st !== 'unavailable', temp: this._val(c.temperature) };
+      // A power report or humidity target does not establish mist or airflow.
+      if (sb && mainOk && on) {
+        st = !this._ok(e) ? 'powered' : action === 'humidifying' ? 'humidifying' : action === 'drying' && this._style().startsWith('switchbot_evaporative') ? 'dry' : action === 'idle' ? 'idle' : 'powered';
+      }
+      return { st, on: on && mainOk, hum, tgt, mode, fanTxt, water, low: low && st !== 'unavailable' && (!sb||st!=='off'), lowReport:low, lowKnown, temp: this._val(c.temperature) };
     }
 
     // lettre de la vitesse affichée sur l'écran : A (auto), 1, 2, 3
@@ -279,7 +343,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="hmtitle"></div><div class="badge" id="hmbadge"></div></div>
         <div class="alert-line"><ha-icon icon="mdi:water-alert-outline"></ha-icon><span id="hmalert"></span></div>
-        <div class="body">${SVG(this._style(), this._c.name || this._t('name'))}
+        <div class="body">${SVG(this._style(), this._c.name || this._t('name'), this._c.view)}
           <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div>
         <div class="ctl" id="hmmain"><button id="hmpw"><ha-icon icon="mdi:power"></ha-icon><span></span></button>
@@ -306,20 +370,79 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const lb = document.createElement('div'); lb.className = 'lbl'; lb.textContent = label; el.appendChild(lb);
       opts.forEach((o) => {
         const b = document.createElement('button'); b.textContent = fmt(o); b.className = String(o).toLowerCase() === cur.toLowerCase() ? 'on' : '';
-        b.disabled = !this._ok(this._st(id)); b.addEventListener('click', () => this._pick(id, o)); el.appendChild(b);
+        b.disabled = !this._ok(this._st(id)) || (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && this._compute().st==='unavailable'); b.addEventListener('click', () => this._pick(id, o)); el.appendChild(b);
       });
     }
 
+    _renderH35(){
+      const c=this._c,h=this._hass,id=c.entity,s=h.states?.[id],a=s?.attributes||{};
+      const reg=h.entities?.[id],d=h.devices?.[reg?.device_id],devices=[c.device].flat().filter(Boolean);
+      const valid=/^humidifier\.[a-z0-9_]+$/.test(id)&&s&&(!reg?.platform||reg.platform==='ha_blueair')&&
+        (!devices.length||devices.includes(reg?.device_id))&&(!d?.manufacturer||String(d.manufacturer).toLowerCase()==='blueair')&&
+        (!d?.model||['Blueair Humidifier H35i','H35i','112693'].includes(d.model))&&(!d?.model_id||d.model_id==='112693')&&
+        (!a.device_class||a.device_class==='humidifier')&&(!a.unit_of_measurement||a.unit_of_measurement==='%');
+      const state=!valid?'unavailable':a.assumed_state||a.restored?'unknown':['on','off','unavailable'].includes(s.state)?s.state:'unknown';
+      const root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if(!this._built){
+        const angle=c.view==='angled',r=angle?11:1;
+        root.innerHTML=`<style>
+          ha-card{display:block;padding:12px;color:var(--primary-text-color);overflow-wrap:anywhere}
+          header,div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+          span{font-size:12px}span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+          [data-state=on] span::before{background:#27bdac}
+          @keyframes h35-report{50%{opacity:.45}}
+          @media(prefers-reduced-motion:no-preference){:host(:not([offscreen])) .motion[data-state=on] span::before{animation:h35-report 2s ease-in-out infinite}}
+          svg{display:block;width:100%;max-height:210px;margin:4px auto}
+          div{padding:6px;background:rgba(128,128,128,.1);border-radius:8px;margin-top:4px;font-size:13px}
+          .compact{padding:7px;font-size:12px}.compact svg{max-height:132px}.compact div{font-size:12px;padding:4px}
+          [hidden]{display:none}
+        </style><ha-card><header><strong></strong><span role="status"></span></header>
+        <svg data-model="blueair_h35i_white" data-view="${angle?'angled':'front'}" viewBox="0 0 220 176" role="img" aria-label="Blueair H35i">
+          <defs>
+            <linearGradient id="h35-case"><stop stop-color="#b8bec4"/><stop offset=".21" stop-color="#fff"/><stop offset=".62" stop-color="#eceef0"/><stop offset="1" stop-color="#bcc1c6"/></linearGradient>
+            <pattern id="h35-holes" width="4" height="3" patternUnits="userSpaceOnUse"><path d="M0 1h2m0 1.5h2" stroke="#747f88" stroke-width=".8"/></pattern>
+          </defs>
+          <ellipse cx="110" cy="165" rx="51" ry="4" opacity=".18"/>
+          <rect x="61" y="${10+r}" width="98" height="${154-r}" rx="13" fill="url(#h35-case)"/>
+          <path d="M61 113q49 ${2*r} 98 0v29q-49 ${2*r} -98 0Z" fill="#899aaa" opacity=".33"/>
+          <path d="M61 74q49 ${2*r} 98 0v31q-49 ${2*r} -98 0Z" fill="url(#h35-holes)"/>
+          <path d="M61 49V${10+r}h98V49" fill="url(#h35-case)"/>
+          <ellipse cx="110" cy="${10+r}" rx="49" ry="${r}" fill="#e0e2e5"/>
+          <ellipse cx="110" cy="${9+r}" rx="20" ry="${r*.46+1}" fill="#3c4249"/>
+          <path d="M101 39h18" stroke="#a6a9ad" stroke-width="2"/>
+        </svg>${['humidity','target_tile','mode'].map(k=>`<div data-k="${k}"><label></label><b></b></div>`).join('')}</ha-card>`;
+        this._built=true;
+      }
+      const card=root.querySelector('ha-card');
+      card.dataset.state=state;
+      card.classList.toggle('compact',!!c.compact||c.layout==='compact');
+      card.classList.toggle('motion',c.animations!==false);
+      card.querySelector('strong').textContent=c.name||'Blueair H35i';
+      const badge=card.querySelector('span');
+      badge.hidden=c.show_status===false;badge.textContent=this._t(state==='on'?'powered':state);
+      const percent=v=>Number.isFinite(v)&&v>=0&&v<=100?this._fmt(v,Number.isInteger(v)?0:1)+' %':'';
+      const mode=['auto','sleep','fan_speed'].includes(a.mode)&&Array.isArray(a.available_modes)&&a.available_modes.includes(a.mode)&&
+        (a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&1)))?a.mode:'';
+      const values={humidity:c.show_humidity&&percent(a.current_humidity),target_tile:c.show_target&&percent(a.humidity),mode};
+      for(const row of card.querySelectorAll('div[data-k]')){
+        const key=row.dataset.k,value=state==='on'&&values[key];
+        row.hidden=!value;row.querySelector('label').textContent=this._l(key);row.querySelector('b').textContent=value||'';
+      }
+    }
     _render() {
+      if(this._c.style===H35)return this._renderH35();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const d = this._compute(), { st, on, hum, tgt, mode, fanTxt, water, low, temp } = d;
       if (this._lgOwn) this._lgOwn({ hass: this._hass, c, d });
       card.className = `${st}${low ? ' lowwater' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
-      card.style.setProperty('--spd', String(st === 'humidifying' && !isNaN(hum) && !isNaN(tgt) ? Math.max(.7, Math.min(1.4, 1 + (hum - tgt) / 40)).toFixed(2) : 1));
+      card.style.setProperty('--spd', String(!Object.hasOwn(SWITCHBOT_STYLES,this._style()) && st === 'humidifying' && !isNaN(hum) && !isNaN(tgt) ? Math.max(.7, Math.min(1.4, 1 + (hum - tgt) / 40)).toFixed(2) : 1));
       r.getElementById('hmtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('hmbadge');
       badge.textContent = low && st !== 'off' && st !== 'unavailable' ? this._t('low_water') : (this._lgOwn && st === 'clean' && (this._said(this._modeId(), 'mode') || mode.replace(/_/g, ' '))) || this._t(st);
+      if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && st === 'unavailable' && this._st(c.entity)?.state === 'unknown') {
+        badge.textContent = this._hass.formatEntityState?.(this._st(c.entity)) || this._t('unknown');
+      }
       badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('hmalert').textContent = this._t('low_water_alert');
       if (this._lgOwn) r.querySelector('.alert-line').style.display = 'none'; // the drawing and the badge say it, the card keeps its height
@@ -329,17 +452,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pv = r.getElementById('hmpv'); if (pv) pv.textContent = hv.textContent;
       r.getElementById('hmf').textContent = this._fanLetter(fanTxt) || '';
       const mm = r.getElementById('hmm'); mm.textContent = st === 'clean' ? 'CLEAN' : st === 'dry' ? 'DRY' : ''; mm.setAttribute('fill', st === 'clean' ? '#7fe9ff' : '#ffb74d');
-      const full = isNaN(water) ? (low ? 1 : 20) : Math.round(Math.max(0, Math.min(100, water)) / 5);
+      const full = isNaN(water) ? (Object.hasOwn(SWITCHBOT_STYLES,this._style()) ? 0 : low ? 1 : 20) : Math.round(Math.max(0, Math.min(100, water)) / 5);
       r.querySelectorAll('#hmw .wbar').forEach((b, i) => b.classList.toggle('e', i >= full));
       const xw = r.getElementById('hmxw'); if (xw) { const h = Number(xw.dataset.h) * full / 20; xw.setAttribute('height', h.toFixed(1)); xw.setAttribute('y', (Number(xw.dataset.y) + Number(xw.dataset.h) - h).toFixed(1)); }
 
       // boutons
       const mainRow = r.getElementById('hmmain'), hasT = this._targetCtl();
       mainRow.classList.toggle('hide', c.show_controls === false || (!c.entity && !c.switch));
-      const pw = r.getElementById('hmpw'); pw.classList.toggle('on', on); pw.querySelector('span').textContent = this._t(on ? 'turn_off' : 'turn_on'); pw.disabled = st === 'unavailable';
+      const pw = r.getElementById('hmpw'); pw.classList.toggle('on', on); pw.querySelector('span').textContent = this._t(on ? 'turn_off' : 'turn_on'); pw.disabled = st === 'unavailable' || (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && !this._ok(this._st(c.switch || c.entity)));
       ['hmdn', 'hmup', 'hmtg'].forEach((id) => { r.getElementById(id).style.display = hasT ? '' : 'none'; });
       r.getElementById('hmtg').textContent = isNaN(tgt) ? '-- %' : `${Math.round(tgt)} %`;
-      r.getElementById('hmdn').disabled = r.getElementById('hmup').disabled = !on || st === 'unavailable';
+      r.getElementById('hmdn').disabled = r.getElementById('hmup').disabled = !on || st === 'unavailable' || (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && !this._sbTargetReady(tgt));
       this._row(r.getElementById('hmmodes'), this._modeId(), this._l('mode'), (o) => String(o));
       this._row(r.getElementById('hmfans'), this._fanId(), this._l('fan'), (o) => String(o));
 
@@ -347,7 +470,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         humidity: [!isNaN(hum), this._fmt(hum, 0), '%'],
         target: [!isNaN(tgt), this._fmt(tgt, 0), '%'],
         temperature: [c.temperature, this._fmt(temp, 1), this._unit(c.temperature, '°C')],
-        tank: [c.water_level || c.low_water, !isNaN(water) ? this._fmt(water, 0) : low ? this._t('low') : this._t('ok'), !isNaN(water) ? this._unit(c.water_level, '%') : ''],
+        tank: [c.water_level || c.low_water, !isNaN(water) ? this._fmt(water, 0) : Object.hasOwn(SWITCHBOT_STYLES,this._style()) ? d.lowReport?this._t('low'):d.lowKnown?this._t('ok'):'—' : low ? this._t('low') : this._t('ok'), !isNaN(water) ? this._unit(c.water_level, '%') : ''],
         fan: [fanTxt, fanTxt, ''],
       };
       TILES.forEach(([k, , opt]) => {
@@ -382,7 +505,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
+        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: value===H35?'Blueair H35i · White':SWITCHBOT_STYLES[value] || tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
+        { name: 'view', selector: { select: { mode: 'dropdown', options: [{value:'front',label:'Vue de face / Front view'},{value:'angled',label:'Vue en perspective / Angled view'}] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
