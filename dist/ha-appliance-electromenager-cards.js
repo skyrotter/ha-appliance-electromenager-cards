@@ -287,7 +287,12 @@ const CLIMATE_MODELS = Object.freeze({
   "mitsubishi_slz_m35fa": {"label":"Mitsubishi Electric SLZ-M35FA","code":"SLZ-M35FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
   "mitsubishi_slz_m50fa": {"label":"Mitsubishi Electric SLZ-M50FA","code":"SLZ-M50FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
   "mitsubishi_slz_m60fa": {"label":"Mitsubishi Electric SLZ-M60FA","code":"SLZ-M60FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
-  "mitsubishi_puz_wm85vaa": {"label":"Mitsubishi Electric PUZ-WM85VAA","code":"PUZ-WM85VAA","profile":"ecodan","w":1050,"h":1020,"finish":"white","kind":"heat_pump","route":"MELCloud enabled Ecodan system/zone climate; read system mode only, not compressor or fan"}
+  "mitsubishi_puz_wm85vaa": {"label":"Mitsubishi Electric PUZ-WM85VAA","code":"PUZ-WM85VAA","profile":"ecodan","w":1050,"h":1020,"finish":"white","kind":"heat_pump","route":"MELCloud enabled Ecodan system/zone climate; read system mode only, not compressor or fan"},
+  "toshiba_ras_b07g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B07G3KVSG-E","code":"RAS-B07G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
+  "toshiba_ras_b10g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B10G3KVSG-E","code":"RAS-B10G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
+  "toshiba_ras_b13g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B13G3KVSG-E","code":"RAS-B13G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
+  "toshiba_ras_b16g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B16G3KVSG-E","code":"RAS-B16G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
+  "toshiba_ras_b24g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B24G3KVSG-E","code":"RAS-B24G3KVSG-E","profile":"shorai_edge","w":1053,"h":320,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
 });
 // Model key identifies the marketed finish; case-insensitive exact OEM codes are explicit aliases.
 const CLIMATE_CODES=Object.fromEntries(Object.entries(CLIMATE_MODELS).map(([key,m])=>[m.code.toLowerCase(),key]));
@@ -317,7 +322,7 @@ const climateMeasured = (m,c,S) => {
     else m[value]=Number(v);
   }
 };
-const climateArt = m => {
+const climateArt = (m,view) => {
   const palettes={white:['#f5f7f8','#d6dadd','#bac0c6'],natural_white:['#f0f0eb','#dcded9','#c0c4c1'],pearl_white:['#f5f7fc','#ccd5e0','#abb6c5'],ruby_red:['#a3262b','#660b14','#34080c'],onyx_black:['#25252c','#101116','#09090b'],black:['#34363a','#111317','#0f1013'],silver:['#b4b8bd','#868e97','#6c747e'],cream:['#f3f1e7','#cbc8bd','#aaa99f'],galvanised:['#c8cdd0','#90999f','#747e85']};
   const [top,bottom,edge]=palettes[m.finish],dark=['ruby_red','onyx_black','black'].includes(m.finish),out=m.kind==='heat_pump',cass=m.profile.startsWith('cassette'),duct=m.profile==='ducted';
   const w=Math.min(106,100*m.w/m.h),h=w*m.h/m.w,x=(120-w)/2,y=61-h/2,rr=(v)=>Math.round(v*100)/100, n=(v)=>rr(v), box=(a,b,c,d,r,f,s='none')=>'<rect x="'+n(a)+'" y="'+n(b)+'" width="'+n(c)+'" height="'+n(d)+'" rx="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width=".38"/>';
@@ -325,7 +330,22 @@ const climateArt = m => {
   const bx=x+w*.045,by=y+h*.08,bw=w*.91,bh=h*.84,body='url(#ID-dmcase)',line=dark?'#08090b':'#929da6',logo=dark?'#b8bbc0':'#737b80';
   const brand=(a,b,t,sz=2.5)=>'<text x="'+n(a)+'" y="'+n(b)+'" font-size="'+sz+'" text-anchor="middle" fill="'+logo+'">'+t+'</text>';
   const grills=(a,b,c,d,count)=>Array.from({length:count},(_,i)=>'<path d="M'+n(a)+' '+n(b+d*(i+1)/(count+1))+'h'+n(c)+'" stroke="#767f85" stroke-width=".35"/>').join('');
-  if(out){
+  const angled=m.profile==='shorai_edge' && view==='angled';
+  if(m.profile==='shorai_edge'){
+    // The lower bevel exposes the closed outlet and the unlit receiver strip.
+    // The low viewpoint shows more of the underside. Neither moves with mode.
+    const lip=angled?22:12, seam=100-lip, inset=angled?2.4:0.6;
+    const right=m.w===1053?89:86;
+    art=`<g transform="translate(${n(x)} ${n(y)}) scale(${w/100} ${h/100})">
+      <path d="M${angled?1:0} 0 H${angled?99:100} L100 ${seam} H0Z" fill="${body}" stroke="#b6bfc5" stroke-width=".32"/>
+      <path d="M0 ${seam} H100 L${100-inset} 100 H${inset}Z" fill="#bcc1c5"/>
+      <path d="M0 ${seam} H100" stroke="#a1a9ae" stroke-width="1.1"/>
+      <path d="M5 ${seam+1} H${right} L${right-inset} 96 H${5+inset}Z" fill="#7c8489"/>
+      <path d="M5.5 ${seam+1} H${right-.5} L${right-inset} 95 H${5+inset}Z" fill="#d4d8db"/>
+      <path d="M91 91 h1 m.6 0 h1 m-3 2 h1" stroke="#eff2f3" stroke-width=".85"/>
+      <ellipse cx="95" cy="93" rx="1" ry="1.15" fill="#929ca4"/>
+    </g>`+brand(x+6,y+h*(seam-5)/100,'TOSHIBA',1.95);
+  }else if(out){
     const ec=m.profile==='ecodan',fx=x+w*(ec?.38:.40),fy=y+h*.51,rad=Math.min(w*(ec?.32:.32),h*.40);
     art+=box(x,y,w,h,1.5,body,edge)+box(x+w*.025,y+h*.025,w*.95,h*.035,.8,top);
     if(ec)art+=box(x+w*.055,y+h*.05,w*.63,h*.9,.5,'#252a2e',edge);
@@ -363,12 +383,12 @@ const climateArt = m => {
   const cueY=Math.min(127,y+h+15),labelY=Math.min(137,cueY+7);
   const flow=out?'':'<g class="dm-flow" aria-hidden="true">'+[-18,0,18].map(dx=>'<path d="M'+(60+dx)+' '+n(y+h+2)+'q-2 3 0 6t0 5"/>').join('')+'</g>';
   return '<defs><linearGradient id="ID-dmcase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset=".72" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient></defs>'+
-    '<g class="dm-art" data-view="front" data-model="'+m.code+'" data-finish="'+m.finish+'" data-profile="'+m.profile+'"><title>'+m.label+' — '+m.finish+'</title>'+art+flow+
+    '<g class="dm-art" data-view="'+(angled?'angled':'front')+'" data-model="'+m.code+'" data-finish="'+m.finish+'" data-profile="'+m.profile+'"><title>'+m.label+' — '+m.finish+'</title>'+art+flow+
     '<g class="dm-cue" aria-hidden="true" transform="translate(60 '+n(cueY)+')"><rect class="dm-track" x="-27" y="-1.8" width="54" height="3.6" rx="1.8"/><rect class="dm-pulse" x="-26" y="-1.05" width="12" height="2.1" rx="1.05"/></g>'+
     '<text x="60" y="'+n(labelY)+'" text-anchor="middle" font-size="5.1" fill="var(--secondary-text-color)" class="dm-label">'+m.code+'</text></g>';
 };
 
-SVG.ac_split = (c) => climateModelOf("ac_split",c) ? climateArt(climateModelOf("ac_split",c)) : `
+SVG.ac_split = (c) => climateModelOf("ac_split",c) ? climateArt(climateModelOf("ac_split",c),c.view) : `
 <defs>${DEFS}
 <radialGradient id="ID-acheat" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".45"/><stop offset=".6" stop-color="#ff7a2e" stop-opacity=".15"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
 <linearGradient id="ID-split" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef1f4"/><stop offset="1" stop-color="#cfd5db"/></linearGradient></defs>
@@ -14101,6 +14121,16 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 @keyframes dm-flow-report{to{stroke-dashoffset:-8}}
 .wrap.no-anim .dm-art .dm-flow path{animation:none!important}
 @media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-flow path{animation:none!important}}
+@container (max-width: 320px) {
+.k-ac_split:not(.layout-split) .illus:has(.dm-art[data-profile="shorai_edge"]) {
+width: min(100%, calc(150px * var(--illus-scale, 1)));
+max-width: calc(100% - 8px);
+}
+}
+@container (max-width: 220px) {
+.k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .stats { grid-template-columns: minmax(0, 1fr); }
+.k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+}
 .hp-fan { transform-box: view-box; transform-origin: 46px 75px; }
 .k-heat_pump.st-cooling .hp-fan, .k-heat_pump.st-heating .hp-fan, .k-heat_pump.st-ac_dry .hp-fan { animation: ac-rot .45s linear infinite; }
 .k-heat_pump.st-ac_fan .hp-fan { animation: ac-rot 2.5s linear infinite; }

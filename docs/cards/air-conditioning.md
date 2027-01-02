@@ -1,5 +1,7 @@
 # Air conditioning pack (indoor split + outdoor heat pump)
 
+See [Toshiba SHORAI Edge White](toshiba-shorai-edge.md) for the five exact indoor profiles, static hardware and reported mode cues.
+
 <p align="center"><img src="../air-conditioning.gif" width="560" alt="Air conditioning cards"></p>
 
 Two cards meant to sit side by side, both driven by the same `climate` entity (and/or a power sensor).

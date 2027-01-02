@@ -1,4 +1,4 @@
-SVG.ac_split = (c) => climateModelOf("ac_split",c) ? climateArt(climateModelOf("ac_split",c)) : `
+SVG.ac_split = (c) => climateModelOf("ac_split",c) ? climateArt(climateModelOf("ac_split",c),c.view) : `
 <defs>${DEFS}
 <radialGradient id="ID-acheat" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".45"/><stop offset=".6" stop-color="#ff7a2e" stop-opacity=".15"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
 <linearGradient id="ID-split" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef1f4"/><stop offset="1" stop-color="#cfd5db"/></linearGradient></defs>

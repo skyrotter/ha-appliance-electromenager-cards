@@ -69,3 +69,15 @@
 @keyframes dm-flow-report{to{stroke-dashoffset:-8}}
 .wrap.no-anim .dm-art .dm-flow path{animation:none!important}
 @media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-flow path{animation:none!important}}
+
+/* Keep the long horizontal cabinet and temperature labels legible in narrow tiles. */
+@container (max-width: 320px) {
+  .k-ac_split:not(.layout-split) .illus:has(.dm-art[data-profile="shorai_edge"]) {
+    width: min(100%, calc(150px * var(--illus-scale, 1)));
+    max-width: calc(100% - 8px);
+  }
+}
+@container (max-width: 220px) {
+  .k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .stats { grid-template-columns: minmax(0, 1fr); }
+  .k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+}
