@@ -7072,6 +7072,28 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok("Home speaker actual playback motion",getComputedStyle(feed("playing").querySelector(".home-spk-wave")).animationName===(reduced?"none":"home-spk-wave")&&getComputedStyle(feed("on").querySelector(".home-spk-wave")).animationName==="none");
  a.el.remove();
 }
+// Bluesound PULSE 2i speakers, fixed fronts and independent dashboard playback glyphs.
+{
+ const id='media_player.bluos',form=JSON.stringify(await customElements.get('appliance-smart-speaker-card').getConfigForm());
+ for(const [model,size] of [['bluesound_pulse_flex_2i','125x183'],['bluesound_pulse_mini_2i','335x172'],['bluesound_pulse_2i','420x198']]){
+  ok(model+' native selector',form.includes(model));
+  for(const finish of ['black','white']){
+   const c=card('smart-speaker',{entity:id,model,finish,layout:'split'},[mk(id,'idle')],'en'),q=k=>c.sr.querySelector(k);
+   const g=q('.home-spk.view-front.f-'+finish);
+   ok(model+finish+' cabinet',g?.dataset.oemSize===size&&!!q('.pulse-cabinet .home-spk-case')&&!q('.pulse-cabinet animate'));
+   c.el.style.width='160px';
+   const rect=q('.pulse-cabinet').getBoundingClientRect(),frame=q('.illus').getBoundingClientRect();
+   ok(model+finish+' full split cabinet',rect.width>25&&rect.left>=frame.left&&rect.right<=frame.right&&rect.bottom<=frame.bottom);
+   const front=q('.pulse-cabinet').innerHTML;
+   for(const state of ['playing','paused','idle','off','unknown','unavailable']){
+    const h=hassOf([mk(id,state,{volume_level:.42,is_volume_muted:state==='playing',supported_features:0})],'en');c.el.hass=h;
+    c.el._spkCmd('play_pause');
+    ok(model+finish+' '+state,c.wrap.classList.contains('home-spk-scene-'+(state==='unknown'?'unavailable':state))&&q('.pulse-cabinet').innerHTML===front&&!q('[data-sp]')&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+}
 // SoundTouch speaker reports and optional cabinet angles
 {
  const id='media_player.soundtouch';

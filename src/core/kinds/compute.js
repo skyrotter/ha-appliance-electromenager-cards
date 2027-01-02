@@ -502,7 +502,7 @@ ApplianceCardBase.prototype._compute = function () {
       const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
       const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
       m.homeSpkScene=scene;
-      m.status=["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.status=scene==="idle" && homeSpk(c)[3].startsWith("pulse") ? "idle" : ["on","idle","buffering"].includes(scene) ? "powered" : scene;
       m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
       m.vol=sourcedAudioLive(main,hass,c) && sourcedAudioVol(a)?a.volume_level:null;
       m.app=sourcedAudioLive(main,hass,c) && typeof a.source==="string" && a.source.trim()?a.source:null;

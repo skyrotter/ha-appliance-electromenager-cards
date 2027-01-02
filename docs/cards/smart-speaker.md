@@ -1,5 +1,7 @@
 # Smart speaker
 
+See [Bluesound PULSE 2i speakers](bluesound-pulse.md) for three BluOS models in black and white.
+
 ![Smart speaker cards](../smart-speaker.png)
 
 `custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo or native device drawing**, picked with `model` in the visual editor. 56 models:

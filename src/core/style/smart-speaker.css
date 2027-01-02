@@ -165,3 +165,15 @@
   width: min(76cqi, calc(202px * var(--illus-scale, 1)));
   max-width: 100%;
 }
+
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.pulse-cabinet) {
+  width:min(86cqi,calc(226px * var(--illus-scale,1)));
+  max-width:100%;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-spk:has(.pulse-cabinet) * { animation:none!important; transition:none!important }
+}
+/* The shared split zoom clips the sides of the long PULSE grilles. */
+.wrap.layout-split.k-smart_speaker .illus svg:has(.pulse-cabinet) {
+  transform:translateY(-9px);
+}
