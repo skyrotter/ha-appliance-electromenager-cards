@@ -3009,6 +3009,96 @@ ${lcd(46, 31.5, 28, 9)}
 <g class="warm-air"><path d="M42 30q-2-3 0-6t0-6"/><path d="M54 30q-2-3 0-6t0-6"/><path d="M66 30q-2-3 0-6t0-6"/><path d="M78 30q-2-3 0-6t0-6"/></g>
 </g>`;
 
+// Philips PureProtect 3200 and Pro 4200. Static enclosure and read-only CoAP fan reports.
+const pureProtect = (() => {
+  const models = {
+    philips_ac3220_10: {code:"AC3220/10", finish:"Silver / Arctic White", lid:"#f1f3f5", rim:"#e2e5e6", rib:"#ced0d0", foot:"#d7dadd"},
+    philips_ac3221_13: {code:"AC3221/13", finish:"Dark Grey", lid:"#35363a", rim:"#535559", rib:"#85878b", foot:"#4a4c50"},
+    philips_ac4220_12: {code:"AC4220/12", finish:"Supernova Silver", lid:"#bfc1c3", rim:"#d9dcde", rib:"#e2e4e5", foot:"#b4b7bc"},
+    philips_ac4221_11: {code:"AC4221/11", finish:"Metallic Black", lid:"#232427", rim:"#4b4c50", rib:"#66676a", foot:"#26272b"}
+  };
+  const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
+  const title=m=>"Philips "+m.code;
+  const options=()=>Object.entries(models).map(([value,m])=>({value,label:title(m)+" · "+m.finish}));
+  function art(m,angled){
+    const r=angled?10:1, y=10+r, bottom=166-r;
+    // Project equally spaced vertical fins around the 285 × 520 mm cylinder.
+    const fins=Array.from({length:43},(_,i)=>{
+      const theta=(i-21)*Math.PI/44, k=Math.cos(theta), x=110+42*Math.sin(theta);
+      return `<path d="M${x} ${y+5+r*k}V${bottom-4+r*k}" stroke="${m.rib}" stroke-width="${1.55*k}"/>`;
+    }).join("");
+    return `<svg class="pp-front" viewBox="0 0 220 176" role="img" aria-label="${title(m)}" data-view="${angled?"angled":"front"}" data-model="${m.code}">
+      <defs>
+        <linearGradient id="pp-shade"><stop stop-color="#000" stop-opacity=".56"/><stop offset=".22" stop-color="#fff" stop-opacity=".04"/><stop offset=".39" stop-color="#fff" stop-opacity=".18"/><stop offset=".65" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+        <linearGradient id="pp-plate"><stop stop-color="#8d9198"/><stop offset=".53" stop-color="#eee"/><stop offset="1" stop-color="#82878c"/></linearGradient>
+      </defs>
+      <ellipse cx="110" cy="167" rx="48" ry="4" opacity=".16"/>
+      <path d="M68 ${y}h84v${bottom-y}q-42 ${2*r} -84 0Z" fill="${m.foot}" stroke="#828487" stroke-width=".5"/>
+      <path d="M68 ${y+4}q42 ${2*r} 84 0V${bottom-3}q-42 ${2*r} -84 0Z" fill="#191b1e"/>
+      ${fins}
+      <path d="M68 ${y}h84v${bottom-y}q-42 ${2*r} -84 0Z" fill="url(#pp-shade)"/>
+      <path d="M68 ${y}v4q42 ${2*r} 84 0v-4Z" fill="${m.rim}"/>
+      <ellipse cx="110" cy="${y}" rx="42" ry="${r}" fill="${m.lid}" stroke="#8e9297" stroke-width=".45"/>
+      <ellipse cx="110" cy="${y}" rx="37" ry="${r*.89}" fill="none" stroke="#797d83" stroke-width=".7"/>
+      ${angled?'<g fill="#929598"><circle cx="104" cy="20" r=".7"/><circle cx="110" cy="20" r="1"/><circle cx="116" cy="20" r=".7"/></g>':""}
+      <g transform="translate(110 ${y+31+r})"><rect x="-10" y="-4" width="20" height="8" rx=".6" fill="url(#pp-plate)"/>
+        <text y="1.4" text-anchor="middle" font-size="4.2" font-weight="bold" fill="#2b3037">PHILIPS</text></g>
+    </svg>`;
+  }
+  const css=`
+    :host{display:block;height:100%}
+    ha-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;gap:8px;padding:12px;color:var(--primary-text-color);font:14px/1.4 system-ui}
+    header,section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+    strong{font-weight:550}span{font-size:12px;border-radius:15px;background:#82889822;padding:3px 8px}
+    span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#959ba6}
+    [data-state=on] span{background:#23b59c26}[data-state=on] span::before{background:#15ab8d}
+    @keyframes pp-report{50%{box-shadow:0 0 0 4px #15ab8d40}}
+    @media(prefers-reduced-motion:no-preference){:host(:not([offscreen])) [data-state=on].motion span::before{animation:pp-report 2.4s ease-in-out infinite}}
+    svg{width:100%;height:auto;max-width:calc(260px * var(--illus-scale,1));max-height:var(--appliance-illustration-height,210px);margin:auto;min-height:40px}
+    .compact{padding:6px;font-size:12px}.compact svg{max-height:135px}
+    div{flex:1 1 66px;min-width:0;background:#82889817;border-radius:10px;padding:5px;text-align:center}
+    small,b{display:block}small{color:var(--secondary-text-color);font-size:11px}[hidden]{display:none}
+  `;
+  function build(card,c){
+    const root=card.shadowRoot||card.attachShadow({mode:"open"});
+    if(root.adoptedStyleSheets)root.adoptedStyleSheets=[];
+    root.innerHTML=`<style>${css}</style><ha-card><header><strong></strong><span role="status"></span></header>
+      ${art(profile(c),c.view==="angled")}<section><div class="pp-speed"><small></small><b></b></div>
+      <div class="pp-preset"><small></small><b></b></div></section></ha-card>`;
+  }
+  function render(card,c,h){
+    const root=card.shadowRoot, q=s=>root.querySelector(s), m=profile(c), id=c.entity;
+    const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
+    const matches=code=>!code||code===m.code||code===m.code.slice(0,6);
+    const valid=typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+      (!reg?.platform||reg.platform==="philips_airpurifier_coap")&&matches(h.devices?.[reg?.device_id]?.model)&&matches(a.model_id);
+    const state=!valid||s.state==="unavailable"?"unavailable":a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
+    const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
+    const panel=q("ha-card");
+    panel.dataset.state=state;
+    panel.classList.toggle("compact",!!c.compact||c.layout==="compact");
+    panel.classList.toggle("motion",c.animations!==false);
+    q("header").hidden=c.illustration_only===true;
+    q("strong").textContent=c.name||title(m);
+    q("span").hidden=c.show_status===false;
+    q("span").textContent=t(on?"powered":state);
+    // NEW2_MODE_B reports either one preset or one of five discrete speeds.
+    const speed=a.percentage, preset=a.preset_mode;
+    const feature=bit=>a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&bit)!==0);
+    const showSpeed=on&&feature(1)&&preset==null&&[20,40,60,80,100].includes(speed);
+    const showPreset=on&&feature(8)&&speed==null&&["auto","medium","turbo","sleep"].includes(preset)&&
+      (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
+    function tile(k,v){
+      const el=q(".pp-"+k);
+      el.hidden=!v;el.querySelector("small").textContent=t("rabbit_"+k);el.querySelector("b").textContent=v;
+    }
+    tile("speed",showSpeed&&c.show_fan_speed!==false?speed.toLocaleString(window.applianceLocale(c,h))+" %":"");
+    tile("preset",showPreset&&c.show_mode!==false?preset:"");
+    q("section").hidden=c.illustration_only===true||c.show_tiles===false||!q("section div:not([hidden])");
+  }
+  return {profile,options,build,render};
+})();
+
 /* Chargeur d'appareil Apple / Android : iPhone (défaut) sur un support de charge à induction, iPad sur son pied ou Apple Watch sur son
    socle de charge magnétique (option model). Dessins détaillés : cadres en métal brossé, boutons latéraux, verre avec reflet, socles en
    épaisseur avec câble. Écran : heure, batterie et éclair en charge (.phn-ui) ; hors charge, écran « toujours allumé » à luminosité réduite
@@ -8353,7 +8443,7 @@ const deviceEditor = (P) => {
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
-const purifierMonitor = c => levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
+const purifierMonitor = c => pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -8458,7 +8548,7 @@ class ApplianceCardBase extends HTMLElement {
     this._clearConfirmation();
     this._cfgIn = { ...config };
     if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
-      // Exact Rabbit Air and Levoit profiles are monitor-only and never discover or operate actuators.
+      // Exact Rabbit Air, Levoit and Philips profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
@@ -8726,6 +8816,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
+    if (this._kind === "air_purifier" && pureProtect.profile(this._config)) return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -12433,7 +12524,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
     ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),

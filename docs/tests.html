@@ -7724,6 +7724,36 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  let o=make('ac-split','spiw309a2wf','heat',{hvac_action:'heating'});ok('Whirlpool native selected heat not claimed compressor heating',has(o,'wp-mode-heat')&&!has(o,'active')&&o.txt().includes('Heating mode'));o.el.remove();
  o=make('ac-split','spiw409a2wf','fan_only');ok('Whirlpool native selected fan mode only',has(o,'wp-mode-fan')&&!has(o,'active'));o.el.remove();
 }
+// Philips PureProtect CoAP reports
+{const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
+ for(const code of ['AC3220/10','AC3221/13','AC4220/12','AC4221/11']){
+  const model='philips_'+code.toLowerCase().replace('/','_'),id='fan.pureprotect';
+  const c=card('air-purifier',{model,entity:id,extra_controls:[{entity:'switch.bad'}],tap_action:{action:'toggle'}},[mk(id,'on',{percentage:40})],'en');
+  const q=k=>c.sr.querySelector(k),check=(name,v)=>ok(model+' '+name,v);
+  const feed=(state,attrs={},device=code,platform='philips_airpurifier_coap')=>{
+   const h=hassOf([mk(id,state,{supported_features:9,...attrs})],'en');
+   h.entities={[id]:{device_id:'one',platform}};h.devices={one:{model:device}};c.el.hass=h;return h;
+  };
+  check('selector and front',form.includes(model)&&q('.pp-front').dataset.model===code&&q('.pp-front').dataset.view==='front');
+  for(const percentage of [20,40,60,80,100]){
+   feed('on',{percentage},code.slice(0,6));check('reported speed '+percentage,q('.pp-speed b').textContent===percentage+' %'&&q('.pp-preset').hidden);
+  }
+  for(const preset_mode of ['auto','medium','turbo','sleep']){
+   feed('on',{preset_mode,preset_modes:[preset_mode]});check('preset '+preset_mode,q('.pp-preset b').textContent===preset_mode&&q('.pp-speed').hidden);
+  }
+  for(const attrs of [{percentage:50},{percentage:'40'},{percentage:40,supported_features:8},{preset_mode:'auto',supported_features:1},{preset_mode:'eco'},{percentage:80,preset_mode:'turbo'},{preset_mode:'auto',preset_modes:['sleep']}]){
+   feed('on',attrs);check('reject '+JSON.stringify(attrs),q('section').hidden);
+  }
+  for(const state of ['off','unavailable','unknown']){
+   feed(state,{percentage:80});check('clear stale '+state,q('ha-card').dataset.state===state&&q('section').hidden&&!q('.pp-speed b').textContent);
+  }
+  feed('on',{percentage:20,restored:true});check('restored neutral',q('ha-card').dataset.state==='unknown'&&q('section').hidden);
+  feed('on',{model_id:'AC9999/00'});check('conflicting model',q('ha-card').dataset.state==='unavailable');
+  feed('on',{},code,'other');check('other platform',q('ha-card').dataset.state==='unavailable');
+  const h=feed('on',{percentage:40});let calls=0;c.el.addEventListener('hass-action',()=>calls++);
+  q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._action1({action:'toggle'});
+  check('read only',!calls&&!h.calls.length&&!q('button,input,animate,.toggle'));c.el.remove();
+ }}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
