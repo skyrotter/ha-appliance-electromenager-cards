@@ -1,5 +1,7 @@
 # NAS
 
+[Six DiskStation front views](diskstation-usage.md) use manual DSM CPU and memory mappings only. The drive, power, status and action options described below apply to other profiles.
+
 `custom:appliance-nas-card`
 
 <p align="center"><img src="../home-tech.gif" width="720" alt="Mini PC, NAS, TV box and smart scale cards"></p>

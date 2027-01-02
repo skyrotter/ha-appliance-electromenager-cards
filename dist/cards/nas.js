@@ -548,6 +548,80 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
     MODELS[key] = { ...qnapFour(rack), angled:qnapFour(rack,true) };
   }
 
+  // Black DiskStation fronts, in millimetres. The marks on the enclosure never indicate state.
+  const DSM_FRONTS = {
+    synology_ds124: ['DS124',71,166,1],
+    synology_ds225_plus: ['DS225+',108,165,2],
+    synology_ds425_plus: ['DS425+',199,166,4],
+    synology_ds725_plus: ['DS725+',106,166,2],
+    synology_ds1825_plus: ['DS1825+',343,166,8],
+    synology_ds2422_plus: ['DS2422+',300,270,12]
+  };
+  for(const [key,[code,width,height,count]] of Object.entries(DSM_FRONTS)){
+    MODELS[key]={label:'Synology '+code,dsmFront:true,code,width,height,count,bays:[]};
+  }
+  function dsmConfig(c){
+    const out={};
+    for(const k of ['model','name','labels','entity_cpu','entity_ram','show_cpu','show_ram','language','compact','animations','illustration_size','transparent']){
+      if(Object.hasOwn(c,k))out[k]=c[k];
+    }
+    return out;
+  }
+  function dsmFront({code,width:w,height:h,count:n}){
+    const rect=(x,y,width,height,fill,r=0)=>`<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${r}" fill="${fill}"/>`;
+    const row=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('');
+    const shell='url(#ds-shell)',tray='url(#ds-tray)',ink='#101113',grey='#73767a';
+    const text=(x,y,t,size=4)=>`<text x="${x}" y="${y}" fill="#bfc2c4" font-family="sans-serif" font-size="${size}">${t}</text>`;
+    const lock=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${ink}" stroke="#55575b"/>`+rect(x-2,y-.5,4,1,grey);
+    const button=(x,y)=>rect(x,y,16,10,ink,2)+rect(x+3,y+2,2,6,'#494e55',1)+rect(x+7,y+2,6,6,'#303337',1);
+    const wide=n>=8,covered=n===1||code==='DS225+';
+    let art=rect(0,0,w,h,shell,7)+rect(4,h-4,w-8,4,ink,2);
+    if(wide){
+      const top=n===8?22:48, left=n===8?42:19;
+      art+=text(13,14,'Synology',8)+button(w/2-8,7)+text(w-39,h-8,code,6)
+        +row(n,i=>rect(w/2+(i<n/2?-18-n/2*10:18)+(i%(n/2))*10,11,6,2,grey,1))
+        +rect(left-3,top-3,w-2*left+6,h-top-16,ink,3);
+      if(n===8){
+        art+=row(n,i=>rect(left+i*32.4,top,30.5,122,tray,2)+lock(left+i*32.4+15,128));
+      }else{
+        art+=row(n,i=>{
+          const x=left+(i%2)*133,y=top+Math.floor(i/2)*34;
+          return rect(x,y,129,31,tray,3)+lock(x+112,y+15)+rect(x+5,y+24,119,2,ink,1);
+        });
+      }
+    }else{
+      const rail=w-22;
+      art+=rect(5,9,rail-4,h-19,ink,4);
+      if(covered){
+        art+=rect(4,6,rail-1,h-15,tray,4)+text(10,h-15,code);
+      }else{
+        const pitch=(rail-13)/n;
+        art+=row(n,i=>rect(12+i*pitch,15,pitch-2,h-39,tray,2)+lock(11+(i+.5)*pitch,h-48))
+          +text(rail+2,h-8,code);
+      }
+      art+=row(n+(n===1?2:1),i=>rect(w-12,31+i*10,9,2,grey,1))
+        +button(rail+3,n===1?118:100);
+      if(n>1){
+        art+=rect(rail+4,135,14,8,ink,1)+rect(rail+5,139,12,2,'#315371');
+        if(code==='DS225+')art+=rect(rail+6,118,10,8,ink,2);
+      }
+    }
+    return `<svg class="dsm-front" data-code="${code}" data-finish="black" role="img" aria-label="Synology ${code}" viewBox="-6 -6 ${w+12} ${h+12}">
+      <defs><linearGradient id="ds-shell" x2="0" y2="1"><stop stop-color="#47494b"/><stop offset="1" stop-color="#202224"/></linearGradient>
+      <linearGradient id="ds-tray" x2=".8" y2="1"><stop stop-color="#505254"/><stop offset=".6" stop-color="#353638"/><stop offset="1" stop-color="#292a2d"/></linearGradient></defs>
+      ${art}</svg>`;
+  }
+  const DSM_CSS=`
+    .dsm .title,.dsm .tile .v,.dsm .tile .l{display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+    .dsm .title{min-width:0}
+    .dsm .tile,.dsm>svg.dsm-front{cursor:default}
+    .dsm>svg.dsm-front{height:calc(148px * var(--illus-scale,1));margin:8px auto}
+    .dsm.compact>svg.dsm-front{height:84px;flex:none;margin:4px auto}
+    .dsm .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dsm .tile::after{content:"";display:block;height:3px;border-radius:2px;width:var(--usage,0%);margin-top:4px;background:var(--ns-blue)}
+    @media(prefers-reduced-motion:no-preference){.dsm:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
+  `;
+
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
   const modelOf = (c) => {
     const M = MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
@@ -752,10 +826,11 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'synology_ds423', show_status: true, show_volume: true, show_cpu: true, show_ram: true, show_temp: true, show_disks: true, show_network: true, show_power: true,
         cpu_busy: 60, volume_max: 85, ...c };
+      if(modelOf(c).dsmFront)this._c=dsmConfig(this._dvIn||c);
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || this._c && modelOf(this._c).dsmFront) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -972,7 +1047,35 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       return key === 'connected' ? '' : key === 'disconnected' ? UF.t(this._lang(), 'offline') : this._t(key);
     }
 
+    _renderDsm(m){
+      const c=this._c,h=this._hass;
+      if(!this._built){
+        this._root=this.shadowRoot||this.attachShadow({mode:'open'});
+        this._root.innerHTML=`<style>${CSS}${DSM_CSS}</style><ha-card>
+          <div class="head"><div class="title"></div></div>${dsmFront(m)}
+          <div class="tiles">${['cpu','ram'].map(k=>`<div class="tile" data-k="${k}"><div class="l"></div><div class="v"></div></div>`).join('')}</div></ha-card>`;
+        this._card=this._root.querySelector('ha-card');
+        this._built=true;
+      }
+      this._card.className='dsm'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      this._root.querySelector('.title').textContent=c.name||m.label;
+      const a=h.entities?.[c.entity_cpu]?.device_id,b=h.entities?.[c.entity_ram]?.device_id;
+      for(const [k,role] of [['cpu','cpu_total_load'],['ram','memory_real_usage']]){
+        const id=c['entity_'+k],meta=h.entities?.[id],s=h.states?.[id],attrs=s?.attributes;
+        const valid=c.entity_cpu!==c.entity_ram&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
+          &&s?.entity_id===id&&(!meta?.platform||meta.platform==='synology_dsm')&&(!meta?.translation_key||meta.translation_key===role)
+          &&attrs?.unit_of_measurement==='%'&&!attrs.device_class&&!attrs.restored&&!attrs.assumed_state
+          &&(!attrs.state_class||attrs.state_class==='measurement')&&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number(s.state)<=100;
+        const tile=this._root.querySelector('.tile[data-k="'+k+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.l').textContent=this._l(k);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),2)+' %':'—';
+        tile.style.setProperty('--usage',valid?s.state+'%':'0%');
+        tile.classList.toggle('measured',valid);
+      }
+    }
     _render() {
+      if(modelOf(this._c).dsmFront)return this._renderDsm(modelOf(this._c));
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, vol, tp, pw, nd, nu, act, drives, alerts, hot } = this._compute();
@@ -1043,13 +1146,13 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
 
   /* ---- éditeur visuel ---- */
   class ApplianceNasCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = modelOf(c).dsmFront?dsmConfig(c):c; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas, ds = modelOf(this._c).ds; this._c = e.detail.value;
+          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas, ds = modelOf(this._c).ds; this._c = modelOf(e.detail.value).dsmFront?dsmConfig(e.detail.value):e.detail.value;
           if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un || modelOf(this._c).ds !== ds) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
@@ -1090,6 +1193,11 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
           bool('show_status'), bool('compact', false), bool('show_volume'), bool('show_free'), bool('show_cpu'), bool('show_ram'), bool('show_temp'), bool('show_disks'), bool('show_down'), bool('show_up'), bool('show_uptime'), bool('show_power'), bool('show_parity'), bool('show_flash'), bool('animations'),
         ] },
       ];
+      if(modelOf(this._c).dsmFront){
+        const fields=['model','name','language','labels','entity_cpu','entity_ram','illustration_size','transparent'];
+        this._form.schema=this._form.schema.filter(f=>fields.includes(f.name));
+        this._form.schema.push({type:'grid',name:'',schema:[bool('compact',false),bool('animations'),bool('show_cpu'),bool('show_ram')]});
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'nas_model' : s.name === 'entity_update' && modelOf(this._c).unas ? 'entity_firmware' : s.name, this._hass);
     }

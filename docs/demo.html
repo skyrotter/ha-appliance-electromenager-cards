@@ -1163,6 +1163,12 @@ const SCEN = [
       set('sensor.minipc_last_boot', new Date(Date.now() - 3 * 86400e3 - 5 * 3600e3).toISOString(), { device_class: 'timestamp' });
       set('sensor.minipc_power', 14, W);
     } },
+  { kind: 'nas', title: 'Synology DS425+', lang: true,
+    cfg: { model: 'synology_ds425_plus', entity_cpu: 'sensor.demo_dsm_cpu', entity_ram: 'sensor.demo_dsm_ram' },
+    build(ctl) {
+      range(ctl, 'Charge totale du processeur', 'sensor.demo_dsm_cpu', 0, 100, 1, 28, '%', { unit_of_measurement: '%', state_class: 'measurement' });
+      range(ctl, 'Mémoire utilisée', 'sensor.demo_dsm_ram', 0, 100, 1, 54, '%', { unit_of_measurement: '%', state_class: 'measurement' });
+    } },
   { kind: 'nas', title: 'NAS (Synology DS423+)', lang: true,
     cfg: { entity_volume: 'sensor.ds423_volume_1_status', entity_volume_used: 'sensor.ds423_volume_1_volume_used', entity_cpu: 'sensor.ds423_cpu_utilization_total', entity_ram: 'sensor.ds423_memory_usage_real', entity_temp: 'sensor.ds423_temperature', entity_net_down: 'sensor.ds423_download_throughput', entity_net_up: 'sensor.ds423_upload_throughput',
       entity_drive_1: 'sensor.ds423_drive_1_status', entity_drive_2: 'sensor.ds423_drive_2_status', entity_drive_3: 'sensor.ds423_drive_3_status', entity_drive_4: 'sensor.ds423_drive_4_status',

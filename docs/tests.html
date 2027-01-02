@@ -7118,6 +7118,37 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
  check('no stale measurements',!!r.querySelector('ha-card.unavailable')&&!r.querySelector('.bay.bad,.led.dk:not(.empty),button'));
  c.el.remove();
 }}
+// DiskStation DSM manual CPU and memory percentages
+{
+ const models=[["synology_ds124", "DS124"], ["synology_ds225_plus", "DS225+"], ["synology_ds425_plus", "DS425+"], ["synology_ds725_plus", "DS725+"], ["synology_ds1825_plus", "DS1825+"], ["synology_ds2422_plus", "DS2422+"]];
+ const ed=document.createElement('appliance-nas-card-editor');ed.setConfig({model:'synology_ds124'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('DiskStation editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_ram')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
+ ok('DiskStation retains earlier ranges',options.includes('synology_ds923_plus')&&options.includes('qnap_ts433')&&options.includes('synology_ds423'));
+ for(const [key,code] of models){
+  ok(key+' unique selector',options.filter(v=>v===key).length===1);
+  for(const compact of [false,true]){
+   const model=key,cfg={model,compact,entity_drive_1:"sensor.cpu",entity_power:"sensor.mem",entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_reboot:'switch.test',entity:'binary_sensor.online',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+   const pct={unit_of_measurement:'%',state_class:'measurement'};
+   const states=(v,attrs={})=>[mk('sensor.cpu',v,{...pct,...attrs}),mk('sensor.mem','100',pct),mk('switch.test','on'),mk('binary_sensor.online','on')];
+   const c=card('nas',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent;
+   const art=q('.dsm-front'),orig=art?.outerHTML;
+   ok(model+' front only',art?.dataset.code===code&&art.dataset.finish==='black'&&tile('cpu')==='0 %'&&tile('ram')==='100 %'&&!q('.badge,button,img,.led,.bayhit,.beam'));
+   for(const [v,attrs] of [['45.25'],['unknown'],['unavailable'],['-1'],['101'],['2e1'],['12 %'],['12',{unit_of_measurement:'MB'}],['43',{device_class:'battery'}],['28',{restored:true}],['91',{assumed_state:true}]]){
+    const h=hassOf(states(v,attrs),'en');c.el.hass=h;q('ha-card').click();
+    ok(model+' '+v,tile('cpu')===(v==='45.25'?'45.25 %':'—')&&tile('ram')==='100 %'&&art?.outerHTML===orig&&!h.calls.length);
+   }
+   for(const meta of [{platform:'other'},{device_id:'different'},{translation_key:'disk_usage'}]){
+    const h=hassOf(states('37'),'en');h.entities={'sensor.cpu':meta,'sensor.mem':{device_id:'router',platform:'synology_dsm',translation_key:'memory_real_usage'}};
+    c.el.hass=h;ok(model+' metadata',tile('cpu')==='—');
+   }
+   c.el.setConfig({...cfg,entity_ram:'sensor.cpu'});c.el.hass=hassOf(states('23'),'en');ok(model+' duplicate',tile('cpu')==='—'&&tile('ram')==='—');
+   c.el.setConfig({model});c.el.hass=hassOf(states('1'),'en');ok(model+' unmapped',!q('.tile:not(.hide)'));
+   c.el.remove();
+  }
+ }
+}
+
 // QNAP TS-433 and TS-464U SMART
 {for(const model of ['qnap_ts433','qnap_rack_ts464u'])for(const view of ['front','side']){
  const cfg={model,view,entity_net_down:'sensor.rx',entity_drive_1:'sensor.drive',entity_drive_2_temp:'sensor.temp'};
