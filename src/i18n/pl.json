@@ -3794,6 +3794,7 @@
   },
   "door_sensor": {
     "name": "Czujnik drzwi",
+    "tilted": "Uchylona",
     "name_service_door": "Czujnik drzwi technicznych",
     "name_window": "Czujnik okna",
     "name_roof_window": "Czujnik okna dachowego",
