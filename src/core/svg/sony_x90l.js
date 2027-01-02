@@ -24,8 +24,45 @@ const SONY_A90J=Object.freeze({
   sony_xr65a90j:["XR-65A90J",1444,833,834,902,1502,null,null,1365],
   sony_xr83a90j:["XR-83A90J",1850,1067,1072,1137,1880,700,1099,1880]
 });
-const x90Model=c=>Object.hasOwn(SONY_A90J,c?.model)?SONY_A90J[c.model]:Object.hasOwn(SONY_X95K,c?.model)?SONY_X95K[c.model]:Object.hasOwn(SONY_X90L,c?.model)?SONY_X90L[c.model]:Object.hasOwn(SONY_X90K,c?.model)?SONY_X90K[c.model]:null;
+// UK XF9005: cabinet width, bare and installed height, silver L-foot span (mm).
+const SONY_XF9005=Object.freeze({
+  sony_kd49xf9005:["KD-49XF9005",1093,629,694,987],
+  sony_kd55xf9005:["KD-55XF9005",1228,706,771,993],
+  sony_kd65xf9005:["KD-65XF9005",1447,829,898,1148],
+  sony_kd75xf9005:["KD-75XF9005",1674,958,1032,1382]
+});
+const BRAVIA_EXACT=Object.freeze({...SONY_X90L,...SONY_X90K,...SONY_X95K,...SONY_A90J,...SONY_XF9005});
+const x90Model=c=>Object.hasOwn(BRAVIA_EXACT,c?.model)?BRAVIA_EXACT[c.model]:null;
+
+function xf9005Front(c,[sku,w,h,total,span]){
+  const scale=112/w,H=h*scale,rise=(total-h)*scale,half=span*scale/2;
+  const mount=["wall","mural"].includes(c.style)?"wall":"feet";
+  const leg=`M0 ${rise}V${rise-.66}L5.5 -.3H8.7L2.6 ${rise}Z`;
+  return `<defs>
+    <linearGradient id="ID-xf-silver" x2=".3" y2="1"><stop stop-color="#51565a"/><stop offset=".74" stop-color="#bfc4c6"/><stop offset="1" stop-color="#797e82"/></linearGradient>
+    <linearGradient id="ID-xf-glass" x2=".9" y2=".65"><stop stop-color="#162532"/><stop offset=".48" stop-color="#324c58"/><stop offset="1" stop-color="#12232e"/></linearGradient>
+   </defs>
+   <g class="lgfit x90-front xf9005" data-model="${sku}" data-finish="black_silver" data-mount="${mount}"><g transform="translate(60 35)">
+    <title>Sony BRAVIA ${sku} · Black / Silver</title>
+    ${mount==="wall"?"":`<g class="x90-feet" transform="translate(0 ${H})" fill="url(#ID-xf-silver)">
+      <path d="${leg}" transform="translate(${-half} 0)"/><path d="${leg}" transform="translate(${half} 0) scale(-1 1)"/>
+    </g>`}
+    <rect x="-56" width="112" height="${H}" rx=".3" fill="#222326"/>
+    <rect x="-55.25" y=".75" width="110.5" height="${H-2.15}" fill="#080b0f"/>
+    <g class="x90-on">
+      <rect x="-55.25" y=".75" width="110.5" height="${H-2.15}" fill="url(#ID-xf-glass)"/>
+      <g transform="translate(0 ${H/2})" stroke="#b8e8ed" fill="none" stroke-linecap="round">
+        <circle class="x90-halo" r="9" stroke-width=".65"/>
+        <path d="M-3 -4a5 5 0 1 0 6 0M0 -6V0" stroke-width="1.3"/>
+      </g>
+    </g>
+    <path d="M-55 .9H8L-30 ${H-1.5}H-55Z" fill="#d6edff" opacity=".035"/>
+    <rect x="-3" y="${H-.5}" width="6" height=".75" rx=".18" fill="#121317"/>
+    <path d="M-1.65 ${H-.88}h3.3" stroke="#afb2b6" stroke-width=".24"/>
+   </g></g>`;
+}
 function x90Front(c,m){
+  if(Object.hasOwn(SONY_XF9005,c.model))return xf9005Front(c,m);
   const [sku,w,h,standard,raised,span,narrow,narrowHeight=standard,raisedSpan=span]=m;
   const mount=["wall","mural"].includes(c.style)?"wall":(c.style==="feet_soundbar"||(narrow&&c.style==="feet_narrow"))?c.style:"feet";
   const scale=112/w,H=h*scale,rise=((mount==="feet_soundbar"?raised:mount==="feet_narrow"?narrowHeight:standard)-h)*scale;
