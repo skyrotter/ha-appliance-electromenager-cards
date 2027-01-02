@@ -2155,6 +2155,7 @@
     "distance_empty": "Vzdálenost při prázdné nádrži (jednotka senzoru)",
     "distance_full": "Vzdálenost při plné nádrži (jednotka senzoru)",
     "tile_size": "Velikost textu dlaždic (px, výchozí 14)",
+    "controls_size": "Velikost dlaždic a tlačítek (%, výchozí 100)",
     "emitter_dhw": "Zásobník teplé vody",
     "entity_dhw_target": "Nastavená teplota teplé vody (volitelné)",
     "bulb_shape_a60": "Klasická žárovka (E27, výchozí)",
@@ -3790,6 +3791,7 @@
   },
   "door_sensor": {
     "name": "Dveřní senzor",
+    "tilted": "Vyklopeno",
     "name_service_door": "Senzor servisních dveří",
     "name_window": "Senzor okna",
     "name_roof_window": "Senzor střešního okna",
@@ -4106,6 +4108,11 @@
     "no_cartridge": "Chybí náplň",
     "low": "Parfém téměř došel",
     "f_low": "Upozornit na málo parfému pod (%)",
+    "f_model": "Barva těla",
+    "black": "Černá",
+    "gold": "Zlatá",
+    "pos_left": "Vlevo",
+    "pos_right": "Vpravo",
     "f_batt": "Slabá baterie pod (%)",
     "f_show": "Zobrazit: {v}"
   },

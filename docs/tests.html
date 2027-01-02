@@ -111,6 +111,32 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  e=mkhp('heating',{zone2_type:'floor'});
  ok('heat pump: floor zone unchanged, no tank (#1009)',vis(e,2,'floor')&&!vis(e,2,'dhw')&&!hc(e).classList.contains('hasdhw'));
 }
+// controls_size : taille des tuiles et des boutons en %, sur toutes les cartes
+{const tick=()=>new Promise(r=>setTimeout(r,0)),H=(c,q)=>{const n=c.sr.querySelector(q);return n?n.getBoundingClientRect().height:0;},near=(a,b)=>Math.abs(a-b)<1.5;
+ const wash=async(x)=>{const c=card('washer',{switch:'switch.w',power:'sensor.p',...x},[mk('switch.w','on'),mk('sensor.p',500,W)]);c.el.style.cssText+=';display:block;width:360px';await tick();return c;};
+ const a=await wash({}),b=await wash({controls_size:150}),s=await wash({controls_size:80}),m=await wash({controls_size:500});
+ ok('controls_size 150: washer tile 1.5 times higher',H(a,'.tile')>0&&near(H(b,'.tile'),H(a,'.tile')*1.5),H(a,'.tile')+' '+H(b,'.tile'));
+ ok('controls_size 150: on/off button 57 px, title unchanged',near(H(b,'.toggle'),57)&&near(H(b,'.name'),H(a,'.name')),H(b,'.toggle')+' '+H(b,'.name'));
+ ok('controls_size 80: smaller tiles',near(H(s,'.tile'),H(a,'.tile')*.8),H(s,'.tile'));
+ ok('controls_size: 200 % at most',m.el.style.getPropertyValue('--ac-controls-zoom')==='2',m.el.style.getPropertyValue('--ac-controls-zoom'));
+ ok('controls_size unset: no attribute, no extra style sheet',!a.el.hasAttribute('controls-size')&&a.sr.adoptedStyleSheets.length===1,a.sr.adoptedStyleSheets.length);
+ b.el.setConfig({switch:'switch.w',power:'sensor.p'}); b.el.hass=b.h; await tick(); ok('controls_size removed: size back to normal',near(H(b,'.tile'),H(a,'.tile')),H(b,'.tile'));
+ [a,b,s,m].forEach(c=>c.el.remove());
+ // carte autonome : rangée de boutons agrandie une seule fois, à la ligne sans déborder
+ const gate=async(x,w)=>{const c=card('garage-door',{entity:'cover.g',language:'en',...x},[mk('cover.g','closed',{supported_features:15})]);c.el.style.cssText+=`;display:block;width:${w}px`;await tick();return c;};
+ const g=await gate({},360),G=await gate({controls_size:200},260);
+ const bs=[...G.sr.querySelectorAll('.ctl button')].filter(n=>n.getClientRects().length),cr=G.sr.querySelector('ha-card').getBoundingClientRect();
+ ok('controls_size 200: garage door buttons twice as high, not four times',near(H(G,'.ctl button'),H(g,'.ctl button')*2),H(g,'.ctl button')+' '+H(G,'.ctl button'));
+ ok('controls_size 200: buttons stay inside a narrow card',bs.length>1&&bs.every(n=>{const r=n.getBoundingClientRect();return r.left>=cr.left-1&&r.right<=cr.right+1;}),bs.length);
+ [g,G].forEach(c=>c.el.remove());
+ // mode compact : 150 % au plus ; Linky : les boutons dessinés sur le compteur gardent leur taille
+ const f=card('fan-heater',{entity:'switch.f',compact:true,controls_size:200},[mk('switch.f','on')]); await tick();
+ ok('controls_size 200 with compact: 150 %',getComputedStyle(f.sr.querySelector('.ctl')).zoom==='1.5',getComputedStyle(f.sr.querySelector('.ctl')).zoom);
+ const l=document.createElement('appliance-linky-card'); l.setConfig({entity_power:'sensor.p',controls_size:200}); document.getElementById('g').append(l); l.hass=hassOf([mk('sensor.p',900,W)]); await tick();
+ ok('controls_size: buttons drawn on the Linky meter unchanged',getComputedStyle(l.shadowRoot.querySelector('.box .btns')).zoom==='1'&&getComputedStyle(l.shadowRoot.querySelector('.box .btn')).zoom==='1');
+ f.el.remove(); l.remove();
+ ok('controls_size: editor label translated',/boutons/.test(window.applianceEditorLabel('controls_size',hassOf([]))),window.applianceEditorLabel('controls_size',hassOf([])));
+}
 // #1008 : taille du titre et des tuiles (title_size, title_bold, tile_size) sur la couverture chauffante et les cartes de base
 {let c=card('heated-blanket',{entity_status:'switch.b',entity_power:'sensor.p',title_size:20,title_bold:true,tile_size:18},[mk('switch.b','on'),mk('sensor.p',80,{unit_of_measurement:'W'})]);
  const cs=(el)=>getComputedStyle(el),t=c.sr.querySelector('.title'),v=c.sr.querySelector('.tile .v'),l=c.sr.querySelector('.tile .l');
@@ -3980,7 +4006,7 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const mke=(ago,extra={},states=[])=>{const c=card('dishwasher',{power:'sensor.p',estimate:true,...extra},[mk('sensor.p',1900,W),...states]);c.h.callWS=()=>Promise.resolve(hist(ago));c.el.hass={...c.h,states:{...c.h.states}};c.el._update(true);return c;};
  const e1=mke(30), e2=mke(130), e3=mke(30,{remaining:'sensor.r'},[mk('sensor.r',10,{unit_of_measurement:'min'})]);
  const e4=mke(130,{typical_duration:200}), e5=card('dishwasher',{entity:'input_boolean.run',estimate:true,typical_duration:150},[{...mk('input_boolean.run','on'),last_changed:new Date(now-30*60000).toISOString()}]);
- setTimeout(()=>{
+ await new Promise(r=>setTimeout(r,300)); // wait here: the next sections can keep the page busy for a minute, and 30 min ago becomes 31
   const all=(c)=>c.sr.getElementById('wrap').textContent.replace(/\s+/g,' ');
   ok('estimate: remaining from median (120 min) - 30',/≈ 1 h 30/.test(all(e1))&&/Fin estimée à/.test(all(e1)),all(e1));
   ok('estimate: progress bar',Math.abs(parseFloat(e1.sr.getElementById('barfill').style.width)-25)<1,e1.sr.getElementById('barfill').style.width);
@@ -3989,7 +4015,7 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   // #882 : typical_duration remplace la médiane, et marche sans capteur de puissance (départ = dernier changement d'état de l'entité)
   ok('estimate: typical_duration overrides the history median',/≈ 1 h 10/.test(all(e4))&&!/Bientôt fini/.test(all(e4)),all(e4));
   ok('estimate: typical_duration without power sensor, start from the entity state',/≈ 2 h/.test(all(e5))&&parseFloat(e5.sr.getElementById('barfill').style.width)>15,all(e5)+e5.sr.getElementById('barfill').style.width);
- },300);}
+}
 // PlayStation 5: plug decides off / rest / on / gaming, PSN media_player adds the game
 {const ps=(w,ms,extra={})=>card('ps5',{entity:'media_player.ps5',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.ps5',ms,{media_title:'Astro Bot'})]);
  let c=ps(0.2,'off'); ok('ps5 off',has(c,'st-off'),c.wrap.className);
@@ -5235,7 +5261,7 @@ await (async()=>{
    const p=make({model:'unifi_g3_reader_pro',name:'MAMMOTH MEWS WEST'}),bad=['Arial','Verdana'].filter(x=>{p.q('svg.da').style.fontFamily=x;const t=p.q('.art .nm').getBBox();return t.width>25||t.width<4;});ok('door access: the name stays on the screen of the Reader Pro, text drawn the same at every size',!bad.length&&p.q('svg.da').getAttribute('text-rendering')==='geometricPrecision',bad.join());p.el.remove();}
   const f=make({},'fr');ok('door access: in French',f.say()==='Fermée, verrouillée',f.say());f.el.remove();}
  // editor
- {const e=document.createElement('appliance-door-access-card-editor');e.hass=hassOf([],'de');e.setConfig({});const F=e.querySelector('ha-form'),l=[...F.schema,...F.schema.at(-1).schema].map(i=>i.name).filter(n=>/^(model|entity|show_|event_|indicators|compact|animations)/.test(n)),o=F.schema.find(i=>i.name==='model').selector.select.options;ok('door access editor: every option has its label, 19 readers and « no reader », nothing to press',l.length>18&&l.every(n=>F.computeLabel({name:n})&&F.computeLabel({name:n})!==n)&&o.length===20&&o.every(i=>i.label)&&new Set(o.map(i=>i.label)).size===20&&!F.schema.some(i=>/action|control/.test(i.name)),l.filter(n=>F.computeLabel({name:n})===n).join()+' '+o.length);
+ {const e=document.createElement('appliance-door-access-card-editor');e.hass=hassOf([],'de');e.setConfig({});const F=e.querySelector('ha-form'),l=[...F.schema,...F.schema.at(-1).schema].map(i=>i.name).filter(n=>/^(model|entity|show_|event_|indicators|compact|animations)/.test(n)),o=F.schema.find(i=>i.name==='model').selector.select.options;ok('door access editor: every option has its label, 19 readers and « no reader », nothing to press',l.length>18&&l.every(n=>F.computeLabel({name:n})&&F.computeLabel({name:n})!==n)&&o.length===20&&o.every(i=>i.label)&&new Set(o.map(i=>i.label)).size===20&&!F.schema.some(i=>/action|extra_control/.test(i.name)),l.filter(n=>F.computeLabel({name:n})===n).join()+' '+o.length);
   let got;e.addEventListener('config-changed',v=>got=v.detail.config);const has=n=>F.schema.find(i=>i.name===n),put=o=>{F.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...F.data,...o}}}));e.setConfig(got);return has('hub')?has('hub').selector.select.options.map(i=>i.value).join():'';};
   const none=put({model:'unifi_g3_reader'}),clean=!('show_hub' in got)&&!('hub' in got),on=put({show_hub:true}),first=got.hub;put({hub:'unifi_gate_hub'});const hid=put({show_hub:false}),kept=got.hub==='unifi_gate_hub'&&got.show_hub===false,back=put({show_hub:true}),again=got.hub,retro=put({model:'unifi_retrofit_reader'}),rh=got.hub,ultra=put({model:'unifi_access_ultra'}),gone=!has('show_hub')&&!got.hub,alone=put({model:'none'});
   ok('door access editor: a switch shows the hub, only hubs that work with the reader, hiding keeps the choice',none===''&&clean&&on.split(',').length===4&&!/retrofit/.test(on)&&first==='unifi_door_hub'&&hid===''&&kept&&back===on&&again==='unifi_gate_hub'&&retro==='unifi_retrofit_hub'&&rh===retro&&ultra===''&&gone&&alone===on&&!has('show_hub'),JSON.stringify([none,clean,on,first,hid,kept,back,again,retro,rh,ultra,gone,alone]));}
@@ -5351,7 +5377,7 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
    ok(`extra_controls ${k}: removed with the option`,!q.sr.querySelector('.ac-xc'));
    q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
  // éditeur visuel : champ commun
- ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
+ ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='controls_size,extra_controls,extra_controls_collapsed');}
 // distributeur de croquettes PETKIT Fresh Element Solo (#1041)
 {const mkf=(cfg,st)=>{const e=document.createElement('appliance-pet-feeder-card');e.setConfig(cfg);document.getElementById('g').appendChild(e);e.hass=hassOf(st,'fr');return e;};
  const P=(o={})=>[mk('button.petkit_solo_manual_feed','unknown'),mk('sensor.petkit_solo_food_level',o.lvl??'normal'),mk('sensor.petkit_solo_desiccant_left_days',o.des??20,{unit_of_measurement:'d'}),mk('sensor.petkit_solo_last_feed','2026-01-05T07:30:00+00:00',{device_class:'timestamp'}),mk('sensor.petkit_solo_times_dispensed',2)];
@@ -5901,7 +5927,23 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  c.el.remove();const hh=hassOf([mk('switch.genie','on'),mk('switch.genie_led','on'),mk('number.genie_amount',2),mk('sensor.genie_fill',50),mk('sensor.genie_perfume','x'),mk('binary_sensor.genie_cartridge','on'),mk('select.genie_room','30'),mk('sensor.genie_battery',50,{device_class:'battery'})]);
  const E=(t)=>({platform:'rituals_perfume_genie',translation_key:t,device_id:'d'});hh.entities={'switch.genie_led':E('standby_led'),'switch.genie':E('fan'),'number.genie_amount':E('perfume_amount'),'sensor.genie_fill':E('fill'),'sensor.genie_perfume':E('perfume'),'binary_sensor.genie_cartridge':E('cartridge'),'select.genie_room':E('room_size_square_meter'),'sensor.genie_battery':E(null)};
  const st=customElements.get('appliance-perfume-diffuser-card').getStubConfig(hh);
- ok('perfume diffuser: stub config from the Rituals integration (#1059)',st.entity==='switch.genie'&&st.entity_intensity==='number.genie_amount'&&st.entity_level==='sensor.genie_fill'&&st.entity_perfume==='sensor.genie_perfume'&&st.entity_cartridge==='binary_sensor.genie_cartridge'&&st.entity_room_size==='select.genie_room'&&st.entity_battery==='sensor.genie_battery',JSON.stringify(st));}
+ ok('perfume diffuser: stub config from the Rituals integration (#1059)',st.entity==='switch.genie'&&st.entity_intensity==='number.genie_amount'&&st.entity_level==='sensor.genie_fill'&&st.entity_perfume==='sensor.genie_perfume'&&st.entity_cartridge==='binary_sensor.genie_cartridge'&&st.entity_room_size==='select.genie_room'&&st.entity_battery==='sensor.genie_battery',JSON.stringify(st));
+ const img=c=>c.sr.querySelector('image.photo').getAttribute('href');
+ c.el.remove();c=card('perfume-diffuser',C,S('on',2,60,'on'));const black=img(c);
+ c.el.remove();c=card('perfume-diffuser',{...C,model:'gold',color:'#ff0000'},S('on',2,60,'on'));
+ ok('perfume diffuser: gold housing, mist colour kept apart (#1254)',img(c)!==black&&img(c).startsWith('data:image/webp')&&c.sr.querySelector('ha-card').style.getPropertyValue('--pd-c')==='255,0,0');
+ c.el.remove();c=card('perfume-diffuser',{...C,show_power_buttons:false},S('on',2,60,'on'));
+ ok('perfume diffuser: show_power_buttons false hides the power button only (#1254)',g(c,'pdpw').classList.contains('hide')&&!g(c,'pdseg').classList.contains('hide')&&!g(c,'pdctl').classList.contains('hide'));
+ c.el.remove();c=card('perfume-diffuser',{entity:'switch.g',show_power_buttons:false},[mk('switch.g','on')]);
+ ok('perfume diffuser: no empty control row without any button (#1254)',g(c,'pdctl').classList.contains('hide'));
+ for(const pos of ['left','right']){c.el.remove();c=card('perfume-diffuser',{...C,illustration_position:pos},S('on',2,60,'on'));c.el.style.cssText='display:block;width:350px';await new Promise(r=>setTimeout(r,80));
+  const A=c.sr.querySelector('ha-card').getBoundingClientRect(),I=c.sr.querySelector('svg').getBoundingClientRect(),B=g(c,'pdctl').getBoundingClientRect(),Z=c.sr.querySelector('.tiles').getBoundingClientRect(),L=g(c,'pdseg').lastElementChild.getBoundingClientRect();
+  ok(`perfume diffuser: illustration_position ${pos}, buttons beside the drawing, full-width tiles (#1254)`,H(c).contains('side')&&(pos==='left'?B.left>=I.right-1:B.right<=I.left+1)&&Z.top>=I.bottom-1&&Z.width>=A.width-28&&L.right<=A.right+.5&&L.width>=34,`${I.left}-${I.right} ${B.left}-${B.right} ${Z.width}/${A.width}`);}
+ c.el.remove();c=card('perfume-diffuser',{...C,illustration_position:'left',tiles_position:'right'},S('on',2,60,'on'));
+ ok('perfume diffuser: tiles_position wins over illustration_position (#1254)',!H(c).contains('side'));
+ c.el.remove();c=card('perfume-diffuser',{...C,title_size:20,title_bold:true,tile_size:18},S('on',2,60,'on'));
+ {const cs=e=>getComputedStyle(e),t=g(c,'pdtitle'),v=tl(c,'room').querySelector('.v');ok('perfume diffuser: title_size, title_bold, tile_size (#1254)',cs(t).fontSize==='20px'&&cs(t).fontWeight==='600'&&cs(v).fontSize==='18px',`${cs(t).fontSize} ${cs(t).fontWeight} ${cs(v).fontSize}`);}
+ c.el.remove();}
 // broyeur de déchets alimentaires, Dreame SF25 (#1059)
 {const H=c=>c.sr.querySelector('ha-card').classList,g=(c,i)=>c.sr.getElementById(i),tl=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"]`),B=(c,k)=>c.sr.querySelector(`[data-b="${k}"]`),vis=e=>!e.classList.contains('hide');
  const C={entity_status:'sensor.s',entity_running:'binary_sensor.r',entity_program:'select.p',entity_time:'sensor.t',entity_error:'sensor.e',entity_lid:'binary_sensor.l',entity_temperature:'sensor.c',entity_filter:'sensor.f',entity_filter_days:'sensor.d',entity_pause:'button.p',entity_resume:'button.r',entity_wake:'button.w',entity_open:'button.o',entity_child_lock:'switch.k'};
@@ -5938,6 +5980,26 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  c.el.remove();const hh=hassOf([mk('sensor.b_etat','x'),mk('binary_sensor.b_en_marche','off',{device_class:'running'}),mk('binary_sensor.b_couvercle','off'),mk('sensor.b_filtre_a_charbon_restant',165,{unit_of_measurement:'d',device_class:'duration'}),mk('sensor.b_temps_restant',0,{unit_of_measurement:'min',device_class:'duration'}),mk('sensor.b_duree_de_vie_du_filtre',92,{unit_of_measurement:'%'}),mk('sensor.b_puissance',0,{device_class:'power'}),mk('select.b_programme','x'),mk('button.b_ouvrir_le_couvercle','unknown'),mk('button.b_reveiller','unknown'),mk('switch.b_broyage_programme','off'),mk('switch.b_securite_enfants','off')]);
  hh.entities=Object.fromEntries(Object.keys(hh.states).map(i=>[i,{platform:'dreame_sf25',device_id:'d'}]));const st=customElements.get('appliance-food-recycler-card').getStubConfig(hh);
  ok('food recycler: stub config from the SF25 integration, French names (#1059)',st.entity_status==='sensor.b_etat'&&st.entity_running==='binary_sensor.b_en_marche'&&st.entity_lid==='binary_sensor.b_couvercle'&&st.entity_time==='sensor.b_temps_restant'&&st.entity_filter==='sensor.b_duree_de_vie_du_filtre'&&st.entity_filter_days==='sensor.b_filtre_a_charbon_restant'&&st.entity_open==='button.b_ouvrir_le_couvercle'&&st.entity_wake==='button.b_reveiller'&&st.entity_child_lock==='switch.b_securite_enfants'&&st.entity_program==='select.b_programme',JSON.stringify(st));}
+// détecteur d'ouverture : fenêtre oscillo-battante (entity_tilt, tilt_threshold, #1249)
+{const C='binary_sensor.c',L='binary_sensor.l',A='sensor.a',ago=(m)=>new Date(Date.now()-m*6e4).toISOString();
+ const win=(x,s,m=0,lang='en')=>{const c=card('door-sensor',{model:'window',entity:C,entity_tilt:A,language:lang,animations:false,...x},Object.entries(s).map(([k,v])=>({...mk(k,v,k===A?{unit_of_measurement:'°'}:{}),last_changed:ago(m)})));const q=i=>c.sr.getElementById(i),r={badge:q('dsbadge').textContent,cls:c.sr.querySelector('ha-card').className,art:q('dsscene').innerHTML,alert:q('dsalert').classList.contains('on'),a:c.el._a,b:c.el._b,t:c.el._tip};c.el.remove();return r;};
+ // valeurs relevées sur un Shelly BLU Door/Window
+ for(const [contact,angle,want] of [['off','0','Closed'],['on','3.6','Tilted'],['on','0','Open']]){const r=win({},{[C]:contact,[A]:angle});ok(`door sensor tilt: contact ${contact}, ${angle}° -> ${want} (#1249)`,r.badge===want&&/NaN|undefined/.test(r.art)===false,r.badge);}
+ for(const [n,x,contact,tilt,want] of [['closed contact wins',{},'off','8','Closed'],['at the threshold',{},'on','2','Open'],['negative angle',{},'on','-8','Tilted'],['own threshold',{tilt_threshold:10},'on','8','Open'],['threshold 0',{tilt_threshold:0},'on','1','Tilted'],['text state',{},'on','gekippt','Tilted'],['binary on',{},'on','on','Tilted'],['unavailable angle',{},'on','unavailable','Open'],['door model: ignored',{model:'front_door'},'on','8','Open'],['roof window: ignored',{model:'roof_window'},'on','8','Open']]){const r=win(x,{[C]:contact,[A]:tilt});ok(`door sensor tilt: ${n} (#1249)`,r.badge===want,r.badge);}
+ for(const model of ['window','double_window','wooden_double_window']){const S=(c,a)=>win({model},{[C]:c,[A]:a}),shut=S('off','0'),tip=S('on','3.6'),open=S('on','0');
+  ok(`door sensor tilt: ${model}, own drawing, leaf not swung (#1249)`,tip.t===1&&tip.a===0&&tip.b===0&&open.t===0&&open.a===1&&new Set([shut.art,tip.art,open.art]).size===3&&!/NaN/.test(tip.art),[tip.t,tip.a,tip.b].join());}
+ // un capteur par vantail : seul le droit bascule
+ const two={model:'double_window',side:'right',entities:[{entity:L,side:'left'}]};
+ let r=win(two,{[C]:'on',[L]:'off',[A]:'5'}); ok('door sensor tilt: two sensors, right leaf tilted (#1249)',r.badge==='Tilted'&&r.t===1&&r.b===0,r.badge);
+ r=win(two,{[C]:'off',[L]:'on',[A]:'5'}); ok('door sensor tilt: two sensors, only the left leaf open (#1249)',r.badge==='Open'&&r.t===0&&r.b===1,r.badge);
+ r=win(two,{[C]:'on',[L]:'on',[A]:'5'}); ok('door sensor tilt: right tilted and left open -> Open (#1249)',r.badge==='Open'&&r.t===1&&r.b===1,r.badge);
+ // alertes gardées
+ r=win({},{[C]:'on',[A]:'5'},12); ok('door sensor tilt: left-open alert kept, badge still Tilted (#1249)',r.alert&&/left_open/.test(r.cls)&&r.badge==='Tilted',r.cls+' '+r.badge);
+ r=win({entity_rain:'binary_sensor.r'},{[C]:'on',[A]:'5','binary_sensor.r':'on'}); ok('door sensor tilt: rain alert kept (#1249)',r.alert&&/rain_open/.test(r.cls),r.cls);
+ r=win({},{[C]:'on',[A]:'5'},0,'de'); ok('door sensor tilt: Gekippt in German (#1249)',r.badge==='Gekippt',r.badge);
+ const ed=(x)=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass=hassOf([],'en');e.setConfig({entity:C,...x});return [e._form.schema.map(f=>f.name),e._form];};
+ const [n,f]=ed({model:'window',entity_tilt:A}); ok('door sensor tilt: editor fields (#1249)',n.includes('entity_tilt')&&n.includes('tilt_threshold')&&f.computeLabel({name:'entity_tilt'})==='Tilt sensor (angle or state)'&&!ed({model:'window'})[0].includes('tilt_threshold')&&!ed({model:'front_door'})[0].includes('entity_tilt'),n.join());
+}
 // détecteur d'ouverture : fenêtre de toit et pluie (#1061)
 {const H=c=>c.sr.querySelector('ha-card').classList,g=(c,i)=>c.sr.getElementById(i),A={model:'roof_window',entity:'binary_sensor.a',animations:false},O=(m)=>new Date(Date.now()-m*6e4).toISOString();
  const S=(a,r,m=1)=>{const x=mk('binary_sensor.a',a);x.last_changed=O(m);return r===undefined?[x]:[x,mk(r[0],r[1])];};

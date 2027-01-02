@@ -2155,6 +2155,7 @@
     "distance_empty": "Boşken mesafe (sensör birimi)",
     "distance_full": "Doluyken mesafe (sensör birimi)",
     "tile_size": "Kutucuk metin boyutu (px, varsayılan 14)",
+    "controls_size": "Kutucuk ve düğme boyutu (%, varsayılan 100)",
     "emitter_dhw": "Sıcak su tankı",
     "entity_dhw_target": "Sıcak su ayar değeri (isteğe bağlı)",
     "bulb_shape_a60": "Armut ampul (E27, varsayılan)",
@@ -2939,6 +2940,7 @@
   },
   "door_sensor": {
     "name": "Kapı sensörü",
+    "tilted": "Vasistas",
     "name_service_door": "Servis kapısı sensörü",
     "name_window": "Pencere sensörü",
     "name_roof_window": "Çatı penceresi sensörü",
@@ -3416,6 +3418,11 @@
     "no_cartridge": "Kartuş yok",
     "low": "Koku bitmek üzere",
     "f_low": "Düşük koku uyarısı altında (%)",
+    "f_model": "Gövde rengi",
+    "black": "Siyah",
+    "gold": "Altın",
+    "pos_left": "Solda",
+    "pos_right": "Sağda",
     "f_batt": "Düşük pil eşiği (%)",
     "f_show": "Göster: {v}"
   },

@@ -2155,6 +2155,7 @@
     "distance_empty": "Abstand bei leerem Behälter (Einheit des Sensors)",
     "distance_full": "Abstand bei vollem Behälter (Einheit des Sensors)",
     "tile_size": "Textgröße der Kacheln (px, Standard 14)",
+    "controls_size": "Größe der Kacheln und Tasten (%, Standard 100)",
     "emitter_dhw": "Warmwasserspeicher",
     "entity_dhw_target": "Warmwasser-Solltemperatur (optional)",
     "bulb_shape_a60": "Birnenform (E27, Standard)",
@@ -3310,6 +3311,11 @@
     "no_cartridge": "Keine Kartusche",
     "low": "Duft fast leer",
     "f_low": "Warnung bei wenig Duft unter (%)",
+    "f_model": "Gehäusefarbe",
+    "black": "Schwarz",
+    "gold": "Gold",
+    "pos_left": "Links",
+    "pos_right": "Rechts",
     "f_batt": "Akku schwach unter (%)",
     "f_show": "Anzeigen: {v}"
   },
@@ -4731,6 +4737,7 @@
   },
   "door_sensor": {
     "name": "Türsensor",
+    "tilted": "Gekippt",
     "name_service_door": "Nebentürsensor",
     "name_window": "Fenstersensor",
     "name_roof_window": "Dachfenstersensor",

@@ -328,6 +328,7 @@ class ApplianceCardBase extends HTMLElement {
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
+      if (window.applianceControlsSheet) window.applianceControlsSheet(this); // controls_size : feuille retirée par la ligne du dessus
     }
     const styleTag = (useAdopted && this.shadowRoot.adoptedStyleSheets.length) ? "" : `<style>${STYLE_LAYERED}</style>`;
     this.shadowRoot.innerHTML = `${styleTag}

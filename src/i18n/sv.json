@@ -2155,6 +2155,7 @@
     "distance_empty": "Avstånd när tanken är tom (sensorns enhet)",
     "distance_full": "Avstånd när tanken är full (sensorns enhet)",
     "tile_size": "Textstorlek i rutorna (px, standard 14)",
+    "controls_size": "Storlek på rutor och knappar (%, standard 100)",
     "emitter_dhw": "Varmvattenberedare",
     "entity_dhw_target": "Börvärde varmvatten (valfritt)",
     "bulb_shape_a60": "Päronlampa (E27, standard)",
@@ -2939,6 +2940,7 @@
   },
   "door_sensor": {
     "name": "Dörrsensor",
+    "tilted": "På glänt",
     "name_service_door": "Sensor för sidodörr",
     "name_window": "Fönstersensor",
     "name_roof_window": "Takfönstersensor",
@@ -3416,6 +3418,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Doften nästan slut",
     "f_low": "Varning för lite doft under (%)",
+    "f_model": "Höljets färg",
+    "black": "Svart",
+    "gold": "Guld",
+    "pos_left": "Till vänster",
+    "pos_right": "Till höger",
     "f_batt": "Lågt batteri under (%)",
     "f_show": "Visa: {v}"
   },
