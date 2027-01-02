@@ -93,7 +93,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||dx650Model(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (dx650Model(config)) allowed.add("controls_size");
+      if (dx650Model(config)||Object.hasOwn(SONY_X90K,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -668,7 +668,13 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const scopedRegistry=this._kind==="tv"&&dx650Model(this._config)
+    const bravia=this._kind==="tv"&&x90Model(this._config);
+    const player=bravia&&hass.entities?.[this._config.entity];
+    const tvDevice=player&&hass.devices?.[player.device_id];
+    const scopedRegistry=bravia
+      ? JSON.stringify([player?.platform,player?.device_id,tvDevice?.manufacturer,tvDevice?.model_id,tvDevice?.model,
+          hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
+      : this._kind==="tv"&&dx650Model(this._config)
       ? JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
       : this._kind==="tv"&&reportedTvBrand(this._config)?JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.entities?.[this._config.entity_remote]?.platform,hass.states[this._config.entity]?.attributes?.assumed_state]):"";
     const key = this._ids().map((i) => {

@@ -6662,23 +6662,31 @@ const SONY_X90L=Object.freeze({
   sony_xr75x90l:["XR-75X90L",1668,959,992,1032,1426,502],
   sony_xr85x90l:["XR-85X90L",1891,1085,1120,1160,1549,591]
 });
-const x90Model=c=>Object.hasOwn(SONY_X90L,c?.model)?SONY_X90L[c.model]:null;
+// UK X90K, same measurement order. Black flush bezel with dark silver blades.
+const SONY_X90K=Object.freeze({
+  sony_xr55x90k:["XR-55X90K",1233,711,740,780,1027,424],
+  sony_xr65x90k:["XR-65X90K",1452,834,863,903,1174,434],
+  sony_xr75x90k:["XR-75X90K",1675,962,992,1032,1361,509],
+  sony_xr85x90k:["XR-85X90K",1901,1090,1125,1165,1567,601]
+});
+const x90Model=c=>Object.hasOwn(SONY_X90L,c?.model)?SONY_X90L[c.model]:Object.hasOwn(SONY_X90K,c?.model)?SONY_X90K[c.model]:null;
 function x90Front(c,m){
   const [sku,w,h,standard,raised,span,narrow]=m;
   const mount=["wall","mural"].includes(c.style)?"wall":["feet_narrow","feet_soundbar"].includes(c.style)?c.style:"feet";
   const scale=112/w,H=h*scale,rise=((mount==="feet_soundbar"?raised:standard)-h)*scale;
   const half=scale*(mount==="feet_narrow"?narrow:span)/2;
-  const foot=`M0 ${rise}L1.2 -.4H2.9L3.5 ${rise}Z`;
+  const blade=Object.hasOwn(SONY_X90K,c.model);
+  const foot=blade?`M0 ${rise}V${rise-.85}L.35 -.35H1.5L1.8 ${rise-.85}V${rise}Z`:`M0 ${rise}L1.2 -.4H2.9L3.5 ${rise}Z`;
   return `<defs>
    <linearGradient id="ID-x90-metal" x2=".2" y2="1"><stop stop-color="#a6acb0"/><stop offset=".48" stop-color="#515860"/><stop offset="1" stop-color="#83898e"/></linearGradient>
    <linearGradient id="ID-x90-glass" x2="1" y2=".45"><stop stop-color="#182733"/><stop offset=".56" stop-color="#274858"/><stop offset="1" stop-color="#12232e"/></linearGradient>
   </defs>
-  <g class="lgfit x90-front" data-model="${sku}" data-finish="dark_silver" data-mount="${mount}"><g transform="translate(60 35)">
-   <title>Sony BRAVIA XR ${sku} · Dark Silver</title>
+  <g class="lgfit x90-front${blade?" x90k":""}" data-model="${sku}" data-finish="${blade?"black_dark_silver":"dark_silver"}" data-mount="${mount}"><g transform="translate(60 35)">
+   <title>Sony BRAVIA XR ${sku} · ${blade?"Black / Dark Silver":"Dark Silver"}</title>
    ${mount==="wall"?"":`<g class="x90-feet" transform="translate(0 ${H})" fill="url(#ID-x90-metal)">
      <path d="${foot}" transform="translate(${-half} 0)"/><path d="${foot}" transform="translate(${half} 0) scale(-1 1)"/>
    </g>`}
-   <rect x="-56" width="112" height="${H}" rx=".36" fill="url(#ID-x90-metal)"/>
+   <rect x="-56" width="112" height="${H}" rx=".36" fill="${blade?"#17191d":"url(#ID-x90-metal)"}"/>
    <rect x="-55.6" y=".4" width="111.2" height="${H-1.4}" fill="#080b0f"/>
    <g class="x90-on">
     <rect x="-55.3" y=".7" width="110.6" height="${H-2}" fill="url(#ID-x90-glass)"/>
@@ -6688,7 +6696,7 @@ function x90Front(c,m){
     </g>
    </g>
    <path d="M-55.5 1H13L-32 ${H-1.4}H-55.5Z" fill="#d6edff" opacity=".032"/>
-   <path d="M-55 ${H-.8}H55" stroke="#41494e" stroke-width=".32"/>
+   ${blade?`<path d="M-55.7 ${H-1}H55.7V${H}H-55.7Z" fill="#26272b"/><path d="M-2 ${H-.5}h4" stroke="#a8abb0" stroke-width=".36"/>`:`<path d="M-55 ${H-.8}H55" stroke="#41494e" stroke-width=".32"/>`}
   </g></g>`;
 }
 
@@ -9205,7 +9213,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||dx650Model(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (dx650Model(config)) allowed.add("controls_size");
+      if (dx650Model(config)||Object.hasOwn(SONY_X90K,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -9780,7 +9788,13 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const scopedRegistry=this._kind==="tv"&&dx650Model(this._config)
+    const bravia=this._kind==="tv"&&x90Model(this._config);
+    const player=bravia&&hass.entities?.[this._config.entity];
+    const tvDevice=player&&hass.devices?.[player.device_id];
+    const scopedRegistry=bravia
+      ? JSON.stringify([player?.platform,player?.device_id,tvDevice?.manufacturer,tvDevice?.model_id,tvDevice?.model,
+          hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
+      : this._kind==="tv"&&dx650Model(this._config)
       ? JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
       : this._kind==="tv"&&reportedTvBrand(this._config)?JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.entities?.[this._config.entity_remote]?.platform,hass.states[this._config.entity]?.attributes?.assumed_state]):"";
     const key = this._ids().map((i) => {
@@ -13499,7 +13513,7 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries(SONY_X90K).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`}))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }, { value: "brown", label: "Brown" }, { value: "teak", label: "Teak" }, { value: "sand_gold", label: "Sand Gold" }, { value: "ivy_green", label: "Ivy Green" }, { value: "navy_blue", label: "Navy Blue" }, { value: "cotton_blue", label: "Cotton Blue" }, { value: "serif_dark_blue", label: "Serif Dark Blue" }, { value: "burgundy_red", label: "Burgundy Red" }, { value: "silver", label: "Carbon Silver" }, { value: "vivid_lemon", label: "Vivid Lemon (32-inch)" }, { value: "natural_pink", label: "Natural Pink (32-inch)" }, { value: "serif_red", label: "Serif Red" }, { value: "titan_black_hairline", label: "Titan Black (Hairline)" }, { value: "platinum_silver", label: "Platinum Silver" }, { value: "brick_red", label: "Brick Red (bevelled)" }, { value: "white_beveled", label: "Bevelled White" }, { value: "legacy_red", label: "Legacy Red" }, { value: "beige_wood", label: "Beige Wood" }, { value: "oak", label: "Oak" }] } } }, // Exact models limit their own palettes
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
@@ -15030,6 +15044,7 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 @media(prefers-reduced-motion:no-preference){
 .k-tv.st-screen_on:not(.no-anim) .x90-halo { animation:x90-power 2.6s ease-in-out infinite alternate }
 }
+:host([no-animation]) .x90k .x90-halo { animation:none!important }
 @keyframes x90-power { from{opacity:.15} to{opacity:.88} }
 .dx650-power { opacity:0 }
 .k-tv.st-screen_on .dx650-power { opacity:1 }
