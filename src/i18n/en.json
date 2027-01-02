@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glucose monitor",
     "missing": "No current reading",
+    "libre": "PTST interprets the factory time as UTC. Unofficial API. No manufacturer or clinical validation. No live device tests.",
     "notice": "Secondary display. Use the manufacturer’s app or monitor for clinical decisions and alerts.",
     "source": "Source",
     "entity": "Glucose",

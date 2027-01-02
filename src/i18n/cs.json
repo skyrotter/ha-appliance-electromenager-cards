@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glukometr",
     "missing": "Bez aktuální hodnoty",
+    "libre": "PTST vykládá tovární čas jako UTC. Neoficiální API. Bez klinického ověření či ověření výrobcem. Bez testů na skutečném zařízení.",
     "notice": "Vedlejší displej. Pro klinická rozhodnutí a upozornění použijte aplikaci nebo přístroj výrobce.",
     "source": "Zdroj",
     "entity": "Glukóza",

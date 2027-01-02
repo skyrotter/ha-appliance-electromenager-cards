@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glikoz ölçer",
     "missing": "Güncel ölçüm yok",
+    "libre": "PTST fabrika saatini UTC olarak yorumlar. Resmî olmayan API. Üretici veya klinik doğrulaması yok. Gerçek cihazda test edilmedi.",
     "notice": "İkincil ekran. Klinik kararlar ve uyarılar için üreticinin uygulamasını veya cihazını kullanın.",
     "source": "Kaynak",
     "entity": "Glikoz",

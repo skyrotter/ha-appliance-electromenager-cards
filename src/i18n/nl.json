@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glucosemeter",
     "missing": "Geen actuele meting",
+    "libre": "PTST leest de fabriekstijd als UTC. Onofficiële API. Geen klinische validatie of validatie door de fabrikant. Geen tests op echte apparaten.",
     "notice": "Secundair scherm. Gebruik de app of meter van de fabrikant voor klinische beslissingen en waarschuwingen.",
     "source": "Bron",
     "entity": "Glucose",

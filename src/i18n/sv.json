@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glukosmätare",
     "missing": "Ingen aktuell mätning",
+    "libre": "PTST tolkar fabrikstiden som UTC. Inofficiellt API. Ingen klinisk validering eller tillverkarvalidering. Inte testat på en fysisk enhet.",
     "notice": "Sekundär visning. Använd tillverkarens app eller mätare för kliniska beslut och larm.",
     "source": "Källa",
     "entity": "Glukos",

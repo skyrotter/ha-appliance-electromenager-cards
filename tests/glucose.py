@@ -3,6 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
 import sys
+import json
 from shutil import which
 from playwright.sync_api import sync_playwright
 
@@ -144,7 +145,15 @@ with sync_playwright() as pw:
         }
         const date=new Date(Date.now()-age).toISOString();
         add('sensor.g','106','blood_glucose_concentration',{unit_of_measurement:'mg/dL',...(source==='nightscout'?{date,direction:'Flat'}:{})});
-        if(source!=='nightscout') {
+        if(source==='libreview'){
+          // PTST 1.1.9 GlucoseSensor has no device class or device association.
+          add('sensor.g','106',undefined,{state_class:'measurement',unit_of_measurement:'mg/dl',
+            value_mg_dl:106,value_mmol_l:5.9,app_unit_of_measurement:'mmol/L',trend:'stable',
+            measurement_timestamp:date.slice(0,19)+'+00:00'});
+          delete h.states['sensor.g'].attributes.device_class;
+          delete h.entities['sensor.g'].device_id;
+          delete h.devices;
+        } else if(source!=='nightscout') {
           Object.assign(config,{entity_time:'sensor.t',entity_trend:'sensor.d'});
           if(source==='librelinkup') config.entity_stale='binary_sensor.s';
           add('sensor.t',date,'timestamp');
@@ -211,6 +220,63 @@ with sync_playwright() as pw:
           value.attributes.date=time.state;x.card.setConfig({...x.config,source:'nightscout'});hidden();
         }
       }
+      // Synthetic offline SDK probe. March 31 local 08:13 is two hours ahead.
+      const realNow=Date.now;
+      Date.now=()=>Date.parse('2026-03-31T06:14:00Z');
+      const fixed=make('libreview'), fa=fixed.h.states['sensor.g'].attributes;
+      fa.Timestamp='3/31/2026 8:13:25 AM';
+      fa.FactoryTimestamp='3/31/2026 6:13:25 AM';
+      fa.measurement_timestamp='2026-03-31T06:13:25+00:00';
+      test(fixed,'106');check(text(fixed,'time'),'06:13:25');
+      fa.measurement_timestamp='2026-03-31T08:13:25+00:00';test(fixed);
+      delete fa.measurement_timestamp;test(fixed);
+      Date.now=realNow;
+      const lv=make('libreview','FreeStyle Libre 3',160);
+      const sample=lv.h.states['sensor.g'], a=sample.attributes;
+      const stamp=a.measurement_timestamp;
+      test(lv,'106');check(text(lv,'span'),'mg/dL →');
+      check(text(lv,'footer').includes('PTST'),true);
+      for(const [trend,arrow] of [['decreasing_fast','↓'],['decreasing','↘'],['stable','→'],
+          ['increasing','↗'],['increasing_fast','↑'],['Flat',''],['unknown',''],[undefined,'']]){
+        a.trend=trend;test(lv,'106');check(text(lv,'span'),('mg/dL '+arrow).trim());
+      }
+      // Regional wall time differs by two hours. Only measurement_timestamp is eligible.
+      a.Timestamp=new Date(Date.now()+7200000).toISOString();
+      a.FactoryTimestamp='3/31/2026 6:13:25 AM';
+      test(lv,'106');check(text(lv,'time'),new Date(stamp).toLocaleTimeString());
+      a.measurement_timestamp=new Date(Date.now()-5000).toISOString().slice(0,19)+'Z';
+      const advanced=a.measurement_timestamp;
+      test(lv,'106');check(text(lv,'time'),new Date(advanced).toLocaleTimeString());
+      a.date=advanced;sample.last_updated=advanced;sample.last_changed=advanced;
+      lv.h.states['sensor.t']={state:advanced,attributes:{device_class:'timestamp'}};
+      for(const invalid of [stamp,undefined,Date.now(),null,'',advanced.slice(0,19),
+          advanced.slice(0,19)+'+01:00',a.Timestamp,a.FactoryTimestamp,'2026-02-30T03:00:00Z']){
+        a.measurement_timestamp=invalid;test(lv);check(text(lv,'span'),'No current reading');
+        check(text(lv,'time'),'');check(text(lv,'footer').includes('Unofficial API'),true);
+      }
+      a.measurement_timestamp=advanced;
+      for(const bad of ['107','unknown','unavailable','NaN','Infinity','-1','0',null,106]){
+        sample.state=bad;test(lv);
+      }
+      sample.state='106';
+      for(const [key,bad] of [['value_mg_dl',107],['value_mg_dl',Infinity],['value_mmol_l',0],
+          ['value_mmol_l',7.2],['value_mmol_l',undefined],['value_mg_dl','106'],
+          ['app_unit_of_measurement',undefined],['unit_of_measurement','mg/L'],
+          ['state_class',undefined],['device_class','timestamp'],['restored',true]]){
+        const save=a[key];a[key]=bad;test(lv);a[key]=save;
+      }
+      a.value_mg_dl=108;a.value_mmol_l=6;sample.state='108';test(lv); // same timestamp, different sample
+      a.value_mg_dl=106;a.value_mmol_l=5.9;sample.state='106';test(lv,'106');
+      lv.h.entities['sensor.g'].platform='librelinkup';test(lv);
+      lv.h.entities['sensor.g'].platform='libreview';lv.h.connected=false;test(lv);
+      lv.h.connected=true;test(lv,'106');
+      a.unit_of_measurement='mmol/L';sample.state='5.9';test(lv,'5.9');check(text(lv,'span'),'mmol/L');
+      const converted=make('libreview'), cv=converted.h.states['sensor.g'];
+      Object.assign(cv.attributes,{measurement_timestamp:advanced,app_unit_of_measurement:'mg/dL',unit_of_measurement:'mmol/L',value_mmol_l:106/18});
+      cv.state=String(106/18);test(converted,cv.state);
+      check(converted.card.scrollWidth<=160,true);
+      const expired=make('libreview','',160,301000);test(expired);
+      expired.h.states['sensor.g'].last_updated=advanced;test(expired);
       let n=make('nightscout'), v=n.h.states['sensor.g'];
       test(n,'106');check(text(n,'span'),'mg/dL →');
       delete v.attributes.direction;test(n,'106');check(text(n,'span'),'mg/dL');
@@ -220,7 +286,8 @@ with sync_playwright() as pw:
       document.querySelectorAll('appliance-card').forEach(el=>el.remove());
       const form=await customElements.get(config.appliance).getConfigForm();
       check(form.schema.length,3);
-      check(form.schema[0].selector.select.options.join(','),'nightscout');
+      check(form.schema[0].selector.select.options.map(x=>x.value).join(','),'nightscout,libreview');
+      check(form.schema[1].selector.entity.device_class,undefined);
       check(root(f).querySelectorAll('a,button,input,select,[role=button],[tabindex]').length,0);
       const editor=document.createElement('appliance-card-editor');
       editor.hass=h;editor.setConfig({type:'custom:appliance-card',...config});
@@ -249,14 +316,45 @@ with sync_playwright() as pw:
     p.screenshot(path="/tmp/glucose.png", full_page=True)
     if "--media" in sys.argv:
         capture_review(p)
+    p.evaluate("""() => {
+        document.body.replaceChildren();
+        document.body.append(document.createElement('main'));
+        const main=document.querySelector('main');
+        main.style.cssText='width:520px;padding:22px;background:#eef3f7';
+        main.innerHTML='<h2 style="margin:0 0 16px">PTST LibreView · Synthetic data</h2><section style="display:flex;gap:20px;align-items:start"></section>';
+        const wide=make('libreview','FreeStyle Libre 2 Plus',340);
+        const compact=make('libreview','FreeStyle Libre 3',160);
+        const state=compact.h.states['sensor.g'];
+        state.state='5.9';state.attributes.unit_of_measurement='mmol/L';compact.update();
+        main.querySelector('section').append(wide.card,compact.card);
+        window.probe=compact;
+    }""")
+    assert p.locator("strong").all_text_contents()==["106","5.9"]
+    if "--media" in sys.argv:
+        p.locator("main").screenshot(path="docs/glucose-libreview.png")
+    for path in Path("src/i18n").glob("*.json"):
+        labels = json.loads(path.read_text())["glucose"]
+        p.evaluate("language=>probe.card.setConfig({...probe.config,language})", path.stem)
+        assert p.locator("footer").last.text_content() == labels["notice"]+" "+labels["libre"], path
+        assert p.evaluate("probe.card.scrollWidth<=160"), path
+    assert p.locator("main button,main a,main input,main [role=button]").count()==0
+    p.evaluate("""() => {
+        const a=probe.h.states['sensor.g'].attributes;
+        a.measurement_timestamp=new Date(Date.now()-310000).toISOString().slice(0,19)+'Z';
+        probe.update();
+    }""")
+    assert p.locator("strong").all_text_contents()==["106","—"]
     assert not remote, remote
     if "--media" in sys.argv:
+        # The untouched wide card must expire locally, without an HA event.
+        p.clock.run_for(240001)
+        assert p.locator("strong").all_text_contents()==["—","—"]
         p.clock.resume()
     p.goto(base + "/docs/demo.html", wait_until="domcontentloaded")
     demo = p.locator("appliance-glucose-monitor-card strong").first
     assert demo.text_content(timeout=30000) == "5.7"
     print("Demo entry passed")
     assert not errors, errors
-    print("Glucose checks passed (built picker, form, Nightscout, two split-source holds, expiry, reduced motion, 160px and 340px)")
+    print("Glucose checks passed (built picker, form, Nightscout, PTST LibreView, two split-source holds, expiry, reduced motion, 160px and 340px)")
     browser.close()
 server.shutdown()

@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Glükózmérő",
     "missing": "Nincs friss mérés",
+    "libre": "A PTST a gyári időt UTC-ként értelmezi. Nem hivatalos API. Nincs gyártói vagy klinikai ellenőrzés. Valódi eszközön nem teszteltük.",
     "notice": "Másodlagos kijelző. Klinikai döntésekhez és riasztásokhoz használja a gyártó alkalmazását vagy mérőjét.",
     "source": "Forrás",
     "entity": "Glükóz",

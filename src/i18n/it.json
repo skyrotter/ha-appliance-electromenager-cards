@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Monitor del glucosio",
     "missing": "Nessuna lettura attuale",
+    "libre": "PTST interpreta l’ora di fabbrica come UTC. API non ufficiale. Nessuna convalida clinica o del produttore. Nessun test su dispositivi reali.",
     "notice": "Display secondario. Per decisioni cliniche e avvisi usare l’app o il monitor del produttore.",
     "source": "Fonte",
     "entity": "Glucosio",

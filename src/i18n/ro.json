@@ -2,6 +2,7 @@
   "glucose": {
     "name": "Monitor de glucoză",
     "missing": "Fără citire actuală",
+    "libre": "PTST interpretează ora din fabrică drept UTC. API neoficial. Fără validare clinică sau din partea producătorului. Fără teste pe dispozitive reale.",
     "notice": "Afișaj secundar. Pentru decizii clinice și alerte folosiți aplicația sau monitorul producătorului.",
     "source": "Sursă",
     "entity": "Glucoză",
