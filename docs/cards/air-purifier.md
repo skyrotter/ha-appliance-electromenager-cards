@@ -2,6 +2,8 @@
 
 See [IKEA STARKVIND floor and table models](ikea-starkvind.md) for read-only ZHA fan reports.
 
+For Blueair cloud fans, see [Blue Max UK models and textile options](blue-max.md).
+
 For the community WINIX integration, see [T500 and T800 WiFi](winix-towers.md).
 
 For Xiaomi Miio fans, see [Xiaomi Smart Air Purifier 4 and 4 Lite](xiaomi-air-4.md).

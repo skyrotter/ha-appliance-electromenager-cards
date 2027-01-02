@@ -1035,6 +1035,64 @@ ${lcd(28, 52, 36, 11)}
 <path d="M88 84l1.6 28" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
 <g class="bt-drops" fill="#cfe9ff"><circle cx="87.5" cy="92" r=".7"/><circle cx="108.5" cy="98" r=".7"/><circle cx="90" cy="104" r=".6"/></g>`;
 
+// UK hardware SKUs and replaceable textile pre-filters are independent of HA state.
+const blueMax = (() => {
+  const models=new Map();
+  for(const [code,sku,family,ratio,grey] of [
+    ["3250i","110085","411i",26.9/48.1,"#aaa8a9"],
+    ["3350i","110086","311i",12.5/19,"#9aa5a7"],
+    ["3450i","110088","311i+",31.8/55.3,"#9da7a8"]
+  ]){
+    for(const [key,finish,tone] of [
+      ["grey","Grey",grey],["limestone","Limestone Beige","#b9afa0"],
+      ["moss","Moss Green","#859e95"],["seabed","Seabed Blue","#4a616f"]
+    ]){
+      models.set("blueair_max_"+code+"_"+key,{code,sku,ratio,finish,tone,
+        registry:"Blueair Blue Pure "+family+" Max ("+code+")"});
+    }
+  }
+  const title=m=>"Blueair Blue Max "+m.code;
+  const options=()=>Array.from(models,([value,m])=>({value,label:title(m)+" · "+m.finish}));
+  const profile=c=>models.get(c?.model);
+  function art(m,angled){
+    const r=angled?10:1,y=9+r,b=165-r,h=b-y,w=h*m.ratio/2,t=w*.935;
+    const seam=y+h*(m.code==="3450i" ? .206 : .222);
+    const arc=(v,radius)=>`M${110-radius} ${v}q${radius} ${2*r} ${2*radius} 0`;
+    const cloth=`${arc(seam,t)}L${110+w} ${b-5}q0 5 -6 5q-${w-6} ${2*r} -${2*w-12} 0q-6 0 -6 -5Z`;
+    const slots=angled?Array.from({length:72},(_,i)=>{
+      const a=i*Math.PI/36;
+      return `<path d="M110 ${y}l${(t-2)*Math.cos(a)} ${(r-1)*Math.sin(a)}"/>`;
+    }).join(""):"";
+    return `<svg class="blue-max" data-model="${m.code}" data-finish="${m.finish}" data-view="${angled?"angled":"front"}" role="img" aria-label="${title(m)} · ${m.finish}" viewBox="0 0 220 176">
+      <defs>
+        <linearGradient id="bm-side"><stop stop-opacity=".35"/><stop offset=".26" stop-opacity=".08"/><stop offset=".72" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-opacity=".21"/></linearGradient>
+        <pattern id="bm-knit" width="3" height="3" patternUnits="userSpaceOnUse">
+          <path d="M0 0l.75 1.5L1.5 0M1.5 1.5l.75 1.5L3 1.5" stroke="#fff" stroke-opacity=".34" stroke-width=".45" fill="none"/>
+          <path d="M0 2l1 1m1 -3l1 1" stroke="#111" stroke-opacity=".22" stroke-width=".5"/>
+        </pattern>
+      </defs>
+      <ellipse cx="110" cy="166" rx="${w}" ry="4" opacity=".17"/>
+      <rect x="${110+t-1}" y="${seam+3}" width="4" height="9" rx=".6" fill="#96583e"/>
+      <path d="${cloth}" fill="${m.tone}"/><path d="${cloth}" fill="url(#bm-knit)"/>
+      <path d="${arc(y,t)}V${seam}q-${t} ${2*r} -${2*t} 0Z" fill="#f2f4f5" stroke="#b9bec2" stroke-width=".55"/>
+      <path d="${arc(y,t)}V${seam}L${110+w} ${b-5}q0 5 -6 5q-${w-6} ${2*r} -${2*w-12} 0q-6 0 -6 -5L${110-t} ${seam}Z" fill="url(#bm-side)"/>
+      <ellipse cx="110" cy="${y}" rx="${t}" ry="${r}" fill="#ebedef" stroke="#bcc3c7" stroke-width=".6"/>
+      ${angled?`<g stroke="#aeb5ba" stroke-width=".65">${slots}</g><ellipse cx="110" cy="${y}" rx="${t*.31}" ry="3" fill="#eceff1"/>`:""}
+      <rect x="109.3" y="${seam+r-9}" width="1.4" height="5" rx=".7" fill="#a8b1b6"/>
+    </svg>`;
+  }
+  function readings(m,a,feature){
+    const preset=a.preset_mode, speed=a.percentage;
+    const showPreset=feature(8)&&["auto","night"].includes(preset)&&
+      Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset);
+    const showSpeed=feature(1)&&preset==null&&Number.isInteger(speed)&&speed>0&&speed<=100;
+    return {showSpeed,showPreset};
+  }
+  return {profile,options,...purifierReportPanel({profile,title,art,readings,platform:"ha_blueair",
+    matches:(m,v)=>!v||v===m.registry||v===m.sku||v===m.code,
+    matchRegistry:(m,d)=>(!d?.model_id||d.model_id===m.sku)&&(!d?.manufacturer||String(d.manufacturer).toLowerCase()==="blueair")})};
+})();
+
 /* Aspirateur traîneau filaire en photo (ex. Philips 5000 FC9557 PowerPro Active) sur prise connectée :
    quand il aspire, le cyclone tourne, la brosse s'éclaire et la poussière est aspirée vers la buse. */
 const CV_IMG = window.__acImg("core-canister_vacuum",0);
@@ -8783,7 +8841,7 @@ const deviceEditor = (P) => {
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
-const purifierMonitor = c => winixPurifier.profile(c) ? winixPurifier : miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
+const purifierMonitor = c => blueMax.profile(c) ? blueMax : winixPurifier.profile(c) ? winixPurifier : miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -8888,7 +8946,7 @@ class ApplianceCardBase extends HTMLElement {
     this._clearConfirmation();
     this._cfgIn = { ...config };
     if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
-      // Exact Rabbit Air, Levoit, IKEA, Xiaomi, WINIX and Philips profiles are monitor-only and never discover or operate actuators.
+      // Exact Rabbit Air, Levoit, IKEA, Blueair, Xiaomi, WINIX and Philips profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
@@ -9156,7 +9214,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
-    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config)||winixPurifier.profile(this._config))) return;
+    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config)||winixPurifier.profile(this._config)||blueMax.profile(this._config))) return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -12868,7 +12926,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options(), ...winixPurifier.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options(), ...winixPurifier.options(), ...blueMax.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
     ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),

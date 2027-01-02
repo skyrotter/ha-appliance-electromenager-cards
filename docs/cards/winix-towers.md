@@ -1,6 +1,6 @@
 # WINIX T500 and T800 WiFi air purifiers
 
-Select the European model printed on your purifier. These two original illustrations bring the [air-care catalogue](air-care-verified-category.md) to 44 native configurations, including 34 purifiers.
+Select the European model printed on your purifier. See the [air-care catalogue](air-care-verified-category.md) for all native configurations.
 
 | WINIX Europe model | Finish and reference | Dimensions (mm) | Model key | Integration ID |
 |---|---|---|---|---|
