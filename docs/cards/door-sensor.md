@@ -80,6 +80,26 @@ entity_battery: sensor.bedroom_velux_battery
 entity_rain: binary_sensor.rain        # optional
 ```
 
+## Tilt-and-turn window
+
+<p align="center"><img src="../1249-door-sensor-tilted.gif" width="720" alt="Window, two-leaf window and wooden two-leaf window: closed, tilted, fully open"></p>
+
+`entity_tilt` (optional, `window`, `double_window` and `wooden_double_window` models) adds the **Tilted** state to the opening sensor: the leaf tips inwards at the top. On a two-leaf window, the right leaf tips and the left one stays closed.
+
+- `entity_tilt`: an angle in degrees (Shelly BLU Door/Window, Shelly Door/Window 2…), a `binary_sensor` (`on` = tilted) or a sensor whose state is `tilted` / `gekippt`.
+- `tilt_threshold`: tilted above this angle, in degrees (default `2`; the sign of the angle is ignored).
+
+The opening sensor has the last word: while it is closed, the window stays closed, whatever the angle. A tilted window is still open: the left-open and rain alerts stay on.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: window
+name: Kitchen window
+entity: binary_sensor.kitchen_window_contact
+entity_tilt: sensor.kitchen_window_rotation
+tilt_threshold: 2                      # optional, default 2
+```
+
 ## Sensors and options
 
 **Several opening sensors**: `entities` adds extra opening sensors to the main `entity` (the handle, the second leaf of a sliding door, a shutter contact…). The door counts as **open as soon as one of them is open**; one chip per sensor (green closed, orange open, grey unavailable, click for its details) appears under the drawing. The "Open since" duration and the left-open alert follow the sensor that has been open the longest. Each extra sensor is an entity id or `{ entity, name }` to choose the chip label (otherwise its friendly name).
@@ -146,7 +166,7 @@ indicators:
   - switch.back_door_status_light
 ```
 
-Options: `model`, `indicators`, `name`, `entities`, `side`, `entity_rain`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
+Options: `model`, `indicators`, `name`, `entities`, `side`, `entity_rain`, `entity_tilt`, `tilt_threshold`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)
 

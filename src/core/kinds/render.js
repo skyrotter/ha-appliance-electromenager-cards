@@ -16,7 +16,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.bkWhole ? "bk-whole" : "", m.bkSync ? "bk-synced" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
@@ -147,9 +147,11 @@ ApplianceCardBase.prototype._render = function (m) {
   // friteuse : classes et ligne d'écran de chaque bac (sans baskets, la ligne 1 montre l'état de l'appareil)
   if (kind === "air_fryer") {
     [1, 2].forEach((n) => {
-      const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
+      const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[m.bkWhole ? 0 : n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
       const cls = x ? basketClass(x.st) : ""; ["on", "done", "out", "hold"].forEach((k) => g.classList.toggle(k, k === cls));
-      if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
+      // grande zone : température à gauche, temps restant à droite, comme sur l'appareil
+      if (l && m.bkWhole && n === 1 && x.rem != null && (x.temp ?? x.target) != null && ["cooking", "preheating"].includes(x.st)) l.textContent = `${Math.round(x.temp ?? x.target)}°`;
+      else if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
     });
   }
   const lcd2o = sr.querySelector(".ovl2");
@@ -826,10 +828,10 @@ ApplianceCardBase.prototype._render = function (m) {
       const temp = x.temp != null && x.target != null && st !== "idle" ? `${n(x.temp)} → ${n(x.target)} ${x.unit}` : x.temp ?? x.target ?? null;
       const acts = (busy ? btn(b.pause, "mdi:pause", "pause") : st === "paused" ? btn(b.resume, "mdi:play", "resume") : "") + (busy || ["paused", "bk_out", "ready"].includes(st) ? btn(b.stop, "mdi:stop", "btn_stop") : "");
       const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels[st] : null;
-      return `<div class="bk ${basketClass(st)}" data-entity="${esc(b.entity)}"><div class="bk-h"><b>${esc(b.name || `${tr(hass, "basket")} ${i + 1}`)}</b><span>${esc(sl || tr(hass, st))}</span></div>`
+      return `<div class="bk ${basketClass(st)}" data-entity="${esc(b.entity)}"><div class="bk-h"><b>${esc(m.bkWhole ? tr(hass, "bk_grand") : b.name || `${tr(hass, "basket")} ${i + 1}`)}</b><span>${esc(sl || tr(hass, st))}</span></div>`
         + (x.rem != null || temp != null ? `<div class="bk-v">${x.rem != null ? `<b>${esc(fmtDuration(x.rem))}</b>` : ""}${temp != null ? `<span>${esc(typeof temp === "string" ? temp : `${n(temp)} ${x.unit}`)}</span>` : ""}</div>` : "")
         + (x.pct != null ? `<div class="bk-p"><i style="width:${x.pct.toFixed(1)}%"></i></div>` : "") + (acts ? `<div class="bk-a">${acts}</div>` : "") + "</div>";
-    }).join("");
+    }).join("") + (m.bkSync ? `<div class="bk-sync" data-entity="${esc(c.sync)}"><ha-icon icon="mdi:link-variant"></ha-icon>${esc(tr(hass, "bk_synced"))}</div>` : "");
     if (this._bkHtml !== html || !modesEl.firstChild) { // inchangé : on garde les boutons (focus clavier)
       this._bkHtml = html; modesEl.innerHTML = html;
       modesEl.querySelectorAll("button").forEach((el) => { el.onclick = (ev) => {
