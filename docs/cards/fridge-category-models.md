@@ -1,10 +1,10 @@
 # Refrigerator card: verified manufacturer-specific fronts
 
-This candidate consolidates the actual existing refrigerator card, not standalone freezer or wine-cooler cards. There are 40 new exact model choices, 12 unchanged legacy selections (52 total), and five additional actual Samsung side views.
+This candidate consolidates the actual existing refrigerator card, not standalone freezer or wine-cooler cards. There are 43 new exact model choices, 12 unchanged legacy selections (55 total), and five additional actual Samsung side views.
 
 | Manufacturer | Exact model choices | Verified sources and data mapping |
 |---|---:|---|
-| LG ThinQ | 2 | [LG exact refrigerators](lg-thinq-exact-fridges.md) |
+| LG ThinQ | 5 | [LG exact refrigerators](lg-thinq-exact-fridges.md) |
 | Bosch | 13 | [Bosch connected cooling](bosch-uk-cooling.md) |
 | Siemens | 8 | [Siemens connected cooling](siemens-cooling.md), refrigerator rows only |
 | Electrolux | 2 | [Electrolux EHE6899](aeg-electrolux-fridges.md) |

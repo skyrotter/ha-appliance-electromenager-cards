@@ -341,6 +341,7 @@
     "ready": "Klaar voor gebruik",
     "preheating": "Voorverwarmen",
     "cooling": "Koelen",
+    "fridge_door_closed": "Deur dicht",
     "door_open": "Deur open",
     "unavailable": "Niet beschikbaar",
     "unknown": "Onbekend",

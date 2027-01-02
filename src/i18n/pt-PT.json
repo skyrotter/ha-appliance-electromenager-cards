@@ -320,6 +320,7 @@
     "ready": "Pronto",
     "preheating": "A pré-aquecer",
     "cooling": "A arrefecer",
+    "fridge_door_closed": "Porta fechada",
     "door_open": "Porta aberta",
     "unavailable": "Indisponível",
     "unknown": "Desconhecido",

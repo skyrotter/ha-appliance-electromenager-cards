@@ -341,6 +341,7 @@
     "ready": "Redo",
     "preheating": "Förvärmer",
     "cooling": "Kyler",
+    "fridge_door_closed": "Luckan stängd",
     "door_open": "Luckan öppen",
     "unavailable": "Otillgänglig",
     "unknown": "Okänd",

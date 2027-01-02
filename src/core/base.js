@@ -720,7 +720,12 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind === "dishwasher" && boschSemiModel(this._config.model)) ATTRS.push("restored","assumed_state");
     if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
+    const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
+      if(ukSide){
+        const e=hass.states[i], r=hass.entities?.[i];
+        return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
+      }
       const s = hass.states[i];
       if (!s) return "x";
       if (s.last_updated) return `${s.state}|${s.last_updated}`;

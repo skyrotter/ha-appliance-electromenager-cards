@@ -8005,11 +8005,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 // Exact LG ThinQ fridges: independent actual number targets, one aggregate door contact.
 {
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,D={device_class:'door'},targets={unit_of_measurement:'°C'},models=[['lg_gbv5150dpy',595,1860,'prime_silver','combi',2,false],['lg_gfd708bsl',912,1797,'black_stainless_steel','four_door',4,true]];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,D={device_class:'door'},targets={unit_of_measurement:'°C'},models=[['lg_gbv5150dpy',595,1860,'prime_silver','combi',2,false],['lg_gfd708bsl',912,1797,'black_stainless_steel','four_door',4,true],['lg_gslv70mctf',913,1790,'matte_black','dispenser',2,true],['lg_gslv70pztf',913,1790,'shiny_steel','dispenser',2,true],['lg_gsvv80pyll',913,1790,'prime_silver','instaview',2,false]];
  for(const [model,w,h,finish,body,n,disp] of models){
   const cfg={model,entity:'binary_sensor.door',target_temperature:'number.ft',freezer_target_temperature:'number.zt',power:'sensor.p',switch:'switch.s',temperature:'sensor.t',freezer_temperature:'sensor.f',view:'side',style:'american',finish:'white'},st=(door='off',ft='4',zt='-18',dc=D,uc=targets)=>[mk('binary_sensor.door',door,dc),mk('number.ft',ft,uc),mk('number.zt',zt,targets),mk('sensor.p',1200,W),mk('switch.s','on'),mk('sensor.t',5,T),mk('sensor.f',-17,T)],q=card('fridge',cfg,st(),'en');let g=q.sr.querySelector('.lg-exact-fridge');const pulse=()=>getComputedStyle(g.querySelector('.lg-exact-door-dot')).animationName!=='none',feed=(...a)=>q.el.hass=hassOf(st(...a),'en'),stats=()=>q.sr.getElementById('stats'),ch=g.querySelector('.lg-exact-chassis');
   ok(model+' exact OEM front profile and finish overriding stale style/side',g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.body===body&&g.querySelectorAll('.lg-exact-leaf').length===n&&!!g.querySelector('.lg-exact-dispenser')===disp&&Math.abs(+ch.getAttribute('width')/+ch.getAttribute('height')-w/h)<.003);
   ok(model+' closed still, high watts no guess compressor, no invented ice/water or leaf movement',g.dataset.door==='closed'&&!pulse()&&!has(q,'active')&&!g.querySelector('.mist,.fr-door,.fz-door,.ib-drop'));
+  if(model.startsWith('lg_gs')){
+   ok(model+' closed report and static glass',q.wrap.textContent.includes('Door closed')&&!!g.querySelector('.lg-uk-glass')===(body==='instaview'));
+   for(const flag of ['restored','assumed_state']){
+    feed('on','4','-18',{...D,[flag]:true},{...targets,[flag]:true});
+    ok(model+' ignores '+flag,g.dataset.door==='unavailable'&&!pulse()&&!stats().querySelector('[data-k="fridge_target_temperature"]'));
+   }
+   const mapped=(platform,device_id)=>{
+    const h=hassOf(st('on'),'en');
+    h.entities={'binary_sensor.door':{platform,device_id},'number.ft':{device_id:'unit',platform:'lg_thinq',translation_key:'target_temperature_for_location'}};
+    q.el.hass=h;
+   };
+   mapped('mqtt','unit');ok(model+' rejects MQTT alias',g.dataset.door==='unavailable'&&!pulse());
+   mapped('lg_thinq','other');ok(model+' rejects cross-device',g.dataset.door==='unavailable'&&!stats().querySelector('[data-k="fridge_target_temperature"]'));
+   mapped('lg_thinq','unit');ok(model+' registry correction refreshes',g.dataset.door==='open'&&!!stats().querySelector('[data-k="fridge_target_temperature"]'));
+   feed('off','99','-18',D,{...targets,max:10});
+   ok(model+' rejects out-of-range target',!stats().querySelector('[data-k="fridge_target_temperature"]'));
+   feed('off');
+  }
   ok(model+' true independent targets labeled not measured',stats().querySelector('[data-k="fridge_target_temperature"]').textContent.includes('4 °C')&&stats().querySelector('[data-k="freezer_target_temperature"]').textContent.includes('-18 °C')&&/Target/.test(stats().textContent)&&!stats().querySelector('[data-entity="number.ft"],[data-entity="number.zt"],[data-entity="sensor.t"],[data-entity="sensor.f"]'));
   feed('off','4','-17');ok(model+' freezer target alone refreshes and does not change fridge target',stats().querySelector('[data-k="freezer_target_temperature"]').textContent.includes('-17 °C')&&stats().querySelector('[data-k="fridge_target_temperature"]').textContent.includes('4 °C'));
   feed('on');ok(model+' actual aggregate door open symbolic pulse only',g.dataset.door==='open'&&pulse()===!reduced&&has(q,'alert')&&!has(q,'active')&&g.querySelectorAll('.lg-exact-leaf').length===n);
@@ -8172,8 +8190,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 // Consolidated fridge category: all native and original choices preserved, no standalone freezer overlap.
 {
- const keys=["", "lg_american", "lg_american_instaview", "lg_multidoor", "lg_multidoor_plain", "lg_multidoor_instaview", "lg_french", "lg_french_instaview", "lg_moodup", "lg_tall", "lg_kimchi4", "lg_kimchi3", "lg_gbv5150dpy", "lg_gfd708bsl", "bosch_kbn96nse1g", "bosch_kfd96apeag", "bosch_kfi96apea", "bosch_kfn96apeag", "bosch_kgn36vldkg", "bosch_kgn36vwdkg", "bosch_kgn39nlekg", "bosch_kgn39nwekg", "bosch_kgn39vlckg", "bosch_kgn39vldkg", "bosch_kgn39vwdkg", "bosch_ksn36vldgg", "bosch_ksn36vwdgg", "siemens_kf96rsbea", "siemens_kf96naxeag", "siemens_kf96dpxea", "siemens_ks36nvicgg", "siemens_ks36naxcg", "siemens_kb96nadd1", "siemens_kb96nnse0", "siemens_ki81fhod0", "electrolux_ehe6899sa", "electrolux_ehe6899ba", "samsung_rs70f65qefeu", "samsung_rs70f65qeteu", "samsung_rs70f68qbfeu", "samsung_rs70f68qbteu", "samsung_rs70f65keteu", "hoover_hoce7620dx", "candy_cce4t618ew", "candy_cce4t620ewu", "haier_hdpw5620anpd", "haier_hbw5519ecm", "haier_hdw5620cnpk", "haier_hfw7720enmb", "haier_hfw7819ewmp", "haier_hsw59f18eipt", "haier_htw5620dnmg"];const S=customElements.get('appliance-fridge-card').getConfigForm().schema,find=(a)=>{for(const f of a){if(f.name==='model')return f.selector.select.options;if(f.schema){const v=find(f.schema);if(v)return v;}}},opts=find(S).map(x=>x.value);
- ok('Fridge category 40 exact fronts + 12 legacy choices',opts.length===52&&new Set(opts).size===52&&keys.every(k=>opts.includes(k)),opts.length);
+ const keys=["", "lg_american", "lg_american_instaview", "lg_multidoor", "lg_multidoor_plain", "lg_multidoor_instaview", "lg_french", "lg_french_instaview", "lg_moodup", "lg_tall", "lg_kimchi4", "lg_kimchi3", "lg_gbv5150dpy", "lg_gfd708bsl", "bosch_kbn96nse1g", "bosch_kfd96apeag", "bosch_kfi96apea", "bosch_kfn96apeag", "bosch_kgn36vldkg", "bosch_kgn36vwdkg", "bosch_kgn39nlekg", "bosch_kgn39nwekg", "bosch_kgn39vlckg", "bosch_kgn39vldkg", "bosch_kgn39vwdkg", "bosch_ksn36vldgg", "bosch_ksn36vwdgg", "siemens_kf96rsbea", "siemens_kf96naxeag", "siemens_kf96dpxea", "siemens_ks36nvicgg", "siemens_ks36naxcg", "siemens_kb96nadd1", "siemens_kb96nnse0", "siemens_ki81fhod0", "electrolux_ehe6899sa", "electrolux_ehe6899ba", "samsung_rs70f65qefeu", "samsung_rs70f65qeteu", "samsung_rs70f68qbfeu", "samsung_rs70f68qbteu", "samsung_rs70f65keteu", "hoover_hoce7620dx", "candy_cce4t618ew", "candy_cce4t620ewu", "haier_hdpw5620anpd", "haier_hbw5519ecm", "haier_hdw5620cnpk", "haier_hfw7720enmb", "haier_hfw7819ewmp", "haier_hsw59f18eipt", "haier_htw5620dnmg","lg_gslv70mctf","lg_gslv70pztf","lg_gsvv80pyll"];const S=customElements.get('appliance-fridge-card').getConfigForm().schema,find=(a)=>{for(const f of a){if(f.name==='model')return f.selector.select.options;if(f.schema){const v=find(f.schema);if(v)return v;}}},opts=find(S).map(x=>x.value);
+ ok('Fridge category 43 exact fronts + 12 legacy choices',opts.length===55&&new Set(opts).size===55&&keys.every(k=>opts.includes(k)),opts.length);
 }
 
 // Fridge localized original Bosch/Siemens door and freezer target editor labels.

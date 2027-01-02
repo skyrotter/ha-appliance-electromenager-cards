@@ -1669,6 +1669,18 @@
     {
       "value": "haier_htw5620dnmg",
       "label": "Haier HTW5620DNMG"
+    },
+    {
+      "value": "lg_gslv70mctf",
+      "label": "LG GSLV70MCTF · Matte Black"
+    },
+    {
+      "value": "lg_gslv70pztf",
+      "label": "LG GSLV70PZTF · Shiny Steel"
+    },
+    {
+      "value": "lg_gsvv80pyll",
+      "label": "LG GSVV80PYLL · Prime Silver"
     }
   ],
   "drawer_freezer": [

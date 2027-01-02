@@ -269,13 +269,50 @@ const LG_EXACT_FRIDGE=Object.freeze({
   lg_gbv5150dpy:{label:"LG GBV5150DPY · Prime Silver",w:595,h:1860,finish:"prime_silver",body:"combi"},
   lg_gfd708bsl:{label:"LG GF-D708BSL · Black Stainless Steel",w:912,h:1797,finish:"black_stainless_steel",body:"four_door"}
 });
-const lgExactFridge=c=>Object.hasOwn(LG_EXACT_FRIDGE,c?.model)?LG_EXACT_FRIDGE[c.model]:null;
+// UK side-by-side fronts. An aggregate contact cannot identify an individual leaf.
+const LG_UK_SIDE = Object.freeze({
+  lg_gslv70mctf:{label:"LG GSLV70MCTF · Matte Black",finish:"matte_black",body:"dispenser",w:913,h:1790},
+  lg_gslv70pztf:{label:"LG GSLV70PZTF · Shiny Steel",finish:"shiny_steel",body:"dispenser",w:913,h:1790},
+  lg_gsvv80pyll:{label:"LG GSVV80PYLL · Prime Silver",finish:"prime_silver",body:"instaview",w:913,h:1790}
+});
+const lgUkReports=(h,c)=>{
+ const ids=[c.door||c.entity,c.target_temperature,c.freezer_target_temperature].filter(Boolean);
+ const devices=new Set(ids.map(id=>h.entities?.[id]?.device_id).filter(Boolean));
+ return id=>{
+  if(!id||devices.size>1||ids.indexOf(id)!==ids.lastIndexOf(id))return;
+  const e=h.states[id],a=e?.attributes,r=h.entities?.[id];
+  if(!e||a?.restored||a?.assumed_state||(e.entity_id&&e.entity_id!==id)||(r?.platform&&r.platform!=="lg_thinq"))return;
+  if(domainOf(id)==="number"&&((r?.translation_key&&!["target_temperature","target_temperature_for_location"].includes(r.translation_key))||
+     (a?.device_class&&a.device_class!=="temperature")||Number(e.state)<a?.min||Number(e.state)>a?.max))return;
+  return e;
+ };
+};
+const lgUkPanels=(m,x,y,w,h)=>{
+ const split=w*.432,glass=m.body==="instaview",steel=m.finish==="shiny_steel";
+ const color=m.finish==="matte_black"?["#29292d","#434449","#292a2e"]:steel?["#a6a6a9","#e4e4e6","#8c8e92"]:["#b6b7b8","#d7d7d8","#a0a2a4"];
+ const panel=(left,width)=>`<rect class="lg-exact-leaf" x="${left}" width="${width}" height="${h}" rx=".55" fill="url(#ID-side-skin)" stroke="#535456" stroke-width=".22"/>`;
+ return `<defs>
+  <linearGradient id="ID-side-skin" x2=".96" y2=".26"><stop stop-color="${color[0]}"/><stop offset=".36" stop-color="${color[1]}"/><stop offset="1" stop-color="${color[2]}"/></linearGradient>
+  <linearGradient id="ID-side-window" x2=".6" y2="1"><stop stop-color="#17191f"/><stop offset=".47" stop-color="#333842"/><stop offset=".48" stop-color="#262b34"/><stop offset="1" stop-color="#14171e"/></linearGradient>
+ </defs><g class="lg-uk-panels" transform="translate(${x} ${y})">
+ ${panel(0,split-.34)}${panel(split+.34,w-split-.34)}
+ <path d="M.3 67H${w-.3}" stroke="#16171b" stroke-width="2.8"/>
+ <path d="M4 67h${w-8}" stroke="#39393b" stroke-width="1.1"/>
+ ${glass?`<g class="lg-uk-glass"><rect x="${split+.34}" width="${w-split-.34}" height="65.7" fill="#17181d"/>
+ <rect x="${split+7}" y="10" width="${w-split-13}" height="50" fill="url(#ID-side-window)" stroke="#090b0f" stroke-width=".45"/></g>`:
+ `<g class="lg-exact-dispenser" transform="translate(4.8 39)">
+ <rect width="18" height="24" rx=".6" fill="#141519"/><rect x="1" y="1" width="16" height="22" fill="#343438"/>
+ <path d="M1 1h16v2H1zM6 3h6v4H6zM2 21h14v1H2z" fill="#1e1f21"/>
+ <path d="M7 8h4v10H7z" fill="#424246"/><path d="M8 6h2" stroke="#929496" stroke-width=".5"/></g>`}
+ </g>`;
+};
+const lgExactFridge=c=>Object.hasOwn(LG_EXACT_FRIDGE,c?.model)?LG_EXACT_FRIDGE[c.model]:Object.hasOwn(LG_UK_SIDE,c?.model)?LG_UK_SIDE[c.model]:null;
 const lgExactDoor=(id,e)=>!id?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(id)!=="binary_sensor"||e.attributes?.device_class!=="door"?"unknown":e.state==="on"?"open":e.state==="off"?"closed":"unknown";
 const lgExactTarget=(id,e)=>{const raw=String(e?.state??"").trim(),u=e?.attributes?.unit_of_measurement;return domainOf(id)==="number"&&["°C","°F"].includes(u)&&/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Number.isFinite(Number(raw))?{id,value:Number(raw),unit:u}:null;};
 const lgExactFridgeView=(c,m)=>{
  const h=126,w=h*m.w/m.h,x=60-w/2,y=4,mid=y+h*(m.body==="combi"?.572:.528),bottom=y+h,fill=m.body==="combi"?"url(#ID-lg-silver)":"url(#ID-lg-black)";
  const leaf=(n,xx,yy,ww,hh)=>`<rect class="lg-exact-leaf" data-panel="${n}" x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".25" fill="${fill}" stroke="#555c60" stroke-width=".3"/>`;
- let front=m.body==="combi"?leaf("fridge",x,y,w,mid-y-1.6)+leaf("freezer",x,mid+1.6,w,bottom-mid-1.6)+`<rect x="${x}" y="${mid-1.6}" width="${w}" height="3.2" fill="#282b2d"/><rect class="lg-exact-panel" x="58.4" y="${y+h*.108}" width="3.2" height="13" rx=".3" fill="#a5a9ab" stroke="#84888a" stroke-width=".3"/><path d="M59.1 ${y+h*.111+2}h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8" stroke="#646b70" stroke-width=".3"/>`:
+ let front=Object.hasOwn(LG_UK_SIDE,c.model)?lgUkPanels(m,x,y,w,h):m.body==="combi"?leaf("fridge",x,y,w,mid-y-1.6)+leaf("freezer",x,mid+1.6,w,bottom-mid-1.6)+`<rect x="${x}" y="${mid-1.6}" width="${w}" height="3.2" fill="#282b2d"/><rect class="lg-exact-panel" x="58.4" y="${y+h*.108}" width="3.2" height="13" rx=".3" fill="#a5a9ab" stroke="#84888a" stroke-width=".3"/><path d="M59.1 ${y+h*.111+2}h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8m-1.8 2.2h1.8" stroke="#646b70" stroke-width=".3"/>`:
  leaf("fridge-left",x,y,w/2-.44,mid-y-1.1)+leaf("fridge-right",60+.44,y,w/2-.44,mid-y-1.1)+leaf("freezer-left",x,mid+2,w/2-.44,bottom-mid-2)+leaf("freezer-right",60+.44,mid+2,w/2-.44,bottom-mid-2)+`<rect x="${x}" y="${mid-1.1}" width="${w}" height="3.1" fill="#121416"/><path d="M${x+1} ${mid+1}h${w/2-2}m2 0h${w/2-2}" stroke="#c2c2be" stroke-width=".55"/><g class="lg-exact-dispenser"><rect x="${x+w*.11}" y="${y+h*.28}" width="${w*.31}" height="${h*.214}" rx=".35" fill="#242728" stroke="#7f8383" stroke-width=".45"/><rect x="${x+w*.145}" y="${y+h*.277}" width="${w*.24}" height="${h*.062}" rx=".6" fill="#969a99"/><path d="M${x+w*.18} ${y+h*.297}h${w*.17}" stroke="#545a5b" stroke-width=".5" stroke-dasharray="1 1.2"/><rect x="${x+w*.22}" y="${y+h*.34}" width="${w*.115}" height="${h*.15}" fill="#383b3c" stroke="#17191b" stroke-width=".45"/><rect x="${x+w*.22}" y="${y+h*.35}" width="${w*.115}" height="2" fill="#a0a4a2"/></g>`;
  return `<defs>${DEFS}<linearGradient id="ID-lg-silver"><stop stop-color="#9d9fa0"/><stop offset=".58" stop-color="#d2d4d3"/><stop offset="1" stop-color="#9c9d9c"/></linearGradient><linearGradient id="ID-lg-black"><stop stop-color="#2b2d2e"/><stop offset=".59" stop-color="#696a67"/><stop offset="1" stop-color="#353637"/></linearGradient></defs><g class="lg-exact-fridge" data-model="${c.model}" data-view="front" data-finish="${m.finish}" data-body="${m.body}" data-width="${m.w}" data-height="${m.h}" data-door="unmapped"><ellipse cx="60" cy="133" rx="${w/2}" ry="3.4" fill="url(#ID-shadow)"/><rect class="lg-exact-chassis" x="${x}" y="${y}" width="${w}" height="${h}" fill="#272a2c"/>${front}<text x="${m.body==='combi'?x+3:x+w-4}" y="${y+4}" text-anchor="${m.body==='combi'?'start':'end'}" font-size="2.7" fill="${m.body==='combi'?'#858b8c':'#c7cbc9'}">LG</text><path d="M${x+2} ${bottom}v1.1m${w-4} -1.1v1.1" stroke="#252729" stroke-width="1.7"/><g class="lg-exact-door-badge" transform="translate(${x+w+6} 67)"><circle class="lg-exact-door-dot" cx="0" cy="0" r="2.2" fill="#727980"/><path class="lg-exact-door-icon" d="M5 -3v6h3v-6z" stroke="#f1be74" fill="none" stroke-width=".7" opacity="0"/></g></g>`;
 };

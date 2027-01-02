@@ -341,6 +341,7 @@
     "ready": "Hazır",
     "preheating": "Ön ısıtma",
     "cooling": "Soğutuyor",
+    "fridge_door_closed": "Kapak kapalı",
     "door_open": "Kapak açık",
     "unavailable": "Kullanılamıyor",
     "unknown": "Bilinmiyor",

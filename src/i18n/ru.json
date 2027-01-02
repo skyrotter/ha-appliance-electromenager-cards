@@ -341,6 +341,7 @@
     "ready": "Готово",
     "preheating": "Предварительный нагрев",
     "cooling": "Охлаждение",
+    "fridge_door_closed": "Дверца закрыта",
     "door_open": "Дверца открыта",
     "unavailable": "Недоступно",
     "unknown": "Неизвестно",

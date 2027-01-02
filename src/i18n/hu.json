@@ -341,6 +341,7 @@
     "ready": "Kész",
     "preheating": "Előmelegítés",
     "cooling": "Hűtés",
+    "fridge_door_closed": "Ajtó zárva",
     "door_open": "Ajtó nyitva",
     "unavailable": "Nem elérhető",
     "unknown": "Ismeretlen",

@@ -728,8 +728,9 @@ ApplianceCardBase.prototype._compute = function () {
   if(kind==="fridge"&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
   if(kind==="fridge"&&lgExactFridge(c)){
     const manual=this._cfgIn||c;
-    const doorId=manual.door||manual.entity,door=lgExactDoor(doorId,S(doorId));
-    m.lgExactFridge={door,fridge:lgExactTarget(manual.target_temperature,S(manual.target_temperature)),freezer:lgExactTarget(manual.freezer_target_temperature,S(manual.freezer_target_temperature))};
+    const report=Object.hasOwn(LG_UK_SIDE,c.model)?lgUkReports(hass,manual):S;
+    const doorId=manual.door||manual.entity,door=lgExactDoor(doorId,report(doorId));
+    m.lgExactFridge={door,fridge:lgExactTarget(manual.target_temperature,report(manual.target_temperature)),freezer:lgExactTarget(manual.freezer_target_temperature,report(manual.freezer_target_temperature))};
     m.status=["open","closed"].includes(door)||m.lgExactFridge.fridge||m.lgExactFridge.freezer?"idle":"unavailable";
     if(door==="open")m.alerts.push("door_open");
     // Targets are read-only reports of requested values, never measured compartment temperatures.

@@ -341,6 +341,7 @@
     "ready": "Klar",
     "preheating": "Forvarmer",
     "cooling": "Kjøler",
+    "fridge_door_closed": "Døren er lukket",
     "door_open": "Døren er åpen",
     "unavailable": "Utilgjengelig",
     "unknown": "Ukjent",

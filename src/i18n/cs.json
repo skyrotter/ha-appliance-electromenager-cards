@@ -341,6 +341,7 @@
     "ready": "Připraveno",
     "preheating": "Předehřev",
     "cooling": "Chladí",
+    "fridge_door_closed": "Dvířka zavřená",
     "door_open": "Otevřená dvířka",
     "unavailable": "Nedostupné",
     "unknown": "Neznámé",

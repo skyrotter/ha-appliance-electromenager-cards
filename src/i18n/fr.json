@@ -341,6 +341,7 @@
     "ready": "Prêt",
     "preheating": "Préchauffage",
     "cooling": "Refroidit",
+    "fridge_door_closed": "Porte fermée",
     "door_open": "Porte ouverte",
     "unavailable": "Indisponible",
     "unknown": "Inconnu",

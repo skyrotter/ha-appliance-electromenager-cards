@@ -341,6 +341,7 @@
     "ready": "Спремно",
     "preheating": "Предзагревање",
     "cooling": "Хлађење",
+    "fridge_door_closed": "Врата затворена",
     "door_open": "Врата отворена",
     "unavailable": "Недоступно",
     "unknown": "Непознато",
