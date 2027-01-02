@@ -272,7 +272,16 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d") {
+  if (kind === "printer_3d" && p3MoonModel(c.model)) p3MoonRender(sr,m);
+  else if (kind === "printer_3d" && m.p3v) {
+    sr.querySelectorAll("[data-ace-slot]").forEach(el=>{
+      const n=el.dataset.aceSlot, slot=m.ams[Number(n)-1];
+      el.style.setProperty("--ams"+n,slot?.color || "transparent");
+      el.classList.toggle("ace-active",!!slot?.active);
+    });
+    const g=sr.querySelector(".p3v-job");
+    if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
+  } else if (kind === "printer_3d") {
     const H = 38;
     let frac = m.progress != null ? Math.max(0, Math.min(1, m.progress / 100)) : null;
     if (m.status === "finished") frac = 1;
@@ -354,7 +363,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind==="printer_3d" && (p3MoonModel(c.model)?.name || p3VerifiedModel(c)?.label)) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -513,7 +522,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // progress bar
   let pct = null;
   if (active && m.progress != null) pct = m.progress;
-  else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
+  else if ((m.p3v && ["paused","finished"].includes(m.status)) || (m.eg && ["paused", "attention"].includes(m.status))) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null && !m.care) pct = m.batt; // LG stick vacuums: the number and the ring of the display
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
   else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
@@ -952,7 +961,7 @@ ApplianceCardBase.prototype._render = function (m) {
       });
     } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb(rsOn(c) ? "uv_led" : "nozzle"), tEntity);
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
-    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.bedUnit ?? m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température

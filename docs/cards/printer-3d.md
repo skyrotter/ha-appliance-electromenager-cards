@@ -1,5 +1,7 @@
 # 3D printer
 
+See the [native printer guide](printer-3d-native-category-scope.md) and [Anycubic Kobra, ACE and Photon selectors](anycubic-recovered-fronts.md) for read-only front views and entity mappings.
+
 An open-frame, bed-slinger style printer (Bambu Lab A1, Prusa MK, Ender…). The print head sweeps left and right, the gantry rises layer by layer and the part grows with `progress`. The spool turns while printing. While heating, the nozzle glows and heat rises from the bed. The display shows the progress, the nozzle temperature, PAUSE, DONE or ERROR.
 
 - **With a printer integration** (Bambu Lab, OctoPrint, Moonraker/Klipper, PrusaLink…): use its status entity as `entity`. States such as `prepare`, `running`, `pause`, `finish`, `failed`, `idle`, `offline` or `Printing` are recognised. Add `progress`, `remaining`, nozzle and bed temperatures and the job name (`program`).
@@ -519,3 +521,13 @@ The card keeps its height in every state: the progress line, the end time and th
 States on the same line mean the same thing for the printer. The display of the CFS follows the state too: green while the printer works, red on an error.
 
 [← All cards](../../README.md#the-cards)
+
+
+## Verified native read-only front collections
+
+- [Creality K1, K1C, K1 Max and K1 SE with Moonraker](creality-k1-moonraker.md)
+- [Anycubic Kobra and Elegoo Neptune Max exact front models](anycubic-neptune-verified-fronts.md)
+- [QIDI X-Max 3, X-Plus 3 and X-Smart 3](qidi-x3-moonraker.md)
+- [QIDI Moonraker models](qidi-moonraker-models.md)
+- [Sovol and Voron Moonraker models](sovol-voron-moonraker-models.md)
+- [Consolidated printer category scope and demo](printer-3d-native-category-scope.md)

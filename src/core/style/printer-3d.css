@@ -298,3 +298,91 @@
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+
+/* Separate status cue, not a claim about a physical light or machine motion. */
+.p3v-dot { fill: #94a3b8; }
+.p3v-track { fill: #64748b; opacity: 0; }
+.p3v-fill { fill: #38bdf8; }
+.p3v-job[data-job="printing"] .p3v-dot { fill: #38bdf8; animation: p3v-job-pulse 1.5s ease-in-out infinite; }
+.p3v-job[data-job="heating"] .p3v-dot { fill: #fb923c; animation: p3v-job-pulse 2s ease-in-out infinite; }
+.p3v-job[data-job="paused"] .p3v-dot { fill: #fbbf24; }
+.p3v-job[data-job="finished"] .p3v-dot { fill: #22c55e; }
+.p3v-job[data-job="failed"] .p3v-dot { fill: #ef4444; }
+.p3v-job[data-job="busy"] .p3v-dot { fill: #a78bfa; }
+@keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .p3v-dot { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }
+
+/* QIDI Moonraker read-only fronts: physical shell is always static. Display cue represents only the reported print state. */
+.qd-front .qd-progress { --qd-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--qd-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.qd-front.qd-no-progress .qd-progress { opacity: 0; }
+.k-printer_3d.st-printing .qd-telemetry > rect:first-child { stroke: #56c6df; animation: qd-report-pulse 2.4s ease-in-out infinite; }
+.k-printer_3d.st-printing .qd-x3 .qd-telemetry > rect:first-child {
+  stroke-dasharray: 12 5;
+  animation: qd-x3-report 1.4s linear infinite;
+}
+@keyframes qd-x3-report { to { stroke-dashoffset: -17; } }
+@keyframes qd-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .qd-progress { fill:#49cdea; }.k-printer_3d.st-paused .qd-progress { fill:#edb34f; }.k-printer_3d.st-stopped .qd-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .qd-progress { fill:#54d697; }.k-printer_3d.st-failed .qd-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .qd-lcd { fill:#edb34f; }.k-printer_3d.st-failed .qd-lcd { fill:#fa716d; }.k-printer_3d.st-finished .qd-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-lcd { fill:#98a2af; }
+.no-anim .qd-front, .no-anim .qd-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .qd-front,.qd-front * { animation:none!important; transition:none!important; } }
+
+.wrap.k-printer_3d:has(.qd-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.qd-front) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.qd-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+  .wrap.k-printer_3d:has(.qd-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Sovol/Voron Moonraker read-only fronts: physical shell is always static. Display cue represents only the reported print state. */
+.svv-front .svv-progress { --svv-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--svv-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.svv-front.svv-no-progress .svv-progress { opacity: 0; }
+.k-printer_3d.st-printing .svv-telemetry > rect:first-child { stroke: #56c6df; animation: svv-report-pulse 2.4s ease-in-out infinite; }
+@keyframes svv-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .svv-progress { fill:#49cdea; }.k-printer_3d.st-paused .svv-progress { fill:#edb34f; }.k-printer_3d.st-stopped .svv-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .svv-progress { fill:#54d697; }.k-printer_3d.st-failed .svv-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .svv-lcd { fill:#edb34f; }.k-printer_3d.st-failed .svv-lcd { fill:#fa716d; }.k-printer_3d.st-finished .svv-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-lcd { fill:#98a2af; }
+.no-anim .svv-front, .no-anim .svv-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .svv-front,.svv-front * { animation:none!important; transition:none!important; } }
+
+.wrap.k-printer_3d:has(.svv-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.svv-front) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.svv-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+  .wrap.k-printer_3d:has(.svv-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Long configuration names and translated print states retain room on normal cards. */
+.wrap.k-printer_3d:has(.svv-front) .info .name { white-space:normal; overflow-wrap:anywhere; overflow:visible; text-overflow:clip; line-height:1.2; height:auto; }
+
+/* A consistent native front-view presentation, without resizing legacy scenes.
+   The physical geometry in each exact OEM artwork remains unchanged. */
+.wrap.k-printer_3d:has(.p3v-job) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width:200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.p3v-job) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.p3v-job) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+}
+/* Static donor elevations. The strip and mapped ACE sensors carry live data. */
+.ac-front .front-ac-tint { fill:#0d0e0f; opacity:.36; }
+.ac-front .front-ac-tab { fill:none; stroke:#1a1d20; }
+.ac-front .front-pd-scr { fill:#1e262f; stroke:#111; }
+.ac-front .front-ac-keys rect { fill:#42464b; }
+.ac-front .front-p1-wind { fill:none; stroke:#000; opacity:.15; }
+.ac-front .front-ac-num, .ac-front .front-np-menu { display:none; }
+.ac-front [data-ace-slot] { opacity:.76; }
+.ac-front [data-ace-slot].ace-active { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .wrap:not(.no-anim) .ac-front [data-ace-slot] { transition:opacity .35s ease; }
+  .wrap:not(.no-anim) .p3v-job:has(.p3v-fill:not([width="0"])) .p3v-fill { transition:width .55s ease-in-out; }
+}

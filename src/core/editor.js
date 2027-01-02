@@ -170,9 +170,16 @@ const LG_T_MODELS = [["oled_g", "OLED G4, G5, G6"], ["oled_w6", "OLED W6"], ["ol
   ["mrgb", "Micro RGB, QNED86, QNED83, QNED99"], ["qned93", "QNED93"], ["qned85", "QNED85, 84, 82, 80, 72, 70, NANO90, NU90, NU85"], ["qned87", "QNED87, QNED86 43\" / 50\""], ["qned81", "QNED81, QNED7E, QNED71"], ["nano81", "NANO81, NANO80"], ["nu80", "NU80"], ["nu80_43", "NU80 43\""], ["ur78", "UR78, UR80, UP77"], ["lx7", "Gallery TV LX7"], ["stanbyme", "StanbyME"], ["stanbyme2", "StanbyME 2"], ["lq63", "LQ63 32\""], ["lb65", "LB65 32\""], ["lr60", "LR60 32\""]];
 const lgKitchenModels = (kind) => LG_K_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }));
 function buildForm(kind) {
+  let ace=false, aceModel;
+  const unitLabel=t=>ace && t ? t.replace(/\bAMS\b/g,"ACE") : t;
   if (typeof window.applianceLoadChunk === "function") window.applianceLoadChunk("editor-labels");
   const d = DEF[kind];
-  return deviceForm({
+  const syncUnit=c=>{
+    ace=c?.model==="kobrax" || acProfile(c);
+    aceModel=p3VerifiedModel(c)?.label.split(", ")[1];
+  };
+  const form=deviceForm({
+    ...(kind==="printer_3d" ? {assertConfig:syncUnit} : {}),
     schema: [
       { name: "name", selector: { text: {} } },
       { name: "device", selector: { device: { multiple: true } } },
@@ -305,6 +312,8 @@ function buildForm(kind) {
               { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
               { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
               { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              ...Object.entries(P3_VERIFIED).map(([value,x])=>({value,label:x.label+" (SVG)"})),
+              ...Object.entries({...QIDI_MODELS,...SVV_MODELS}).map(([value,p])=>({value,label:p.name+" (SVG)"})),
               { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
@@ -315,13 +324,16 @@ function buildForm(kind) {
               { value: "coreoneplus_svg", label: "Prusa CORE One+ Gen 2 (SVG)" }, { value: "coreoneplus_indx_svg", label: "Prusa CORE One+ INDX, 8 tools (SVG)" }, { value: "coreoneplus_indx4_svg", label: "Prusa CORE One+ INDX, 4 tools (SVG)" },
               { value: "coreonelplus_svg", label: "Prusa CORE One L+ (SVG)" }, { value: "coreonelplus_indx_svg", label: "Prusa CORE One L+ INDX, 8 tools (SVG)" }, { value: "coreonelplus_indx4_svg", label: "Prusa CORE One L+ INDX, 4 tools (SVG)" },
               { value: "xl_svg", label: "Prusa XL (SVG)" }, { value: "xl2_svg", label: "Prusa XL, 2 toolheads (SVG)" }, { value: "xl5_svg", label: "Prusa XL, 5 toolheads (SVG)" },
-              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" }] } } },
+              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" },
+              ...Object.entries(K1_MODELS).map(([value,p])=>({value,label:p.name+" (SVG)"}))] } } },
             { name: "nozzle_temperatures", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "filament_color", selector: { text: {} } },
             { name: "ams", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "camera", selector: { entity: { domain: "camera" } } },
             // ams_model : AMS dessiné avec les imprimantes Bambu Lab ; vide = celui vendu avec l'imprimante, dès que des bobines sont choisies
-            { name: "ams_model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "ams_auto") }, { value: "none", label: tr(null, "ams_none") }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
-              { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }, { value: "mmu3", label: "Prusa MMU3" }] } } },
+            { name: "ams_model", selector: { select: { mode: "dropdown", get options(){
+              if(ace) return [{value:"",label:aceModel || tr(null,"ams_auto")}];
+              return [{ value: "", label: tr(null, "ams_auto") }, { value: "none", get label(){return unitLabel(tr(null, "ams_none"));} }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
+              { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }, { value: "mmu3", label: "Prusa MMU3" }]; } } } },
             { name: "ams_active", selector: { entity: { multiple: true, domain: ["binary_sensor", "sensor"] } } }, { name: "ams_colors", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_humidity", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "ams_temperature", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_drying", selector: { entity: { multiple: true, domain: "binary_sensor" } } }, { name: "ams_drying_time", selector: { entity: { multiple: true, domain: "sensor" } } },
@@ -621,8 +633,23 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+    computeLabel: (s) => kind==="printer_3d" && s.name==="print_duration" ? edLabel("duration")+" (Moonraker)" : unitLabel(/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+  }, kind==="printer_3d" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
+  // The single-card picker asks for schemaFor directly, without calling assertConfig.
+  if(kind==="printer_3d"){
+    const schemaFor=form.schemaFor, assert=form.assertConfig;
+    form.schemaFor=(c,e)=>{
+      syncUnit(c);
+      const fields=schemaFor(c,e);
+      if(!k1Model(c?.model))return fields;
+      return [...fields,{name:"print_duration",selector:{entity:{domain:"sensor",device_class:"duration"}}}];
+    };
+    form.assertConfig=function(c){
+      if(!k1Model(c?.model))return assert.call(this,c);
+      if(this)this.schema=form.schemaFor(c,this);
+    };
+  }
+  return form;
 }
 
 /* ------------------------------------------------------------------ */

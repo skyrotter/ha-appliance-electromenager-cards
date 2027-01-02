@@ -4831,6 +4831,665 @@ ${prScreen(583, 650.5, 104, 51, 22.5)}${prKnob(703, 674, 12)}<rect x="693" y="69
 };
 Object.assign(PR_MODELS, { xl: prXl(1), xl2: prXl(2), xl5: prXl(5), xlplus: prXl(1, true), xlplus2: prXl(2, true), xlplus5: prXl(5, true) });
 
+// Original front-on drawings, proportional to official QIDI chassis dimensions.
+// Toolhead, bed, doors and decorative surfaces remain still because Moonraker print state does not report their positions.
+const qdDefs = `<defs>
+ <linearGradient id="ID-qd-metal" x1="0" x2="1"><stop stop-color="#b2b6b9"/><stop offset=".10" stop-color="#e1e3e4"/><stop offset=".35" stop-color="#999da1"/><stop offset=".72" stop-color="#777d81"/><stop offset="1" stop-color="#cfd1d3"/></linearGradient>
+ <linearGradient id="ID-qd-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8bbbf"/><stop offset=".5" stop-color="#777c7f"/><stop offset="1" stop-color="#b8bdc0"/></linearGradient>
+ <linearGradient id="ID-qd-graphite" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#626568"/><stop offset=".18" stop-color="#3e4143"/><stop offset=".68" stop-color="#303335"/><stop offset="1" stop-color="#171a1c"/></linearGradient>
+ <linearGradient id="ID-qd-dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2e3235"/><stop offset=".35" stop-color="#16191c"/><stop offset="1" stop-color="#101214"/></linearGradient>
+ <linearGradient id="ID-qd-rod" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5d6369"/><stop offset=".25" stop-color="#d7dadd"/><stop offset=".55" stop-color="#879096"/><stop offset="1" stop-color="#30373d"/></linearGradient>
+ <linearGradient id="ID-qd-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4d2d7" stop-opacity=".11"/><stop offset=".42" stop-color="#82909a" stop-opacity=".02"/><stop offset=".55" stop-color="#e0e6e9" stop-opacity=".10"/><stop offset=".58" stop-color="#cbd7dc" stop-opacity=".03"/><stop offset="1" stop-color="#1c2731" stop-opacity=".12"/></linearGradient>
+ <linearGradient id="ID-qd-scr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25333e"/><stop offset="1" stop-color="#080e12"/></linearGradient>
+ <pattern id="ID-qd-vent" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><circle cx=".7" cy=".7" r=".37" fill="#0d1011"/><circle cx=".75" cy=".92" r=".37" fill="#aab1b5" opacity=".13"/></pattern>
+ </defs>`;
+const qdScreen = (x,y,w,h,portrait=false) => `<g class="qd-screen">
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#1d2227" stroke="#879095" stroke-width=".6"/>
+ <rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="${h-1.6}" rx=".45" fill="url(#ID-qd-scr)" stroke="#0b1014" stroke-width=".6"/>
+ <path d="M${x+1.1} ${y+1.2}H${x+w-1.2}" stroke="#d2d8dc" opacity=".25" stroke-width=".35"/>
+ <text class="qd-lcd" x="${x+w/2}" y="${y+h*(portrait?.46:.48)}" fill="#c3d2dc" font-size="${portrait?2.2:3.3}" font-weight="700" text-anchor="middle">—</text>
+ <rect x="${x+w*.12}" y="${y+h*.68}" width="${w*.76}" height="${Math.max(.6,h*.09)}" rx=".4" fill="#404b53"/>
+ <rect class="qd-screen-progress qd-progress" x="${x+w*.12}" y="${y+h*.68}" width="${w*.76}" height="${Math.max(.6,h*.09)}" rx=".4" fill="#45c987"/>
+ </g>`;
+const qdScrews = (x,y,w,h) => [[x+2,y+3],[x+w-2,y+3],[x+2,y+h-3],[x+w-2,y+h-3]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r=".7" fill="#939a9e" stroke="#101415" stroke-width=".25"/><path d="M${a-.3} ${b}h.6" stroke="#30363a" stroke-width=".22"/>`).join("");
+const qdInterior = (x,y,w,h,kind) => {
+ const q1=kind==="q1", max=kind==="max4", plus=kind==="plus4", xx=x+w*.06,ww=w*.88,
+  ry=y+h*.13, bed=y+h*(max?.82:.78), hx=q1?x+w*.81:x+w*.5, hw=w*(q1?.15:plus?.17:.14), hy=y+h*.035, hh=h*(q1?.18:plus?.17:max?.155:.23);
+ const zRod=(a)=>`<rect x="${a}" y="${ry+5}" width="1.2" height="${h*.77}" rx=".45" fill="url(#ID-qd-rod)"/><path d="M${a+.15} ${ry+6}v${h*.73}" stroke="#222" stroke-width=".4" stroke-dasharray="1 .5"/>`;
+ const vents=(a,b,ww,hh)=>`<rect x="${a}" y="${b}" width="${ww}" height="${hh}" rx=".7" fill="#282c2e" stroke="#121516" stroke-width=".4"/><rect x="${a+.8}" y="${b+.8}" width="${ww-1.6}" height="${hh-1.6}" fill="url(#ID-qd-vent)"/>`;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".8" fill="url(#ID-qd-dark)" stroke="#0a0d0e" stroke-width="1"/>
+ <path d="M${x+3} ${y+3}H${x+w-3}V${y+h-3}H${x+3}Z" fill="#23272a"/>
+ <path d="M${x+2} ${y+h-2}L${x+8} ${y+h*.74}H${x+w-8}L${x+w-2} ${y+h-2}Z" fill="#101314"/>
+ ${q1?`<rect x="${x+w*.33}" y="${y+h*.31}" width="${w*.30}" height="${h*.29}" rx="1" fill="#282c2f" stroke="#3b4043" stroke-width=".65"/>`:plus?`<rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h*.25}" fill="#767b7d" opacity=".56"/>`:`<path d="M${x+w*.33} ${y+h*.13}V${y+h*.38}q0 2 2 2h${w*.34}q2 0 2-2V${y+h*.15}" fill="none" stroke="#4d5358" stroke-width=".8"/>${vents(x+w*.60,y+h*.38,w*.21,h*.30)}${max?vents(x+w*.17,y+h*.50,w*.17,h*.23):""}`}
+ ${zRod(xx)}${zRod(x+w*.94-1.2)}
+ <rect x="${xx}" y="${ry-3}" width="${ww}" height="3.8" rx=".5" fill="url(#ID-qd-rod)"/>
+ <path d="M${xx+1} ${ry-1.2}H${xx+ww-1}" stroke="#252a2f" stroke-width=".6" stroke-dasharray=".8 2"/>
+ <rect x="${xx}" y="${ry+2.3}" width="${ww}" height=".8" fill="#7b8287"/>
+ <rect x="${hx-hw/2}" y="${hy}" width="${hw}" height="${hh}" rx="1" fill="url(#ID-qd-metal)" stroke="#53585b" stroke-width=".5"/>
+ ${q1?`<circle cx="${hx}" cy="${hy+hh*.40}" r="${hw*.32}" fill="#62696d" stroke="#8b9195" stroke-width=".4"/><circle cx="${hx}" cy="${hy+hh*.40}" r="${hw*.23}" fill="#3b4145"/>`:plus?`<text x="${hx}" y="${hy+hh*.37}" font-size="2.5" fill="#414649" font-weight="bold" text-anchor="middle">PLUS4</text><text x="${hx}" y="${hy+hh*.80}" font-size="1.8" fill="#414649" font-weight="bold" text-anchor="middle">QIDI</text>`:`<text x="${hx}" y="${hy+hh*.27}" font-size="2.1" fill="#313537" font-weight="bold" text-anchor="middle">QIDI</text>${Array.from({length:8},(_,i)=>`<rect x="${hx-hw*.28+i*hw*.08}" y="${hy+hh*.55}" width=".42" height="${hh*.28}" rx=".16" fill="#313538"/>`).join("")}`}
+ <path d="M${hx-1.6} ${hy+hh}h3.2l-1.1 2h-1Z" fill="#555b5e" stroke="#2d3336" stroke-width=".4"/>
+ <path d="M${x+w*.10} ${bed}L${x+w*.16} ${bed-4}H${x+w*.84}L${x+w*.90} ${bed}Z" fill="${q1?"#77704d":"#3c4143"}" stroke="#202424" stroke-width=".5"/>
+ <rect x="${x+w*.07}" y="${bed}" width="${w*.86}" height="3.5" rx=".35" fill="url(#ID-qd-metal)" stroke="#575c60" stroke-width=".5"/>
+ ${max?`<rect x="${x+w*.07}" y="${bed+3.5}" width="${w*.86}" height="1.1" fill="#98a9b5"/>`:""}
+ ${qdScrews(x,y,w,h)}`;
+};
+// X 3 series. Front proportions from QIDI Studio, not print volume.
+// The status strip is outside the machine. Glass, screen and mechanics stay fixed.
+const qdX3Front = m => {
+ const smart=m.front==="smart3", max=m.front==="max3";
+ const W=max?110*m.w/m.h:smart?95:99, x=60-W/2;
+ const y=smart?10:max?11:22, H=120-y;
+ const left=x+(smart?6:max?4:3), top=y+(smart?22:max?24:17);
+ const w=W-(smart?21:max?12:6), h=120-top-(smart?10:max?12:17);
+ const screenX=smart?x+W*.40:max?x+W*.22:x+W*.365;
+ const shell=smart?"#eef0f1":"url(#ID-qd-graphite)";
+ return qdDefs+`<g class="qd-front qd-x3" data-model="${m.front}" data-finish="${m.finish}"${max?` data-width="${m.w}" data-height="${m.h}"`:""}>
+   <ellipse cx="60" cy="122" rx="${W/2}" ry="2.2" fill="#000" opacity=".22"/>
+   <g class="qd-shell">
+    ${!smart&&!max?`<path d="M${x+12} 24l5-12 Q60 7 ${x+W-17} 12l5 12Z" fill="#dde3e6" stroke="#9fa7ac"/>
+      <path d="M${x+20} 18Q60 11 ${x+W-20} 18" fill="none" stroke="#b3bcc2"/>`:""}
+    <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${smart?7:5}" fill="${shell}" stroke="#8c9296" stroke-width=".65"/>
+    ${smart?`<path d="M${x+W-8} 11q7 0 7 7v94q0 7-7 7Z" fill="#17191e"/>
+      <rect x="${x+9}" y="18" width="22" height="7" rx="3.5" fill="#d0d3d5"/>`:
+      max?`<path d="M${x+6} 15H${x+W-6}l-7 17H${x+13}Z" fill="#202327"/>
+      <path d="M${x+3} 32l8 8-8 6ZM${x+W-3} 32l-8 8 8 6ZM${x+4} 118l8-9H${x+W-12}l8 9Z" fill="url(#ID-qd-metal)"/>`:
+      `<path d="M${x+5} 26l17 5 4 5H${x+8}ZM${x+W-5} 26l-17 5-4 5h18Z" fill="#181b20"/>
+       <path d="M${x+5} 104h${W-10}l-4 15H${x+9}Z" fill="#212428"/>`}
+    <rect x="${screenX}" y="${y+2}" width="${smart?30:26}" height="${smart?17:13}" rx="1.5" fill="#111721"/>
+    <rect x="${screenX+2}" y="${y+3}" width="${smart?26:22}" height="${smart?15:11}" rx=".7" fill="url(#ID-qd-scr)"/>
+    <text x="${smart?x+20:max?x+W*.66:60}" y="${smart?23:max?23:115}" text-anchor="middle" fill="${smart?'#626971':'#e5e9eb'}" font-weight="700" font-size="${smart?3.2:5}">${smart?"QIDI":max?"QIDI TECH":"X-Plus 3"}</text>
+    ${qdInterior(left,top,w,h,m.front)}
+    <rect x="${left}" y="${top}" width="${w}" height="${h}" rx="${smart?1:max?4:6}" fill="url(#ID-qd-glass)" stroke="${smart?'#b1b5bc':'#14171b'}" stroke-width="${smart?1:2}"/>
+    ${!smart&&!max?`<rect x="${left+3}" y="${top+3}" width="${w-6}" height="${h-6}" rx="8" fill="#17191e" opacity=".53" stroke="#101216" stroke-width="5"/>`:""}
+    <path d="M${left+2} ${top+2}h${w*.59}l-${w*.46} ${h-4}H${left+2}Z" fill="#eaf7ff" opacity=".10"/>
+    <rect x="${left+w-(smart?0:5)}" y="${top+h*.35}" width="${smart?6:3}" height="${h*.3}" rx="1.4" fill="${smart?'url(#ID-qd-metal)':'#2c3036'}" stroke="#92989b" stroke-width=".5"/>
+    ${[.2,.8].map(n=>`<rect x="${left-1}" y="${top+h*n-3}" width="2" height="6" fill="url(#ID-qd-rod)"/>`).join("")}
+   </g>
+   <g class="qd-telemetry" aria-hidden="true">
+    <rect x="9" y="125" width="102" height="12" rx="4" stroke="#798690" fill="#1b2530" stroke-width="1.4"/>
+    <text class="qd-lcd" x="26" y="133" font-size="5.4" text-anchor="middle" font-weight="700" fill="#ebf3fa">—</text>
+    <rect x="42" y="129" width="40" height="4" rx="2" fill="#49535f"/>
+    <rect class="qd-progress" x="42" y="129" width="40" height="4" rx="2" fill="#50cba0"/>
+    <text class="qd-progress-value" x="96" y="133" font-size="5.4" text-anchor="middle" font-weight="600" fill="#ebf3fa">—</text>
+   </g>
+ </g>`;
+};
+
+const qdFront = m => {
+ if(m.x3)return qdX3Front(m);
+ const q1=m.front==="q1",plus=m.front==="plus4",q2=m.front==="q2"||m.front==="q2c",dark=m.front==="q2c",max=m.front==="max4",
+   H=110,W=H*m.w/m.h,x=60-W/2,yt=10,bodyY=yt+(plus||q2?5:0),bodyH=H-(bodyY-yt),bottom=yt+H,
+   left=x+(q1?2:W*.10),right=x+W*(q1?.79:.90),top=bodyY+bodyH*(q1?.07:max?.155:.13),bot=bottom-bodyH*(q1?.15:.10),cw=right-left,ch=bot-top;
+ const shell=q1?`<rect x="${x}" y="${bodyY}" width="${W}" height="${bodyH}" rx="6" fill="url(#ID-qd-graphite)" stroke="#656a6e" stroke-width=".65"/>
+ <path d="M${x+.6} ${bottom-12}Q${x+2} ${bottom-1} ${x+7} ${bottom}H${x+W-7}Q${x+W-2} ${bottom-1} ${x+W-.6} ${bottom-12}Z" fill="#202426"/>
+ <path d="M${x+W*.20} ${bottom-2}q2 -7 7 -7H${x+W*.80-7}q7 0 7 7" fill="#151819" stroke="#33383b" stroke-width="1.1"/>
+ <rect x="${right+.8}" y="${bodyY+3}" width="${x+W-right-3}" height="${bodyH-20}" rx="4" fill="#272b2e" stroke="#4f5355" stroke-width=".5"/>
+ <rect x="${left}" y="${top}" width="${cw}" height="${ch}" rx="5.4" fill="#1a1e21" stroke="#aeb5b7" stroke-width=".7"/> `:`<rect x="${x}" y="${bodyY}" width="${W}" height="${bodyH}" rx=".5" fill="url(#ID-qd-${dark?"graphite":"metal"})" stroke="${dark?"#5b5e60":"#aaaeb0"}" stroke-width=".7"/>
+ <path d="M${x} ${bodyY}H${x+W}L${right} ${top}H${left}Z" fill="url(#ID-qd-${dark?"graphite":"top"})"/>
+ <path d="M${x} ${bottom}H${x+W}L${right} ${bot}H${left}Z" fill="${dark?"#333638":"#6f767a"}"/>
+ <path d="M${x} ${bodyY}L${left} ${top}V${bot}L${x} ${bottom}Z" fill="${dark?"#45494b":"#d1d4d6"}" opacity=".62"/>
+ <path d="M${x+W} ${bodyY}L${right} ${top}V${bot}L${x+W} ${bottom}Z" fill="${dark?"#303537":"#9ca2a6"}" opacity=".60"/>
+ <path d="M${x+.65} ${bodyY+1}H${x+W-.65}" stroke="${dark?"#6d7275":"#eceff0"}" stroke-width=".65"/>
+ <rect x="${left}" y="${top}" width="${cw}" height="${ch}" rx=".8" fill="#111516" stroke="#222728" stroke-width="2"/> `;
+ const body=qdInterior(left+1.7,top+1.9,cw-3.4,ch-3.8,m.front);
+ const feet=q1||plus?`<rect x="${x+W*.10}" y="${bottom}" width="5" height="1.5" rx=".5" fill="#171b1d"/><rect x="${x+W*.86}" y="${bottom}" width="5" height="1.5" rx=".5" fill="#171b1d"/>`:"";
+ const glass=`<rect x="${left+.2}" y="${top+.2}" width="${cw-.4}" height="${ch-.4}" rx="${q1?4.8:1}" fill="url(#ID-qd-glass)" stroke="#adb6ba" stroke-opacity=".32" stroke-width=".6"/>
+ ${q1?`<path d="M${left+2} ${top+1}H${right-5}L${right-13} ${top+12}H${left+2}Z" fill="#b8c1c4" opacity=".20"/><path d="M${right-.5} ${top+2}L${right-7} ${top+14}L${right-1} ${bot-3}Z" fill="#c4d0d5" opacity=".11"/>`:""}
+ ${[.20,.80].map(p=>`<rect x="${left-1.2}" y="${top+ch*p-3}" width="${q1?1.9:1.4}" height="6" rx=".3" fill="url(#ID-qd-rod)" stroke="#343b3f" stroke-width=".3"/>`).join("")}
+ ${q2?`<path d="M${right-4} ${top+ch*.47}l3 1.8v3.6l-3 1.8-3-1.8v-3.6z" fill="#343b40" stroke="#99a1a6" stroke-width=".65"/>`:`<rect x="${right-2.7}" y="${top+ch*.36}" width="1.5" height="${ch*.19}" rx=".55" fill="#92989a" stroke="#34383b" stroke-width=".25"/>`}`;
+ const screen=q1?qdScreen(right+3.2,bodyY+bodyH*.23,x+W-right-7,bodyH*.23,true):max?qdScreen(x+W*.15,bodyY+1.1,W*.24,bodyH*.136):qdScreen(60-W*.14,yt-1,W*.28,bodyH*.15);
+ const brand=q1?`<text x="${right+(x+W-right)/2}" y="${bodyY+bodyH*.11}" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#bfc6c9">QIDI TECH</text><text x="${right+(x+W-right)/2}" y="${bodyY+bodyH*.17}" font-size="4.1" text-anchor="middle" font-weight="bold" fill="#d7dcdf">Q1 Pro</text>`:max?`<text x="${x+W*.74}" y="${bodyY+bodyH*.09}" font-size="3.8" text-anchor="middle" font-weight="bold" fill="#222628">QIDI MAX4</text>`:`<text x="${q2?60:right-cw*.16}" y="${bot-ch*.035-1}" font-size="${q2?3.8:2.8}" text-anchor="middle" font-weight="bold" fill="${q2?"#d4d8d9":"#72787a"}">QIDI ${q2?(dark?"Q2C":"Q2"):"PLUS4"}</text>`;
+ return qdDefs+`<g class="qd-front" data-model="${m.front}" data-finish="${m.finish}" data-width="${m.w}" data-height="${m.h}">
+ <ellipse cx="60" cy="${bottom+2}" rx="${W*.50}" ry="2" fill="#000" opacity=".25"/>
+ <g class="qd-shell">${feet}${shell}${body}${glass}${screen}${brand}</g>
+ <g class="qd-telemetry" aria-hidden="true"><rect x="28" y="126" width="64" height="10" rx="3" fill="#202932" stroke="#535f68" stroke-width=".5"/>
+ <rect x="31" y="130" width="36" height="2.7" rx="1.3" fill="#515b64"/>
+ <rect class="qd-progress" x="31" y="130" width="36" height="2.7" rx="1.3" fill="#50cba0"/>
+ <text class="qd-progress-value" x="79" y="133" font-size="5.3" text-anchor="middle" font-weight="600" fill="#dce7ef">—</text>
+ </g></g>`;
+};
+const QIDI_PREV=SVG.printer_3d;
+SVG.printer_3d=c=>qidiModel(c?.model)?qdFront(qidiModel(c.model)):QIDI_PREV(c);
+
+// Original illustrated front elevation. Geometry follows the OEM and reference-build photos.
+// No depicted machine motion: Moonraker print_stats does not carry live axis coordinates.
+const svvDefs = `<defs>
+<linearGradient id="ID-svv-silver"><stop stop-color="#6d747b"/><stop offset=".17" stop-color="#d1d4d8"/><stop offset=".37" stop-color="#929aa3"/><stop offset=".77" stop-color="#c9ccd1"/><stop offset="1" stop-color="#656c75"/></linearGradient>
+<linearGradient id="ID-svv-black" x2="0" y2="1"><stop stop-color="#51565c"/><stop offset=".35" stop-color="#20252b"/><stop offset="1" stop-color="#101419"/></linearGradient>
+<linearGradient id="ID-svv-bed" x2="0" y2="1"><stop stop-color="#55595c"/><stop offset=".15" stop-color="#282d33"/><stop offset=".85" stop-color="#161a20"/><stop offset="1" stop-color="#484e55"/></linearGradient>
+<linearGradient id="ID-svv-blue" x2="1" y2="1"><stop stop-color="#91dced"/><stop offset=".4" stop-color="#45a8d2"/><stop offset="1" stop-color="#1d607d"/></linearGradient>
+<linearGradient id="ID-svv-red" x2="1" y2="1"><stop stop-color="#fc7770"/><stop offset=".45" stop-color="#b52d2b"/><stop offset="1" stop-color="#651b1c"/></linearGradient>
+<linearGradient id="ID-svv-glass" x2="1" y2="1"><stop stop-color="#d0e2ee" stop-opacity=".17"/><stop offset=".36" stop-color="#93a5b4" stop-opacity=".025"/><stop offset=".48" stop-color="#c1d4dd" stop-opacity=".15"/><stop offset=".51" stop-color="#b3ccd8" stop-opacity=".045"/><stop offset="1" stop-color="#637080" stop-opacity=".14"/></linearGradient>
+<linearGradient id="ID-svv-darkpanel" x2="1" y2="1"><stop stop-color="#333840"/><stop offset=".7" stop-color="#151b21"/><stop offset="1" stop-color="#20252a"/></linearGradient>
+<pattern id="ID-svv-mesh" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".54" fill="#070a0e"/></pattern>
+</defs>`;
+const svvRect=(x,y,w,h,mat,rx=.7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#ID-svv-${mat})" stroke="#11161a" stroke-width=".4"/>`;
+const svvRail=(x,y,w,h,silver)=>svvRect(x,y,w,h,silver?"silver":"black",.25)+`<path d="M${x+w*.47} ${y+1}v${h-2}" stroke="#151a20" stroke-width=".48"/><path d="M${x+w*.60} ${y+1}v${h-2}" stroke="#eee" stroke-opacity=".23" stroke-width=".27"/>`;
+const svvBeam=(x,y,w,h,silver)=>svvRect(x,y,w,h,silver?"silver":"black",.25)+`<path d="M${x+1} ${y+h*.47}H${x+w-1}" stroke="#14191f" stroke-width=".5"/><path d="M${x+1} ${y+h*.7}H${x+w-1}" stroke="#eee" stroke-opacity=".22" stroke-width=".3"/>`;
+const svvScrew=(x,y)=>`<circle cx="${x}" cy="${y}" r=".67" fill="#b0b8bc" stroke="#171c22" stroke-width=".23"/><path d="M${x-.31} ${y}h.62" stroke="#323940" stroke-width=".2"/>`;
+const svvScreen=(x,y,w,h,red=false)=>`<g class="svv-screen">${svvRect(x,y,w,h,red?"red":"black",1)}<rect x="${x+1.2}" y="${y+1.3}" width="${w-2.4}" height="${h-2.6}" rx=".6" fill="#0b1219" stroke="#75818a" stroke-width=".3"/><text class="svv-lcd" x="${x+w/2}" y="${y+h*.53}" font-size="${Math.min(3.1,w*.15)}" fill="#c2d5e1" font-weight="bold" text-anchor="middle">—</text><rect x="${x+w*.16}" y="${y+h*.68}" width="${w*.68}" height=".9" rx=".44" fill="#39444e"/><rect class="svv-progress" x="${x+w*.16}" y="${y+h*.68}" width="${w*.68}" height=".9" rx=".44" fill="#5ac99e"/></g>`;
+const svvHead=(x,y,w,h,voron,small)=>`<g>${svvRect(x-w/2,y,w,h,voron?"red":"black",1.2)}
+${voron?`<path d="M${x-w*.41} ${y+1}h${w*.26}v${h*.72}l-${w*.18} 2Z M${x+w*.15} ${y+1}h${w*.26}v${h*.72}l-${w*.17} 2Z" fill="#ec4c45" opacity=".65"/>`:`<rect x="${x-w*.37}" y="${y+1}" width="${w*.74}" height="${h*.70}" rx="1.2" fill="url(#ID-svv-blue)"/>`}
+<circle cx="${x}" cy="${y+h*.36}" r="${w*.27}" fill="#151b20" stroke="#67737e" stroke-width=".4"/>
+${Array.from({length:5},(_,i)=>`<path d="M${x} ${y+h*.36}q-${w*.15} -${w*.13} 0 -${w*.21}" transform="rotate(${i*72} ${x} ${y+h*.36})" stroke="#7d8790" stroke-width=".7" fill="none"/>`).join("")}
+<circle cx="${x}" cy="${y+h*.36}" r="1" fill="#515b61"/>
+${voron&&!small?`<circle cx="${x}" cy="${y+h*.75}" r="${w*.19}" fill="#15191d" stroke="#332f30" stroke-width=".7"/>`:""}
+<path d="M${x-1.7} ${y+h}h3.4l-1.1 2h-1.2Z" fill="#888b8c"/></g>`;
+const svvFront=m=>{
+ const f=m.front,ace=f==="ace"||f==="plus",plus=f==="plus",v=f.startsWith("v"),small=f==="v0",vt=f==="vt",max=f.startsWith("max"),glass=v||f.endsWith("glass"),
+ H=ace?100:small?104:108,W=ace?(plus?83:76):Math.min(106,H*m.w/m.h),x=60-W/2,y=ace?18:10,b=y+H,frame=ace?4.6:small?3.8:max?6:5,base=ace?12:small?13:max?13:v?15:12,top=v&&small?y+14:y,bot=b-base,
+ l=x+frame,r=x+W-frame,iw=r-l,gy=ace?top+(plus?24:29):v?(small?top+12:vt?top+22:bot-38):max?bot-23:top+37,
+ headX=ace?60:v?60:60+W*.20,headW=ace?13:small?12:max?12:14,bedY=ace?bot-4:vt?top+43:small?bot-19:bot-6,
+ screenW=ace?18:small?16:max?22:v?18:20,screenX=ace?Math.min(102-screenW/2,x+W+screenW*.28):60,
+ silver=!ace&&!v,accent=v?"red":"blue";
+ const baseBody=svvRect(x,bot,W,base,"black",ace?1.4:.6)
+  +(ace?`<path d="M${x+1} ${bot+1}L${x+W-1} ${bot+1}l-4 4H${x+5}Z" fill="#4b5158"/><circle cx="60" cy="${bot+7}" r="4.1" fill="url(#ID-svv-blue)" stroke="#111a20" stroke-width=".6"/><path d="M58 ${bot+7}l2 -2 2 2 -2 2Z" fill="#235e72"/>`:max?`<rect x="${x+2}" y="${bot+1}" width="${W-4}" height="${base-2}" fill="url(#ID-svv-silver)" opacity=".65"/>`:`${Array.from({length:Math.floor(W/8)},(_,i)=>`<path d="M${x+2+i*8} ${bot+2}l6 ${base-4}m0 -${base-4}l-6 ${base-4}" stroke="${v?"#692e2f":"#696f76"}" stroke-width="1.05"/>`).join("")}`);
+ const voronSkirt=v?`<rect x="${x+1}" y="${bot+1}" width="${W-2}" height="${base-2}" rx="1" fill="#1b2025"/>${Array.from({length:Math.floor(W/6)},(_,i)=>`<path d="M${x+3+i*6} ${bot+3}l2.2 -1.3 2.2 1.3v3l-2.2 1.3-2.2 -1.3Z" fill="#0b0e11" stroke="#704342" stroke-width=".42"/>`).join("")}<rect x="${x+3}" y="${b-2}" width="5" height="1" rx=".5" fill="#8d3130"/><rect x="${x+W-8}" y="${b-2}" width="5" height="1" rx=".5" fill="#8d3130"/>`:"";
+ const bed=`<path d="M${l+2} ${bedY}l5 -4H${r-7}l5 4Z" fill="${v?"#8d774d":"#4d5153"}" stroke="#6c7071" stroke-width=".45"/>${svvRect(l+2,bedY,iw-4,2.4,"bed",.3)}`;
+ const interior=glass?`<rect x="${l}" y="${top+frame}" width="${iw}" height="${bot-top-frame}" fill="url(#ID-svv-darkpanel)"/>`:"";
+ const rear=ace?"":`<g opacity=".78">${svvRail(l+7,top+frame+2,1.75,bot-top-frame-3,silver)}${svvRail(r-8.75,top+frame+2,1.75,bot-top-frame-3,silver)}${svvBeam(l+7,top+frame+2,iw-14,2.8,silver)}</g>`;
+ const support=ace?`${svvRail(l+2,top+frame,1.75,bot-top-frame,true)}${svvRail(r-3.75,top+frame,1.75,bot-top-frame,true)}${svvRect(r-11,top+35,8,bot-top-38,"black",.5)}`:vt||small?`<rect x="59.35" y="${top+frame+10}" width="1.3" height="${bot-top-frame-12}" fill="url(#ID-svv-silver)"/>`:"";
+ const beam=svvBeam(l,gy,iw,4.3,false)+`<path d="M${l+1} ${gy+3.4}H${r-1}" stroke="#92999e" stroke-width=".5" stroke-dasharray=".5 1.2"/>`
+  +svvRect(l-1,gy-2,6,8,accent,.7)+svvRect(r-5,gy-2,6,8,accent,.7)
+  +svvHead(headX,gy-3,headW,13,v,small)+`<path d="M${headX} ${gy-3}Q${headX+9} ${gy-17} ${r-8} ${gy-12}L${r-3} ${top+frame+3}" stroke="#171b21" stroke-width="1.1" fill="none"/>`;
+ const glassPane=glass?`<rect x="${l+.4}" y="${top+frame+.6}" width="${iw-.8}" height="${bot-top-frame-1.2}" fill="url(#ID-svv-glass)" stroke="#9faeb8" stroke-width=".46" stroke-opacity=".52"/>
+ ${small?`<rect x="${r-4}" y="${top+35}" width="1.8" height="8" rx=".7" fill="#7d8589"/>`:`<path d="M60 ${top+frame+1}V${bot-1}" stroke="#8595a0" stroke-opacity=".6" stroke-width=".5"/><rect x="57.8" y="${top+(bot-top)*.53}" width="1" height="6" rx=".5" fill="#a2abb1"/><rect x="61.3" y="${top+(bot-top)*.53}" width="1" height="6" rx=".5" fill="#a2abb1"/>`}
+ ${[[l+.1,top+frame+4],[l+.1,bot-5],[r-1.4,top+frame+4],[r-1.4,bot-5]].map(([a,b])=>`<rect x="${a}" y="${b}" width="1.3" height="4.2" rx=".3" fill="#9299a0" opacity=".7"/>`).join("")}
+ <path d="M${l+2} ${top+frame+2}l12 0 -12 19Z" fill="#c0d2db" opacity=".12"/>`:"";
+ const aceHolder=ace?`<path d="M61 ${top}l3 -8 8 -5" stroke="#232a31" stroke-width="2.4" fill="none"/><circle cx="72" cy="${top-13}" r="2" fill="#313943" stroke="#77818a" stroke-width=".6"/>`:"";
+ const outer=aceHolder+svvRail(x,top,frame,bot-top,silver)+svvRail(r,top,frame,bot-top,silver)+svvBeam(x,top,W,frame,silver)
+  +(small?`<rect x="${x}" y="${y}" width="${W}" height="14" rx="1" fill="url(#ID-svv-darkpanel)" stroke="#474e54" stroke-width=".8"/>${svvBeam(x,y,W,frame,false)}${svvRail(x,y,frame,14,false)}${svvRail(r,y,frame,14,false)}`:"")
+  +(ace?`${svvRect(x-1,top-1,8,3,"blue")}${svvRect(r-2,top-1,8,3,"blue")}`:"")
+  +svvScrew(x+frame/2,top+frame/2)+svvScrew(r+frame/2,top+frame/2);
+ const brace=max?`<path d="M${l} ${top+frame}l9 0 -9 9Z M${r} ${top+frame}l-9 0 9 9Z M${l} ${bot}l9 0 -9 -9Z M${r} ${bot}l-9 0 9 -9Z" fill="url(#ID-svv-silver)" stroke="#525962" stroke-width=".4"/>`:"";
+ const label=v?(small?"VORON 0.2":vt?"VORON TRIDENT":"VORON 2.4"):ace?"SOVOL":max?"SOVOL SV08 MAX":"SOVOL SV08";
+ return svvDefs+`<g class="svv-front" data-model="${f}" data-finish="${m.finish}" data-width="${m.w}" data-height="${m.h}"><ellipse cx="60" cy="${b+2}" rx="${W*.51}" ry="1.8" fill="#000" opacity=".25"/>
+ <g class="svv-shell">${interior}${rear}${support}${bed}${beam}${outer}${brace}${glassPane}${baseBody}${voronSkirt}
+ <rect x="${x+2}" y="${b}" width="5" height="1.7" rx=".4" fill="#14191f"/><rect x="${x+W-7}" y="${b}" width="5" height="1.7" rx=".4" fill="#14191f"/>
+ <text x="60" y="${top+frame*.72}" font-size="${ace?3.3:2.8}" fill="${silver?"#2d353a":"#c1c8cc"}" font-weight="bold" text-anchor="middle">${label}</text>
+ ${svvScreen(screenX-screenW/2,ace?bot+1:bot+2,screenW,ace?9:base-3,small)}
+ </g><g class="svv-telemetry" aria-hidden="true"><rect x="28" y="126" width="64" height="10" rx="3" fill="#202932" stroke="#535f68" stroke-width=".5"/><rect x="31" y="130" width="36" height="2.7" rx="1.3" fill="#515b64"/><rect class="svv-progress" x="31" y="130" width="36" height="2.7" rx="1.3" fill="#50cba0"/><text class="svv-progress-value" x="79" y="133" font-size="5.3" text-anchor="middle" font-weight="600" fill="#dce7ef">—</text></g></g>`;
+};
+const SVV_PREV=SVG.printer_3d;
+SVG.printer_3d=c=>svvModel(c?.model)?svvFront(svvModel(c.model)):SVV_PREV(c);
+
+/* Anycubic Kobra printers, drawn in SVG straight from the front (no photo, no logo), and their filament units ACE Pro and ACE 2 Pro.
+   Every printer is laid out in the units of its reference photo and scaled as a whole, so the proportions are the real ones. `kobrax` alone is the photo of the Kobra X (printer_3d_photos.js): its drawing needs "_svg".
+   States: kinds/printer_3d_anycubic.js; looks in printer-3d.css (.p3-ac, and .p3-eg for what is shared with the Elegoo drawings).
+   Shared parts: printer_3d_zz_a_parts.js, printer_3d_zz_a_stages.js, printer_3d_zz_bambu_fine.js (bf...), printer_3d_zz_c_metal.js (pr...), all loaded before this file. */
+// names always contain "kobra": a short K2 Pro, K3 or S1 is a printer of another make
+const AC_MODELS = { __proto__: null };
+/* filament unit: in the name of the model, or as soon as `ams` lists more than one slot; `ams_model: none` leaves it out, `ace_pro` and `ace_2_pro` choose one */
+const acAce = (c, named, usual) => named ? usual : 0;
+const AC_O = "#f26a21";
+// light of an open printer, warm so that it shows on a light card too. Only drawn when a light is set: a lamp under the top bar, or the lit camera of the Kobra 4 and Kobra X
+const acLamp = (c, x, y, w, h, x0, x1, y1) => (c.light ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#8f959a"/><rect class="p1-lamp ac-glow" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#fff2c4"/><path class="p1-lamp ac-glow" d="M${x + h} ${y + h}H${x + w - h}L${x1} ${y1}H${x0}Z" fill="url(#ID-aclight)"/>` : "");
+const acCamLight = (c, x, y, r) => (c.light ? `<circle class="p1-lamp ac-glow" cx="${x}" cy="${y}" r="${r * 7}" fill="url(#ID-achalo)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#55585c"/><circle class="p1-lamp ac-glow" cx="${x}" cy="${y}" r="${r}" fill="#fff2c4"/>` : "");
+const AC_DEFS = [
+  `<linearGradient id="ID-aclight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffe7a6" stop-opacity=".06"/></linearGradient><linearGradient id="ID-acroom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f8" stop-opacity=".62"/><stop offset=".55" stop-color="#eef3f8" stop-opacity=".3"/><stop offset="1" stop-color="#eef3f8" stop-opacity=".14"/></linearGradient><radialGradient id="ID-achalo"><stop offset="0" stop-color="#ffc93f" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd76a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></radialGradient>`,
+  bfGrad("acrim", "h", [[0, "#5c5d5e"], [.03, "#8f9091"], [.06, "#a9aaab"], [.1, "#6a6b6c"], [.15, "#3b3c3d"], [.86, "#333435"], [.93, "#5c5d5e"], [.975, "#444546"], [1, "#6d6e6f"]]), bfGrad("acrimv", "v", [[0, "#8d8e8f", .9], [.02, "#4f5051", .8], [.06, "#3a3b3c", .55], [.12, "#000", 0], [.9, "#000", 0], [.95, "#7a7b7c", .55], [.985, "#4c4d4e", .8], [1, "#2c2d2e", .9]]),
+  bfGrad("acroom", "v", [[0, "#2b2c2d"], [.25, "#1d1e1f"], [1, "#111213"]]), bfGrad("acrod", "v", [[0, "#7c8184"], [.35, "#f4f6f7"], [.7, "#c4c9cc"], [1, "#505558"]]), bfGrad("achood", "h", [[0, "#8b8d8e"], [.12, "#b4b6b7"], [.6, "#a2a4a5"], [1, "#77797a"]]),
+  bfGrad("acbar", "v", [[0, "#8e8f90"], [.3, "#4c4d4e"], [1, "#242526"]]), bfGrad("acplate", "v", [[0, "#5a5b5d"], [1, "#35363a"]]),
+  bfGrad("acbox", "v", [[0, "#464647"], [.6, "#3c3c3d"], [1, "#313132"]]), bfGrad("acbox2", "v", [[0, "#636364"], [.6, "#555556"], [1, "#48484a"]]), bfGrad("aclow", "v", [[0, "#2d2d2e"], [1, "#373738"]]), bfGrad("aclow2", "v", [[0, "#424243"], [1, "#565657"]]),
+  bfGrad("aclid", "v", [[0, "#fdfdfd", .92], [.16, "#e9eaea", .72], [.26, "#c9caca", .5], [.3, "#ffffff", .8], [.36, "#a8a9a9", .3], [.6, "#8b8c8c", .2], [.62, "#5b5c5c", .08], [1, "#4b4c4c", .06]]), bfGrad("acpost", "h", [[0, "#6d6e6f", .9], [.3, "#1d1e1f", .85], [.8, "#2a2b2c", .8], [1, "#8b8c8d", .8]]),
+  bfGrad("acglow", "v", [[0, "#ff8a3d", .55], [1, "#ff5a1f", .8]]), bfGrad("aclatch", "v", [[0, "#ffffff"], [.7, "#e6e7e7"], [1, "#b9babb"]]),
+].join("");
+const acText = (x, y, s, f, w, fill = "#e9eaeb", a = "start", wt = 700) => `<text x="${x}" y="${y}" ${EG_F} font-weight="${wt}" font-size="${f}" text-anchor="${a}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${fill}">${s}</text>`;
+/* ACE Pro (881 x 560 of its photo, 366 x 234.5 mm) and ACE 2 Pro (766 x 503, 368 x 236.5 mm), empty body at 0, 0: spools under a clear lid, inlets, one light per slot, latch, name */
+const AC_ACE = {
+  1: { w: 881, h: 560, mm: 366, post: [0, 42, 35], dark: 66, in: [42, 66], sp: [198, 358, 528, 688], sw: 148, st: [80, 104], strip: [277, 330], tick: [162, 314, 566, 718], lid: [42, 0, 797, 312], front: [35, 330, 475, 25], low: 545, foot: [80, 805], r: 45, latch: [370, 307, 135, 46], tag: ["PRO", 796, 349, 34, 17], name: [680, 363.5, 110, 15], box: "acbox", lowf: "aclow", flap: [122, 750, 118, 140] },
+  2: { w: 766, h: 503, mm: 368, post: [0, 38, 52], dark: 140, in: [40, 62], sp: [136, 297, 472, 642], sw: 126, st: [88, 108], strip: [268, 314], tick: [122, 298, 476, 652], lid: [34, 0, 704, 300], front: [25, 316, 442, 24], low: 493, foot: [60, 705], r: 40, latch: [330, 296, 124, 38], tag: ["2", 709, 326, 21, 23], name: [596, 349, 105, 15], box: "acbox2", lowf: "aclow2", flap: [98, 668, 108, 218] },
+};
+const acUnit = (v, x, y, k) => {
+  const o = AC_ACE[v], L = o.lid, [s0, s1] = o.strip, F = o.front, T = o.latch, tk = v === 2 ? [o.tick[0], o.tick[1], o.tick[2], o.tick[3]] : o.tick;
+  const spool = (cx, i) => {
+    const a = cx - o.sw / 2, b = o.sw, t0 = o.st[0], t1 = o.st[1];
+    return `<g><path d="M${a + b * .3} ${t0 + 30}h${b * .4}V${s0}h${-b * .4}Z" fill="#232425"/><g class="p1-sp p1-sp${i}"><path d="M${a + 7} ${t1}H${a + b - 7}V${s0}H${a + 7}Z" style="fill:${pdFil(i)}"/><path class="p1-wind" d="${Array.from({ length: 19 }, (_, j) => `M${(a + 10 + j * (b - 20) / 18).toFixed(1)} ${t1}V${s0}`).join("")}" stroke="#000" stroke-opacity=".3" stroke-width="2"/><path d="M${a + 7} ${t1}H${a + b - 7}V${s0}H${a + 7}Z" fill="url(#ID-bfcyl)"/>
+<path d="M${a + 3.5} ${t0}V${s0}M${a + b - 3.5} ${t0}V${s0}" stroke="#0b0c0c" stroke-width="8"/><path d="M${a + 6.4} ${t0 + 3}V${s0}M${a + b - 1} ${t0 + 3}V${s0}" stroke="#75787a" stroke-width="1.6"/><path d="M${cx} ${(t1 + s0) / 2}L${tk[i - 1]} ${s0 - 6}" fill="none" style="stroke:color-mix(in srgb, ${pdFil(i)} 72%, #fff)" stroke-width="5"/><rect class="p1-act pd-act" x="${a - 3}" y="${t0 - 8}" width="${b + 6}" height="${s0 - t0 + 6}" rx="9"/></g></g>`;
+  };
+  return `<g class="ac-ace" transform="translate(${x} ${y}) scale(${k})"><path d="M${o.foot[0]} ${o.low - 4}H${o.foot[1]}L${o.foot[1] - 28} ${o.h}H${o.foot[0] + 28}Z" fill="#121313"/><path d="M${o.in[0]} ${o.in[1]}H${o.w - o.in[0]}V${F[1] + 8}H${o.in[0]}Z" fill="#101111"/><path d="M${o.in[0] + 22} ${o.in[1] + 14}H${o.w - o.in[0] - 22}V${s0}H${o.in[0] + 22}Z" fill="#1c1d1d"/>
+${o.sp.map((cx, i) => spool(cx, i + 1)).join("")}${pdDry(o.in[0] + 12, o.in[1] + 6, o.w - 2 * o.in[0] - 24, s0 - o.in[1] - 8)}
+<path d="M${o.in[0] + 6} ${s0}H${o.w - o.in[0] - 6}V${s1 + 4}H${o.in[0] + 6}Z" fill="#1a1b1c"/><path d="M${o.in[0] + 6} ${s0}H${o.w - o.in[0] - 6}" stroke="#a7a9aa" stroke-width="3"/>${tk.map((t, i) => `<path d="M${t - 15} ${s0 - 20}q0 -4 4 -4h22q4 0 4 4v22h-30Z" fill="${AC_O}"/><path d="M${t - 15} ${s0 - 3}h30v6h-30Z" fill="#a8430f"/><path class="ac-tick0" d="M${t} ${s0 + 17}v18"/><g class="p1-sp p1-sp${i + 1}"><path class="ac-tick" d="M${t} ${s0 + 17}v18"/></g>`).join("")}
+<path d="M${o.post[0]} ${o.dark}H${o.post[1]}V${F[1] + 6}H${o.post[0]}ZM${o.w - o.post[1]} ${o.dark}H${o.w}V${F[1] + 6}H${o.w - o.post[1]}Z" fill="#1a1b1c"/><path d="M${o.post[0]} ${o.post[2] + 12}Q${o.post[0]} ${o.post[2]} ${o.post[0] + 12} ${o.post[2]}H${o.post[1]}V${F[1] + 6}H${o.post[0]}ZM${o.w - o.post[1]} ${o.post[2]}H${o.w - 12}Q${o.w} ${o.post[2]} ${o.w} ${o.post[2] + 12}V${F[1] + 6}H${o.w - o.post[1]}Z" fill="url(#ID-acpost)"/><path d="M${o.post[0] + 3} ${o.post[2] + 34}V${o.post[2] + 14}Q${o.post[0] + 3} ${o.post[2] + 3} ${o.post[0] + 14} ${o.post[2] + 3}H${o.post[1] - 2}M${o.w - o.post[1] + 2} ${o.post[2] + 3}H${o.w - 14}Q${o.w - 3} ${o.post[2] + 3} ${o.w - 3} ${o.post[2] + 14}V${o.post[2] + 34}" fill="none" stroke="#e8e9ea" stroke-width="6"/>
+<path d="M${L[0] + 12} ${L[1]}H${L[0] + L[2] - 12}Q${L[0] + L[2]} ${L[1]} ${L[0] + L[2]} ${L[1] + 12}V${L[3]}H${L[0]}V${L[1] + 12}Q${L[0]} ${L[1]} ${L[0] + 12} ${L[1]}Z" fill="url(#ID-aclid)" stroke="#8d8f90" stroke-width="2.4"/><path d="M${o.flap[0]} ${o.flap[2] + 14}V${o.flap[2]}H${o.flap[1]}V${o.flap[2] + 14}" fill="none" stroke="#e8e9ea" stroke-opacity=".7" stroke-width="3"/>${v === 2 ? `<path d="M${o.flap[0]} ${o.flap[2] - 60}H${o.flap[1]}V${o.flap[3]}H${o.flap[0] + 120}V${o.flap[2] + 20}H${o.flap[0]}Z" fill="#c9cbcc" fill-opacity=".12" stroke="#dfe1e2" stroke-opacity=".25" stroke-width="2"/>` : ""}<path d="M${L[0] + 5} ${L[1] + 40}V${L[3] - 4}M${L[0] + L[2] - 5} ${L[1] + 40}V${L[3] - 4}" stroke="#d6d8d9" stroke-opacity=".6" stroke-width="3"/>
+<path d="M0 ${F[1]}H${o.w}V${o.low - o.r}Q${o.w} ${o.low} ${o.w - o.r} ${o.low}H${o.r}Q0 ${o.low} 0 ${o.low - o.r}Z" fill="url(#ID-${o.lowf})" stroke="#1b1c1c" stroke-width="2"/><path d="M${F[0]} ${F[1]}H${o.w - F[0]}V${F[2] - F[3]}Q${o.w - F[0]} ${F[2]} ${o.w - F[0] - F[3]} ${F[2]}H${F[0] + F[3]}Q${F[0]} ${F[2]} ${F[0]} ${F[2] - F[3]}Z" fill="url(#ID-${o.box})"/><path d="M${F[0]} ${F[1] + 4}V${F[2] - F[3]}Q${F[0]} ${F[2]} ${F[0] + F[3]} ${F[2]}H${o.w - F[0] - F[3]}Q${o.w - F[0]} ${F[2]} ${o.w - F[0]} ${F[2] - F[3]}V${F[1] + 4}" fill="none" stroke="#151616" stroke-width="5"/><path d="M${F[0] + F[3]} ${F[2] + 5}H${o.w - F[0] - F[3]}" stroke="#8c8d8e" stroke-opacity=".6" stroke-width="2.6"/><path d="M2 ${F[1] + 1.4}H${o.w - 2}" stroke="#8f9192" stroke-width="3"/><path d="M4 ${F[1] + 10}V${o.low - o.r}Q4 ${o.low - 6} ${o.r} ${o.low - 4}" fill="none" stroke="#8c8d8e" stroke-opacity=".5" stroke-width="2.4"/>
+${v === 2 ? `<rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" rx="17" fill="url(#ID-aclatch)" stroke="#8d8f90" stroke-width="1.6"/><path d="M${T[0] + T[2] / 2} ${T[1] + 9}v${T[3] - 18}" stroke="#2b2c2d" stroke-width="6" stroke-linecap="round"/><path d="M347 353v-3q0 -5 5 -5t5 5v3M345 353h14v9h-14ZM413 353v-3q0 -5 5 -5t5 3M411 353h14v9h-14Z" fill="none" stroke="#2e2f30" stroke-width="2.4"/>`
+    : `<rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" rx="17" fill="#252627" stroke="#8d8f90" stroke-width="3"/><path d="M${T[0] + 62} ${T[1] + 26}v6q0 5 6 5h50q9 0 9 -9v-14" fill="none" stroke="#e9eaeb" stroke-width="7" stroke-linecap="round"/>`}
+${acText(o.name[0], o.name[1], "ANYCUBIC ACE", o.name[3], o.name[2], "#e2e3e4")}<rect x="${o.tag[1]}" y="${o.tag[2]}" width="${o.tag[3]}" height="${o.tag[4]}" rx="3" fill="${AC_O}"/>${acText(o.tag[1] + o.tag[3] / 2, o.tag[2] + (v === 2 ? 12.5 : 13.4), o.tag[0], v === 2 ? 13 : 13, v === 2 ? 8 : 26, "#2a1206", "middle")}${v === 2 ? acText(o.tag[1] + o.tag[3] / 2, o.tag[2] + 20.6, "PRO", 7, 14, "#2a1206", "middle") : ""}
+${pdHum(F[0] + 62, (F[1] + F[2]) / 2 + 4, 4.3)}<g class="eg-lost"><circle cx="${o.w / 2}" cy="${(o.st[0] + s0) / 2}" r="66" fill="#0b0d10" stroke="#ffb347" stroke-width="8"/><path transform="translate(${o.w / 2} ${(o.st[0] + s0) / 2}) scale(3)" d="M-6 -10v7M3 -10v7M-9 -3h15v5q0 7 -7.5 7t-7.5 -7ZM-1 9v6M13 -12L-12 15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+};
+/* a feed tube, clear, with the filament of the slot in use inside; i 0: the single spool */
+const acFeed = (i, d, w) => `<path d="${d}" fill="none" stroke="#a9adb0" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f1f3f4" stroke-width="${w * .66}" stroke-linecap="round"/>${i ? `<g class="p1-sp p1-sp${i}"><path class="ac-run" d="${d}" fill="none" style="stroke:${pdFil(i)}" stroke-width="${w * .5}" stroke-linecap="round"/></g>` : `<path d="${d}" fill="none" style="stroke:var(--fil)" stroke-width="${w * .42}" stroke-linecap="round"/>`}`;
+// auxiliary fan of an open printer: air from both sides of the head to the part. k: units per millimetre
+const acAux = (x, nz, k) => `<g class="pd-fan" data-fan="2"><path class="pd-air" d="${[1.4, 3.4, 5.4].map((v) => `M${(x - 21 * k).toFixed(1)} ${(nz + v * k).toFixed(1)}q${1.6 * k} ${-1.3 * k} ${3.2 * k} 0t${3.2 * k} 0M${(x + 21 * k).toFixed(1)} ${(nz + v * k).toFixed(1)}q${-1.6 * k} ${-1.3 * k} ${-3.2 * k} 0t${-3.2 * k} 0`).join("")}" stroke-width="${.8 * k}"/></g>`;
+// several tubes side by side, all fillings above all tubes: list of [slot, path]
+const acFeeds = (l, w) => { const p = l.map(([i, d]) => acFeed(i, d, w).split(/(?=<g )/)); return p.map((x) => x[0]).join("") + p.map((x) => x[1] || "").join(""); };
+
+/* Kobra S1, in millimetres: body 400 wide, 0, 0 is its upper left corner (data sheet 400 x 410 x 490 with the feet and the connector on top); the screen stands on the lid, 92 high. The unit stands on the lid behind the screen */
+const acScrS1 = (x, y, w, h, f) => `<path d="M${x} ${y + 5}Q${x} ${y} ${x + 5} ${y}H${x + w - 5}Q${x + w} ${y} ${x + w} ${y + 5}V${y + h}H${x}Z" fill="#0a0b0c" stroke="#66696b" stroke-width="1.4"/><path d="M${x - .8} ${y + h - 14}Q${x + 3} ${y + h - 11} ${x + 8} ${y + h - 11}H${x + w - 8}Q${x + w - 3} ${y + h - 11} ${x + w + .8} ${y + h - 14}V${y + h}H${x - .8}Z" fill="url(#ID-acbar)"/><path d="M${x + 8} ${y + h}h${w - 16}v3h${8 - w + 8}Z" fill="#151617"/>
+<rect class="pd-scr" x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 18.5}" rx="2.4" stroke-width="1.8"/><path class="bf-ui eg-ui" d="${[1, 2, 3].map((i) => `M${x + 11} ${y + 17 + i * 15.5}h5.4`).join("")}" stroke-width="5.4"/><path class="ac-tab" d="M${x + 9} ${y + 17}h9.4" stroke-width="9.4"/><path d="M${x + 11.2} ${y + 17.6}l2.5 -3l2.5 3v2.4h-5Z" fill="#fff" fill-opacity=".9"/>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w * .58}" y="${y + h * .36}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="p3-bar"><rect x="${x + 25}" y="${y + h * .62}" width="${w - 36}" height="6.4" rx="3.2" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + 25}" y="${y + h * .62}" width="${w - 36}" height="6.4" rx="3.2" fill="#3ddc84"/></g>`;
+const acS1 = (named) => (c) => {
+  const v = acAce(c, named, 1), top = v ? 236 : 96, s = (v ? 130 : 126) / (467 + top), k = 4.3, zh = 32 * k, by = 321, nz = 163, zp = by - zh - nz, uk = v && AC_ACE[v].mm / AC_ACE[v].w;
+  return pdWrap(`p3-eg p3-ac bf${v ? " eg-cv" : ""}`, s, 60 - 200 * s, 133 - 470 * s, pdVars(zh, zp, 62, -72), 200 * s + 4, `
+<path d="M34 464H76V470H34ZM324 464H366V470H324Z" fill="#121314"/>
+${v ? acUnit(v, 203 - AC_ACE[v].mm / 2, -AC_ACE[v].h * uk - 1, uk) : ""}<path d="M170 1V-6Q170 -8 172 -8H222Q224 -8 224 -6V1Z" fill="url(#ID-aclatch)" fill-opacity=".9" stroke="#55585a" stroke-width="1"/>
+<path d="M22 0H378Q400 0 400 22V445Q400 467 378 467H22Q0 467 0 445V22Q0 0 22 0Z" fill="url(#ID-acrim)"/><path d="M22 0H378Q400 0 400 22V445Q400 467 378 467H22Q0 467 0 445V22Q0 0 22 0Z" fill="url(#ID-acrimv)"/><path d="M22 1.4H378Q398.6 1.4 398.6 22V445Q398.6 465.6 378 465.6H22Q1.4 465.6 1.4 445V22Q1.4 1.4 22 1.4Z" fill="none" stroke="#a5a6a7" stroke-opacity=".75" stroke-width="2"/>
+<path d="M39 25H361Q373 25 373 37V428Q373 440 361 440H39Q27 440 27 428V37Q27 25 39 25Z" fill="#0b0c0d"/><path d="M39 26.4H361Q371.6 26.4 371.6 37V428Q371.6 438.6 361 438.6H39Q28.4 438.6 28.4 428V37Q28.4 26.4 39 26.4Z" fill="none" stroke="#c9cbcc" stroke-width="2.6"/>
+<g clip-path="url(#ID-acwin)"><path d="M32 30H368V435H32Z" fill="url(#ID-acroom)"/><path d="M32 30H368V40H32Z" fill="#38393b"/><path d="M96 31V40M162 31V40M228 31V40M294 31V40" stroke="#17181a" stroke-width="1.4"/><path d="M182 160H214V435H182Z" fill="#232425"/><path d="M190 160V435M206 160V435" stroke="#3a3b3d" stroke-width="1.2"/><path d="M36 44H364V430H36Z" fill="none" stroke="#3b3c3e" stroke-width="1"/>
+<path d="M45 72H350V106H45Z" fill="#17181a"/><path d="M45 80H350" stroke="#3a2f2c" stroke-width="5" stroke-dasharray="2 1.4"/><path d="M40 60h20v52h-20ZM340 60h20v52h-20Z" fill="#141516" stroke="#3b3d40" stroke-width="1"/><circle cx="49" cy="92" r="1.8" fill="#8f8a2e"/><circle cx="49" cy="107" r="1.8" fill="#8f6a2e"/>
+<path d="M103 158V150H112V144H117V150M126 158V150H119" fill="none" stroke="#5c5f61" stroke-width="1.6"/><path d="M100 163H129V215H100Z" fill="#303133" stroke="#4b4e50" stroke-width="1"/><path d="M102 160H127V166H102Z" fill="#8a8d8f"/><path d="M52 372l6 6M60 372l6 6M68 372l6 6M52 384l6 6M60 384l6 6M68 384l6 6" stroke="#2c2d2f" stroke-width="3"/>
+<path class="p1-lamp pd-cone ac-room" d="M34 40H366V432H34Z" fill="url(#ID-acroom)"/>
+${pdAirFx(54, 160, 290, 230, true)}<g class="pd-fan" data-fan="2"><path class="pd-air" d="M40 190q9 -7 18 0t18 0M40 214q9 -7 18 0t18 0M40 238q9 -7 18 0t18 0" stroke-width="4.4"/></g><g class="pd-fan" data-fan="4"><path class="pd-air" d="M292 214v-24m-7 8l7 -8l7 8M316 206v-24m-7 8l7 -8l7 8M340 214v-24m-7 8l7 -8l7 8" stroke-width="4"/></g>
+<g class="pd-zbed"><path d="M84 337H314V343H84Z" fill="#141516"/><path d="M68 323H330L326 337H72Z" fill="url(#ID-acplate)" stroke="#6d7072" stroke-width="1"/><path d="M68 319.6H330V324H68Z" fill="#222325"/><path d="M68 320H330" stroke="#8b8d8f" stroke-width="1.2"/>${pdBedFx(76, 319, 244, 5)}${pdPart(196, by - 1, k)}</g>
+<rect x="43" y="64" width="312" height="4.4" fill="url(#ID-acrod)"/><rect x="43" y="105.6" width="312" height="4.4" fill="url(#ID-acrod)"/><rect class="eg-lamp0" x="70" y="42" width="258" height="4" rx="2" fill="#4a4d50"/><rect class="p1-lamp" x="70" y="42" width="258" height="4" rx="2" fill="#fff"/>
+<g class="pd-x"><path d="${v ? "" : "M196 50C196 36 200 26 206 14"}" fill="none" stroke="#e8eaeb" stroke-width="5"/><path d="M174 49H219Q224 49 224 54V64H168V54Q168 49 174 49Z" fill="#6b6d6e"/><path d="M174 49.8H219" stroke="#c9cbcc" stroke-width="1.4"/><path d="M168 64H225V134Q225 141 218 141H175Q168 141 168 134Z" fill="url(#ID-achood)" stroke="#5c5e5f" stroke-width="1"/><path d="M168.6 64.6H224.4" stroke="#d6d8d9" stroke-width="1.4"/>
+<circle cx="196.5" cy="98" r="17.4" fill="#1b1c1d" stroke="#6b6d6e" stroke-width="1"/>${prFan(1, 196.5, 98, 14.8, 9)}<circle class="eg-lens" cx="196.5" cy="98" r="14.6" fill="url(#ID-eglens)"/>${acText(196.5, 133.5, "ANYCUBIC", 6.4, 33, "#4b4d4e", "middle")}
+<path d="M168.6 137Q170 142.4 176 142.4H217Q223 142.4 224.4 137V146Q222 153 214 153H179Q171 153 168.6 146Z" fill="#d63a2c"/><path d="M181 153h7l-2 4h-4ZM205 153h7l-1 4h-4Z" fill="#8e221a"/><path d="M190 153h13v5h-13Z" fill="#7c7f81"/><g class="pd-fan" data-fan="1"><path class="pd-air" d="M174 156q-9 7 -4 20M183 160q-6 6 -3 16M210 160q6 6 3 16M219 156q9 7 4 20" stroke-width="3.6"/></g>${pdNozzle(196.5, nz, 1.8)}<g transform="translate(196.5 ${nz}) scale(.6) translate(-196.5 ${-nz})">${pdHeadFx(196.5, nz, 30, 260)}</g></g></g>
+<path class="ac-tint" d="M34 30H366V435H34Z"/><path d="M36 31H250L120 434H36Q32 434 32 430V35Q32 31 36 31Z" fill="url(#ID-egsheen)" fill-opacity=".45"/>
+${acText(202, 392, "ANYCUBIC KOBRA S1", 11.4, 143, "#eceded", "middle")}<rect x="345" y="205" width="17.6" height="57" rx="8.8" fill="#c1c2c1" stroke="#3b3d3e" stroke-width="1.4"/><path d="M349 213v41" stroke="#f1f2f2" stroke-width="2" stroke-linecap="round"/>
+${acScrS1(248.6, v ? -97 : -95, 120, 92, 18.5)}<rect class="pd-err" x="32" y="30" width="336" height="405" rx="9"/>`, PD_FXDEFS + PR_DEFS + EG_DEFS + AC_DEFS + pdClip("acwin", 32, 30, 336, 405, 9));
+};
+const acAdd = (l) => Object.assign(AC_MODELS, Object.fromEntries(l.flatMap(([f, n]) => n.split(" ").map((k) => [k, f]))));
+acAdd([[acS1(false), "kobras1"], [acS1(true), "kobras1combo"]]);
+
+/* Anycubic Kobra S1 Max, Kobra 4, Kobra X, Kobra 3 Max and the Kobra 2 Pro, Plus and Max, straight from the front, each in the units of its front photo.
+   acSling: the frame shared by the printers with a moving plate. The gantry is drawn as on the photo, nozzle at nz, and g0 sets it on the plate (at by). */
+const AM_DEFS = [
+  bfGrad("amhead", "h", [[0, "#8f9294"], [.35, "#7b7d7f"], [.75, "#5c5e60"], [1, "#4b4d4f"]]), bfGrad("amdoor", "h", [[0, "#4b4c4d"], [.05, "#2f3031"], [.5, "#18191a"], [.93, "#141516"], [1, "#2b2c2d"]]), bfGrad("amh2", "v", [[0, "#7a7c7e"], [.6, "#66686a"], [1, "#3f4142"]]),
+  bfGrad("ampost", "h", [[0, "#8d9092"], [.05, "#b9bbbc"], [.17, "#a3a5a7"], [.2, "#d2d4d5"], [.84, "#c6c8c9"], [.88, "#9b9d9f"], [.96, "#b4b6b7"], [1, "#77797b"]]), bfGrad("ampostx", "h", [[0, "#8a8d90"], [.05, "#e2e4e7"], [.17, "#a7aaae"], [.2, "#ffffff"], [.8, "#eceef1"], [.86, "#c5c7cb"], [.96, "#e6e8ea"], [1, "#77797d"]]),
+  bfGrad("ambar", "v", [[0, "#6f7173"], [.1, "#d6d8d9"], [.2, "#8f9193"], [.24, "#d2d4d5"], [.9, "#c0c2c3"], [1, "#77797b"]]), bfGrad("ambarx", "v", [[0, "#77797d"], [.1, "#d6d8db"], [.2, "#8d8f94"], [.24, "#ffffff"], [.9, "#eceef0"], [1, "#8d8f94"]]),
+  bfGrad("amwhite", "v", [[0, "#ffffff"], [.7, "#f1f2f3"], [1, "#c9cbcd"]]), bfGrad("amface", "h", [[0, "#dfe1e3"], [.08, "#ffffff"], [.9, "#f3f4f5"], [1, "#c6c8ca"]]), bfGrad("amgrey", "v", [[0, "#c1c2c5"], [1, "#9a9b9f"]]), bfGrad("ambase", "v", [[0, "#e2e4e5"], [.2, "#ffffff"], [.72, "#f4f5f5"], [.8, "#dfe1e2"], [1, "#c4c6c8"]]), bfGrad("amfoot", "v", [[0, "#77797b"], [1, "#4b4d4f"]]),
+  bfGrad("amblk", "h", [[0, "#5b5c5d"], [.04, "#434445"], [.85, "#333435"], [.9, "#4b4c4d"], [1, "#19191a"]]), bfGrad("amdark", "v", [[0, "#000", 0], [1, "#000", .42]]), bfGrad("amnavy", "v", [[0, "#3b4668"], [.4, "#2d3653"], [1, "#1e243a"]]), bfGrad("amnavyh", "h", [[0, "#232a43"], [.16, "#3f4a6d"], [.5, "#323b5a"], [.84, "#3b4668"], [1, "#1d2338"]]), bfGrad("ambm2", "v", [[0, "#55565a"], [.08, "#2a2b2d"], [.42, "#1b1c1d"], [.5, "#050505"], [.64, "#050505"], [.7, "#3a3b3d"], [.8, "#1b1c1d"], [1, "#4b4c50"]]),
+  bfGrad("amtan", "v", [[0, "#a08f79"], [1, "#6f6252"]]), bfGrad("amkb", "v", [[0, "#3c3d3e"], [.3, "#2b2c2d"], [1, "#19191a"]]), bfGrad("am3b", "v", [[0, "#6b6d6e"], [.08, "#5b5d5e"], [.14, "#f1f2f2"], [.8, "#d3d4d5"], [.9, "#a9abac"], [.94, "#55575a"], [1, "#2b2d2e"]]),
+].join("");
+/* screen lying across (o.h below its width): percent, progress and three keys */
+const acPad = (x, y, w, h, f) => `<rect class="pd-scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h * .05}" stroke-width="${h * .034}"/><path class="bf-ui" d="${[.24, .46, .68].map((v) => `M${x + w * .06} ${y + h * v}h${h * .09}`).join("")}" stroke-width="${h * .09}"/><path class="ac-tab" d="M${x + w * .055} ${y + h * .24}h${h * .11}" stroke-width="${h * .12}"/>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w * .57}" y="${y + h * .36}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g><g class="p3-bar"><rect x="${x + w * .2}" y="${y + h * .66}" width="${w * .74}" height="${h * .09}" rx="${h * .045}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .2}" y="${y + h * .66}" width="${w * .74}" height="${h * .09}" rx="${h * .045}" fill="#3ddc84"/></g>`;
+const acBadge = (x, y, w, h, t, f, tw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w * .12}" fill="${AC_O}"/>${acText(x + w / 2, y + h * .5 + f * .36, t, f, tw, "#fff", "middle")}`;
+const acSling = (o, c) => {
+  const { x, nz, by, foot, l, r, top, k, sw, park, hub } = o, g0 = by - nz, zh = 32 * k, zp = o.zp || 6 * k, rd = x - hub, s = Math.min((o.wide ? 119 : 117) / (r - l), 126 / (foot - top)), fl = o.fy === undefined ? 0 : o.ft + g0 - o.fy, dg = (d) => (Math.atan(d / fl) * 180 / Math.PI).toFixed(2) + "deg";
+  const vars = `${pdVars(zh, zp, sw, park)};--zn:${zh.toFixed(1)};--zq:${zp};--g0:${g0}${fl ? `;--fl:${fl};--ka:${dg(sw)};--kp:${dg(park)}` : ""}`;
+  return pdWrap(`p3-eg p3-ac ac-open bf bf-arm${o.low ? " ac-low" : ""}${o.wide ? " bf-wide" : ""}${prCount(c) > 1 ? " eg-cv" : ""}`, s, 60 - (l + r) / 2 * s, 133 - foot * s, vars, Math.min(57, (o.sh || (r - l) / 2) * s), `${o.back || ""}${o.lamp ? acLamp(c, ...o.lamp, o.plate[0], o.plate[0] + o.plate[1], by - 2) : ""}${pdAirFx(o.plate[0] + 20, by - 400, o.plate[1] - 40, 380, false)}
+${o.under || ""}<g class="pd-bed">${o.bed}${pdBedFx(o.plate[0] + 14, by - 1, o.plate[1] - 28, o.plate[2])}${pdPart(x, by - 1, k)}</g>${o.base}
+<g class="pd-gantry"><g transform="translate(0 ${g0})">${o.gantry}<g class="bf-reach" style="transform-origin:${hub}px 0px;--ta:${(1 - sw / rd).toFixed(3)};--tb:${(1 + sw / rd).toFixed(3)};--tp:${(1 + park / rd).toFixed(3)}">${o.reach || ""}</g>${o.beam}<g class="pd-x">${o.head}<g class="pd-fan" data-fan="1"><path class="pd-air" d="M${x - 6.2 * k} ${nz - k}q${-2.2 * k} ${2 * k} ${-.8 * k} ${4.8 * k}M${x - 3.8 * k} ${nz}q${-1.2 * k} ${1.8 * k} ${-.4 * k} ${4 * k}M${x + 3.8 * k} ${nz}q${1.2 * k} ${1.8 * k} ${.4 * k} ${4 * k}M${x + 6.2 * k} ${nz - k}q${2.2 * k} ${2 * k} ${.8 * k} ${4.8 * k}" stroke-width="${.86 * k}"/></g>${acAux(x, nz, k)}${pdNozzle(x, nz, .47 * k)}${pdHeadFx(x, nz, 7 * k, o.plate[1] * .8)}</g></g></g>${o.front}`, PD_FXDEFS + PR_DEFS + EG_DEFS + AC_DEFS + AK_DEFS + AM_DEFS);
+};
+/* a cable or tube that unrolls below the beam: y0 its fixed end, y1 where it meets the beam on the photo */
+const acCoil = (y0, y1, g0, d) => `<g class="bf-coil" style="transform-origin:0px ${y0}px;--c0:${y0 - y1 - g0};--cl:${y0 - y1}">${d}</g>`;
+const acBraid = (d, w) => `<path d="${d}" fill="none" stroke="#3a3c3f" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#0f1011" stroke-width="${w * .8}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4a4c4e" stroke-width="${w * .7}" stroke-dasharray="${w * .22} ${w * .3}"/><path d="${d}" fill="none" stroke="#1b1c1d" stroke-width="${w * .24}"/>`;
+
+/* Kobra S1 Max: body 820 x 1004, plate 605 wide; the ACE 2 Pro stands on the lid (368 mm = 623) */
+const acS1M = (named) => (c) => {
+  const v = acAce(c, named, 2), top = v ? -174 : 212, s = 126 / (1253 - top), k = 9.2, by = 876, nz = 524, x = 495, zh = 32 * k, zp = by - zh - nz, uk = v && 623 / (AC_ACE[v].w * 368 / AC_ACE[v].mm);
+  const grille = (gx, gy, w, h, n, m) => `<path d="${Array.from({ length: n }, (_, i) => `M${(gx + (i + .5) * w / n).toFixed(1)} ${gy}V${gy + h}`).join("")}" stroke="#060707" stroke-width="${(w / n * .56).toFixed(1)}"${m ? ` stroke-dasharray="${m}"` : ""}/>`;
+  return pdWrap(`p3-eg p3-ac bf${v ? " eg-cv" : ""}`, s, 60 - 497 * s, 133 - 1253 * s, pdVars(zh, zp, 150, 205), 410 * s + 3, `
+<path d="M112 1236H152V1253H112ZM842 1236H881V1253H842Z" fill="#151617"/>${v ? acUnit(v, 185, 236 - AC_ACE[v].h * uk, uk) : ""}<path d="M450 238V224Q450 219 455 219H539Q544 219 544 224V238Z" fill="url(#ID-aclatch)" stroke="#6b6d6f" stroke-width="2"/>
+<path d="M133 237H861Q907 237 907 283V1195Q907 1241 861 1241H133Q87 1241 87 1195V283Q87 237 133 237Z" fill="#48494b"/><path d="M133 239H861Q905 239 905 283V1195Q905 1239 861 1239H133Q89 1239 89 1195V283Q89 239 133 239Z" fill="none" stroke="#b1b3b5" stroke-width="3.4"/><path d="M133 245H861Q899 245 899 283V1195Q899 1232 861 1232H133Q95 1232 95 1195V283Q95 245 133 245Z" fill="none" stroke="#1a1b1c" stroke-width="7"/>
+<path d="M137 238H857V244Q889 250 889 283V354H106V283Q106 250 137 244Z" fill="url(#ID-amhead)"/><path d="M137 239H857" stroke="#c9cbcc" stroke-width="2.4"/><path d="M106 354H889" stroke="#101112" stroke-width="5"/>
+${acText(140, 320, "ANYCUBIC", 12.6, 64, "#f4f5f5")}${acText(173, 334.5, "KOBRA", 12.6, 44, "#f4f5f5")}<rect x="223" y="310" width="24" height="25" rx="3" fill="${AC_O}"/>${acText(235, 324, "S1", 15, 18, "#fff", "middle")}${acText(235, 333, "MAX", 7.6, 18, "#fff", "middle")}
+<path d="M106 357H889V1206Q889 1226 869 1226H126Q106 1226 106 1206Z" fill="url(#ID-amdoor)"/><path d="M107.6 1206Q107.6 1224.4 126 1224.4H869Q887.4 1224.4 887.4 1206" fill="none" stroke="#6b6d6f" stroke-width="2"/><path d="M106 359H889" stroke="#6b6d6f" stroke-width="2"/>
+<path d="M159 386H833Q848 386 848 401V1159Q848 1174 833 1174H159Q144 1174 144 1159V401Q144 386 159 386Z" fill="#0c0d0e" stroke="#55585a" stroke-width="2"/>
+<g clip-path="url(#ID-amwin)"><path d="M144 386H848V1174H144Z" fill="url(#ID-acroom)"/><path d="M144 386H848V520H144Z" fill="#1b1c1e"/><path d="M160 392h130v40h-130ZM742 392h62v96h-62ZM382 520h46v26h-18v-14h-28Z" fill="none" stroke="#34363a" stroke-width="3"/><path d="M176 392v40M196 392v40M216 392v40M236 392v40M256 392v40M160 412h130" stroke="#34363a" stroke-width="2"/><path d="M285 394h11v10h-11Z" fill="#dcdedf"/>
+<path d="M531 520H806V1140H531Z" fill="#202123" stroke="#303235" stroke-width="2"/><path d="M631 530h154v138h-154Z" fill="#1a1b1c" stroke="#303235" stroke-width="2"/>${grille(652, 532, 114, 132, 10)}<circle cx="720" cy="596" r="46" fill="none" stroke="#45484b" stroke-width="4"/>${prFan(3, 720, 596, 40, 7)}<path d="M641 690q34 90 0 190M668 690q34 90 0 190M695 690q30 90 4 190M738 690q-34 90 0 190M765 690q-34 90 0 190M790 690q-30 90 0 190M640 726h150M640 770h150M640 818h150M640 862h150" fill="none" stroke="#131415" stroke-width="6"/><path d="M596 930V1090Q596 1110 616 1110H806" fill="none" stroke="#34373a" stroke-width="3"/>${grille(633, 930, 152, 152, 12, "11 8")}<path d="M459 520H531V1140H459Z" fill="#101112"/>
+<path d="M150 570L196 632V1140H150ZM842 570L798 632V1140H842Z" fill="#1d1e20" stroke="#303235" stroke-width="2"/><path d="M144 1146H848V1174H144Z" fill="#141516"/>
+<path class="p1-lamp pd-cone ac-room" d="M144 386H848V1174H144Z" fill="url(#ID-acroom)"/>${pdAirFx(200, 560, 590, 520, true)}<g class="pd-fan" data-fan="2"><path class="pd-air" d="M160 640q18 -14 36 0t36 0M160 690q18 -14 36 0t36 0M160 740q18 -14 36 0t36 0" stroke-width="8"/></g><g class="pd-fan" data-fan="4"><path class="pd-air" d="M664 720v-46m-14 15l14 -15l14 15M712 702v-46m-14 15l14 -15l14 15M760 720v-46m-14 15l14 -15l14 15" stroke-width="8"/></g>
+<path d="M495 900V1130" stroke="#8f9294" stroke-width="7" stroke-dasharray="3 1.6"/><path d="M466 1124h60v22h-60Z" fill="#26282a"/>
+<path d="M177 536V1156M817 536V1156" stroke="#3b3d3f" stroke-width="12"/><path d="M177 536V1156M817 536V1156" stroke="#94979a" stroke-width="8" stroke-dasharray="3 1.8"/><path d="M150 516h36v16h-36ZM808 516h36v16h-36ZM152 1150h46v16h-46ZM796 1150h46v16h-46Z" fill="#35373a"/>
+<g class="pd-zbed"><path d="M148 908h48v24h-48ZM794 908h48v24h-48Z" fill="#2b2d2f"/><path d="M200 912H794V922H200Z" fill="#3b3d3f"/><path d="M193 880H802V906H193Z" fill="url(#ID-acplate)" stroke="#6d7072" stroke-width="1.6"/><path d="M191 875H804V882H191Z" fill="#232426"/><path d="M191 876H804" stroke="#8b8d8f" stroke-width="2"/>${pdBedFx(206, 874, 584, 9)}${pdPart(x, by - 1, k)}</g>
+<path d="M150 434H845" stroke="#4b4e51" stroke-width="13" stroke-dasharray="5 3.4"/><path d="M150 427H845" stroke="#6b6e71" stroke-width="2"/><rect x="158" y="448" width="674" height="10" fill="url(#ID-acrod)"/><rect class="eg-lamp0" x="330" y="388" width="330" height="7" rx="3.5" fill="#4a4d50"/><rect class="p1-lamp" x="330" y="388" width="330" height="7" rx="3.5" fill="#fff"/>
+<g class="pd-x"><path d="M447 380H543V492L532 510H458L447 492Z" fill="url(#ID-amh2)" stroke="#2b2d2f" stroke-width="2"/><path d="M447 490H543L532 510H458Z" fill="#505254"/><path d="M448 490H542" stroke="#9a9c9e" stroke-width="2"/><circle cx="495" cy="403" r="28" fill="#232426"/>${prFan(1, 495, 403, 25, 11)}<circle class="eg-lens" cx="495" cy="403" r="25" fill="#1b1c1d" fill-opacity=".92"/>${acText(495, 476, "ANYCUBIC", 11, 52, "#2b2d2f", "middle")}<path d="M453 508H475V518H461ZM517 508H539L531 518H517Z" fill="#e8963a"/><path d="M477 508h36v10h-36Z" fill="#17181a"/><g class="pd-fan" data-fan="1"><path class="pd-air" d="M446 516q-18 14 -8 40M464 522q-12 12 -6 32M526 522q12 12 6 32M544 516q18 14 8 40" stroke-width="7.4"/></g>${pdNozzle(x, nz, 4)}<g transform="translate(${x} ${nz}) scale(.6) translate(${-x} ${-nz})">${pdHeadFx(x, nz, 60, 620)}</g></g></g>
+<path class="ac-tint" d="M146 388H846V1172H146Z"/><path d="M160 388H560L300 1172H146V402Q146 388 160 388Z" fill="url(#ID-egsheen)" fill-opacity=".35"/>
+<path d="M99 458h13v60h-13ZM99 1054h13v60h-13Z" fill="#0b0c0d"/><rect x="118" y="463" width="22" height="52" rx="10" fill="#3b3d3e" stroke="#111" stroke-width="2"/><rect x="118" y="1058" width="22" height="52" rx="10" fill="#2b2d2e" stroke="#0b0b0c" stroke-width="2"/><rect x="838" y="724" width="26" height="104" rx="13" fill="#4b4d4e" stroke="#0e0f10" stroke-width="3"/><path d="M844 738v76" stroke="#7d7f81" stroke-width="2.4"/>
+<rect x="641" y="218" width="207" height="134" rx="12" fill="#0a0b0c" stroke="#8f9294" stroke-width="3.4"/>${acPad(655, 229, 179, 112, 30)}<rect class="pd-err" x="146" y="388" width="700" height="784" rx="14"/>`, PD_FXDEFS + PR_DEFS + EG_DEFS + AC_DEFS + AM_DEFS + pdClip("amwin", 146, 388, 700, 784, 14));
+};
+
+/* Kobra 4 and Kobra X: the same frame (X: units of its photo; the Kobra 4 is 42 taller). Kobra X: changer in the head, four spools on two holders on top. Kobra 4: one spool, or the ACE 2 Pro on the right, as in the maker's photo */
+const acK4 = (X, named) => (c) => {
+  const v = X ? 0 : acAce(c, named, 2), d = X ? 0 : 42, by = 1262 + d, nz = 991, g0 = by - nz, foot = 1452 + d, uk = v && 690 / (AC_ACE[v].w * 368 / AC_ACE[v].mm), P = X ? "x" : "", W = X ? "url(#ID-amgrey)" : "url(#ID-amwhite)", hub = X ? 876 : 902, br = X ? 753 : 773, slots = X || v ? [1, 2, 3, 4] : [0];
+  const post = (a, cx) => `<path d="M${a} 575H${a + 88}V${1345 + d}H${a}Z" fill="url(#ID-ampost${P})"/><path d="M${a} 579V526Q${a} 512 ${a + 14} 512H${a + 74}Q${a + 88} 512 ${a + 88} 526V579Z" fill="${W}" stroke="#77797d" stroke-width="1.6"/><path d="M${cx} 519H${cx + 38}V535H${cx}Z" fill="#4b4d50"/><path d="M${cx + 5} 525H${cx + 35}V533H${cx + 5}Z" fill="#fff"/>`;
+  const holder = (q, i) => `<path d="M${q + 166} 262Q${q + 166} 248 ${q + 180} 248H${q + 216}V594H${q + 166}Z" fill="url(#ID-amgrey)" stroke="#7d7f84" stroke-width="2"/><rect x="${q + 180}" y="367" width="20" height="108" rx="10" fill="#e9ebed" stroke="#6b6d72" stroke-width="2.4"/><path d="M${q + 170} 590h42" stroke="#6b6d72" stroke-width="4"/>${[0, 1].map((n) => { const a = q + (n ? 225 : 24), j = i + n, w = 136; return `<g><g class="p1-sp p1-sp${j}"><path d="M${a + 8} 88h${w - 16}V462h${16 - w}Z" transform="translate(0 28)" style="fill:${pdFil(j)}" /><path class="p1-wind" d="${Array.from({ length: 18 }, (_, z) => `M${(a + 14 + z * 6.35).toFixed(1)} 150V460`).join("")}" stroke="#000" stroke-opacity=".24" stroke-width="2.4"/><path d="M${a + 8} 116h${w - 16}V490h${16 - w}Z" fill="url(#ID-bfcyl)"/><path d="M${a + 10} 116h${w - 20}V150h${20 - w}ZM${a + 10} 460h${w - 20}V490h${20 - w}Z" fill="#17181a"/><path d="M${a + 5} 122V486M${a + w - 5} 122V486" stroke="#4b4e52" stroke-width="15" stroke-linecap="round"/><path d="M${a + 5} 122V486M${a + w - 5} 122V486" stroke="#141516" stroke-width="12" stroke-linecap="round"/><path d="M${a + 2} 130V478M${a + w - 8} 130V478" stroke="#5b5e61" stroke-width="2"/><path d="M${q + (n ? 280 : 96)} 100V150" style="stroke:${pdFil(j)}" stroke-width="4"/><rect class="p1-act pd-act" x="${a - 8}" y="110" width="${w + 16}" height="388" rx="14"/></g></g>`; }).join("")}<path d="M${q + 181} 105H${q + 198}V296Q${q + 198} 306 ${q + 189.5} 306T${q + 181} 296Z" fill="#a9aaae" stroke="#7d7f84" stroke-width="1.6"/><path d="M${q + 94} 84H${q + 284}Q${q + 292} 84 ${q + 292} 94V104Q${q + 292} 113 ${q + 282} 113T${q + 272} 106H${q + 106}Q${q + 104} 113 ${q + 96} 113T${q + 86} 104V94Q${q + 86} 84 ${q + 94} 84Z" fill="#b9babd" stroke="#85878c" stroke-width="1.6"/><circle cx="${q + 96}" cy="92" r="9" fill="#151617"/><circle cx="${q + 280}" cy="92" r="9" fill="#151617"/>${acText(q + 121, 98, String(i), 16, 8, "#55575b", "middle")}${acText(q + 256, 98, String(i + 1), 16, 8, "#55575b", "middle")}`;
+  const lines = [`M96 91C210 250 424 330 425 702`, `M280 90C340 90 424 420 430 702`, `M595 90C545 90 443 400 443 702`, `M780 90C690 200 449 380 449 702`];
+  const arc = (n) => `M${hub} 848C${hub - 2 - n * 5} ${690 + n * 8} ${780 - n * 4} ${496 + n * 7} ${600 - n * 2} ${491 + n * 7}C${480 + n * 3} ${489 + n * 7} ${438 + n * 4} ${590 + n * 5} ${431 + n * 4} 734`;
+  const cable = X ? `M400 713C388 640 380 590 450 548C540 498 640 480 740 479C850 482 876 620 876 838` : `M426 734C424 640 508 556 668 546C800 540 868 640 868 832`;
+  const head = X ? `<path d="M388 737l3 -26h16l3 26Z" fill="#dfe1e3" stroke="#8b8d92" stroke-width="1.6"/><path d="M391 720h16M390 727h18" stroke="#6b6d72" stroke-width="2"/><path d="M415 706H458V740H415Z" fill="#a5a7aa" stroke="#6b6d72" stroke-width="1.6"/><path d="M417 701h16v7h-16ZM440 701h16v7h-16ZM430 713h14v4h-14Z" fill="#151617"/><path d="M373 942h8v36h-8Z" fill="#1b1c1d"/>
+<path d="M388 738H486Q498 738 498 750V968Q498 984 482 984H392Q376 984 376 968V750Q376 738 388 738Z" fill="url(#ID-amface)" stroke="#9b9da2" stroke-width="2"/><rect x="386" y="748" width="99" height="131" rx="11" fill="#0d0e0f"/><path d="M394 754h83l-9 9h-65Z" fill="#26282a"/><g font-style="italic">${acText(403, 794.5, "ACE GEN2", 12.6, 63, "#e9eaeb")}</g>
+<g class="ac-num"><path class="ac-n0" d="M419 822v36"/>${["M422 821l-6 38", "M410 822h15v17h-15v18h16", "M410 822h15v36h-15M425 840h-12", "M412 821v18h14M426 821v38"].map((p, i) => `<g class="p1-sp p1-sp${i + 1}"><path class="ac-n" d="${p}"/></g>`).join("")}</g><path d="M463 850v12M468 845v17" stroke="#b9bbbd" stroke-width="2" stroke-dasharray="3 1.4"/>${acText(432.5, 958, "ANYCUBIC", 16.4, 79, "#8a8c90", "middle")}<path d="M422 984h30l-6 7h-18Z" fill="#17181a"/>`
+    : `<path d="M396 764l8 -24l9 4l-3 28ZM414 732H458V777H414Z" fill="#e9ebec" stroke="#8b8d90" stroke-width="1.8"/><path d="M417 724h18v24h-18Z" fill="#55575a"/><path d="M372 826q-8 6 0 26v40l6 40H496l6 -40V852q8 -16 0 -26Z" fill="#c9cbcd"/><path d="M388 775H487Q498 775 498 786V906H377V786Q377 775 388 775Z" fill="url(#ID-amface)" stroke="#a9abae" stroke-width="2"/>${acText(437, 805, "ANYCUBIC", 14.6, 72, "#3b3d3f", "middle")}<path d="M381 906H494V950L488 986L470 980H404L386 986L381 950Z" fill="#54565a" stroke="#333538" stroke-width="2"/><path d="M382 907H493" stroke="#8b8d90" stroke-width="2"/><path d="M381 950H494" stroke="#3b3d40" stroke-width="2"/><circle cx="437" cy="865" r="51" fill="#f6f7f7" stroke="#b9bbbd" stroke-width="2.4"/><circle cx="437" cy="865" r="39" fill="#17181a"/>${prFan(1, 437, 865, 36, 13)}<circle class="eg-lens" cx="437" cy="865" r="36" fill="#17181a" fill-opacity=".72"/><circle cx="437" cy="865" r="17" fill="#0d0e0f"/><path d="M424 982h26l-5 9h-16Z" fill="#17181a"/>`;
+  return acSling({
+    x: 437, nz, by, foot, low: X, l: v ? 30 : X ? 18 : 30, r: v ? 1652 : X ? 940 : 948, top: X ? 74 : 466, k: 8.3, sw: 88, park: -290, hub, plate: [165, 537, 12], fy: X ? 90 : undefined, ft: 702, wide: !!v, sh: v ? 800 : 440,
+    back: `${acCoil(1400 + d, 952, g0, acBraid(`M${br - 6} ${1398 + d}C880 ${1400 + d} 912 ${1350 + d} 910 ${1250 + d}C906 1120 888 1080 888 946`, 25))}<path d="M160 533H716V577H160Z" fill="url(#ID-ambar${P})"/>${post(73, 105)}${post(716, 731)}${X ? holder(0, 1) + holder(495, 3) : ""}
+${X ? `<g class="pu-fl ac-four" style="transform-origin:437px 90px"><g class="pu-sk" style="transform-origin:437px 90px">${lines.map((p, i) => acFeed(i + 1, p.replace(/702$/, 702 + g0).replace(/(\d+) (\d+)(?= 4\d\d 9)/, (m, a, b) => `${a} ${+b + g0 * .55}`), 10)).join("")}</g></g>` : ""}`,
+    under: `<path d="M236 ${by + 20}h30v14h-30ZM600 ${by + 20}h30v14h-30ZM376 ${by + 22}h60v14h-60Z" fill="#2b2d2f"/><path d="M304 ${by + 18}l20 12v36h-14v-28l-12 -10ZM566 ${by + 18}h12v52h-12Z" fill="#17181a"/>${X ? "" : `<path d="M222 ${by + 22}H662V${by + 40}Q640 ${by + 52} 600 ${by + 42}H290Q240 ${by + 52} 222 ${by + 40}Z" fill="url(#ID-ambar)" stroke="#85878a" stroke-width="1.6"/><path d="M290 ${by + 26}H606" stroke="#3b3d3f" stroke-width="7" stroke-dasharray="15 3"/>`}`,
+    bed: `<path d="M165 ${by + 3}H702V${by + 21}Q702 ${by + 24} 699 ${by + 24}H168Q165 ${by + 24} 165 ${by + 21}Z" fill="${X ? "#8d8f94" : "#eceeef"}" stroke="#6b6d70" stroke-width="1.6"/><path d="M164 ${by - 1}H703V${by + 5}H164Z" fill="${X ? "#b4b6ba" : "#3b3d40"}"/><path d="M166 ${by - .4}H701" stroke="${X ? "#eceef0" : "#7d7f82"}" stroke-width="2"/>`,
+    base: `<path d="M64 ${1352 + d}Q64 ${1346 + d} 72 ${1344 + d}L150 ${1306 + d}V${1412 + d}H74Q64 ${1412 + d} 64 ${1402 + d}ZM813 ${1352 + d}Q813 ${1346 + d} 805 ${1344 + d}L720 ${1310 + d}V${1412 + d}H803Q813 ${1412 + d} 813 ${1402 + d}Z" fill="${X ? "#c9cbd0" : "#e6e8e9"}" stroke="#a3a5aa" stroke-width="2"/>
+<path d="M116 ${1412 + d}H${br - 9}L${br - 32} ${1441 + d}H142Z" fill="url(#ID-amfoot)"/><path d="M374 ${1441 + d}v-6a9 9 0 0 1 18 0v6ZM436 ${1441 + d}v-9a11 11 0 0 1 24 0v9Z" fill="#1b1c1e"/><path d="M150 ${1439 + d}H258V${1450 + d}H150ZM${br - 134} ${1439 + d}H${br - 30}V${1450 + d}H${br - 134}Z" fill="#131415"/>
+<path d="M166 ${1300 + d}H${br - 62}Q${br - 44} ${1300 + d} ${br - 38} ${1312 + d}L${br - 3} ${1370 + d}Q${br} ${1376 + d} ${br} ${1384 + d}V${1406 + d}Q${br} ${1417 + d} ${br - 12} ${1417 + d}H119Q107 ${1417 + d} 107 ${1406 + d}V${1384 + d}Q107 ${1376 + d} 111 ${1370 + d}L146 ${1310 + d}Q152 ${1300 + d} 166 ${1300 + d}Z" fill="url(#ID-ambase)" stroke="#a9abae" stroke-width="2"/><path d="M112 ${1384 + d}Q430 ${1378 + d} ${br - 5} ${1384 + d}" fill="none" stroke="#fff" stroke-width="3"/><path d="M196 ${1322 + d}h78v5h-78Z" fill="#c9cbcd"/><rect x="424" y="${1345 + d}" width="43" height="18" rx="9" fill="${X ? "#a5a7aa" : "#d6d8d9"}" stroke="#77797d" stroke-width="2"/>`,
+    gantry: "",
+    reach: X ? `<path d="${cable}" fill="none" stroke="#a3a5a9" stroke-width="11"/><path d="${cable}" fill="none" stroke="#fbfbfc" stroke-width="7"/>` : `${acFeeds(slots.map((i, n) => [i, arc(n)]), v ? 7.4 : 10)}<path d="${cable}" fill="none" stroke="#4b4d50" stroke-width="11"/><path d="${cable}" fill="none" stroke="#8b8d90" stroke-width="4"/>`,
+    beam: `<path d="M94 863H800V925H94Z" fill="url(#ID-ambar${P})" stroke="#85878b" stroke-width="1.4"/><path d="M498 917h28v8h-28Z" fill="#6b6d70"/>
+<path d="M45 924H88V990H45Z" fill="${X ? "url(#ID-amgrey)" : "url(#ID-amfoot)"}"/><path d="M41 988Q41 982 48 982H160V1020H50Q41 1020 41 1012Z" fill="${X ? "#a9abaf" : "#6b6d70"}" stroke="#55575a" stroke-width="1.6"/><path d="M78 1003h36v7h-36Z" fill="#1b1c1e"/><path d="M110 993H158Q165 993 165 1000V1020Q165 1027 158 1027H110Z" fill="#eceeef" stroke="#8b8d90" stroke-width="1.6"/>${acCamLight(c, 150, 1010, 9)}
+<rect x="33" y="863" width="66" height="64" rx="7" fill="${X ? "url(#ID-amgrey)" : "url(#ID-amface)"}" stroke="#8d8f94" stroke-width="1.6"/><path d="M787 856H822V930H787Z" fill="${X ? "#a5a7ab" : "#6b6d70"}" stroke="#55575a" stroke-width="1.6"/><circle cx="803" cy="904" r="6" fill="#17181a"/><path d="M806 936l14 -8l30 22l-14 20l-32 -14Z" fill="#c4c6c9" stroke="#8d8f94" stroke-width="1.6"/>
+<path d="M${hub - 7} ${X ? 818 : 826}h14l3 ${X ? 24 : 22}h-20Z" fill="${X ? "#dfe1e3" : "#6b6d70"}" stroke="#85878a" stroke-width="1.4"${X ? "" : ` transform="translate(-34 0)"`}/><rect x="818" y="${X ? 840 : 732}" width="108" height="110" rx="12" fill="#d3d5d8" stroke="#85878c" stroke-width="1.6"${X ? "" : ` transform="translate(4 108)"`}/><rect x="834" y="${X ? 854 : 838}" width="${X ? 94 : 100}" height="${X ? 86 : 98}" rx="10" fill="url(#ID-amface)" stroke="#9b9da2" stroke-width="1.8"/>${X ? `${acText(845, 875.5, "ANYCUBIC", 7.8, 31, "#3b3d40")}${acText(860, 883.5, "KOBRA", 7.8, 21, "#3b3d40")}<path d="M884 871h7l4 8l6 -8h2l-7 11l5 10h-7l-3 -7l-6 7h-3l8 -11Z" fill="#c33a1c"/>` : `${acText(843, 878, "ANYCUBIC", 9, 42, "#3b3d40")}${acText(866, 888, "KOBRA", 9, 28, "#3b3d40")}${acBadge(898, 872, 17, 17, "4", 15, 9)}`}`,
+    head,
+    front: `${v ? acUnit(v, 958, foot - AC_ACE[v].h * uk - 2, uk) : ""}<path d="M${br - 45} ${1222 + d}H${br + 145}Q${br + 157} ${1222 + d} ${br + 157} ${1234 + d}V${1322 + d}Q${br + 157} ${1334 + d} ${br + 145} ${1334 + d}H${br + 26}L${br + 10} ${1326 + d}H${br - 45}Q${br - 56} ${1326 + d} ${br - 56} ${1314 + d}V${1234 + d}Q${br - 56} ${1222 + d} ${br - 45} ${1222 + d}Z" fill="#f1f2f3" stroke="#a3a5aa" stroke-width="2"/><rect x="${br - 51}" y="${1227 + d}" width="203" height="92" rx="9" fill="#0a0b0c"/>${acPad(br - 46, 1232 + d, 193, 82, 26)}${acText(br + 100, 1330 + d, "ANYCUBIC", 7.6, 50, "#a9abae", "middle")}`,
+  }, c);
+};
+
+/* Kobra 3 Max: 610 wide = 706 mm; white posts with a stay behind each, the tensioner at the left end of the beam */
+const acK3M = (named) => (c) => {
+  const v = acAce(c, named, 1), by = 612, nz = 334, g0 = by - nz, foot = 740, uk = v && 423 / (AC_ACE[v].w * 366 / AC_ACE[v].mm), ux = -423 - 8, uw = 423, slots = v ? [1, 2, 3, 4] : [0], hub = 52;
+  const arc = (n) => `M${hub - 3 + n * 3} 262C${hub + n * 3} ${190 + n * 2} ${130 + n * 2} ${106 + n * 4} ${230 + n} ${108 + n * 4}C${280 - n * 2} ${110 + n * 4} ${318 - n * 2} ${140 + n * 3} ${326 - n * 3} 198`;
+  const ay = v ? foot - AC_ACE[v].h * uk * .62 : 690;
+  return acSling({
+    x: 322, nz, by, foot, l: v ? ux - 4 : 22, r: 640, top: 46, k: 6.6, sw: 78, park: 206, hub, plate: [100, 434, 10], wide: !!v, sh: v ? 520 : 290,
+    back: `${acCoil(ay, 285, g0, slots.map((i, n) => acFeed(i, v ? `M${ux + uw - 12} ${ay - n * 5}C${22 + n * 2} ${ay - 30} ${hub - 6 + n * 3} 480 ${hub - 3 + n * 3} 262` : `M92 690C40 600 ${hub - 14} 480 ${hub} 262`, v ? 4.4 : 6)).join(""))}
+<path d="M127 78h6v30h-6ZM504 78h7v30h-7Z" fill="#232425"/><path d="M128 100L139 672H128ZM510 100L499 672H510Z" fill="#7d7f80" stroke="#55575a" stroke-width="1"/><path d="M128 55H510V70H128Z" fill="#d9dadb"/><path d="M128 55.6H510M128 69.4H510" stroke="#6b6d6e" stroke-width="1.6"/><path d="M95 66H128V672H95Z" fill="url(#ID-akpost2)"/><path d="M510 66H544V672H510Z" fill="url(#ID-akpost2)"/><path d="M95 68V53L101 47H122L128 53V68ZM508 68V50L514 44H538L544 50V68Z" fill="#454647" stroke="#232425" stroke-width="1"/>`,
+    under: `<path d="M124 628h16v14h-8v28h-8ZM500 628h16v42h-8v-28h-8Z" fill="#2b2c2d"/><path d="M190 628H448V654H190Z" fill="#101112"/><path d="M176 640L212 632H234L228 652H172ZM398 632H424L460 640L464 652H404Z" fill="#6b6d6e"/><path d="M318 634v18" stroke="#8b8d8e" stroke-width="3"/><path d="M232 636q80 14 164 0" fill="none" stroke="#2b2d2e" stroke-width="4"/>`,
+    bed: `<path d="M100 613H534V626H100Z" fill="#b1b3b4" stroke="#6b6d6e" stroke-width="1"/><path d="M99 610.6H535V615H99Z" fill="#4b4d4e"/><path d="M101 624.6H533" stroke="#77797a" stroke-width="1.4"/>`,
+    lamp: [170, 71, 300, 6],
+    base: `<path d="M95 716H132V737Q132 739 130 739H97Q95 739 95 737ZM501 716H539V738Q539 740 537 740H503Q501 740 501 738Z" fill="#3d3e3f"/><path d="M298 714H340V730Q340 734 336 734H302Q298 734 298 730Z" fill="#3b3c3d"/><path d="M96 670L134 646H500L540 670Z" fill="#2b2c2d"/><path d="M90 668H544Q547 668 547 671V712Q547 715 544 715H90Q87 715 87 712V671Q87 668 90 668Z" fill="#464748"/><path d="M89 669H545" stroke="#77797a" stroke-width="1.6"/><path d="M180 650H480Q485 650 485 655V672Q485 680 477 680H183Q175 680 175 672V655Q175 650 180 650Z" fill="#4e4f50" stroke="#2b2c2d" stroke-width="1.4"/><path d="M178 651.4H482" stroke="#8b8d8e" stroke-width="1.4"/>${acBadge(121, 687, 16, 14, "3", 12, 7)}`,
+    gantry: `<path d="M66 268Q66 261 73 261H93V345H76L66 334Z" fill="#434445" stroke="#232425" stroke-width="1.4"/><path d="M541 266Q541 259 548 259H556Q563 259 563 266V284H541Z" fill="#434445" stroke="#232425" stroke-width="1.4"/>`,
+    reach: acFeeds(slots.map((i, n) => [i, arc(n)]), v ? 4.4 : 6),
+    beam: `<path d="M513 330L541 322H573V346H541L530 341H513Z" fill="#3f4041" stroke="#1b1c1d" stroke-width="1.2"/><path d="M516 335h40" stroke="#8b8d8e" stroke-width="1.6"/><path d="M42 284H78V320L66 336L40 312V300H48V292H42Z" fill="#454647" stroke="#232425" stroke-width="1.4"/><path d="M43 306l24 12" stroke="#232425" stroke-width="2"/><rect x="25" y="278" width="17" height="23" rx="3" fill="#232425" stroke="#0e0f10" stroke-width="1"/><path d="M27 283h13M27 289h13M27 295h13" stroke="#55575a" stroke-width="1.2"/><path d="M553 279H588Q592 279 592 283V313Q592 317 588 317H553Z" fill="#454647" stroke="#232425" stroke-width="1.4"/><path d="M77 281H556V317H77Z" fill="url(#ID-am3b)"/>
+<path d="M82 289H147M188 307.6H300M350 307.6H552" stroke="#b1b3b4" stroke-width="1.4"/><path d="M146 291H152L163 309H157ZM158 291H164L175 309H169ZM170 291H176L187 309H181Z" fill="#6b6d6e"/><g font-style="italic">${acText(82, 299, "ANYCUBIC", 5.6, 35, "#8d8f90")}${acText(101, 307, "KOBRA 3 MAX", 5.6, 46, "#8d8f90")}</g>
+<path d="M36 262q0 -5 5 -5h22q5 0 5 5v18H36Z" fill="#17181a"/>`,
+    head: `<path d="M312 200Q312 194 318 194H323Q329 194 329 200V236H312Z" fill="#454647" stroke="#1b1c1d" stroke-width="1.2"/><path d="M320.5 214l2 8l3 5h-10l3 -5Z" fill="#ff7a1f"/><path d="M304 236l3 -8l4 3v6Z" fill="#232425"/><path d="M294 262h-3v12h3ZM350 262h3v12h-3Z" fill="#232425"/><path d="M297 233H347Q350 233 350 236V296L346 330L338 326H306L298 330L294 296V236Q294 233 297 233Z" fill="#4e5051" stroke="#232425" stroke-width="1.4"/><path d="M296 234.4H348" stroke="#8b8d8e" stroke-width="1.4"/><path d="M294 298L302 306H342L350 298V304L346 330L338 326H306L298 330L294 304Z" fill="#161718"/>${acText(322, 247, "ANYCUBIC", 6.8, 34, "#f4f5f5", "middle")}<circle cx="322" cy="270.6" r="19" fill="#232425"/>${prFan(1, 322, 270.6, 17, 9)}<circle class="eg-lens" cx="322" cy="270.6" r="17" fill="#101112" fill-opacity=".75"/><circle cx="322" cy="270.6" r="10" fill="#1d1e1f"/><path d="M314 327h16l-3 6h-10Z" fill="#1b1c1d"/>`,
+    front: `<path d="M546 698h24v8h-24Z" fill="#17181a"/>${akTab({ x: 542, y: 625, w: 88, h: 76, s: 7, f: 11, grey: false }).replace(/(stroke-width=")(5|7|4|3)"/g, (m, a, b) => `${a}${(b * .42).toFixed(1)}"`).replace(/h12m34 0h12m34 0h12/, "h5m20 0h5m20 0h5").replace(/h20"/, `h9"`).replace(/height="13" rx="6.5"/g, `height="5" rx="2.5"`).replace(/rx="5"/g, `rx="2"`).replace(/rx="4"/, `rx="2"`)}${v ? acUnit(v, ux, foot - AC_ACE[v].h * uk, uk) : ""}`,
+  }, c);
+};
+
+/* Kobra 2 Pro, Kobra 2 Plus, Kobra 2 Max: the same head, ends, tensioner and screen, drawn once (h, e, q: their size), on three frames */
+const A2_NV = "url(#ID-amnavy)", A2_NH = "url(#ID-amnavyh)";
+/* head in the units of the Kobra 2 Pro, nozzle at 0, 0 */
+const a2Head = `<path d="M-48 -246l8 -4h26v16h6v28h-42v-26h2Z" fill="#232425" stroke="#0c0d0d" stroke-width="2"/><path d="M-36 -240v26M-24 -240v26" stroke="#55575a" stroke-width="2"/><path d="M-12 -206q-4 -14 12 -22q14 -4 22 8l12 -14l7 5l-14 20ZM-6 -214h22v8h-22Z" fill="#17181a"/>
+<path d="M-60 -208H63L75 -196V-22L56 -2H-57L-72 -22V-196Z" fill="${A2_NH}" stroke="#141828" stroke-width="2.6"/><path d="M-72 -190L-44 -112V-60L-72 -24ZM75 -190L47 -112V-60L75 -24Z" fill="#161b2d" fill-opacity=".62"/><path d="M-44 -190H47L36 -168H-33Z" fill="#1d2338" stroke="#4b5679" stroke-width="2"/><path d="M-30 -186H33L27 -176H-24Z" fill="#2b3e78"/><path d="M-44 -192H47L64 -30L48 -8H-46L-60 -30Z" fill="${A2_NV}" fill-opacity=".55"/><path d="M-58 -207H61" stroke="#6b779c" stroke-width="2.6"/>
+<path d="M-58 -166l6 0l18 38l-4 6l-20 -36ZM-58 -146l20 36l-3 7l-17 -30ZM-58 -126l16 28l-2 8l-14 -24ZM61 -166l-6 0l-18 38l4 6l20 -36ZM61 -146l-20 36l3 7l17 -30ZM61 -126l-16 28l2 8l14 -24Z" fill="#e6e9ee"/>
+<circle cx="2" cy="-109" r="42" fill="#0c0d0e" stroke="#3b4668" stroke-width="2.4"/>${prFan(1, 2, -109, 38, 15)}<circle class="eg-lens" cx="2" cy="-109" r="38" fill="#0e0f10" fill-opacity=".72"/><circle cx="2" cy="-109" r="21" fill="#1b1c1e"/>
+<path d="M-34 -18H39V-6H-34Z" fill="#f22a1c"/><path d="M-26 -18v11M-18 -18v11M-10 -18v11M-2 -18v11M6 -18v11M14 -18v11M22 -18v11M30 -18v11" stroke="#a5160c" stroke-width="2.4"/><path d="M34 -5h22v5h-20Z" fill="#f0871f"/><path d="M-14 -7h28l-5 7h-18Z" fill="#17181a"/>`;
+/* left end of the beam, 123 wide, its beam side at 0, middle of the beam at 0 */
+const a2End = `<path d="M-12 -84Q-26 -102 -44 -82L-108 -40H6V44H-66L-40 82Q-24 98 -10 80L40 34V-34Z" fill="#17181a" stroke="#050506" stroke-width="2"/><path d="M-6 -66L24 -36V-14M-6 64L24 34" fill="none" stroke="#34363a" stroke-width="4"/><circle cx="-24" cy="-68" r="8.4" fill="#b1b3b5" stroke="#3b3d3f" stroke-width="2"/><circle cx="-24" cy="70" r="8.4" fill="#b1b3b5" stroke="#3b3d3f" stroke-width="2"/><path d="M-28 -72l8 8M-20 -72l-8 8M-28 66l8 8M-20 66l-8 8" stroke="#3b3d3f" stroke-width="2"/><path d="M-60 60l10 14M-50 60l8 12" stroke="#d6d8d9" stroke-width="3"/>
+<path d="M-106 -46H-2V44H-106L-123 30V-28Z" fill="${A2_NV}" stroke="#141828" stroke-width="2.4"/><path d="M-106 -46L-90 -28V22L-106 44L-123 30V-28Z" fill="#202741"/><path d="M-106 -45H-3" stroke="#6b779c" stroke-width="2.4"/><path d="M-90 -28H-2M-90 22H-2" stroke="#1b2136" stroke-width="2.4"/>`;
+/* belt tensioner of the plate, 107 x 84, middle at 0, 0 */
+const a2Tens = `<path d="M-38 -42H42L54 -28V26L40 42H-40L-54 26V-28Z" fill="${A2_NV}" stroke="#141828" stroke-width="2.4"/><path d="M-36 -41H40" stroke="#6b779c" stroke-width="2.4"/><path d="M-44 -26L-32 -14V16L-44 26ZM45 -26L33 -14V16L45 26Z" fill="#141828"/><path d="M-14 -21L2 -28L18 -21L23 0L18 21L2 28L-14 21L-20 0Z" fill="#ee2017" stroke="#8e100a" stroke-width="2.4"/><path d="M-8 -14l10 -5l10 5" fill="none" stroke="#ff8a80" stroke-width="3"/>`;
+/* screen in its navy housing, 188 x 192 */
+const a2Screen = (lf) => `<path d="M22 2H158L172 14L176 60L188 150V174L172 192H26L8 174V150L12 130V60L0 50V16Z" fill="${A2_NV}" stroke="#141828" stroke-width="2.6"/><path d="M24 3.4H157" stroke="#6b779c" stroke-width="2.6"/><path d="M12 60V130M176 60L186 140" stroke="#141828" stroke-width="5"/><path d="M10 152H187" stroke="#1b2136" stroke-width="2.6"/><path d="M116 176h26v5h-26Z" fill="#111527"/><rect x="28" y="20" width="132" height="122" rx="5" fill="#07080a" stroke="#141828" stroke-width="2"/>
+<rect class="pd-scr" x="34" y="26" width="120" height="110" rx="4" stroke-width="3.6"/><path class="bf-ui" d="M46 40h9m18 0h9m18 0h9m18 0h9" stroke-width="7"/><path class="ac-tab" d="M44 47.6h14" stroke-width="3.4"/><g class="bf-txt" style="--lf:${lf}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="94" y="69" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g><g class="p3-bar"><rect x="44" y="88" width="100" height="9" rx="4.5" fill="#3a3f47"/><rect class="p3-bar-fill" x="44" y="88" width="100" height="9" rx="4.5" fill="#3ddc84"/></g><g class="ac-keys"><rect x="44" y="107" width="46" height="20" rx="4"/><rect x="98" y="107" width="46" height="20" rx="4"/></g>`;
+const a2Slash = (x, y, h, w) => `<path d="${[0, 1, 2].map((i) => `M${x + i * w * 1.33} ${y}h${w}l${h * 1.2} ${h}h${-w}Z`).join("")}" fill="#f1f2f2"/>`, a2Usb = (x, y, g, w, h) => [0, 1, 2].map((i) => `<rect x="${x + i * g}" y="${y}" width="${w}" height="${h}" rx="${w * .2}" fill="#060707" stroke="#c9cbcd" stroke-width="${w * .16}"/><path d="M${x + i * g + w * .5} ${y + h * .2}v${h * .6}" stroke="#e9eaeb" stroke-width="${w * .3}"/>`).join("");
+const acK2 = (o) => (c) => {
+  const { x, nz, by, bm, posts: [pl, pr, pw], pb, e } = o, sx = o.end[0] + 26 * e, m = (bm[2] + bm[3]) / 2, hx = x, hy = nz - 208 * o.h, sy = m - 48 * e;
+  const cab = `M${sx + 66 * e} ${sy + 4 * e}C${pl + 70} ${sy - 40 * e} ${pl + 130} ${o.arc + 14} ${(sx + hx) / 2 + 74} ${o.arc + 10}C${hx - 62 * o.h} ${o.arc + 6} ${hx - 26 * o.h} ${o.arc + 60} ${hx - 23 * o.h} ${hy - 30 * o.h}`, tub = `M${sx + 6 * e} ${sy - 2 * e}C${pl + 60} ${sy - 56 * e} ${pl + 120} ${o.arc} ${(sx + hx) / 2 + 80} ${o.arc - 4}C${hx - 30 * o.h} ${o.arc - 8} ${hx} ${o.arc + 60} ${hx} ${hy + 4}`;
+  const post = (a, s) => `<path d="M${a} ${o.t1}H${a + pw}V${pb}H${a}Z" fill="url(#ID-amblk)"${s ? ` transform="translate(${2 * a + pw} 0) scale(-1 1)"` : ""}/><path d="M${a} ${o.t1}H${a + pw}V${pb}H${a}Z" fill="url(#ID-amdark)"/>`;
+  return acSling({
+    x, nz, by, foot: 1034, l: sx - 46 * e, r: o.scr[0] + 188 * o.scr[2], top: 30, k: o.k, sw: o.k * 10.5, park: -o.k * 24, hub: sx + 40 * e, plate: o.plate, sh: 400, lamp: o.lamp,
+    back: `${o.stay ? `<path d="M${pl + pw} 78h9L${pl + pw + 16} ${pb - 20}H${pl + pw}ZM${pr} 78h-9L${pr - 16} ${pb - 20}H${pr}Z" fill="#141516"/><path d="M${pl + pw} 74h9v54h-9ZM${pr - 9} 74h9v54h-9Z" fill="#232425"/><circle cx="${pl + pw + 13}" cy="94" r="7" fill="#a5a7a9" stroke="#3b3d3f" stroke-width="2"/><circle cx="${pr - 13}" cy="94" r="7" fill="#a5a7a9" stroke="#3b3d3f" stroke-width="2"/>` : ""}${post(pl)}${post(pr, 1)}${o.topbar}`,
+    under: o.under,
+    bed: `<path d="M${o.plate[0]} ${by - .6}H${o.plate[0] + o.plate[1]}V${by + 6}H${o.plate[0]}Z" fill="url(#ID-amtan)"/><path d="M${o.plate[0]} ${by + 5}H${o.plate[0] + o.plate[1]}V${by + 11}H${o.plate[0]}Z" fill="#c9cbcc" stroke="#55575a" stroke-width="1"/><path d="M${o.plate[0] + 2} ${by}H${o.plate[0] + o.plate[1] - 2}" stroke="#c2b199" stroke-width="1.8"/>`,
+    base: o.base,
+    gantry: `<g transform="translate(${o.end[0] + 123 * e} ${m}) scale(${e})">${a2End}</g><g transform="translate(${o.end[1] - 123 * e} ${m}) scale(${-e} ${e})">${a2End}</g><rect x="${o.end[1] - 2}" y="${m - 13 * e}" width="${7 * e}" height="${26 * e}" fill="#3b3d3f"/><path d="M${o.end[1] + 4 * e} ${m - 20 * e}h${13 * e}l${3 * e} ${8 * e}l${-3 * e} ${6 * e}v${12 * e}l${3 * e} ${6 * e}l${-3 * e} ${8 * e}h${-13 * e}Z" fill="#ee2017" stroke="#8e100a" stroke-width="2"/>`,
+    beam: `<path d="M${o.end[0] + 121 * e} ${bm[2]}H${o.end[1] - 121 * e}V${bm[3]}H${o.end[0] + 121 * e}Z" fill="url(#ID-ambm2)"/><path d="M${o.end[0] + 130 * e} ${bm[2] + (bm[3] - bm[2]) * .57}H${o.end[1] - 130 * e}" stroke="#3b3d3f" stroke-width="${3.4 * e}" stroke-dasharray="${3 * e} ${2.4 * e}"/><path d="M${o.end[0] + 121 * e} ${bm[2] + 1.6}H${o.end[1] - 121 * e}" stroke="#77797d" stroke-width="2"/>`,
+    reach: `<g transform="translate(${sx} ${sy}) rotate(-20) scale(${e})"><path d="M-38 -14H30V16H-38Z" fill="#232425" stroke="#050506" stroke-width="2.4"/><path d="M-36 -12H28" stroke="#5b5d60" stroke-width="3"/><circle cx="-22" cy="3" r="5" fill="#0a0b0c"/><path d="M30 -8h16v18h-16Z" fill="#a9abad"/></g>${acBraid(cab, 17 * e)}${acFeed(0, tub, 9 * e)}<path d="M${sx + 50 * e} ${sy - 24 * e}l${15 * e} ${-7 * e}l${8 * e} ${17 * e}l${-15 * e} ${7 * e}Z" fill="#c9cbcd" stroke="#55575a" stroke-width="2"/>`,
+    head: `<path d="M${x - 88 * o.h} ${m - 3 * e}h${16 * o.h}v${10 * o.h}h${-16 * o.h}ZM${x + 74 * o.h} ${m - 3 * e}h${16 * o.h}v${10 * o.h}h${-16 * o.h}Z" fill="#a8583a"/><g transform="translate(${x} ${nz}) scale(${o.h})">${a2Head}</g>`,
+    front: o.front + `<g transform="translate(${o.scr[0]} ${o.scr[1]}) scale(${o.scr[2]})">${a2Screen(o.lf)}</g>`,
+  }, c);
+};
+const a2Flat = (l, r, h, tx, tw, f) => `<path d="M${l} 40H${r}V${40 + h}H${l}Z" fill="#3b3c3d" stroke="#19191a" stroke-width="2"/><path d="M${l} 41.4H${r}" stroke="#77797b" stroke-width="2.4"/><path d="M${l} ${36 + h}H${r}" stroke="#1b1c1d" stroke-width="2.4"/><path d="M${l + 12} 34h14v6h-14ZM${l + 40} 34h14v6h-14ZM${r - 54} 34h14v6h-14ZM${r - 26} 34h14v6h-14Z" fill="#17181a"/>${acText(tx, 40 + h * .5 + f * .37, "ANYCUBIC", f, tw, "#f1f2f2", "middle", 800)}`;
+const a2Rail = (a, b, y, h) => `<path d="M${a} ${y}H${b}V${y + h}H${a}Z" fill="#0e0f10"/>`;
+acAdd([[acS1M(false), "kobras1max"], [acS1M(true), "kobras1maxcombo"], [acK4(0), "kobra4"], [acK4(0, true), "kobra4combo"], [acK4(1), "kobrax"], [acK3M(false), "kobra3max"], [acK3M(true), "kobra3maxcombo"],
+  [acK2({
+    x: 513, nz: 597, by: 820, k: 7.3, h: 1, e: 1, bm: [190, 815, 485, 549], end: [67, 929], arc: 236, posts: [187, 744, 78], t1: 100, pb: 905, plate: [270, 472, 9], lamp: [330, 98, 350, 8], scr: [775, 762, 1], lf: 24,
+    topbar: `<path d="M192 38H262L272 44H358L370 33H640L652 44H716L748 38H818L830 60V110H748L726 97H283L262 113H178V60Z" fill="${A2_NV}" stroke="#141828" stroke-width="2.4"/><path d="M196 43H256L268 54H192ZM752 43H814L820 54H740Z" fill="#4b5679" fill-opacity=".7"/><path d="M190 72H230L212 104H190ZM820 72H780L798 104H820Z" fill="#1c2c66" stroke="#4b5679" stroke-width="2"/><path d="M236 104L300 48M250 108L318 48M264 108L336 46M745 104L700 60M732 100L690 58" stroke="#141828" stroke-width="5"/><path d="M302 95L360 37M632 34L692 95" stroke="#d6d9e2" stroke-width="2.6"/><path d="M322 95L372 36M640 38L690 88" stroke="#6b779c" stroke-width="2"/><path d="M372 34.4H640" stroke="#6b779c" stroke-width="2.4"/>${acText(505, 78, "ANYCUBIC", 27, 155, "#f1f2f4", "middle", 800)}`,
+    under: `<path d="M180 764h8v120h-8ZM262 764h8v120h-8ZM742 764h8v120h-8Z" fill="#0e0f10"/><path d="M325 834h362v14h-362Z" fill="#141516"/><path d="M328 828h22v36h-22ZM664 828h22v36h-22ZM390 828h48v24h-48ZM600 826h40v46h-40Z" fill="#1b1c1d"/><path d="M335 830v26M677 830v26" stroke="#a5a7a9" stroke-width="5"/><path d="M432 834h12v48h-12ZM562 834h12v48h-12Z" fill="#8d8f91"/><path d="M432 840h12M432 848h12M432 856h12M432 864h12M432 872h12M562 840h12M562 848h12M562 856h12M562 864h12M562 872h12" stroke="#232425" stroke-width="3"/><path d="M500 830h14v18h-14Z" fill="#a8583a"/>`,
+    base: `<path d="M176 1000H214L208 1034H182ZM796 1000H832L826 1034H800Z" fill="#232425"/><path d="M182 1002v30M802 1002v30" stroke="#4b4d4f" stroke-width="2.4"/><path d="M500 998H743V1013H500Z" fill="#151617"/><path d="M186 884H830L842 912H174Z" fill="#101112"/><path d="M272 868H390V888H272ZM662 868H742V888H662Z" fill="#6b6d70" stroke="#2b2d2f" stroke-width="2"/><path d="M300 878h5M362 878h5M676 878h5M724 878h5" stroke="#232425" stroke-width="5"/>
+<path d="M174 912H260V1000H174ZM756 908H842V1000H756Z" fill="url(#ID-amkb)" stroke="#0b0c0c" stroke-width="2"/><path d="M175 956H260M757 956H842M204 912V1000M812 912V1000" stroke="#101112" stroke-width="3"/><path d="M260 910H756V1000H260Z" fill="url(#ID-amkb)"/><path d="M174 912.8H842" stroke="#6b6d70" stroke-width="2.4"/><path d="M290 898H470L462 910H282Z" fill="#232425"/><path d="M312 905h100" stroke="#b1b3b5" stroke-width="4" stroke-dasharray="6 2"/>
+${acText(287, 939, "ANYCUBIC", 11.6, 63, "#f1f2f2")}${acText(333, 951, "KOBRA 2 PRO", 11.6, 79, "#f1f2f2")}${a2Slash(307, 960, 30, 28)}<path d="M424 983H690" stroke="#f1f2f2" stroke-width="7"/><path d="M692 983h8l6 7h-8ZM704 983h8l6 7h-8ZM716 983h8l6 7h-8Z" fill="#f1f2f2"/><path d="M578 928h76v46h-76Z" fill="#17181a"/>${a2Usb(584, 936, 26, 14, 30)}`,
+    front: `<g transform="translate(507 900)">${a2Tens}</g><circle cx="773" cy="937" r="8" fill="#b1b3b5"/><circle cx="815" cy="979" r="9" fill="#b1b3b5" stroke="#3b3d3f" stroke-width="2"/>`,
+  }), "kobra2pro"],
+  [acK2({
+    x: 490, nz: 548, by: 868, k: 8.6, h: .65, e: .665, bm: [170, 835, 472, 514], end: [92, 907], arc: 270, posts: [171, 784, 52], t1: 65, pb: 970, stay: true, plate: [210, 577, 9], lamp: [330, 66, 350, 7], scr: [793, 850, .65], lf: 21,
+    topbar: a2Flat(169, 840, 25, 506, 92, 15),
+    under: `<path d="M232 884H770V900H232Z" fill="#17181a"/><path d="M262 884h460v34h-460Z" fill="#0c0d0e"/><path d="M314 884h12v40h-12ZM352 884h10v44h-10ZM600 884h10v44h-10ZM644 884h12v40h-12Z" fill="#26282a"/><path d="M320 894v18M402 896v22M602 894v20M648 894v18" stroke="#77797b" stroke-width="4"/>`,
+    base: `<path d="M208 1006H232L227 1034H212ZM322 1006H346L341 1034H326ZM643 1006H669L664 1034H648ZM760 1006H784L780 1034H764Z" fill="#232425"/><path d="M212 1008v24M326 1008v24M648 1008v24M764 1008v24" stroke="#4b4d4f" stroke-width="2"/><path d="M228 896H276L258 952H206ZM724 896H772L786 952H736Z" fill="url(#ID-amkb)"/><path d="M240 898L216 950M254 898L232 950M266 898L246 950M734 898L750 950M748 898L764 950M760 898L776 950" stroke="#0c0d0e" stroke-width="4"/><path d="M276 918H724V952H262Z" fill="#141516"/><path d="M470 924h128v12h-128Z" fill="#2b2d2f" stroke="#a5a7a9" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M412 928h54v10h-54ZM684 926h34v12h-34Z" fill="#c1c3c5"/>
+<path d="M204 952H787V1008H204Z" fill="url(#ID-amkb)" stroke="#0b0c0c" stroke-width="2"/><path d="M204 952.8H787" stroke="#5b5d60" stroke-width="2"/><path d="M205 980H258M734 980H786M232 952V1008M260 952V1008M376 952V1008M616 952V1008M732 952V1008M760 952V1008" stroke="#0f1011" stroke-width="2.6"/>${a2Usb(471, 964, 18, 8.6, 17)}<path d="M434 940h12v56h-12Z" fill="#0c0d0e" stroke="#3b3d3f" stroke-width="1"/><path d="M434 994h12v9h-12Z" fill="#b98a3e"/>`,
+    front: `<path d="M786 906h16v70h-16Z" fill="#17181a"/><g transform="translate(340 942) scale(.68)">${a2Tens}</g><g transform="translate(640 942) scale(.68)">${a2Tens}</g>`,
+  }), "kobra2max"],
+]);
+
+/* Anycubic Kobra 3 and Kobra 3 V2, straight from the front, in the units of the maker's front photo (2.34 to the millimetre; data sheet 453 x 505 x 483, both the same).
+   The gantry is drawn as on the photo, with the nozzle at 828, 300 above the plate; g0 sets it on the plate. The unit stands on the left, its tubes run to the hub on the end of the beam (.bf-coil: they unroll as the beam rises, .bf-reach: they stretch with the head). */
+const AK_DEFS = [
+  bfGrad("akpost", "h", [[0, "#8d8d8d"], [.06, "#a9a9a9"], [.5, "#b4b4b4"], [.84, "#a6a6a6"], [.87, "#efefef"], [1, "#dcdcdc"]]), bfGrad("akpostr", "h", [[0, "#5b5b5b"], [.12, "#7a7a7a"], [.17, "#9d9d9d"], [.6, "#b4b4b4"], [.97, "#a2a2a2"], [1, "#e6e6e6"]]),
+  bfGrad("akpost2", "h", [[0, "#77797a"], [.06, "#b9babb"], [.5, "#d3d4d5"], [.86, "#c3c4c5"], [.95, "#8c8e8f"], [1, "#55575a"]]), bfGrad("akpost2r", "h", [[0, "#4b4d50"], [.1, "#7f8182"], [.2, "#cdcecf"], [.6, "#d9dadb"], [.95, "#aeb0b1"], [1, "#77797a"]]),
+  bfGrad("akbeam", "v", [[0, "#ffffff"], [.05, "#f4f4f4"], [.06, "#8d8d8d"], [.12, "#7c7c7c"], [.9, "#6e6e6e"], [.93, "#4a4a4a"], [1, "#2b2b2b"]]), bfGrad("akbeam2", "v", [[0, "#4b4d4e"], [.05, "#e9eaea"], [.12, "#cfd0d1"], [.8, "#c3c4c5"], [.9, "#9a9c9d"], [.95, "#4a4c4d"], [1, "#2b2d2e"]]),
+  bfGrad("aktop", "v", [[0, "#e2e2e2"], [.12, "#b7b7b7"], [.82, "#a4a4a4"], [.9, "#5b5b5b"], [1, "#4a4a4a"]]), bfGrad("akend", "h", [[0, "#2e2e2f"], [.2, "#474748"], [1, "#3d3d3e"]]), bfGrad("akcap", "v", [[0, "#6b6b6c"], [.16, "#525253"], [1, "#454546"]]),
+  bfGrad("akbase", "v", [[0, "#565657"], [.15, "#4b4b4c"], [1, "#3e3e3f"]]), bfGrad("akdeck", "v", [[0, "#2f2f30"], [1, "#4a4a4b"]]), bfGrad("akhead", "h", [[0, "#2f3031"], [.08, "#6b6d6e"], [.2, "#4a4c4d"], [.8, "#58595b"], [.92, "#77797a"], [1, "#343536"]]), bfGrad("akwin", "v", [[0, "#262627"], [.5, "#151516"], [1, "#0c0c0d"]]), bfGrad("akwin2", "h", [[0, "#1a1b1c"], [.22, "#3b3d3e"], [.45, "#4b4d4e"], [.7, "#2b2c2d"], [1, "#121314"]]), bfGrad("aklip", "v", [[0, "#8f9192"], [.3, "#6d6f70"], [1, "#3c3e3f"]]),
+].join("");
+/* the tablet at the right: four corners of its face, a little wider below as it leans back; x0..: housing, sk: slant of its content */
+const akTab = (o) => {
+  const { x, y, w, h, s, f, grey } = o, X = (u, v) => (x + u * w + v * s).toFixed(1), Y = (v) => (y + v * h).toFixed(1), P = (u, v) => `${X(u, v)} ${Y(v)}`, sk = (Math.atan(s / h) * 180 / Math.PI).toFixed(2), a = grey ? [.15, .09, .7, .76] : [.13, .08, .74, .8];
+  return `<path d="M${P(.05, 1.01)}L${P(.95, 1.01)}Q${P(1.01, 1.02)} ${P(1.005, .94)}V${(y + h * 1.0).toFixed(1)}Q${P(1, 1.055)} ${P(.93, 1.055)}H${X(.08, 1.055)}Q${P(0, 1.055)} ${P(-.005, .99)}Z" fill="#1b1b1c"/><path d="M${P(.09, 0)}H${X(.91, 0)}Q${P(1, 0)} ${P(1, .07)}L${P(1, .93)}Q${P(1, 1)} ${P(.91, 1)}H${X(.09, 1)}Q${P(0, 1)} ${P(0, .93)}L${P(0, .07)}Q${P(0, 0)} ${P(.09, 0)}Z" fill="${grey ? "#8d8d8e" : "url(#ID-akwin)"}" stroke="${grey ? "#5b5b5c" : "#6a6c6e"}" stroke-width="3"/>
+<g transform="translate(${x} ${y}) skewX(${sk})"><rect class="pd-scr" x="${w * a[0]}" y="${h * a[1]}" width="${w * a[2]}" height="${h * a[3]}" rx="4" stroke-width="5"/><path class="bf-ui" d="M${w * (a[0] + .1)} ${h * (a[1] + a[3] * .1)}h12m34 0h12m34 0h12" stroke-width="7"/><path class="ac-tab" d="M${w * (a[0] + .08)} ${h * (a[1] + a[3] * .15)}h20" stroke-width="4"/>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${w * .5}" y="${h * (a[1] + a[3] * .34)}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="p3-bar"><rect x="${w * (a[0] + .06)}" y="${h * (a[1] + a[3] * .5)}" width="${w * (a[2] - .12)}" height="13" rx="6.5" fill="#3a3f47"/><rect class="p3-bar-fill" x="${w * (a[0] + .06)}" y="${h * (a[1] + a[3] * .5)}" width="${w * (a[2] - .12)}" height="13" rx="6.5" fill="#3ddc84"/></g>
+<g class="ac-keys"><rect x="${w * (a[0] + .06)}" y="${h * (a[1] + a[3] * .64)}" width="${w * a[2] * .48}" height="${h * .075}" rx="5"/><rect x="${w * (a[0] + .06)}" y="${h * (a[1] + a[3] * .77)}" width="${w * a[2] * .48}" height="${h * .075}" rx="5"/><rect x="${w * (a[0] + a[2] * .62)}" y="${h * (a[1] + a[3] * .64)}" width="${w * a[2] * .3}" height="${h * .172}" rx="5"/></g></g>`;
+};
+/* head of the Kobra 3 (v 1) and Kobra 3 V2 (v 2), nozzle at 568, 828 */
+const akHead = (v) => `<path d="M546 440Q546 435 551 435H586Q590 435 590 440V562H546Z" fill="${v === 2 ? "#3b3c3e" : "#4b4b4c"}" stroke="#232324" stroke-width="2"/><path d="M552 436v10h8v-10M574 436v10h8v-10" fill="#18191a"/><path d="M549 446V560" stroke="#7d7e7f" stroke-width="2.4"/><path d="M508 548L518 540H546V570H508ZM590 560l8 -14l9 5l-6 15l12 -10l8 -2l-6 18H590Z" fill="#1c1d1e"/>
+<path d="M486 570H646Q650 570 650 575V${v === 2 ? 768 : 742}L650 796L625 815H508L482 796V575Q482 570 486 570Z" fill="url(#ID-akhead)" stroke="#1f2021" stroke-width="2.4"/><path d="M484 612L506 632V712L484 738ZM648 612L626 632V712L648 738Z" fill="#1f2021"/><path d="M506 632V712M626 632V712" stroke="#7d7f80" stroke-width="2.4"/>
+${v === 2 ? `<path d="M512 571H620V760H512Z" fill="url(#ID-akwin2)" stroke="#0c0d0d" stroke-width="2.4"/><path d="M482 742L510 760H622L650 742V768L624 774H508L482 768Z" fill="#17181a"/><path d="M482 768L508 775H624L650 768V796L625 815H508L482 796Z" fill="url(#ID-aklip)" stroke="#2b2c2d" stroke-width="2"/>` : `<path d="M517 571H605V757H517Z" fill="url(#ID-akwin)"/><path d="M605 571H617V757H605Z" fill="#c4c5c6"/><path d="M511 571V757" stroke="#8b8d8e" stroke-width="2.4"/><path d="M482 742L514 760H620L650 742V796L625 815H508L482 796Z" fill="#3d3e40" stroke="#232425" stroke-width="2"/><path d="M484 744L515 761H620L648 744" fill="none" stroke="#8b8d8e" stroke-width="2.6"/>`}
+<circle cx="563" cy="690" r="46" fill="#0f1011" stroke="#3b3d3e" stroke-width="2.4"/>${prFan(1, 563, 690, 41, 11)}<circle class="eg-lens" cx="563" cy="690" r="42" fill="#121314" fill-opacity=".94"/>${acText(565, v === 2 ? 800 : 795.4, "ANYCUBIC", 14.6, 68, "#eceded", "middle")}<path d="M616 812h10l4 18h-9ZM548 815h36l-8 8h-20Z" fill="#1b1c1d"/>`;
+const akCarr = (m) => `<g${m ? ` transform="translate(1135 0) scale(-1 1)"` : ""}><path d="M122 640Q122 622 140 622H168Q188 622 188 640V700H122Z" fill="#434344" stroke="#232324" stroke-width="2"/><path d="M122 776H188V842H152Q138 842 135 830L131 812H122Z" fill="#3b3b3c" stroke="#232324" stroke-width="2"/></g>`;
+const AK = (v, named) => (c) => {
+  const ace = acAce(c, named, 1), wide = !!ace, k = 9.3, by = 1128, nz = 828, g0 = by - nz, zh = 32 * k, zp = 56, x = 568, hub = 30, sw = 96, park = 286, rd = x - hub, two = v === 2;
+  const uk = ace && .974 * 881 * (AC_ACE[ace].mm / 366) / AC_ACE[ace].w, uw = ace ? AC_ACE[ace].w * uk : 0, ux = -uw - 54, l = ace ? ux : 6, r = 1210, s = (wide ? 119 : 117) / (r - l), foot = 1411, P = (n) => `url(#ID-${n}${two ? "2" : ""})`;
+  const coil = (y0, d, y1) => `<g class="bf-coil" style="transform-origin:0px ${y0}px;--c0:${y0 - y1 - g0};--cl:${y0 - y1}">${d}</g>`, ay = foot - (ace ? AC_ACE[ace].h * uk * .62 : 0);
+  // the four tubes side by side above the head; the cable of the head runs behind them
+  const arc = (i) => `M${hub - 9 + i * 6} 690C${hub - 6 + i * 6} ${520 + i * 6} ${190 + i * 4} ${292 + i * 7} ${430 + i * 3} ${296 + i * 7}C${520 - i * 5} ${298 + i * 7} ${584 - i * 7} ${352 + i * 6} ${583 - i * 9} 442`;
+  const slots = ace ? [1, 2, 3, 4] : [0];
+  return pdWrap(`p3-eg p3-ac ac-open bf bf-arm${wide ? " bf-wide eg-cv" : ""}`, s, 60 - (l + r) / 2 * s, 133 - foot * s, `${pdVars(zh, zp, sw, park)};--zn:${zh.toFixed(1)};--zq:${zp};--g0:${g0}`, wide ? 57 : 50, `
+${coil(1309, prCable(`M150 1309C${two ? 96 : 80} 1180 44 900 30 726`, 0).replace(/<path/g, `<path opacity="0"`) + `<path d="M150 1309C96 1180 44 900 32 726M154 1309C150 1140 96 960 98 790" fill="none" stroke="#b9541a" stroke-width="13"/><path d="M150 1309C96 1180 44 900 32 726M154 1309C150 1140 96 960 98 790" fill="none" stroke="#ff8a3d" stroke-width="9"/>`, 726)}
+${slots.map((i, n) => coil(ace ? ay : 1330, acFeed(i, ace ? `M${ux + uw - 30} ${ay - n * 9}C${-10 + n * 5} ${ay - 60 - n * 9} ${hub - 24 + n * 7} 980 ${hub - 9 + n * 6} 726` : `M196 1330C40 1240 ${hub - 26} 980 ${hub} 726`, ace ? 8 : 11), 726)).join("")}
+<path d="M268 301H874V336H268Z" fill="url(#ID-aktop)"/><path d="M183 330H272V1252H183Z" fill="${P("akpost")}"/><path d="M870 330H949V1252H870Z" fill="url(#ID-akpost${two ? "2" : ""}r)"/>
+<path d="M183 334V293L194 282H262L272 293V334ZM870 334V293L881 282H949L960 293V334Z" fill="${two ? "#2b2c2d" : "url(#ID-akcap)"}"/><path d="M194 283.4H262M881 283.4H949" stroke="#8b8d8e" stroke-width="2.4"/>
+${acLamp(c, 330, 337, 480, 10, 290, 860, by - 2)}${pdAirFx(290, 700, 560, 400, false)}
+<path d="M272 1096H280V1245H272ZM868 1096H878V1245H868Z" fill="#232324"/><path d="M272 1231H880V1252H272Z" fill="#2b2b2c"/><path d="M352 1163h40l6 20v14h-40ZM716 1163h62v20l-10 12h-46Z" fill="#17181a"/><path d="M388 1178H760V1192H388ZM396 1190h12v46h-12ZM500 1164h12v70h-12ZM640 1164h12v70h-12Z" fill="#1f2021"/><path d="M660 1164H726V1230H660Z" fill="#151617"/><path d="M404 1184H752" stroke="#55575a" stroke-width="2.4"/><path d="M300 1236h170v7h-170Z" fill="#8f842a" fill-opacity=".8"/>${two ? `<path d="M808 1238h86v8h-86Z" fill="#d6d8d9"/>` : ""}
+<path d="M354 1131q70 -16 186 -2v6H354Z" fill="#2b2b2c"/><g class="pd-bed"><path d="M${two ? 284 : 280} 1131L302 1129H852L876 1150V1160H272V1150Z" fill="${two ? "#4b4c4d" : "#1c1c1d"}"/><path d="M272 1150H876V1160H272Z" fill="${two ? "#dfe0e1" : "#2f2f30"}"/><path d="M302 1129.6H852" stroke="#8b8d8e" stroke-width="2.4"/>${pdBedFx(300, 1127, 550, 14)}${pdPart(x, by - 1, k)}</g>
+<path d="M206 1386H257V1408Q257 1411 253 1411H210Q206 1411 206 1408ZM891 1386H942V1408Q942 1411 938 1411H895Q891 1411 891 1408Z" fill="#2b2b2c"/><path d="M212 1388v20M897 1388v20" stroke="#5b5b5c" stroke-width="4"/>
+<path d="M184 1246H262L252 1268H160ZM878 1246H966L990 1268H888Z" fill="#69696a"/><path d="M262 1246H878L892 1268H248Z" fill="url(#ID-akdeck)"/><path d="M160 1266H990V1348L964 1372L942 1376V1390H252L160 1360Z" fill="url(#ID-akbase)"/><path d="M160 1266L248 1267V1390L160 1360Z" fill="#fff" fill-opacity=".07"/><path d="M892 1267L990 1266V1348L964 1372L942 1376V1390H892Z" fill="#000" fill-opacity=".16"/><path d="M160 1267H990" stroke="#8b8b8c" stroke-width="2.6"/><path d="M252 1389H890" stroke="#232324" stroke-width="3"/><path d="M984 1330h24v18h-24Z" fill="#1b1c1d"/>
+<path d="M664 1288H780Q796 1288 796 1311T780 1335H664Q655 1335 655 1326V1297Q655 1288 664 1288Z" fill="#000" fill-opacity="${two ? .24 : .1}" stroke="#2b2b2c" stroke-width="1.6"/><path d="M796 1301v20" stroke="#232324" stroke-width="5"/><rect x="328" y="1294" width="35" height="37" rx="6" fill="${AC_O}" stroke="#d9d9da" stroke-width="2"/>${acText(345.5, 1323, "3", 30, 16, "#3a1a08", "middle")}
+<path d="M524 1206Q524 1197 534 1197H616Q626 1197 627 1206L634 ${two ? 1290 : 1284}H517Z" fill="${two ? "#2b2c2d" : "#565657"}" stroke="#232324" stroke-width="2.4"/><path d="M527 1206H624" stroke="#8b8d8e" stroke-width="2.4"/><circle cx="571" cy="1242" r="28" fill="#2b2b2c"/><circle cx="571" cy="1242" r="23" fill="${two ? "#3b3c3e" : "#626263"}" stroke="#1b1b1c" stroke-width="3"/><path d="M556 1230A20 20 0 0 1 580 1224" fill="none" stroke="#a5a6a7" stroke-width="3" stroke-linecap="round"/>
+<g class="pd-gantry"><g transform="translate(0 ${g0})">${akCarr(0)}${akCarr(1)}
+<g class="bf-reach" style="transform-origin:${hub}px 0px;--ta:${(1 - sw / rd).toFixed(3)};--tb:${(1 + sw / rd).toFixed(3)};--tp:${(1 + park / rd).toFixed(3)}"><path d="M${hub + 14} 690C${hub + 20} 540 200 330 420 320C500 318 526 380 526 546" fill="none" stroke="#b9541a" stroke-width="12"/><path d="M${hub + 14} 690C${hub + 20} 540 200 330 420 320C500 318 526 380 526 546" fill="none" stroke="#ff8a3d" stroke-width="8"/>${acFeeds(slots.map((i, n) => [i, arc(ace ? n : 1)]), ace ? 8.4 : 11)}</g>
+<path d="M957 776H1013V842H957Z" fill="#232324"/><path d="M1017 790L1028 784H1058V862L1050 868H1017Z" fill="#454546" stroke="#1b1b1c" stroke-width="2"/><path d="M877 850L890 846H904L912 838H934L942 846H1017V862H880Z" fill="#2b2b2c" stroke="#111" stroke-width="2"/><path d="M948 850H1014" stroke="#8b8d8e" stroke-width="3"/><circle cx="985" cy="806" r="15" fill="#111" stroke="#5b5b5c" stroke-width="3"/>
+<path d="M1077 712H1086V766H1077Z" fill="#2b2b2c"/><rect x="1084" y="714" width="22" height="50" rx="6" fill="#4b4b4c" stroke="#1b1b1c" stroke-width="2"/><path d="M1086 724h18M1086 734h18M1086 744h18M1086 754h18" stroke="#8b8d8e" stroke-width="2"/>
+<path d="M60 684H148V777H60Q51 777 51 768V693Q51 684 60 684Z" fill="${two ? "#232425" : "url(#ID-akend)"}"/><path d="M985 684H1070Q1079 684 1079 693V768Q1079 777 1070 777H985Z" fill="${two ? "#232425" : "url(#ID-akend)"}"/><path d="M60 685.4H148M985 685.4H1072" stroke="#8b8d8e" stroke-width="2.4"/>
+<path d="M146 680H987V778H146Z" fill="${P("akbeam")}"/><path d="M183 703H322L356 750M424 750H972" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M322 701H338L366 752H350ZM350 701H367L396 752H378ZM380 701H397L426 752H408Z" fill="#fff"/><g font-style="italic">${acText(190, 727, "ANYCUBIC", 16.5, 98, two ? "#fff" : "#f1f2f2")}${acText(242, 746, two ? "KOBRA 3 V2" : "KOBRA 3", two ? 15 : 16.5, two ? 84 : 82, two ? "#fff" : "#f1f2f2")}</g>
+<path d="M14 676H50V722Q50 730 42 730H22Q14 730 14 722Z" fill="#17181a" stroke="#3b3d3e" stroke-width="2"/><path d="M16 684H48" stroke="#3f7fd6" stroke-width="5" stroke-dasharray="6 2.6"/><path d="M84 776h28v18l-6 12h-14l-8 -12Z" fill="#ff8a3d" stroke="#b9541a" stroke-width="2"/>
+<g class="pd-x">${akHead(v)}<g class="pd-fan" data-fan="1"><path class="pd-air" d="M512 826q-20 18 -6 44M534 832q-10 16 -2 36M602 832q10 16 2 36M626 826q20 18 6 44" stroke-width="8"/></g>${acAux(x, nz, k)}${pdNozzle(x, nz + 1, 4.4)}${pdHeadFx(x, nz, 66, 460)}</g></g></g>
+${akTab({ x: 982, y: 1120, w: 203, h: 246, s: 19, f: 27, grey: !two })}${ace ? acUnit(ace, ux, foot - AC_ACE[ace].h * uk, uk) : ""}`, PD_FXDEFS + PR_DEFS + EG_DEFS + AC_DEFS + AK_DEFS);
+};
+acAdd([[AK(1), "kobra3"], [AK(1, true), "kobra3combo"], [AK(2), "kobra3v2"], [AK(2, true), "kobra3v2combo"]]);
+
+/* Anycubic Photon resin printers, straight from the front with the lid closed (no photo, no logo), each in the units of a front photo of the maker and scaled as a whole.
+   Same parts and same states as the Elegoo resin printers (printer_3d_zz_elegoo_resin.js): the plate hangs up at rest and goes down to the film of the vat, the part grows downwards from it. .rs-z is drawn at rest; --dn: way down to the film, --ph: height of the finished part.
+   The integrations of the Photon do not say when a layer is cured and when the plate lifts: a plain "printing" shows both in turn (.p3-ph in printer-3d.css). States: kinds/printer_3d_anycubic.js */
+const PH_DEFS = [
+  bfGrad("phbase", "v", [[0, "#f4f4f4"], [.55, "#e9e9ea"], [.88, "#dcdcdd"], [1, "#c3c3c5"]]), bfGrad("phroom", "h", [[0, "#54483b"], [.1, "#66594a"], [.6, "#6f6252"], [.9, "#857868"], [1, "#6a5e50"]]), bfGrad("phroom2", "h", [[0, "#403c3a"], [.1, "#524d4a"], [.6, "#5a5551"], [.92, "#645e5a"], [1, "#4a4542"]]),
+  bfGrad("phsheen", "h", [[0, "#fff", 0], [.62, "#fff", .02], [.9, "#fff", .26], [.965, "#fff", .1], [1, "#fff", .02]]), bfGrad("phgrip", "v", [[0, "#dcdcdc"], [.12, "#8f8f90"], [.3, "#9c9c9d"], [1, "#848485"]]), bfGrad("phblack", "v", [[0, "#48484b"], [.12, "#2b2b2e"], [1, "#1a1a1c"]]),
+  bfGrad("phm7", "v", [[0, "#8a8a8a"], [.09, "#777777"], [.12, "#626262"], [.6, "#606060"], [1, "#585858"]]), bfGrad("phrim", "h", [[0, "#6f6f6f"], [.5, "#adadad"], [1, "#8c8c8c"]]), bfGrad("phrimr", "h", [[0, "#9a9a9a"], [.5, "#adadad"], [1, "#6a6a6a"]]),
+  bfGrad("phyel", "v", [[0, "#fff04a"], [.2, "#fcec2c"], [.75, "#f6dc1c"], [1, "#e6bd12"]]), bfGrad("phgold", "h", [[0, "#c98f0c"], [.25, "#f4c12a"], [.7, "#e9ab16"], [1, "#b87f08"]]), bfGrad("phgoldv", "v", [[0, "#f7cb3a"], [.5, "#e6b01e"], [1, "#b98a10"]]), bfGrad("pholive", "h", [[0, "#8a6f12"], [.2, "#5b4a0e"], [.55, "#7d6618"], [.8, "#55450c"], [1, "#90741a"]]), bfGrad("phvat", "h", [[0, "#6d5a10"], [.05, "#2b2407"], [.5, "#17140a"], [.94, "#2b2407"], [1, "#7a6512"]]), bfGrad("phsilver", "v", [[0, "#f2f0f2"], [.5, "#dad8db"], [1, "#b9b7ba"]]), bfGrad("phamb", "v", [[0, "#f3b510"], [.4, "#f6be1a"], [1, "#f0ae06"]]), bfGrad("phamb2", "h", [[0, "#fff", 0], [.45, "#fff", .1], [1, "#fff", .5]]), bfGrad("phgra", "h", [[0, "#3a3a3c"], [.2, "#29292b"], [.7, "#3b3b3d"], [1, "#57575a"]]), bfGrad("phgrav", "v", [[0, "#000", .2], [.6, "#000", 0], [1, "#fff", .1]]), bfGrad("phnavy", "h", [[0, "#34406b"], [.5, "#2f3a62"], [1, "#2b3559"]]), bfGrad("phchrome", "v", [[0, "#f6f7f8"], [.45, "#d5d7da"], [.55, "#9a9ea4"], [1, "#e6e8ea"]]), bfGrad("phteal", "v", [[0, "#0b5f7c"], [1, "#07364c"]]), bfGrad("phcoal", "h", [[0, "#2f2f31"], [.08, "#1c1c1e"], [.5, "#212123"], [.92, "#1a1a1c"], [1, "#2d2d2f"]]),
+  `<linearGradient id="ID-phlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".85"/><stop offset=".5" stop-color="#fff1c4" stop-opacity=".4"/><stop offset="1" stop-color="#fff1c4" stop-opacity=".16"/></linearGradient>`,
+].join("");
+const phWrap = (cls, s, cx, bottom, dn, ph, rx, body, defs) => pdWrap(`p3-eg p3-rs p3-ph bf ${cls}`, s, 60 - cx * s, 133 - bottom * s, `--dn:${dn}px;--ph:${ph}px`, rx, body, RS_DEFS + PH_DEFS + defs);
+/* light that cures a layer, warm vat, film. cx, w: middle and width of the vat, y: its rim, f: its film. The glow goes behind the plate and the part, inside the clip rsair */
+const phGlow = (cx, w, y, n = 1) => `<g class="rs-uv">${`<ellipse cx="${cx}" cy="${y + 2}" rx="${w * .52}" ry="${w * .4}" fill="url(#ID-rsuv)" clip-path="url(#ID-rsair)"/>`.repeat(n)}</g>`;
+const phFx = (cx, w, y, f, strong) => `<g class="rs-uv"><path d="M${cx - w / 2} ${y + 2}H${cx + w / 2}" stroke="#ecdcff" stroke-width="5" stroke-linecap="round"/><path d="M${cx - w / 2} ${y + 6}H${cx + w / 2}V${f - 3}H${cx - w / 2}Z" fill="#7a3cff" fill-opacity="${strong ? .62 : .42}"/></g>
+<path class="rs-heat" d="${[.14, .38, .62, .86].map((q) => `M${(cx - w / 2 + w * q).toFixed(1)} ${y - 5}q-7 -10 0 -20t0 -20`).join("")}"/><path class="rs-warm" d="M${cx - w / 2} ${y + 3}H${cx + w / 2}V${f - 2}H${cx - w / 2}Z" fill="url(#ID-rswarm)"/><path class="rs-film" d="M${cx - w / 2} ${f}H${cx + w / 2}"/>`;
+const phDrips = (cx, y, k = 1) => `<path class="rs-drip" d="${[[-24, 4, 9], [-8, 2, 16], [9, 3, 7], [24, 2, 13]].map(([x, a, b]) => `M${(cx + x * k).toFixed(1)} ${y + a}v${b}`).join("")}"/>`;
+// parts hanging from the plate, with their drops; l: middles, y: underside of the plate, k: size (32 k high)
+const phParts = (l, y, k) => l.map((x) => rsPart(x, y, k)).join("") + l.map((x) => phDrips(x, y + 32 * k, k / 2.7)).join("");
+// light of the printing room, only with a light entity
+const phLight = (c, d) => (c && c.light ? `<path class="p1-lamp" d="${d}" fill="url(#ID-phlight)"/>` : "");
+const phBolts = (l, r, a = "#101012", b = "#77777b") => l.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${a}" stroke="${b}" stroke-width="${r * .3}"/>`).join("");
+/* what each touchscreen shows at rest, on a grid of 160 x 100 */
+const PH_MENU = {
+  home: `<path d="M3 3H22V97H3Z" fill="#1b1c1e"/><path d="M12.500 9L19 15H17V21H8V15H6Z" fill="#2f8cff"/><path d="M7 36H18M9 40H16M12.500 40V45M7 60H18M7 66H18M15 58V62M10 64V68" stroke="#c9ccd0" stroke-width="2.2" fill="none"/><circle cx="12.500" cy="86" r="4.400" fill="none" stroke="#c9ccd0" stroke-width="3"/><path d="M33 11H102" stroke="#eceded" stroke-width="3.600"/><rect x="31" y="20" width="78" height="76" rx="4" fill="#232527"/><path d="M36 28H70M92 28H103" stroke="#9fa3a7" stroke-width="2.600"/><path d="M38 58L46 54H64L68 58V64L58 68H40ZM46 44H58V54H46Z" fill="#b9bcbf"/><path d="M76 56L98 44L104 48V62L98 58L82 66L76 64Z" fill="#8f9397"/><path d="M42 76H62M80 76H100M42 82H62M80 82H100" stroke="#c9ccd0" stroke-width="2.400"/><path d="M44 90H60M82 90H98" stroke="#18b46c" stroke-width="3"/><path d="M118 24Q118 16 126 16H146Q154 16 154 24V60H118Z" fill="#8d9195"/><path d="M134 18H140V56H134ZM124 38H150V41H124Z" fill="#4b4e52"/><path d="M116 60H155V80Q155 84 151 84H120Q116 84 116 80Z" fill="#f1f1f1"/><path d="M137 66H156V78H137Z" fill="#26282a"/>`,
+  m7: `<path d="M1 1H159V99H1Z" fill="#2c3047"/><path d="M1 1H21V99H1Z" fill="#40455f"/><path d="M21 1H159V14H21Z" fill="#343955"/><path d="M4 7H18M66 8H84" stroke="#eceef4" stroke-width="3"/><path d="M8 11H14" stroke="#18b46c" stroke-width="2"/><path d="M7 25H16M7 29H16M7 33H16" stroke="#dfe2ea" stroke-width="2"/><path d="M7 84V93H17M9 90L12 86L14 88L17 84" fill="none" stroke="#dfe2ea" stroke-width="2"/><rect x="5" y="44" width="13" height="26" rx="6.500" fill="#59a0ff"/><path d="M9.500 53L14 57L9.500 61Z" fill="#fff"/><path d="M129 5H134V10H129ZM140 10Q136 6 142 4Q148 6 146 10ZM150 6Q154 2 158 6" stroke="#eceef4" stroke-width="1" fill="#eceef4"/><ellipse cx="59" cy="63" rx="15" ry="4.500" fill="#eceef4"/><path d="M29 60H90" stroke="#7d84a3" stroke-width="1.400"/><path d="M29 80H40M68 80H88" stroke="#c9cddb" stroke-width="3"/><path d="M29 89H88" stroke="#4b5170" stroke-width="4"/><rect x="95" y="32" width="58" height="8" rx="4" fill="#4b5170"/><rect x="95" y="43" width="58" height="8" rx="4" fill="#4b5170"/><path d="M95 24H113M95 60H113M100 36H115M100 47H115" stroke="#eceef4" stroke-width="2.400"/><circle cx="148" cy="36" r="2.600" fill="#18c37a"/><circle cx="148" cy="47" r="2.600" fill="#18c37a"/><rect x="95" y="66" width="58" height="26" rx="2" fill="#4b5170"/><path d="M99 71H114M99 79H112M99 87H113M134 71H149M136 79H149M132 87H149" stroke="#c9cddb" stroke-width="2.200"/>`,
+  teal: `<path d="M0 0H160V100H0Z" fill="url(#ID-phteal)"/><path d="M3 9L10 3H48L43 14H3Z" fill="#127f9c"/><circle cx="13" cy="8.500" r="1.800" fill="#f2dc1e"/><path d="M18 8.500H34" stroke="#f1f7f8" stroke-width="3"/><path d="M2 22V8L8 2M150 2H158V6M158 86L146 98H132M2 90V98H20" fill="none" stroke="#19c3df" stroke-width="2.400"/><path d="M36 22Q30 22 30 28V84Q30 90 36 90M124 22Q130 22 130 28V84Q130 90 124 90" fill="none" stroke="#158aa6" stroke-width="1.600"/><path d="M40 20H122V38H40ZM40 47H122V65H40ZM40 74H122V92H40Z" fill="#0f7692"/><path d="M52 24H64V34H52ZM52 51H64V61H52ZM52 78H64V88H52Z" fill="#3f7f6a"/><path d="M53 25L58 30L63 25M58 30V34M54 80L62 87M62 80L54 87" stroke="#f2dc1e" stroke-width="2.200" fill="none"/><circle cx="58" cy="56" r="3.600" fill="none" stroke="#f2dc1e" stroke-width="2.600"/>${[["Print", 33.5], ["System", 60.5], ["Tools", 87.5]].map(([t, y]) => `<text x="94" y="${y}" ${EG_F} font-size="13" text-anchor="middle" fill="#f2dc1e">${t}</text>`).join("")}`,
+  tiles3: `<path d="M0 0H160V100H0Z" fill="#4473ad"/><path d="M0 0H110L40 100H0Z" fill="#fff" fill-opacity=".06"/><path d="M17 20H54V80H17ZM61 20H98V80H61ZM106 20H143V80H106Z" fill="#1f3f70"/><path d="M29 34L35.500 42L42 34M35.500 42V48M28 50H43" stroke="#ee5a63" stroke-width="3" fill="none"/><path d="M70 34H89V47H70Z" fill="#3fa0f4"/><path d="M75 38V44M79.500 37V44M84 38V44M76 50H83" stroke="#cfe6ff" stroke-width="2"/><path d="M115 37H134V49H115ZM121 37V33H128V37" fill="#4fb93c" stroke="#4fb93c" stroke-width="2"/><path d="M115 42H134" stroke="#2c7d20" stroke-width="2"/><path d="M27 65H44M69 65H91M116 65H134" stroke="#e8eef6" stroke-width="3.400"/>`,
+  tiles4: `<path d="M0 0H160V100H0Z" fill="#0f1828"/><path d="M0 0H12Q18 2 18 9V91Q18 98 12 100H0Z" fill="#1d2840"/><path d="M5 16H13M7 13H11M6 35L12 41M12 35L6 41" stroke="#aeb7c9" stroke-width="2"/><rect x="6" y="56" width="6" height="8" rx="1" fill="#2f8cff"/><path d="M5 82Q5 78 9 77Q13 78 13 82Z" fill="#aeb7c9"/>${[[24, 12], [92, 12], [24, 56], [92, 56]].map(([x, y]) => `<rect x="${x}" y="${y}" width="61" height="38" rx="5" fill="#23304c"/><circle cx="${x + 30.5}" cy="${y + 14}" r="8.500" fill="#4d70ae"/><path d="M${x + 20} ${y + 30}h21" stroke="#dfe5ef" stroke-width="3"/>`).join("")}<circle cx="54.500" cy="26" r="4" fill="none" stroke="#fff" stroke-width="2.400"/><path d="M119 24a3.500 3.500 0 0 1 7 0M117.500 31Q122.500 26 127.500 31Z" fill="#fff"/><path d="M51 65H58V75H51Z" fill="#fff"/><circle cx="122.500" cy="70" r="3.400" fill="none" stroke="#fff" stroke-width="3"/>`,
+};
+/* touchscreen: x, y, w, h of the lit part; menu at rest, state in words and bar during a job */
+const phScreen = (kind, x, y, w, h, f) => `<rect class="pd-scr rs-scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="${(h * .03).toFixed(1)}" stroke-width="${(h * .045).toFixed(1)}"/><g class="np-menu" transform="translate(${x} ${y}) scale(${(w / 160).toFixed(4)} ${(h / 100).toFixed(4)})">${PH_MENU[kind]}</g>
+<g class="bf-txt rs-w" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .45}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="p3-bar"><rect x="${x + w * .1}" y="${y + h * .76}" width="${w * .8}" height="${h * .11}" rx="${h * .055}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .1}" y="${y + h * .76}" width="${w * .8}" height="${h * .11}" rx="${h * .055}" fill="#3ddc84"/></g>`;
+/* slanted slots of the air outlet, and the air that comes out while a fan or the air purifier runs */
+const phGrille = (x, y, w, h, n) => `<g clip-path="url(#ID-phgr)"><path d="${Array.from({ length: n }, (_, i) => { const a = x - h + (i + .5) * (w + h) / n; return `M${a.toFixed(1)} ${y + h}L${(a + h).toFixed(1)} ${y}`; }).join("")}" stroke="#1a1512" stroke-width="${((w + h) / n * .42).toFixed(1)}"/></g><g class="pd-fan" data-fan="4"><path class="pd-air" d="${[.2, .5, .8].map((q) => `M${x + w * q} ${y - 5}q-8 -11 0 -22t0 -22`).join("")}" stroke-width="5"/></g>`;
+/* Photon P1 (366 x 338 x 539 mm) and Photon P1 Max (430 x 414 x 625 mm): dark brown lid with a metal grip, white base, touchscreen that stands out on the right */
+const PH_P1 = (o) => (c) => {
+  const [lx, ly, lw, lh, lr] = o.lid, r = lx + lw, b = ly + lh, lid = `M${lx} ${b}V${ly + lr}Q${lx} ${ly} ${lx + lr} ${ly}H${r - lr}Q${r} ${ly} ${r} ${ly + lr}V${b}Z`, [bx, by, bw, bb, br] = o.base, e = bx + bw, [sx, sy, sw, sh] = o.unit, [gx, gy, gw, gh] = o.grip, [ax, ay, aw, ah] = o.grille, m = o.mid, [vx, vw, vy, vf] = o.vat, [px, pw, py] = o.plate;
+  return phWrap("ph-p1", o.s, bx + bw / 2 + o.dx, o.foot, vf - py - 4, Math.round(32 * o.k), 36, `
+${o.feet.map(([x, w]) => `<path d="M${x} ${bb - 4}H${x + w}L${x + w - 2} ${o.foot - 2}Q${x + w - 2} ${o.foot} ${x + w - 5} ${o.foot}H${x + 5}Q${x + 2} ${o.foot} ${x + 2} ${o.foot - 2}Z" fill="${o.ink === "#4b4b4d" ? "#2a2a2c" : "#6b6b6d"}"/>`).join("")}
+<g clip-path="url(#ID-rslid)"><path d="M${lx} ${ly}H${r}V${b}H${lx}Z" fill="url(#${o.room})"/><path d="M${lx} ${ly}H${r}V${b}H${lx}Z" fill="url(#ID-rsbackv)"/><path d="M${lx + lw * .09} ${ly + lh * .09}H${r - lw * .09}V${vy}H${lx + lw * .09}Z" fill="#000" fill-opacity=".1"/>${phGrille(ax, ay, aw, ah, 11)}
+<path d="M${m - o.col / 2} ${ly + lh * .17}H${m + o.col / 2}V${vy}H${m - o.col / 2}Z" fill="#3b342d" stroke="#1d1814" stroke-width="1.4"/><path d="M${m - o.col * .36} ${ly + lh * .18}V${vy}M${m + o.col * .36} ${ly + lh * .18}V${vy}" stroke="#8d8175" stroke-width="3.4"/><path d="M${m - o.col * .47} ${ly + lh * .18}V${vy}M${m + o.col * .47} ${ly + lh * .18}V${vy}" stroke="#7d7064" stroke-width="1"/>${rsScrew(m, ly + lh * .2, vy, 7)}
+<path d="M${o.fun[0]} ${o.fun[1]}H${o.fun[0] + o.fun[2]}L${o.fun[0] + o.fun[2] * .84} ${o.fun[1] + o.fun[3]}H${o.fun[0] + o.fun[2] * .16}Z" fill="#3a332c" stroke="#1d1814" stroke-width="1.6"/><path d="M${o.fun[0] + 3} ${o.fun[1] + 2}H${o.fun[0] + o.fun[2] - 3}" stroke="#a59888" stroke-width="1.6"/><path d="M${o.fun[0] + o.fun[2] * .2} ${o.fun[1] + 9}H${o.fun[0] + o.fun[2] * .8}" stroke="#1d1814" stroke-width="2"/>${phLight(c, `M${lx} ${ly}H${r}V${vy}H${lx}Z`)}<path d="M${lx} ${ly}H${r}V${b}H${lx}Z" fill="${o.tint}" fill-opacity="${o.op}"/>${phGlow(vx + vw / 2, vw - 14, vy, 2)}
+<g class="rs-z">${o.head(m, py)}<path d="M${px} ${py - 6}H${px + pw}L${px + pw - 4} ${py}H${px + 4}Z" fill="url(#ID-rsplate)" stroke="#17120e" stroke-width="1.2"/><path d="M${px + 2} ${py - 5}H${px + pw - 2}" stroke="#d9cfc2" stroke-width="1.6"/>${phParts(o.parts, py, o.k)}</g>
+<path d="M${vx} ${vy}H${vx + vw}V${vy + 6}H${vx + vw - 7}V${vf}H${vx + 7}V${vy + 6}H${vx}Z" fill="#2d2722" stroke="#120e0b" stroke-width="1.4"/><path d="M${vx + 1} ${vy + 1.4}H${vx + vw - 1}" stroke="#a89b8b" stroke-width="1.8"/><path d="M${lx} ${vf}H${r}V${b}H${lx}Z" fill="#231d18"/><path d="M${lx} ${vf + 1}H${r}" stroke="#7d7064" stroke-width="1.4"/>
+<path d="M${lx} ${ly}H${r}V${b}H${lx}Z" fill="${o.tint}" fill-opacity=".22"/>${phFx(vx + vw / 2, vw - 14, vy, vf, true)}
+<path d="M${lx} ${ly}H${r}V${b}H${lx}Z" fill="url(#ID-phsheen)"/><path d="M${lx + lw * .055} ${ly + lr}V${b}M${r - lw * .055} ${ly + lr}V${b}" stroke="#000" stroke-opacity=".28" stroke-width="3"/><path d="M${lx + lw * .07} ${ly + 13}Q${lx + 26} ${ly + 8} ${lx + 40} ${ly + 8}H${r - 40}Q${r - 26} ${ly + 8} ${r - lw * .07} ${ly + 13}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.6"/>
+<path d="M${lx + lw * .03} ${o.hy}h${lw * .055}v${lh * .16}h${-lw * .055}ZM${r - lw * .085} ${o.hy}h${lw * .055}v${lh * .16}h${-lw * .055}Z" fill="#15100c" fill-opacity=".42"/><path d="M${lx + lw * .04} ${o.hy + 5}v${lh * .12}M${r - lw * .04} ${o.hy + 5}v${lh * .12}" stroke="#a89b8b" stroke-opacity=".6" stroke-width="1.6"/></g>
+<path d="${lid}" fill="none" stroke="#14100c" stroke-width="2.6"/><path d="M${lx + 2.4} ${b - 6}V${ly + lr}Q${lx + 2.4} ${ly + 2.4} ${lx + lr} ${ly + 2.4}H${r - lr}Q${r - 2.4} ${ly + 2.4} ${r - 2.4} ${ly + lr}V${b - 6}" fill="none" stroke="#cfc4b4" stroke-opacity=".62" stroke-width="1.4"/>
+${acText(...o.name, "#fff", "middle", 900)}
+<path d="M${gx} ${gy}H${gx + gw}V${gy + gh}H${gx + 5}Q${gx} ${gy + gh} ${gx} ${gy + gh - 5}Z" fill="url(#ID-phgrip)" stroke="#5d5d5e" stroke-width="1"/><path d="M${gx + 1} ${gy + 1.4}H${gx + gw}" stroke="#f4f4f4" stroke-width="1.8"/>
+<path d="M${bx} ${b}H${e}V${by + 2}H${bx}Z" fill="${o.seam}"/><path d="M${bx} ${b + 1.4}H${e}" stroke="#0d0b0a" stroke-width="3"/>
+<path d="M${bx} ${by}H${e}V${bb - br}Q${e} ${bb} ${e - br} ${bb}H${bx + br}Q${bx} ${bb} ${bx} ${bb - br}Z" fill="url(#ID-phbase)" stroke="#a9a9ab" stroke-width="1.2"/><path d="M${bx + 1} ${by + 1}H${e - 1}" stroke="#fff" stroke-width="1.6"/><path d="M${bx + 5} ${by + 4}V${bb - br}M${e - 5} ${by + 4}V${bb - br}" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><path d="M${sx - 5} ${sy + 8}H${e}V${sy + sh + 14}Q${sx + 20} ${sy + sh + 16} ${sx - 5} ${sy + sh - 4}Z" fill="#000" fill-opacity=".09"/>
+<rect x="${o.tag[0]}" y="${o.tag[1]}" width="${o.tag[2]}" height="${o.tag[3]}" rx="3" fill="${o.ink}"/>${acText(o.tag[0] + o.tag[2] / 2, o.tag[1] + o.tag[3] * .85, "P1", o.tag[3] * .98, o.tag[2] * .8, "#fff", "middle")}${o.max ? `<g font-style="italic">${acText(...o.max, o.ink, "middle", 900)}</g>` : ""}${acText(...o.sub, o.ink, "middle", 900)}
+<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="#141416" stroke="${o.max ? "#77777a" : "#c9c9cb"}" stroke-width="1.8"/><path d="M${sx + 3} ${sy + 2}H${sx + sw - 3}L${sx + sw * .55} ${sy + sh - 2}H${sx + 3}Z" fill="#fff" fill-opacity=".05"/>${phScreen("home", ...o.scr, o.f)}
+<path class="pd-err" d="${lid}"/>`, `<clipPath id="ID-rslid"><path d="${lid}"/></clipPath>` + pdClip("phgr", ax, ay, aw, ah, 3) + pdClip("rsair", vx + 4, ly + lh * .4, vw - 8, vy - ly - lh * .4 + 2));
+};
+acAdd([
+  [PH_P1({ s: .226, dx: 4, lid: [59.5, 170, 314.5, 322, 24], base: [53.500, 501, 325.5, 658, 26], foot: 668.5, feet: [[93, 31], [303, 33]], mid: 215, col: 56, room: "ID-phroom", tint: "#2a1a0b", op: .46, hy: 292, plate: [106, 218, 312], parts: [160, 270], k: 3.1, vat: [90, 254, 440, 466], grille: [105, 382, 55, 46], fun: [259, 396, 58, 34], grip: [261, 461.5, 113, 26], seam: "#b4b4b4", name: [216, 228.6, "ANYCUBIC", 32, 169], tag: [126.500, 559, 24, 19.500], sub: [139, 590.4, "ANYCUBIC PHOTON", 11, 102], ink: "#7b7b7d", unit: [262.500, 526.500, 126.500, 82], scr: [279.500, 541.500, 93.500, 53.500], f: 23,
+    head: (m, y) => `<path d="M${m - 32} ${y - 72}H${m + 38}V${y - 38}H${m - 32}Z" fill="url(#ID-rsarm)" stroke="#17120e" stroke-width="1.4"/><path d="M${m - 28} ${y - 58}H${m + 34}M${m - 28} ${y - 69}H${m + 34}" stroke="#a59888" stroke-width="1.6"/><path d="M${m - 18} ${y - 38}H${m + 22}V${y - 6}H${m - 18}Z" fill="#2b2622" stroke="#17120e" stroke-width="1.4"/><path d="M${m - 13} ${y - 34}V${y - 8}M${m + 17} ${y - 34}V${y - 8}" stroke="#8d8175" stroke-width="2"/><circle cx="${m + 2}" cy="${y - 22}" r="7" fill="#4a423a" stroke="#a59888" stroke-width="1.6"/>` }), "photonp1"],
+]);
+/* Photon Mono M7 Pro (312 x 315 x 520 mm): grey see-through lid with rounded shoulders, resin tank on the left, filter on the right, black glass front in a metal frame */
+const PH_M7P = (c) => {
+  const cx = 378.8, m = (d) => `<g>${d}</g><g transform="translate(${cx * 2} 0) scale(-1 1)">${d}</g>`, lid = "M236 112H521.600Q531 118 533 140L539.500 491H218L224.600 140Q227 118 236 112Z";
+  return phWrap("ph-m7p", .22, cx, 666, 142, 106, 36, `
+${m(`<path d="M239.700 651H251.500V662H239.700Z" fill="#7d7d7d"/><path d="M241 661H250.500V666H241Z" fill="#161617"/>`)}
+<g clip-path="url(#ID-rslid)"><path d="M218 110H540V492H218Z" fill="url(#ID-phm7)"/>${phLight(c, "M218 110H540V446H218Z")}
+<path d="M322.600 135H435.400V442H322.600Z" fill="#29292b"/><path d="M331 137V442M344 137V442M412 137V442M426 137V442" stroke="#48484b" stroke-width="3.400"/><path d="M337 137V442M350 137V442M407 137V442M419 137V442" stroke="#111113" stroke-width="1.400"/><path d="M322.600 136H435.400" stroke="#8d8d8f" stroke-width="1.600"/>${rsScrew(378.7, 142, 442, 5)}
+<path d="M231 372L237 366H286L292 372H294V446H231Z" fill="#1f1f21" stroke="#0f0f10" stroke-width="1.400"/><path d="M234 374H291" stroke="#58585b" stroke-width="1.600"/><path d="M455 356H504V446H455Z" fill="url(#ID-phblack)" stroke="#131314" stroke-width="1.400"/><path d="M456 374H503M459 358V442" stroke="#5d5d60" stroke-width="1.200"/><path d="M459 358.500H501" stroke="#a5a5a8" stroke-width="2" stroke-dasharray="3 2"/><rect x="477.600" y="421" width="4" height="9" rx="2" fill="#f1f1f1"/>${phGlow(378.8, 270, 442, 2)}
+<g class="rs-z"><path d="M340 219H420V232H445V288H422V294.500H336V288H320V294.500H305V274H309V262H305V246H312V227H340Z" fill="#1b1b1d" stroke="#0a0a0b" stroke-width="1.400"/><path d="M314 230H443M338 221H418M424 286H443" stroke="#6b6b6e" stroke-width="1.500"/><path d="M320 251H336L346 260V268H320ZM437 251H421L411 260V268H437Z" fill="#535356"/><path d="M311 252h5M311 258h5M311 280h5M311 286h5" stroke="#77777a" stroke-width="2"/>${acText(379, 273.500, "ANYCUBIC", 6.6, 43, "#98989b", "middle")}<path d="M362 236h34v6h-34Z" fill="#3a3a3d"/><path d="M364 294H394V310H364Z" fill="#232325"/><path d="M257.800 309H500V320L497 324H261L257.800 320Z" fill="#1d1d1f" stroke="#0a0a0b" stroke-width="1.200"/><path d="M259 310.400H499" stroke="#8d8d90" stroke-width="1.800"/>${phParts([316, 442], 324, 3.3)}</g>
+<path d="M511 428H530V438H527V446H514V438H511Z" fill="#141415"/><path d="M515 429v8M520 429v8M525 429v8" stroke="#48484b" stroke-width="1.600"/><path d="M229.700 441H529.400V452Q526 456 526 462V491H233V462Q233 456 229.700 452Z" fill="url(#ID-phblack)" stroke="#0f0f10" stroke-width="1.400"/><path d="M231 442.400H528" stroke="#77777a" stroke-width="1.800"/><path d="M218 484H540V492H218Z" fill="#1c1c1e"/>
+${phFx(378.8, 270, 442, 470)}<path d="M226 112H532V150Q500 156 378.800 156Q258 156 224 150Z" fill="#fff" fill-opacity=".1"/>
+${m(`<path d="M236 112Q227 118 224.600 140L218 491H229L234.500 140Q236 120 246 112Z" fill="#17171a" fill-opacity=".92"/><path d="M243 114Q236 122 235.300 142L230 491" fill="none" stroke="#b9b9bb" stroke-opacity=".7" stroke-width="1.600"/><path d="M225.500 142L219.500 491" stroke="#8d8d90" stroke-width="1.400"/>`)}<path d="M262 160H330L300 484H240Z" fill="#fff" fill-opacity=".045"/></g>
+<path d="M234 112V103Q234 100 238 100H520Q523.600 100 523.600 103V112Z" fill="#b0b0b1"/><path d="M234 111.500H523.600" stroke="#6f6f71" stroke-width="1.600"/><path d="M238 101H520" stroke="#dcdcdd" stroke-width="1.600"/><rect x="357.600" y="104.300" width="42" height="2.400" rx="1.200" fill="#3f3f41"/>
+${acText(378, 211, "ANYCUBIC", 35, 186, "#fff", "middle", 900)}
+<path d="M216.700 478L218.500 492H216.700ZM540.900 478L539.100 492H540.900Z" fill="#8d8d8f"/><path d="M216.700 491.900H540.900L544.100 622.800Q544 652.600 517 652.600H240.500Q213.600 652.600 213.500 622.800Z" fill="#8f8f90" stroke="#5a5a5b" stroke-width="1"/><path d="M216.700 491.900H228.500L225.500 622.800Q226 645 243 645L240.500 652.600Q213.600 652.600 213.500 622.800Z" fill="url(#ID-phrim)"/><path d="M540.900 491.900H529.100L532.100 622.800Q531.600 645 514.600 645L517.100 652.600Q544 652.600 544.100 622.800Z" fill="url(#ID-phrimr)"/><path d="M217 493.200H540.600" stroke="#c9c9ca" stroke-width="1.800"/><path d="M243 647H514" stroke="#6b6b6c" stroke-width="2.400"/>
+<path d="M228.500 497.800H529.100L531.900 621H225.700Z" fill="url(#ID-rsglass)" stroke="#0a0a0a" stroke-width="1"/><path d="M229.500 499H440L330 620H226.800Z" fill="#fff" fill-opacity=".045"/><path d="M225.700 621.800H531.900V626H225.700Z" fill="#ff7a14"/><path d="M225.700 626H531.900Q530.600 643.800 514 643.800H243.600Q227 643.800 225.700 626Z" fill="#d0d0d1"/>
+${acText(303, 639.2, "PHOTON MONO M7", 13, 120, "#3c3c3e", "start", 900)}<path d="M431 628H456.500L453.500 641H428Z" fill="#ff7a14"/><g font-style="italic">${acText(442.300, 638.6, "PRO", 11, 21, "#fff", "middle", 900)}</g>
+<rect x="318.800" y="525" width="119.600" height="67.500" fill="#1d1d1e"/>${phScreen("m7", 326, 530.500, 105, 56, 25.5)}<path d="M371 604H386L388.500 610L386 616H371L368.700 610Z" fill="#0b0b0c" stroke="#2b2b2d" stroke-width="1"/><path d="M375.500 610.500H382" stroke="#ff7a14" stroke-width="2"/>
+<path class="pd-err" d="${lid}"/>`, `<clipPath id="ID-rslid"><path d="${lid}"/></clipPath>` + pdClip("rsair", 236, 270, 286, 174));
+};
+acAdd([[PH_M7P, "photonmonom7pro"]]);
+/* recess in the base with slanted sides, around the touchscreen. x0, x1, y0, y1: outside; i0, i1, iy: its floor at the top */
+const phTrap = (x0, x1, y0, y1, i0, i1, iy) => `<path d="M${x0} ${y0}H${x1}V${y1}H${x0}Z" fill="#161618"/><path d="M${x0} ${y0}H${x1}L${i1} ${iy}H${i0}Z" fill="#050506"/><path d="M${x0} ${y0}L${i0} ${iy}L${x0 + 3} ${y1}H${x0}Z" fill="#3a3a3d"/><path d="M${x1} ${y0}L${i1} ${iy}L${x1 - 3} ${y1}H${x1}Z" fill="#454548"/><path d="M${x0} ${y1}V${y0}H${x1}V${y1}M${x0} ${y0}L${i0} ${iy}M${x1} ${y0}L${i1} ${iy}" fill="none" stroke="#77777b" stroke-width="1.200"/><path d="M${x0} ${y1}H${x1}" stroke="#5d5d61" stroke-width="1.800"/>`;
+// clamping screw of the vat: x, w: knob, y, h: its place, b: foot of its stem
+const phKnob = (x, w, y, h, b) => `<path d="M${x + w * .16} ${y + h}H${x + w * .84}V${b}H${x + w * .16}Z" fill="#241e06"/><path d="M${x + w * .3} ${y + h}V${b}" stroke="#7d6a14" stroke-width="${w * .1}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.500" fill="#1d1906"/><path d="${[.18, .34, .5, .66, .82].map((q) => `M${(x + w * q).toFixed(1)} ${y + 1}v${h - 2}`).join("")}" stroke="#6b5a12" stroke-width="1.600"/>`;
+// vat straight from the front. x, w, y: rim; b: bottom
+const phVat = (x, w, y, b) => `<path d="M${x + 4} ${y}H${x + w - 4}Q${x + w} ${y} ${x + w} ${y + 4}V${y + 11}H${x + w - 5}V${b - 8}Q${x + w - 5} ${b} ${x + w - 16} ${b}H${x + 16}Q${x + 5} ${b} ${x + 5} ${b - 8}V${y + 11}H${x}V${y + 4}Q${x} ${y} ${x + 4} ${y}Z" fill="url(#ID-phvat)" stroke="#17120a" stroke-width="1"/><path d="M${x + 3} ${y + 1.500}H${x + w - 3}" stroke="#b0962a" stroke-width="1.800"/><path d="M${x + 5} ${y + 11.500}H${x + w - 5}" stroke="#0a0803" stroke-width="1.600"/>`;
+const phStrip = (x, w, y, h, up) => `<path d="M${x} ${y}h${w}v${h}h${-w}Z" fill="#2b2206"/><path d="M${x} ${up ? y + 1.2 : y + h - 1.2}h${w}" stroke="#e02a1a" stroke-width="2.600"/>`;
+/* Photon Mono X and Photon Mono X 6K (both 270 x 290 x 475 mm): yellow lid with a brown edge, black base with a silver strip. Same body, but another tower, arm, vat and strip */
+const PH_X = (o) => (c) => {
+  const [t0, t1, ty, b0, b1, by] = o.lid, lid = `M${b0} ${by}L${t0} ${ty + 8}Q${t0} ${ty} ${t0 + 9} ${ty}H${t1 - 9}Q${t1} ${ty} ${t1} ${ty + 8}L${b1} ${by}Z`, [sx0, sx1, sy, sb] = o.strip, [e0, e1, e2] = o.body, [x0, x1, y0, y1] = o.trap, [ix, iy] = o.in, [k0, k1, kw, ky, kb] = o.knob, [vx, vw, vr, vb] = o.vat, w0 = t0 + ix, w1 = t1 - ix;
+  return phWrap("ph-x", .181, 384, o.foot, o.film - o.py - 4, Math.round(32 * o.k), 37, `
+${o.feet.map(([a, b]) => `<path d="M${a} ${sb - 2}H${b}L${b - 3} ${o.foot - 1}Q${b - 4} ${o.foot} ${b - 6} ${o.foot}H${a + 6}Q${a + 4} ${o.foot} ${a + 3} ${o.foot - 1}Z" fill="#141416"/>`).join("")}
+<g clip-path="url(#ID-rslid)"><path d="M${b0} ${ty}H${b1}V${by}H${b0}Z" fill="url(#ID-phyel)"/><path d="M${t0} ${ty}L${w0} ${iy}V${vr}L${b0} ${by}Z" fill="#dfa80a" fill-opacity=".34"/><path d="M${t1} ${ty}L${w1} ${iy}V${vr}L${b1} ${by}Z" fill="#dfa80a" fill-opacity=".34"/><path d="M${t0} ${ty}H${t1}L${w1} ${iy}H${w0}Z" fill="#e9bf14" fill-opacity=".42"/><path d="M${t0 + 3} ${ty + 8}L${w0} ${iy}H${w1}L${t1 - 3} ${ty + 8}M${w0} ${iy}V${vr}M${w1} ${iy}V${vr}" fill="none" stroke="#c79a10" stroke-opacity=".8" stroke-width="1.400"/>${o.slot}
+<path d="M${b0} ${vr + 46}L${w0 - 4} ${vr + 10}H${w1 + 4}L${b1} ${vr + 46}V${by}H${b0}Z" fill="#7d6a10" fill-opacity=".75"/>${o.tower}${phLight(c, `M${t0} ${ty}H${t1}L${w1} ${vr}H${w0}Z`)}
+${phKnob(k0, kw, ky, 13.500, kb)}${phKnob(k1, kw, ky, 13.500, kb)}<path d="M${o.pin} ${vr - 22}q4.500 -5 9 0V${vr + 4}h-9Z" fill="#2b2408"/>${phGlow(384, vw - 40, vr, 3)}
+<g class="rs-z">${o.arm}<path d="M${o.pl[0]} ${o.py - 12}H${o.pl[0] + o.pl[1]}V${o.py - 5}H${o.pl[0]}Z" fill="#e0a80f"/><path d="M${o.pl[0]} ${o.py - 5.500}H${o.pl[0] + o.pl[1]}L${o.pl[0] + o.pl[1] - 4} ${o.py}H${o.pl[0] + 4}Z" fill="#7d5f08"/><path d="M${o.pl[0] + 1} ${o.py - 11.500}H${o.pl[0] + o.pl[1] - 1}" stroke="#ffe678" stroke-width="1.600"/>${phParts(o.parts, o.py, o.k)}</g>
+${phVat(vx, vw, vr, vb)}<path d="M${b0} ${ty}H${b1}V${by}H${b0}Z" fill="#ffe81a" fill-opacity=".1"/>${phFx(384, vw - 40, vr, o.film, true)}
+<path d="M${o.gl[0]} ${ty}H${b0}V${by}H${o.gl[1]}Z" fill="#fff" fill-opacity=".07"/><path d="M${t0 + 4} ${ty + 3}H${t0 + 17}L${b0 + 17} ${by}H${b0 + 3}ZM${t1 - 4} ${ty + 3}H${t1 - 17}L${b1 - 17} ${by}H${b1 - 3}Z" fill="#fff" fill-opacity=".42"/><path d="M${t0 + 17} ${ty + 3}L${b0 + 17} ${by}M${t1 - 17} ${ty + 3}L${b1 - 17} ${by}" stroke="#fff" stroke-opacity=".7" stroke-width="1.600"/></g>
+<path d="${lid}" fill="none" stroke="#8a4a3a" stroke-width="3"/><path d="M${b0 + 2.400} ${by}L${t0 + 2.400} ${ty + 9}Q${t0 + 2.400} ${ty + 2.400} ${t0 + 9} ${ty + 2.400}H${t1 - 9}Q${t1 - 2.400} ${ty + 2.400} ${t1 - 2.400} ${ty + 9}L${b1 - 2.400} ${by}" fill="none" stroke="#e9c1a4" stroke-opacity=".75" stroke-width="1.200"/>
+${acText(...o.name, "#fff", "middle", 900)}
+<path d="M${e0} ${by + 3}H${e1}V${e2 - 6}L${e1 - 14} ${e2}H${e0 + 14}L${e0} ${e2 - 6}Z" fill="#18181a"/><path d="M${e0 + 14} ${by + 4}H${e1 - 14}V${sy}H${e0 + 14}Z" fill="url(#ID-phcoal)"/><path d="M${e0} ${by + 4}H${e0 + 13}V${e2}L${e0} ${e2 - 5}ZM${e1} ${by + 4}H${e1 - 13}V${e2}L${e1} ${e2 - 5}Z" fill="#2f2f32"/><path d="M${e0 + 14} ${by + 5}V${sy}M${e1 - 14} ${by + 5}V${sy}" stroke="#55555a" stroke-width="1.400"/>
+<path d="M${b0 + 8} ${by - .5}H${b1 - 8}L${e1} ${by + 1.500}V${by + 5}H${e0}V${by + 1.500}Z" fill="#c9c9cc"/><path d="M${e0} ${by + 2}H${e1}" stroke="#fff" stroke-width="1.200"/>
+<path d="M${sx0} ${sy}H${sx1}V${sb}H${sx0}Z" fill="url(#ID-phsilver)"/><path d="M${sx0} ${sb}H${sx1}" stroke="#8d8d90" stroke-width="1.400"/><g transform="translate(-.7 -.7)">${acText(...o.sub, "#fbfafc")}</g>${acText(...o.sub, "#8f8b94")}
+${phTrap(x0, x1, y0, y1, ...o.floor)}<rect x="${o.scr[0] - 3}" y="${o.scr[1] - 3}" width="${o.scr[2] + 6}" height="${o.scr[3] + 6}" fill="#060607"/>${phScreen("teal", ...o.scr, 27)}
+<path class="pd-err" d="${lid}"/>`, `<clipPath id="ID-rslid"><path d="${lid}"/></clipPath>` + pdClip("rsair", b0 + 22, vr - 170, b1 - b0 - 44, 172));
+};
+const phGold = (x, w, t, b, y) => `<path d="M${x} ${t}h${w}V${b}h${-w}Z" fill="url(#ID-phgold)" stroke="#8a6408" stroke-width="1"/>${phBolts(y.map((v) => [x + w / 2, v]), 4.6, "#241d05", "#a07c12")}`;
+acAdd([
+  [PH_X({ lid: [187, 584.8, 39.500, 176.600, 596.200, 577], in: [28, 93], slot: `<path d="M355 70.600H408V78H355Z" fill="#c99a0c" fill-opacity=".75"/>`, body: [172.800, 596.200, 727], strip: [186, 581.300, 700.400, 729.600], foot: 730, feet: [], sub: [299, 721, "PHOTON MONO X", 15.500, 158.500], trap: [287.500, 479.500, 592.800, 694.600], floor: [305.300, 465.600, 606.800], scr: [329, 611.600, 111, 75.500], name: [388, 139.500, "ANYCUBIC", 48, 296],
+    tower: `<path d="M346 113H422V500H346Z" fill="url(#ID-phgoldv)"/><path d="M355 113V500M414 113V500" stroke="#a87c0a" stroke-width="1.600"/><path d="M360 113V500M409 113V500" stroke="#ffe06a" stroke-width="1.600"/>${phGold(327.800, 18.800, 113, 500, [137.800, 212, 286, 361, 434])}${phGold(421.400, 20.200, 113, 500, [137.800, 212, 286, 361, 434])}${rsScrew(384.500, 116, 500, 9)}`,
+    arm: `${phStrip(317, 41.600, 267.400, 13, true)}${phStrip(410.400, 41.300, 267.400, 13, true)}${phStrip(317, 41.600, 327, 12.400)}${phStrip(410.400, 41.300, 327, 12.400)}<path d="M370.600 263H400.800V284H370.600Z" fill="#3a2f08"/><path d="M376 264V282" stroke="#a88a1a" stroke-width="3"/><rect x="357" y="244.800" width="57" height="20.200" rx="2.500" fill="#2b2408"/><path d="M364 246V264M371 246V264M392 246V264M406 246V264" stroke="#8a7418" stroke-width="2"/><path d="M314.400 279.400H455.500V327.400H314.400Z" fill="#f2b81e" stroke="#7d5d08" stroke-width="1.600"/><path d="M316 281.200H454" stroke="#ffe27a" stroke-width="1.800"/>${phBolts([[321, 286.600], [321, 319.700], [448, 286.600], [448, 319.700], [352.800, 319.700], [417, 319.700]], 4.6, "#241d05", "#a07c12")}<path d="M352 282H421Q416 292 416 306V330H421.400V371H354V330H358V306Q358 292 352 282Z" fill="#f7c22c" stroke="#7d5d08" stroke-width="1.500"/><path d="M366 330H408V360Q408 366 402 366H372Q366 366 366 360Z" fill="#a87f12" stroke="#6b5008" stroke-width="1.400"/>${rsScrew(384.500, 331, 365, 8)}<path d="M360 286H414V328H360Z" fill="#ffd042" stroke="#a87f12" stroke-width="1.200"/>`,
+    pl: [243.800, 286.200], py: 382.600, parts: [314, 458], k: 3.500, film: 530, knob: [200, 537, 31.400, 484.400, 516], vat: [207.800, 352.800, 496.400, 569.800], pin: 488.600, gl: [434, 348] }), "photonmonox"],
+  [PH_X({ lid: [183.800, 581, 38, 174.500, 591.500, 570], in: [22, 59], slot: "", body: [172.500, 593.700, 718], strip: [187.800, 579.300, 691, 719.800], foot: 729, feet: [[238, 277], [490, 529]], sub: [288.600, 711.600, "PHOTON MONO X 6K", 15.500, 190], trap: [287.700, 479.400, 583, 683.800], floor: [308, 459.600, 597.900], scr: [328.500, 602, 110.500, 73], name: [382, 127.500, "ANYCUBIC", 47, 292],
+    tower: `<path d="M343 62H426V508H343Z" fill="url(#ID-pholive)"/><path d="M351.600 62V508M420 62V508" stroke="#c9a020" stroke-width="2.400"/>${phGold(321, 22.500, 62, 508, [112, 194, 276.400, 358.300, 440.800])}${phGold(425.500, 23, 62, 508, [112, 194, 276.400, 358.300, 440.800])}${rsScrew(384, 64, 508, 9)}`,
+    arm: `${phStrip(316, 37, 85, 13, true)}${phStrip(412, 45, 85, 13, true)}${phStrip(309, 41, 152, 13)}${phStrip(418, 40, 152, 13)}<path d="M372.800 80H394V100H372.800Z" fill="#3a2f08"/><path d="M377 81V99" stroke="#b8961c" stroke-width="3"/><rect x="350" y="62" width="66" height="19.500" rx="2.500" fill="#3a3009"/><path d="M358 63V81M364 63V81M390 63V81M404 63V81" stroke="#a88a1a" stroke-width="2.400"/><path d="M306.600 97H462V153.500H306.600Z" fill="#c9a21c" stroke="#5d4708" stroke-width="1.600"/><path d="M308 99H460" stroke="#ffe27a" stroke-width="1.800"/>${phBolts([[314, 107], [453, 107], [314, 143], [453, 143], [348.500, 143], [419, 143]], 4.6, "#1d1704", "#7d610c")}<path d="M345 99H424Q415 112 415 128V149H419V194H350V149H354V128Q354 112 345 99Z" fill="#a4841a" stroke="#5d4708" stroke-width="1.500"/><path d="M364 151H404V184Q404 187 401 187H367Q364 187 364 184Z" fill="#2b2206" stroke="#7d610c" stroke-width="1.400"/>${rsScrew(384, 152, 186, 8)}<path d="M355 101H411V149H355Z" fill="url(#ID-pholive)" stroke="#5d4708" stroke-width="1.200"/><path d="M346 178h9v12h-9ZM413 178h9v12h-9Z" fill="#e0b428" stroke="#5d4708" stroke-width="1"/>`,
+    pl: [237, 291], py: 208.400, parts: [311, 456], k: 4.700, film: 534, knob: [189.600, 546, 33.800, 490.800, 520], vat: [200.800, 366, 507.400, 566], pin: 502.500, gl: [414, 330] }), "photonmonox6k"],
+]);
+/* Photon M3 Premium (330 x 350 x 630 mm): a second, wider lid behind the first, two ANYCUBIC towers, black base with silver sides */
+const PH_M3P = (c) => {
+  const cx = 382, lid = "M203.500 474L213 68Q214 36.500 226 36.500H541Q552 36.500 553 68L561 474Z", rear = "M193 472L202 112Q203 99.800 214 99.800H556Q566 99.800 567 112L573 472Z", m = (d) => `<g>${d}</g><g transform="translate(${cx * 2 + .4} 0) scale(-1 1)">${d}</g>`;
+  const tower = `<path d="M247 301.500H294V416H247Z" fill="url(#ID-phgoldv)" stroke="#a87c0a" stroke-width="1.200"/><path d="M249 303H292" stroke="#ffe678" stroke-width="1.800"/><path d="M252 305V414" stroke="#ffe678" stroke-opacity=".6" stroke-width="2"/><rect x="269" y="362" width="3.400" height="9" rx="1.700" fill="#a87c0a"/>`;
+  return phWrap("ph-m3p", .181, cx, 728.500, 241, 144, 34, `
+${m(`<path d="M233.400 719H257.300L254 727.500Q253.600 728.500 252 728.500H238.500Q237 728.500 236.600 727.500Z" fill="#141416"/>`)}
+<path d="${rear}" fill="#f7e545"/><path d="M193 472L202 112Q203 99.800 214 99.800H222L212 472ZM573 472L567 112Q566 99.800 556 99.800H546L554 472Z" fill="#fff" fill-opacity=".38"/><path d="${rear}" fill="none" stroke="#8a4a3a" stroke-width="2.600"/>
+<g clip-path="url(#ID-rslid)"><path d="M200 34H565V476H200Z" fill="url(#ID-phyel)"/><path d="M226 38H541L528 58H238Z" fill="#fff" fill-opacity=".34"/><path d="M238 58H528M238 58V404M528 58V404" stroke="#d9b414" stroke-opacity=".7" stroke-width="1.400"/>${phLight(c, "M213 38H552L560 406H205Z")}
+<path d="M352 66H424V408H352Z" fill="url(#ID-phgoldv)"/><path d="M358 66V408M418 66V408" stroke="#8a6a0c" stroke-width="2"/>${phGold(332, 20, 64, 408, [128, 210, 272, 335])}${phGold(424, 19.500, 64, 408, [128, 210, 272, 335])}${rsScrew(387.400, 68, 408, 10)}${m(tower)}${acText(270.500, 313, "ANYCUBIC", 6.4, 34, "#3a2f08", "middle")}${acText(494, 313, "ANYCUBIC", 6.4, 34, "#3a2f08", "middle")}<path d="M315 376H323V367.600H331V391H323V386H315Z" fill="#17130a"/>
+${phKnob(212.700, 22, 389.500, 12, 420)}${phKnob(530, 22, 389.500, 12, 420)}${phGlow(382, 290, 403.300, 3)}
+<g class="rs-z">${phStrip(321.600, 34.400, 77, 10, true)}${phStrip(416.600, 37, 77, 10, true)}${phStrip(321.600, 34.400, 126, 11)}${phStrip(416.600, 37, 126, 11)}<path d="M372 71H396V87H372Z" fill="#3a2f08"/><rect x="361.400" y="55.600" width="50" height="16.400" rx="2.500" fill="#2b2408"/><path d="M368 57V71M374 57V71M392 57V71M404 57V71" stroke="#8a7418" stroke-width="2.200"/>
+<path d="M312 85.400H461V95Q440 96 438 110V170H420V124H354V170H336V110Q334 96 312 95Z" fill="#eec024" stroke="#6b5008" stroke-width="1.500"/><path d="M313 87H460" stroke="#ffe87e" stroke-width="1.800"/><path d="M354 98H420V122H354Z" fill="#dcae1c"/>${phBolts([[325, 102], [325, 113], [449, 102], [449, 113]], 3.4, "#241d05", "#a07c12")}<path d="M345 160h9v10h-9ZM420 160h9v10h-9Z" fill="#ffd94a" stroke="#6b5008" stroke-width="1"/>
+<path d="M250.500 172.700H520.300V179H250.500Z" fill="#dfa90f"/><path d="M250.500 179H520.300L515 185.200H257Z" fill="#8a6a0a"/><path d="M252 173.500H519" stroke="#ffe678" stroke-width="1.600"/>${phParts([318, 450], 185.200, 4.5)}</g>
+${phVat(216.400, 335.300, 403.300, 470.500)}<path d="M200 34H565V476H200Z" fill="#ffe81a" fill-opacity=".1"/>${phFx(382, 290, 403.300, 430, true)}
+<path d="M216 40H236L222 476H204ZM549 40H530L543 476H560Z" fill="#fff" fill-opacity=".36"/><path d="M236 58L222 476M530 58L543 476" stroke="#fff" stroke-opacity=".6" stroke-width="1.600"/><path d="M200 470H565V476H200Z" fill="#c99a0c"/></g>
+<path d="${lid}" fill="none" stroke="#8a3a2a" stroke-width="3"/><path d="M206 474L215.500 68Q216.500 39 227 39H540Q549.500 39 550.500 68L558.500 474" fill="none" stroke="#eac3a4" stroke-opacity=".75" stroke-width="1.200"/>
+${acText(385.500, 137.500, "ANYCUBIC", 33, 201, "#fff", "middle", 900)}
+${m(`<path d="M192 468H203V475H204V706H196Q193.500 706 193.500 702V478H192Z" fill="url(#ID-phsilver)" stroke="#77777a" stroke-width=".8"/>`)}
+<path d="M202.600 484H561.600V712Q561.600 722 552 722H212Q202.600 722 202.600 712Z" fill="url(#ID-phcoal)"/><path d="M202.600 690Q382 700 561.600 690V712Q561.600 722 552 722H212Q202.600 722 202.600 712Z" fill="#0d0d0e"/><path d="M203 690Q382 700 561 690" fill="none" stroke="#4b4b4f" stroke-width="1.600"/><path d="M201 474.500H563.600V485.500H201Z" fill="url(#ID-phsilver)"/><path d="M201 485.500H563.600" stroke="#6b6b6e" stroke-width="1.200"/>
+${acText(263.300, 515.600, "ANYCUBIC PHOTON M3 PREMIUM", 14.500, 238, "#f1f1f1", "start", 700)}
+${phTrap(276, 487, 535, 663, 303.800, 459.700, 564)}${phScreen("tiles3", 328, 582.700, 107.500, 66, 26)}
+<path class="pd-err" d="${lid}"/>`, `<clipPath id="ID-rslid"><path d="${lid}"/></clipPath>` + pdClip("rsair", 222, 230, 322, 175));
+};
+acAdd([[PH_M3P, "photonm3premium photonmonom3premium"]]);
+/* Photon Mono M5s (270 x 290 x 460 mm): amber lid and graphite base with cut corners, silver strip over a wide touchscreen */
+const PH_M5S = (c) => {
+  const cx = 323, lid = "M131.500 535.500L138 126L176 96H471L508 126L516 535.500Z", m = (d) => `<g>${d}</g><g transform="translate(${cx * 2} 0) scale(-1 1)">${d}</g>`, vat = "M163 472H484V535H163Z";
+  return phWrap("ph-m5s", .2, cx, 713.500, 156, 125, 38, `
+${m(`<path d="M183 709H199.500V713.500H183Z" fill="#0e0e0f"/>`)}
+<g clip-path="url(#ID-rslid)"><path d="M130 94H518V536H130Z" fill="url(#ID-phamb)"/><path d="M130 94H176V536H130ZM471 94H518V536H471Z" fill="#e39a00" fill-opacity=".3"/>${phLight(c, "M138 126L176 96H471L508 126L514 484H132Z")}
+<path d="M264 108H383V470H264Z" fill="#8a5f0a"/><path d="M286 108H361V476H286Z" fill="#2b210c"/><path d="M264 108H286V470H264ZM361 108H383V470H361Z" fill="#b07a0c" stroke="#5d4007" stroke-width="1.200"/><path d="M264 109H383V120H264Z" fill="#6b4a08"/><path d="M292 120V474M297 120V474M350 120V474M355 120V474" stroke="#6b5312" stroke-width="1.600"/>${phBolts([[275, 141], [372, 141], [275, 219], [372, 219], [275, 297], [372, 297], [275, 375], [372, 375], [275, 452], [372, 452]], 4.6, "#1d1504", "#6b4a08")}${rsScrew(324, 122, 474, 7)}
+${m(`<path d="M144 480H165V536H142Z" fill="#2b1f08"/><path d="M149 482V534" stroke="#7d5d12" stroke-width="3"/>${phKnob(141, 25, 458, 12, 482)}`)}${phGlow(323, 290, 472, 3)}
+<g class="rs-z"><path d="M253 221H272V215Q272 211 277 211H369Q374 211 374 215V221H394V252H388V262H394V294H372V282H357V324H290V282H275V294H253V262H259V252H253Z" fill="#33270c" stroke="#171105" stroke-width="1.600"/><path d="M284 218V238M289 218V238M294 218V238M299 218V238M304 218V238" stroke="#8d7020" stroke-width="2"/><path d="M275 241H372M255 223H271M376 223H392M292 286V322M355 286V322" stroke="#a88628" stroke-width="1.600"/><path d="M276 214H370" stroke="#b8963a" stroke-width="1.600"/><path d="M300 262H346V280H300Z" fill="#4b3a12" stroke="#1d1504" stroke-width="1"/>${phBolts([[262, 236], [385, 236], [262, 280], [385, 280]], 3.6, "#0f0b03", "#8d7020")}
+<path d="M169 323H476V331H169Z" fill="#8a7440"/><path d="M169 331H476L473 340H172Z" fill="#54431c"/><path d="M170 324H475" stroke="#d9c48a" stroke-width="1.600"/>${phParts([248, 398], 340, 3.9)}</g>
+<path d="${vat}" fill="url(#ID-phgra)"/><path d="M163 484H484" stroke="#17120a" stroke-width="2"/><path d="M164 473.500H483" stroke="#a89468" stroke-width="2"/><path d="M130 94H518V536H130Z" fill="#ffb400" fill-opacity=".1"/>${phFx(323, 290, 472, 500, true)}
+<path d="M176 96H471V536H176Z" fill="url(#ID-phamb2)" fill-opacity=".62"/><path d="M138 126L176 96V536H131Z" fill="#fff" fill-opacity=".07"/></g>
+<path d="M176 97V535M471 97V535" stroke="#b5521a" stroke-width="2.200"/><path d="M178.500 98V535M468.500 98V535" stroke="#ffe08a" stroke-opacity=".6" stroke-width="1.200"/><path d="${lid}" fill="none" stroke="#b5521a" stroke-width="2.400" stroke-linejoin="round"/><path d="M177 98H470" stroke="#ffe9b0" stroke-width="1.400"/>
+${acText(322.500, 191.500, "ANYCUBIC", 37, 203, "#fff", "middle", 900)}
+<path d="M127.600 535H517V682L473 711H440L436 700.500H207L203 711H173L129.500 682Z" fill="#3b3b3d"/><path d="M127.600 535H173V711L129.500 682Z" fill="#242426"/><path d="M473 535H517V682L473 711Z" fill="#2f2f31"/><path d="M129 640L173 668V711L129.500 682ZM517 640L473 668V711L517 682Z" fill="#fff" fill-opacity=".05"/><path d="M173 535H473V711H440L436 700.500H207L203 711H173Z" fill="url(#ID-phgra)"/><path d="M173 535H473V701H173Z" fill="url(#ID-phgrav)"/><path d="M173 537V710M473 537V710" stroke="#8d8d90" stroke-width="1.400"/><path d="M128 536.400H517" stroke="#77777a" stroke-width="1.800"/>
+<path d="M220.500 556H423V661Q423 667 417 667H226.500Q220.500 667 220.500 661Z" fill="#8a8a8d"/><path d="M220.500 556H423V640L412.500 655H231.500L220.500 640Z" fill="#1d1d1f"/><path d="M231.500 560H412.500V655H231.500Z" fill="#19191b"/><path d="M222 663.500H421" stroke="#c9c9cc" stroke-width="1.800"/><path d="M222.700 540.300H421.500V557.400H222.700Z" fill="url(#ID-phsilver)"/><path d="M222.700 557.400H421.500" stroke="#6b6b6e" stroke-width="1.200"/>${acText(263, 553.400, "PHOTON MONO", 11.500, 84, "#29292b", "start", 700)}${acText(351, 553.400, "M5s", 12, 28, "#29292b", "start", 700)}
+${phScreen("tiles4", 258.600, 570, 127, 75, 31.5)}<path class="pd-err" d="${lid}"/>`, `<clipPath id="ID-rslid"><path d="${lid}"/></clipPath>` + pdClip("rsair", 168, 300, 312, 174));
+};
+/* Photon Mono SE (220 x 200 x 400 mm): navy metal body with a door, the printing room shows through its yellow window */
+const PH_SE = (c) => {
+  const cx = 505, win = "M414.500 93.500H597.500Q611 93.500 611 107V402.500Q611 416 597.500 416H414.500Q401 416 401 402.500V107Q401 93.500 414.500 93.500Z", m = (d) => `<g>${d}</g><g transform="translate(${cx * 2 + .4} 0) scale(-1 1)">${d}</g>`;
+  return phWrap("ph-se", .198, cx, 676.500, 139, 96, 34, `
+${m(`<path d="M362 662Q362 656 368 656H400Q406 656 406 662V666H401Q399 676.500 392 676.500H376Q369 676.500 367 666H362Z" fill="#1a1a1c"/><path d="M364 663H404" stroke="#55555a" stroke-width="1.800"/>`)}
+<path d="M344 46H666L679 97V604L664 657.500H345.500L331 604V97Z" fill="url(#ID-phnavy)" stroke="#141a30" stroke-width="1.400"/><path d="M344 46L331 97V604L345.500 657.500H360V46ZM666 46L679 97V604L664 657.500H650V46Z" fill="#000" fill-opacity=".2"/><path d="M344 46H666L668 66H342Z" fill="#fff" fill-opacity=".07"/><path d="M360 47V656M650 47V656" stroke="#10152a" stroke-width="2"/><path d="M362.400 47V656M647.600 47V656M343 66.500H667" stroke="#6b78a5" stroke-opacity=".7" stroke-width="1.200"/><path d="M346 47.500H664" stroke="#7d89b3" stroke-width="1.400"/>
+<path d="${win}" fill="#141a30" stroke="#141a30" stroke-width="5"/><g clip-path="url(#ID-rslid)"><path d="M401 93H611V417H401Z" fill="#d79c08"/><path d="M401 93H413V417H401ZM598 93H611V417H598Z" fill="#4a3808"/><path d="M413 93H598V386H413Z" fill="url(#ID-phgoldv)"/>${phLight(c, "M401 93H611V386H401Z")}
+<path d="M424 93V386M588 93V386" stroke="#8a6408" stroke-width="3"/>${phGold(439, 21, 90, 386, [115, 170, 225, 280, 335])}${phGold(551, 21, 90, 386, [115, 170, 225, 280, 335])}<path d="M470 93V386M541 93V386" stroke="#a87c0a" stroke-width="1.400"/><path d="M497 93H515V386H497Z" fill="#8a6408"/>${rsScrew(505.500, 96, 386, 9)}<path d="M548 93H590L520 330H450Z" fill="#fff" fill-opacity=".06"/>${phGlow(506, 196, 386, 3)}
+<g class="rs-z"><path d="M423 158H588V236H423Z" fill="#edb41c" stroke="#7d5d08" stroke-width="1.500"/><path d="M425 160H586" stroke="#ffe27a" stroke-width="1.800"/>${phBolts([[431, 183], [466, 183], [545, 183], [580, 183], [431, 211], [466, 211], [545, 211], [580, 211], [478, 180], [534, 180], [478, 200], [534, 200]], 4, "#2b1f05", "#a07c12")}<path d="M495 144H516V166H495Z" fill="#3a2f08"/><path d="M481 132Q505 128 531 132Q534 134 534 140Q534 145 530 146Q505 150 481 146Q478 145 478 140Q478 134 481 132Z" fill="#2b2408"/><path d="M485 134v11M491 133v13M499 132v15M512 132v15M520 133v13M527 134v11" stroke="#7d6812" stroke-width="2.200"/><rect x="480.500" y="163" width="49.500" height="57" rx="7" fill="#ffcf3a" stroke="#8a6408" stroke-width="1.500"/><path d="M485 167H525" stroke="#fff0a8" stroke-width="2"/><path d="M495 220H515V244H495Z" fill="url(#ID-phgold)" stroke="#7d5d08" stroke-width="1"/><path d="M495 228H515M495 236H515" stroke="#7d5d08" stroke-width="1.600"/>
+<path d="M402.500 251H609.500V259H402.500Z" fill="#dca312"/><path d="M495 238H515V251H495Z" fill="#c98f0c"/><path d="M402.500 259H609.500V265.500H402.500Z" fill="#8a6408"/><path d="M403 252H609" stroke="#ffe27a" stroke-width="1.600"/>${phParts([453, 559], 266, 3)}</g>
+<path d="M401 385.500H611V417H401Z" fill="#c98f0a"/><path d="M401 386.500H611M401 406H611" stroke="#ffd95a" stroke-width="1.800"/><path d="M401 389H611V404H401Z" fill="#8a6408" fill-opacity=".45"/>${phFx(506, 196, 386, 409, true)}<path d="M401 93H611V417H401Z" fill="#ffcf00" fill-opacity=".07"/></g><path d="${win}" fill="none" stroke="#0c1020" stroke-width="2"/>
+<g style="paint-order:stroke" stroke="#2b2f38" stroke-width="1.600">${acText(434, 166.500, "PHOTON", 33, 145, "url(#ID-phchrome)", "start", 700)}${acText(494, 187.500, "MONO SE", 19, 85, "url(#ID-phchrome)", "start", 700)}</g>
+<circle cx="505" cy="443" r="17.500" fill="#0d0d0f" stroke="#2b2b30" stroke-width="2"/><path d="M492 437Q497 428 508 428" fill="none" stroke="#8d8d93" stroke-width="2.200" stroke-linecap="round"/>
+<path d="M331 453L343 457.500H667L679 453V466L667 470H343L331 466Z" fill="#eceef2"/><path d="M331 466.500L343 470.500H667L679 466.500" fill="none" stroke="#141a30" stroke-width="1.600"/>${acText(505.500, 491, "ANYCUBIC", 19.500, 109, "#f6f7f9", "middle", 900)}
+<path d="M391 498H620V634.500H391Z" fill="#2c365c"/><path d="M391 498H620L603 513.500H408Z" fill="#1d2544"/><path d="M391 498L408 513.500L393 634.500H391ZM620 498L603 513.500L618 634.500H620Z" fill="#3c4877"/><path d="M391 634.500V498H620V634.500ZM391 498L408 513.500H603L620 498M408 513.500L393 634M603 513.500L618 634" fill="none" stroke="#6b78a5" stroke-opacity=".8" stroke-width="1.200"/>
+<rect x="444" y="533" width="122.500" height="87" fill="#0a0d16" stroke="#a5adc6" stroke-width="1.200"/>${phScreen("teal", 447.500, 536.500, 115.500, 80, 28)}<path class="pd-err" d="${win}"/>`, `<clipPath id="ID-rslid"><path d="${win}"/></clipPath>` + pdClip("rsair", 406, 250, 200, 137));
+};
+acAdd([[PH_M5S, "photonmonom5s"], [PH_SE, "photonmonose"]]);
+
 /* Round marks in the corners, for the options that a drawing has no place for. Every printer model gets them, photos included, and only when one of these options is set.
    The stage mark: one symbol per kind of stage (see P3_STAGE in kinds/printer_3d.js), drawn 16 wide around 0, 0 */
 const PD_ICON = {
@@ -4865,6 +5524,163 @@ const pdMarks = (c, drawn) => {
 };
 const P3D_BEFORE_MARKS = SVG.printer_3d;
 SVG.printer_3d = (c) => { const d = P3D_BEFORE_MARKS(c); return d + pdMarks(c, d); };
+
+// Open K1 SE frame. No glazing, door pull, enclosure fan or simulated print.
+const k1SEFrame=(w,d)=>`
+  <g class="k1se-open">
+    ${d?`<path d="M0 6L13 0H${w+d}V102L${w} 108V104L${w+d-4} 99V4H14L0 10Z" fill="#424951"/>
+      <path d="M${w} 6l13 -6v5l-13 6ZM${w} 97l13 -6v11l-13 6Z" fill="#262a31"/>`:""}
+    <rect x="4" y="6" width="${w-8}" height="97" rx="2" fill="#1c2026"/>
+    <path d="M7 11H${w-7}V96H7Z" fill="#30353b"/>
+    <path d="M10 14H${w-10}M10 19H${w-10}M10 24H${w-10}" stroke="#14171b" stroke-width="3"/>
+    <path d="M10 17H${w-10}M10 22H${w-10}M10 27V94M${w-10} 27V94" stroke="#a2abb4" stroke-width="1.1"/>
+    <path d="M5 26V98M${w-5} 26V98" stroke="#15191c" stroke-width="3"/>
+    <rect x="1" y="4" width="${w-2}" height="102" rx="3" fill="none" stroke="url(#ID-svv-silver)" stroke-width="4"/>
+    <rect x="0" y="2" width="${w}" height="6" rx="2" fill="url(#ID-svv-silver)"/>
+    <text x="${w/2}" y="6.6" font-size="4" font-weight="bold" fill="#343b44" text-anchor="middle">CREALITY</text>
+    ${[3,w-3].map(x=>[10,16,23,91,97].map(y=>`<circle cx="${x}" cy="${y}" r=".7" fill="#25282c"/>`).join("")).join("")}
+    <rect x="${w/2-8}" y="9" width="16" height="18" rx="2" fill="url(#ID-svv-silver)"/>
+    <circle cx="${w/2}" cy="20" r="5" fill="url(#ID-svv-mesh)" stroke="#45484c"/>
+    <path d="M${w/2-2} 27h4l-2 3Z" fill="#958774"/>
+    <path d="M6 74l7 -4H${w-13}l7 4v5H6Z" fill="#15181e" stroke="#70747b" stroke-width=".6"/>
+    <rect x="13" y="75" width="12" height="3.6" fill="#dadde1"/>
+    <text x="19" y="78" font-size="3.3" text-anchor="middle" fill="#111">K1 SE</text>
+    <rect x="4" y="93" width="${w-8}" height="12" fill="url(#ID-svv-darkpanel)"/>
+    <rect x="12" y="97" width="4" height="1.5" fill="#111"/>
+    <path d="M${w-32} 89h27l-3 16h-27Z" fill="#0d1218" stroke="#8e949a" stroke-width=".7"/>
+    <path d="M4 109h9m${w-26} 0h9" stroke="#171a20" stroke-width="4"/>
+  </g>`;
+// K1 series. Static mechanical illustration, separate Moonraker status strip.
+const k1Front = (m,side) => {
+  const carbon=m.front==="k1c", max=m.front==="k1max";
+  const h=110,w=h*m.w/m.h,x=60-w/2-(side?6:0),y=6;
+  const d=side?13:0, screen=w-31, handle=carbon?5:3;
+  return svvDefs+`<g class="svv-front k1-front" data-model="${m.front}" data-finish="${m.finish}" data-width="${m.w}" data-depth="${m.depth}" data-height="${m.h}" data-view="${side?"side":"front"}">
+    <g class="svv-shell" transform="translate(${x} ${y})">
+      <ellipse cx="${(w+d)/2}" cy="113" rx="${(w+d)/2}" ry="2" fill="#101722" opacity=".17"/>
+      ${m.front==="k1se"?k1SEFrame(w,d):`
+      ${side?`<path d="M0 2L13 -4H${w+d}L${w} 2Z" fill="#686e76"/>
+        <path d="M${w} 2l13 -6v108l-13 6Z" fill="#23292f" stroke="#606872" stroke-width=".6"/>
+        <path d="M${w+2} 12l9 -5v82l-9 5Z" fill="url(#ID-svv-glass)"/>`:""}
+      <rect width="${w}" height="110" rx="3" fill="url(#ID-svv-${carbon?"silver":"black"})" stroke="#555d67" stroke-width=".8"/>
+      <rect x="2" y="1" width="${w-4}" height="6" rx="1" fill="#777e83" opacity="${max ? .22 : .65}"/>
+      <text x="${w/2}" y="5.7" font-size="3.8" font-weight="bold" fill="#eceff1" text-anchor="middle">CREALITY</text>
+      <rect x="4" y="9" width="${w-8}" height="86" rx="1.6" fill="#101418" stroke="#050708" stroke-width="1.2"/>
+      <path d="M8 17H${w-8}M10 14V89M${w-10} 14V89" stroke="#48515b" stroke-width="1.6"/>
+      <circle cx="${w-21}" cy="30" r="9" fill="url(#ID-svv-mesh)" stroke="#333b42"/>
+      <rect x="${w/2-8}" y="14" width="16" height="14" rx="2" fill="url(#ID-svv-black)" stroke="#525a63" stroke-width=".6"/>
+      <circle cx="${w/2}" cy="21" r="4.3" fill="url(#ID-svv-mesh)" stroke="#707782" stroke-width=".4"/>
+      <path d="M${w/2-2} 28h4l-2 3Z" fill="#8a8987"/>
+      <path d="M8 72l7 -6h${w-30}l7 6v3H8Z" fill="#343c43" stroke="#66727e" stroke-width=".6"/>
+      <rect x="4" y="9" width="${w-8}" height="86" rx="2" fill="url(#ID-svv-glass)" stroke="#606a74" stroke-width=".65"/>
+      <path d="M6 10H${w*.58}L6 81Z" fill="#e6f8ff" opacity=".045"/>
+      <path d="M4 14v10m0 55v10" stroke="#15181a" stroke-width="4"/>
+      <rect x="${w-7}" y="45" width="${handle}" height="11" rx="1.5" fill="#bcc2c8" stroke="#4a5158" stroke-width=".7"/>
+      <rect x="3" y="97" width="${w-6}" height="11" rx="1" fill="url(#ID-svv-darkpanel)"/>
+      <rect x="${screen}" y="96" width="25" height="14" rx="1.2" fill="#101419" stroke="#687480" stroke-width=".7"/>
+      <rect x="${screen+2}" y="98" width="21" height="10" rx=".6" fill="#1b2833"/>
+      <path d="M4 111h8m${w-24} 0h8" stroke="#171a20" stroke-width="3"/>
+    `}
+    </g>
+    <g class="svv-telemetry"><rect x="4" y="119" width="112" height="18" rx="4" fill="#17232e" stroke="#58616d"/>
+      <text class="svv-lcd" x="22" y="128" font-size="6.2" text-anchor="middle" fill="#dcf4ff">—</text>
+      <text class="svv-progress-value" x="53" y="128" font-size="6.2" text-anchor="middle" fill="#dcf4ff">—</text>
+      <text class="k1-duration" x="90" y="128" font-size="6.2" text-anchor="middle" fill="#dcf4ff">—</text>
+      <rect x="10" y="131" width="100" height="2.5" rx="1" fill="#435565"/>
+      <rect class="svv-progress" x="10" y="131" width="100" height="2.5" rx="1" fill="#4accb2"/>
+    </g></g>`;
+};
+const K1_PREV=SVG.printer_3d;
+SVG.printer_3d=c=>k1Model(c?.model)?k1Front(k1Model(c.model),c.view==="side"):K1_PREV(c);
+
+/* Verified manufacturer front elevations. Status strip is card telemetry, never
+   a reproduction of the physical LCD. Nothing moving is inferred from a job. */
+const P3_VERIFIED = Object.freeze({
+  anycubic_kobra2pro_svg:{label:"Anycubic Kobra 2 Pro",body:"k2",w:95,h:108,finish:"black-blue-red"},
+  anycubic_kobra2max_svg:{label:"Anycubic Kobra 2 Max",body:"k2max",w:104,h:111,finish:"black-blue-red"},
+  anycubic_kobra3_svg:{label:"Anycubic Kobra 3",body:"k3",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3v2_svg:{label:"Anycubic Kobra 3 V2",body:"k3v2",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3max_svg:{label:"Anycubic Kobra 3 Max",body:"k3max",w:112,h:111,finish:"silver-black-orange"},
+  anycubic_kobras1_svg:{label:"Anycubic Kobra S1",body:"s1",w:86,h:105,finish:"black-silver"},
+  anycubic_kobras1max_svg:{label:"Anycubic Kobra S1 Max",body:"s1max",w:102,h:109,finish:"black-silver"},
+  kobras1_combo_svg:{label:"Anycubic Kobra S1 Combo, ACE Pro",finish:"black-silver"},
+  kobras1max_combo_svg:{label:"Anycubic Kobra S1 Max Combo, ACE 2 Pro",finish:"black-silver"},
+  kobra3_combo_svg:{label:"Anycubic Kobra 3 Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra3v2_combo_svg:{label:"Anycubic Kobra 3 V2 Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra3max_combo_svg:{label:"Anycubic Kobra 3 Max Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra4_svg:{label:"Anycubic Kobra 4",finish:"silver-black-orange"},
+  kobra4_combo_svg:{label:"Anycubic Kobra 4 Combo, ACE 2 Pro",finish:"silver-black-orange"},
+  kobrax_svg:{label:"Anycubic Kobra X",finish:"silver-black-orange"},
+  photonp1_svg:{label:"Anycubic Photon P1",finish:"brown-white"},
+  photonmonom7pro_svg:{label:"Anycubic Photon Mono M7 Pro",finish:"smoke-grey"},
+  photonmonom5s_svg:{label:"Anycubic Photon Mono M5s",finish:"amber-graphite"},
+  photonmonox_svg:{label:"Anycubic Photon Mono X",finish:"yellow-black-silver"},
+  photonmonose_svg:{label:"Anycubic Photon Mono SE",finish:"navy-yellow"},
+  photonmonox6k_svg:{label:"Anycubic Photon Mono X 6K",finish:"yellow-black-silver"},
+  photonm3premium_svg:{label:"Anycubic Photon M3 Premium",finish:"amber-black-silver"},
+  neptune4max_svg:{label:"Elegoo Neptune 4 Max",body:"n4max",w:104,h:110,finish:"charcoal-blue"},
+});
+// The short Kobra X key belongs to the photo. Only explicit SVG keys are aliases.
+const acKey = model => String(model || "").toLowerCase().replace(/^anycubic_/, "").replace(/^photonmonom3premium_svg$/, "photonm3premium_svg");
+const p3VerifiedModel = c => {
+  const key = acKey(c?.model);
+  if (!/^(kobra|photon)/.test(key)) return c?.model === "neptune4max_svg" ? P3_VERIFIED.neptune4max_svg : null;
+  return P3_VERIFIED[key] || P3_VERIFIED["anycubic_" + key] || null;
+};
+// Isolate the original elevation from legacy print, light, heater and movement styles.
+const acFront = key => {
+  const draw = AC_MODELS[key.replace(/_svg$/, "").replaceAll("_", "")];
+  const art = draw({}).replace(PD_LOST, "").replace(/class="([^"]*)"/g, (_, names) => {
+    const slot = names.match(/\bp1-sp([1-4])\b/);
+    if (slot) return 'data-ace-slot="' + slot[1] + '"';
+    if (/\b(pd-err|pd-fx|pd-dry|pd-hum|pd-lvl|p1-lamp|bedheat|p3-tip|pd-air|rs-drip|rs-heat|rs-warm|rs-uv|rs-film|eg-lost|p1-act|bf-ui|ac-run|ac-n|ac-tick|object|objclip|p3-bar)\b/.test(names)) return 'display="none"';
+    return 'class="' + names.split(" ").map(n => "front-" + n).join(" ") + '"';
+  });
+  // Side-by-side units need horizontal space. Center the complete pair above the strip.
+  const transform=/^kobra(?:3|3v2|3max|4)_combo_svg$/.test(key)
+    ? "translate(4 -30) scale(.93333)" : "translate(8 0) scale(.86667)";
+  return '<g class="ac-front" transform="' + transform + '">' + art + '</g>';
+};
+const pvRect = (x,y,w,h,fill,r=1,stroke="#22262a") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".55"/>`;
+const p3VerifiedArt = c => {
+  const m=p3VerifiedModel(c); if(!m)return null;
+  const key=acKey(c.model);
+  if(!m.body || (key.startsWith("kobra") && key===c.model)) return pvFront(m,acFront(key));
+  const left=(120-m.w)/2, top=119-m.h, scaleX=m.w/100, scaleY=m.h/110;
+  const r=pvRect, black="#282c31", dark="#14191d", silver="#b5bcc1", glass="#26323c";
+  const screen=(x,y,w,h)=>r(x,y,w,h,dark,1.5)+r(x+1.7,y+1.7,w-3.4,h-3.4,"#45525a",.8);
+  let body="";
+  if(m.body.startsWith("s1")){
+    const max=m.body==="s1max";
+    body=r(1,4,98,105,"#343a40",3)+r(4,7,92,17,max?"#8a9095":"#252a30",1)
+      +r(6,25,88,68,silver,2)+r(8,27,84,64,glass,2)+r(14,29,72,58,"#172027",1)
+      +r(20,34,58,4,"#52575b",1)+r(44,34,13,15,black,1)+r(23,81,56,3,"#54595c",.5)
+      +r(6,95,88,11,black,1)+r(85,39,3,max?28:30,"#b0b6bb",1)
+      +r(10,107,13,3,dark)+r(78,107,13,3,dark)
+      +(max?screen(74,9,20,12):r(73,0,24,12,black,1)+screen(75,1,20,10));
+  }else{
+    const k3=m.body.startsWith("k3"), neptune=m.body==="n4max", large=m.body.endsWith("max"), rail=k3?silver:neptune?"#586571":"#2c3034";
+    const upr=large?8:7, baseY=91, crossY=41, headX=m.body==="k3v2"?43:45;
+    body=r(4,baseY,91,15,black,2)+r(5,106,14,4,dark)+r(79,106,14,4,dark)
+      +r(9,7,upr,86,rail)+r(83,7,upr,86,rail)+r(9,7,82,7,rail)
+      +r(11,9,78,1,k3?"#b7bec1":neptune?"#a7c3d4":"#137db5",.3)
+      +r(14,crossY,72,7,k3?"#aeb7bd":"#353d44")
+      +r(13,84,70,4,large?"#515961":"#4c5156",.6)+r(20,88,56,4,dark,.7)
+      +r(headX,crossY-4,14,17,k3?dark:"#25303a",2)+r(headX+2,crossY-2,10,10,k3?"#363c41":"#32546d",1)
+      +r(headX+4,crossY+13,6,2,"#b7a181",.5)
+      +`<path d="M${k3?12:headX+7} ${k3?42:37} C12 13 36 16 ${headX+7} 37" fill="none" stroke="${k3?"#e98938":"#24282b"}" stroke-width="1.4"/>`
+      +screen(84,91,15,12);
+    if(neptune) body+=r(20,50,59,8,"#39434a",1)+r(43,0,14,5,black)+r(47,5,6,3,black)+r(11,16,2,13,"#a7c3d4",.3);
+    if(!k3&&!neptune)body+=r(26,99,15,2,"#b43132",.5)+r(62,99,15,2,"#b43132",.5)+r(46,98,7,4,"#a62d32",1);
+    if(k3)body+=r(16,94,50,5,"#202629",1)+`<text x="50" y="12" text-anchor="middle" fill="#313a42" font-size="2.2" font-family="sans-serif">${m.body==="k3v2"?"ANYCUBIC KOBRA 3 V2":""}</text>`;
+  }
+  return pvFront(m,`<g transform="translate(${left} ${top}) scale(${scaleX} ${scaleY})">${body}</g>`);
+};
+const pvFront = (m,art) => {
+  return `<g data-model="${m.label}" data-view="front" data-finish="${m.finish}">${art}<g class="p3v-job" data-job="unavailable"><circle class="p3v-dot" cx="14" cy="127" r="3"/><rect class="p3v-track" x="21" y="125" width="85" height="4" rx="2"/><rect class="p3v-fill" x="21" y="125" width="0" height="4" rx="2"/></g></g>`;
+};
+const P3_BEFORE_VERIFIED=SVG.printer_3d;
+SVG.printer_3d=c=>p3VerifiedArt(c)||P3_BEFORE_VERIFIED(c);
 
 /* Epson EcoTank ET-2850 (#1081), option model: epson_et2850 : photo détourée + calques animés (voir style/printer.css) :
    feuille imprimée qui sort sur le plateau, écran, anneau du bouton marche, trait du scanner, niveau des quatre réservoirs.
@@ -7062,7 +7878,7 @@ const DEF = {
   printer_3d: { accent: "active", threshold: 40,
     fields: ["entity", "power", "energy", "cost", "progress", "remaining", "program", "current_layer", "total_layers", "temperature", "bed_temperature", "light", "bed_light", "switch",
       "stage", "filament_status", "door", "top_cover", "print_error", "hms", "online", "ams_connected"],
-    keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker"] },
+    keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker", "anycubic", "kobra", "photon"] },
   // appareils de fitness sur prise connectée (W) : vélo elliptique, vélo d'appartement, rameur.
   // En marche au-dessus de threshold ; capteurs optionnels (vitesse, cadence, distance, cœur, calories)
   elliptical: { accent: "active", threshold: 10,
@@ -7522,7 +8338,16 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer_3d" && p3MoonModel(c?.model)) return dvIds(c).length===1?p3MoonRules:{};
+  if(kind==="printer_3d"&&p3VerifiedModel(c)) return dvIds(c).length>1?{}:{
+    entity:"sensor:current_print_state|print_state|print_status|printer_status|job_state;anycubic.sensor:status;anycubic_cloud.sensor:status" +
+      (acProfile(c) ? ";anycubic_photon_p1.sensor:printer_state;anycubic_photon.sensor:state;anycubic_m7pro.sensor:status;anycubic_wifi.sensor:status" : ""),
+    progress:"sensor:print_progress|job_progress|progress",
+    temperature:"sensor:nozzle_temperature|nozzle_temp|extruder_temperature|curr_nozzle_temp!target|max|min|setpoint|desired",
+    bed_temperature:"sensor:bed_temperature|bed_temp|heatbed_temperature|curr_hotbed_temp!target|max|min|setpoint|desired",
+    online:"binary_sensor:online|connected",print_error:"binary_sensor:print_error",camera:"camera:printer_camera"
+  };
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
@@ -7610,9 +8435,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7659,9 +8484,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7795,8 +8627,8 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
+    this._config = p3NativeConfig(this.constructor.kind, autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn));
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7826,8 +8658,8 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
+      const nc = p3NativeConfig(this._kind, autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn));
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8048,6 +8880,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if(this._kind==="printer_3d" && p3NativeModel(c) && !["more-info","navigate","url"].includes(type))return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -8347,9 +9180,15 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    // X 3 validation also depends on registry changes without new sensor readings.
+    const x3 = this._kind === "printer_3d" && qidiModel(this._config.model)?.x3;
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
+      if (x3) {
+        const e = hass.entities?.[i], a = s.attributes;
+        return JSON.stringify([s.state,s.last_updated,a?.unit_of_measurement,a?.restored,a?.assumed_state,e?.platform,e?.translation_key,e?.device_id]);
+      }
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
@@ -8773,6 +9612,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "printer_3d" && p3MoonModel(c.model)) return p3MoonCompute(c, m, S, hass);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -8827,6 +9667,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind === "printer_3d" && p3VerifiedModel(c)) return p3VerifiedState(hass,c,m);
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
@@ -9675,6 +10516,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.watts >= 1000 ? `${(m.watts / 1000).toFixed(m.watts >= 10000 ? 0 : 1)}kW` : `${Math.round(m.watts)}W`;
   }
   if (kind === "printer_3d") {
+    if (m.p3v && m.status === "unavailable") return "—";
     if (m.eg && EG_LCD[m.stage]) return EG_LCD[m.stage];
     if (m.status === "printing") return m.progress != null ? `${Math.round(m.progress)}%` : m.remaining ? lcdDuration(m.remaining) : "PRINT";
     if (m.status === "heating") return m.tempVal != null ? `${Math.round(m.tempVal)}°` : "HEAT";
@@ -10223,7 +11065,7 @@ const P3_FAULT = ["runout", "cover", "ntemp", "btemp", "skip", "ams", "hfan", "c
 const p3Stage = (st) => { const s = String(st ? st.state : "").trim().toLowerCase(); return P3_KIND[s] ?? (!s ? "" : /^paus/.test(s) ? "fault" : "work"); };
 const P3_LISTS = ["fans", "ams_active", "ams_humidity", "ams_temperature", "ams_drying", "ams_drying_time", "ams_colors"], P3_ONE = ["stage", "filament_status", "top_cover", "print_error", "hms", "online", "bed_light", "ams_connected", "release_film", "release_film_max", "vat_target", "vat_heating"];
 const p3List = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((i) => typeof i === "string" && i);
-const p3Ids = (c) => [...P3_ONE, ...P3_LISTS].flatMap((k) => p3List(c[k]));
+const p3Ids = (c) => [...P3_ONE, ...P3_LISTS, ...(k1Model(c.model) ? ["print_duration"] : [])].flatMap((k) => p3List(c[k]));
 // which fan is it: translation_key of the integration, else the entity id, else its place in the list
 const P3_FANS = [["aux2", /right_aux|aux(iliary)?_?(fan_?)?2|second/], ["aux", /aux/], ["exhaust", /exhaust|chamber/], ["hotend", /heat_?break|hot_?end/], ["part", /part|cooling|print_fan|fan_print/]];
 const P3_FANS_EG = [["part", /model_?fan/], ["exhaust", /box_?fan|enclosure/], ...P3_FANS];
@@ -10288,6 +11130,44 @@ const p3Fans = (sr, m) => {
   const mk = sr.querySelector(".pd-m-fan"); if (mk) mk.classList.toggle("on", m.fans.some((f) => f.on));
 };
 
+// Adapted from a0654402. Only explicit Anycubic SVG profiles use these job words.
+const acProfile = c => p3VerifiedModel(c)?.label.startsWith("Anycubic ");
+const acJob = (hass,c,raw) => {
+  const words = {
+    print:"printing", pause:"paused", finish:"finished", stop:"stopped", free:"idle", available:"idle",
+    downloading:"busy", checking:"busy", monitoring:"busy", slicing:"busy", leveling:"busy",
+    levelling:"busy", moving:"busy", drying:"busy", init:"busy", online:"ready"
+  };
+  // Cloud can retain the previous result while the printer prepares the next job.
+  // Never override a lost connection, a fault or an explicit current job.
+  const stage = hass.states[c.stage];
+  if (["online","idle","busy","available","free"].includes(raw) && stage && domainOf(c.stage)==="sensor") {
+    const job = String(stage.state).trim().toLowerCase();
+    if (["printing","print","paused","pause","pausing","resuming","preheating","slicing","checking","downloading","levelling","stopping"].includes(job)) raw=job;
+    else if (["online","idle","available","free"].includes(raw) && ["finished","complete","completed","failed","stopped","cancelled","canceled"].includes(job)) raw=job;
+  }
+  return Object.hasOwn(words,raw) ? words[raw] : raw;
+};
+// One 1-based loaded-slot sensor per ACE. Do not shift indexes across missing slots.
+const acReportedSlots = (hass,c,status) => {
+  const entries=v=>Array.isArray(v) ? v : p3List(v);
+  const units=entries(c.ams_active);
+  return entries(c.ams).slice(0,8).map((entry,i)=>{
+    const id=typeof entry==="string" ? entry : "";
+    const st=domainOf(id)==="sensor" && hass.states[id], a=st?.attributes || {};
+    const value=String(st?.state ?? "").trim();
+    const missing=!value || ["unknown","unavailable","none"].includes(value);
+    const empty=!missing && (value.toLowerCase()==="empty" || a.spool_loaded===false || a.loaded===false);
+    const type=missing ? "—" : value==="Unknown" ? "?" : value;
+    const hex=[a.color_hex,a.color].map(v=>typeof v==="string" && v.trim().match(/^#?([a-f0-9]{6})(?:[a-f0-9]{2})?$/i)).find(Boolean);
+    const color=!missing && !empty && hex ? "#"+hex[1] : null;
+    const unit=units[Math.floor(i/4)];
+    const active=!missing && !empty && !["off","unavailable"].includes(status) && typeof unit==="string" &&
+      domainOf(unit)==="sensor" && hass.states[unit]?.state===String(i%4+1);
+    return {id,name:type,type,empty,active,color,plain:true};
+  });
+};
+
 /* Elegoo printers: every value of `print_status` and `current_status` of the elegoo_printer integration (2.18.0), as [state of the card, stage of the job].
    Only used for a drawn Elegoo model or an entity of that integration: other makes keep the rules of compute.js, and so do the values of Moonraker (Neptune 4). */
 const EG_STATE = Object.fromEntries(Object.entries({
@@ -10332,6 +11212,167 @@ const egSlots = (hass, c, m) => {
     if (/^\d+$/.test(one)) x.active = !x.empty && Number(one) === i;
   });
 };
+
+// Verified QIDI physical models. Moonraker's print_stats.state is not printer.info.state.
+// Never infer axis movement, a part, readiness, a heater state, or print progress from other telemetry.
+const QIDI_MODELS = {
+  qidi_x_max3_svg: { name: "QIDI X-Max 3", w:553, depth:553, h:601, finish:"graphite", front:"max3", x3:true },
+  qidi_x_plus3_svg: { name: "QIDI X-Plus 3", finish:"graphite", front:"plus3", x3:true },
+  qidi_x_smart3_svg: { name: "QIDI X-Smart 3", finish:"white", front:"smart3", x3:true },
+  qidi_q1_pro_svg: { name: "QIDI Q1 Pro", w: 477, h: 489, depth: 467, finish: "graphite", front: "q1" },
+  qidi_plus4_svg: { name: "QIDI Plus4", w: 505, h: 550, depth: 487, finish: "silver", front: "plus4" },
+  qidi_q2_svg: { name: "QIDI Q2", w: 402, h: 494, depth: 438, finish: "silver", front: "q2" },
+  qidi_q2c_svg: { name: "QIDI Q2C", w: 402, h: 494, depth: 438, finish: "graphite", front: "q2c" },
+  qidi_max4_svg: { name: "QIDI Max4", w: 558, h: 612, depth: 578, finish: "silver", front: "max4" },
+};
+const qidiModel = model => Object.hasOwn(QIDI_MODELS, model) ? QIDI_MODELS[model] : null;
+
+// Sovol physical models and representative Voron Design configurations, not generic stock firmware claims.
+const SVV_MODELS = {
+  sovol_sv06_ace_svg: { name: "Sovol SV06 ACE", w: 410, h: 600, finish: "black-cyan", front: "ace" },
+  sovol_sv06_plus_ace_svg: { name: "Sovol SV06 Plus ACE", w: 575, h: 710, finish: "black-cyan", front: "plus" },
+  sovol_sv08_svg: { name: "Sovol SV08", w: 550, h: 575, finish: "silver-cyan", front: "sv08" },
+  sovol_sv08_enclosed_svg: { name: "Sovol SV08 (glass enclosure)", w: 550, h: 575, finish: "silver-cyan", front: "sv08-glass" },
+  sovol_sv08_max_svg: { name: "Sovol SV08 Max", w: 700, h: 750, finish: "silver-blue", front: "max" },
+  sovol_sv08_max_enclosed_svg: { name: "Sovol SV08 Max (enclosure)", w: 700, h: 750, finish: "silver-blue", front: "max-glass" },
+  voron_zero_02r1_svg: { name: "Voron 0.2r1 (reference kit)", w: 200, h: 300, finish: "reference-black-red", front: "v0" },
+  voron_24r2_250_svg: { name: "Voron 2.4r2 250 (reference kit)", w: 410, h: 430, finish: "reference-black-red", front: "v2" },
+  voron_trident_250_svg: { name: "Voron Trident 250 (reference kit)", w: 410, h: 500, finish: "reference-black-red", front: "vt" },
+};
+const svvModel = model => Object.hasOwn(SVV_MODELS, model) ? SVV_MODELS[model] : null;
+
+// Original K1 series with an existing Moonraker host. Dimensions in mm, W × D × H.
+const K1_MODELS = {
+  creality_k1_svg: {name:"Creality K1", w:355, depth:355, h:480, finish:"graphite", front:"k1"},
+  creality_k1c_svg: {name:"Creality K1C", w:355, depth:355, h:482, finish:"silver-graphite", front:"k1c"},
+  creality_k1_max_svg: {name:"Creality K1 Max", w:435, depth:462, h:526, finish:"graphite", front:"k1max"},
+  creality_k1_se_svg: {name:"Creality K1 SE", w:355, depth:355, h:482, finish:"silver-graphite", front:"k1se"},
+};
+const k1Model = model => Object.hasOwn(K1_MODELS,model) ? K1_MODELS[model] : null;
+const p3MoonModel = model => qidiModel(model)||svvModel(model)||k1Model(model);
+const p3MoonFields = ["entity", "progress", "temperature", "bed_temperature"];
+const p3MoonRules = { entity: "moonraker.sensor:print_state+one", progress: "moonraker.sensor:progress+one", temperature: "moonraker.sensor:heater_temperature+one", bed_temperature: "moonraker.sensor:bed_temperature+one" };
+const p3MoonConfig = (kind, c) => {
+  if (kind !== "printer_3d" || !p3MoonModel(c?.model)) return c;
+  const out = { ...c };
+  for (const k of [...DEF.printer_3d.fields, ...P3_ONE, ...P3_LISTS, "camera", "nozzle_temperatures", "ams", "power_solar", "energy_solar", "price_per_kwh", "switch_low", "switch_high", "extra_tiles", "extra_controls", "estimate", "last_cycle", "unload_entity", "target_temperature", "outlets", "progress_reverse"]) {
+    if (!p3MoonFields.includes(k)) delete out[k];
+  }
+  for(const k of ["tap_action","hold_action","double_tap_action","title_tap_action","status_tap_action"]){
+    const a=out[k]; if(a && !["more-info","navigate","url","none"].includes(typeof a==="string"?a:a.action))delete out[k];
+  }
+  return out;
+};
+const p3MoonNumber = (st, id, isTemp) => {
+  if (!st || !/^sensor\./.test(String(id))) return null;
+  const raw = String(st.state).trim(), val = Number(raw), unit = st.attributes?.unit_of_measurement;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Number.isFinite(val) || /target|setpoint|desired/.test(id)) return null;
+  if (!isTemp) return unit === "%" && val >= 0 && val <= 100 ? val : null;
+  if (!["°C", "°F"].includes(unit)) return null;
+  return unit === "°F" ? (val - 32) * 5 / 9 : val;
+};
+const p3MoonState = (main, id) => {
+  if (!main) return "unavailable";
+  if (!/^sensor\./.test(String(id))) return "unknown";
+  const word = String(main.state).toLowerCase().trim();
+  const map = { standby: "standby", printing: "printing", paused: "paused", complete: "finished", cancelled: "stopped", error: "failed", unavailable: "unavailable" };
+  return Object.hasOwn(map, word) ? map[word] : "unknown";
+};
+const k1Duration = st => {
+  const a=st?.attributes, unit=a?.unit_of_measurement, factors={s:1,min:60,h:3600};
+  if (!Object.hasOwn(factors,unit) || (a.device_class && a.device_class!=="duration") ||
+      !/^\d+(?:\.\d+)?$/.test(st.state)) return null;
+  const seconds=Math.round(Number(st.state)*factors[unit]);
+  return Number.isSafeInteger(seconds) ? seconds : null;
+};
+const p3MoonCompute = (c, m, S, hass) => {
+  const k1=k1Model(c.model), x3=qidiModel(c.model)?.x3;
+  if(k1 || x3){
+    const read=S, registry=hass.entities||{}, device=registry[c.entity]?.device_id;
+    const roles={entity:"print_state",progress:"progress",temperature:"heater_temperature",bed_temperature:"bed_temperature",print_duration:"print_duration"};
+    S=id=>{
+      const st=read(id), entry=registry[id], fields=Object.keys(roles).filter(k=>c[k]===id);
+      if (fields[0]==="print_duration" && /remaining|estimate|time_left|total_duration/.test(id)) return undefined;
+      if (!st || !/^sensor\./.test(id) || fields.length!==1 || st.attributes?.restored || st.attributes?.assumed_state ||
+          (entry?.platform && entry.platform!=="moonraker") || (entry?.translation_key && entry.translation_key!==roles[fields[0]]) ||
+          (device && entry?.device_id && device!==entry.device_id)) return undefined;
+      return st;
+    };
+    m.main=S(c.entity);
+  }
+  m.status = p3MoonState(m.main, c.entity);
+  m.progress = ["standby", "unavailable", "unknown"].includes(m.status) ? null : p3MoonNumber(S(c.progress), c.progress, false);
+  m.tempVal = p3MoonNumber(S(c.temperature), c.temperature, true);
+  m.bedTemp = p3MoonNumber(S(c.bed_temperature), c.bed_temperature, true);
+  if(k1 || x3){
+    const valid=!["unavailable","unknown"].includes(m.status);
+    if(!valid) m.tempVal=m.bedTemp=null;
+    if(k1) m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
+  }
+  m.tempUnit = "°C";
+  m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = m.energy = m.energyS = m.cost = m.remaining = null;
+  m.nozzles = []; m.ams = []; m.fans = []; m.amsHum = [];
+  m.lights = false;
+  return m;
+};
+const p3MoonRender = (sr, m) => {
+  const p=sr.querySelector(".qd-front")?"qd":"svv";
+  const g = sr.querySelector("."+p+"-front");
+  if (!g) return;
+  const pct = g.querySelector("."+p+"-progress-value"), text = g.querySelector("."+p+"-lcd");
+  const word = { standby:"STBY", printing:"PRINT", paused:"PAUSE", finished:"DONE", stopped:"STOP", failed:"ERROR", unavailable:"—", unknown:"?" }[m.status] || "?";
+  text.textContent = word;
+  const clock=g.querySelector(".k1-duration");
+  if(clock){
+    const n=m.printSeconds, pad=x=>String(x).padStart(2,"0");
+    clock.textContent=n==null?"—":pad(Math.floor(n/3600))+":"+pad(Math.floor(n/60)%60)+":"+pad(n%60);
+  }
+  pct.textContent = m.progress == null ? "—" : `${Math.round(m.progress)} %`;
+  g.querySelectorAll("."+p+"-progress").forEach(el=>el.style.setProperty("--"+p+"-progress", m.progress == null ? "0" : String(m.progress / 100)));
+  g.classList.toggle(p+"-no-progress", m.progress == null);
+};
+
+/* Explicitly mapped print jobs only; no power/temperature fallback and no
+   synthetic 100%, toolhead movement, filament, lighting or heater telemetry. */
+const p3VerifiedConfig = (kind,c) => {
+  if(kind!=="printer_3d"||!p3VerifiedModel(c))return c;
+  const ace=acProfile(c) && acKey(c.model).startsWith("kobra");
+  return {...c, switch:null, extra_controls:[], extra_tiles:[], light:null, bed_light:null,
+    ams:ace ? c.ams : [], ams_active:ace ? c.ams_active : [], nozzle_temperatures:[], stage:acProfile(c) ? c.stage : null, program:null, filament_status:null,
+    fans:[], ams_humidity:[], ams_temperature:[], ams_drying:[], ams_drying_time:[],
+    release_film:null, release_film_max:null, vat_target:null, vat_heating:null,
+    door:null, top_cover:null, hms:null, ams_connected:null,
+    tap_action:{action:"more-info"}, hold_action:{action:"none"}, double_tap_action:{action:"none"}, title_tap_action:{action:"none"}, status_tap_action:{action:"none"}};
+};
+const p3VerifiedNumeric=(s,rx)=>s && domainOf(s.entity_id)==="sensor" &&
+  !/target|setpoint|desired/.test(s.entity_id) && rx.test(s.attributes?.unit_of_measurement||"") &&
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()) && Number.isFinite(Number(s.state)) ? Number(s.state):null;
+const p3VerifiedState=(hass,c,m)=>{
+  const S=i=>hass.states[i], main=m.main;
+  const raw=main&&domainOf(main.entity_id)==="sensor" ?String(main.state).toLowerCase().trim().replace(/[ -]+/g,"_"):"";
+  const states={idle:"idle",ready:"ready",standby:"idle",printing:"printing",paused:"paused",pausing:"paused",
+    complete:"finished",completed:"finished",finished:"finished",done:"finished",
+    stopped:"stopped",stoped:"stopped",stopping:"stopped",cancelled:"stopped",canceled:"stopped",
+    error:"failed",failed:"failed",shutdown:"failed",offline:"off",off:"off",
+    busy:"busy",preparing:"busy",auto_leveling:"busy",vibrating:"busy",flow_calibrating:"busy",
+    homing:"busy",resuming:"busy",resumed:"busy",preheating:"heating",heating:"heating"};
+  const job=acProfile(c) ? acJob(hass,c,raw) : raw;
+  m.status=Object.hasOwn(states,job)?states[job]:"unavailable";
+  if(c.online && domainOf(c.online)==="binary_sensor" && S(c.online)?.state==="off")m.status="off";
+  if(!["off","unavailable"].includes(m.status)&&c.print_error&&domainOf(c.print_error)==="binary_sensor"&&S(c.print_error)?.state==="on")m.status="failed";
+  const progress=p3VerifiedNumeric(S(c.progress),/^%$/);
+  m.progress=["printing","paused","finished"].includes(m.status)&&progress!==null&&progress>=0&&progress<=100?progress:null;
+  m.tempVal=p3VerifiedNumeric(S(c.temperature),/^(°?[CF])$/);m.bedTemp=p3VerifiedNumeric(S(c.bed_temperature),/^(°?[CF])$/);
+  m.tempUnit=m.tempVal===null?"":S(c.temperature).attributes.unit_of_measurement;
+  m.bedUnit=m.bedTemp===null?"":S(c.bed_temperature).attributes.unit_of_measurement;
+  if(m.status==="failed")m.alerts.push("print_error");
+  m.p3v={job:raw};m.fans=[];m.amsHum=[];m.ams=acProfile(c) ? acReportedSlots(hass,c,m.status) : [];m.nozzles=[];m.lights=false;m.hotNozzle=false;m.hotBed=false;m.sw=null;
+  m.program=null;m.stage=null;m.remaining=null;m.offline=raw==="offline"||(c.online&&S(c.online)?.state==="off");m.vatHeat=false;m.targetVal=null;
+  return m;
+};
+
+const p3NativeModel = c=>p3VerifiedModel(c)||p3MoonModel(c?.model);
+const p3NativeConfig = (kind,c)=>kind==="printer_3d"&&p3MoonModel(c?.model)?p3MoonConfig(kind,c):p3VerifiedConfig(kind,c);
 
 /* DOM, illustration and telemetry tile rendering per appliance kind (split out of base.js). */
 ApplianceCardBase.prototype._render = function (m) {
@@ -10607,7 +11648,16 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d") {
+  if (kind === "printer_3d" && p3MoonModel(c.model)) p3MoonRender(sr,m);
+  else if (kind === "printer_3d" && m.p3v) {
+    sr.querySelectorAll("[data-ace-slot]").forEach(el=>{
+      const n=el.dataset.aceSlot, slot=m.ams[Number(n)-1];
+      el.style.setProperty("--ams"+n,slot?.color || "transparent");
+      el.classList.toggle("ace-active",!!slot?.active);
+    });
+    const g=sr.querySelector(".p3v-job");
+    if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
+  } else if (kind === "printer_3d") {
     const H = 38;
     let frac = m.progress != null ? Math.max(0, Math.min(1, m.progress / 100)) : null;
     if (m.status === "finished") frac = 1;
@@ -10689,7 +11739,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind==="printer_3d" && (p3MoonModel(c.model)?.name || p3VerifiedModel(c)?.label)) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -10848,7 +11898,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // progress bar
   let pct = null;
   if (active && m.progress != null) pct = m.progress;
-  else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
+  else if ((m.p3v && ["paused","finished"].includes(m.status)) || (m.eg && ["paused", "attention"].includes(m.status))) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null && !m.care) pct = m.batt; // LG stick vacuums: the number and the ring of the display
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
   else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
@@ -11287,7 +12337,7 @@ ApplianceCardBase.prototype._render = function (m) {
       });
     } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb(rsOn(c) ? "uv_led" : "nozzle"), tEntity);
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
-    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.bedUnit ?? m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
@@ -11669,9 +12719,16 @@ const LG_T_MODELS = [["oled_g", "OLED G4, G5, G6"], ["oled_w6", "OLED W6"], ["ol
   ["mrgb", "Micro RGB, QNED86, QNED83, QNED99"], ["qned93", "QNED93"], ["qned85", "QNED85, 84, 82, 80, 72, 70, NANO90, NU90, NU85"], ["qned87", "QNED87, QNED86 43\" / 50\""], ["qned81", "QNED81, QNED7E, QNED71"], ["nano81", "NANO81, NANO80"], ["nu80", "NU80"], ["nu80_43", "NU80 43\""], ["ur78", "UR78, UR80, UP77"], ["lx7", "Gallery TV LX7"], ["stanbyme", "StanbyME"], ["stanbyme2", "StanbyME 2"], ["lq63", "LQ63 32\""], ["lb65", "LB65 32\""], ["lr60", "LR60 32\""]];
 const lgKitchenModels = (kind) => LG_K_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }));
 function buildForm(kind) {
+  let ace=false, aceModel;
+  const unitLabel=t=>ace && t ? t.replace(/\bAMS\b/g,"ACE") : t;
   if (typeof window.applianceLoadChunk === "function") window.applianceLoadChunk("editor-labels");
   const d = DEF[kind];
-  return deviceForm({
+  const syncUnit=c=>{
+    ace=c?.model==="kobrax" || acProfile(c);
+    aceModel=p3VerifiedModel(c)?.label.split(", ")[1];
+  };
+  const form=deviceForm({
+    ...(kind==="printer_3d" ? {assertConfig:syncUnit} : {}),
     schema: [
       { name: "name", selector: { text: {} } },
       { name: "device", selector: { device: { multiple: true } } },
@@ -11804,6 +12861,8 @@ function buildForm(kind) {
               { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
               { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
               { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              ...Object.entries(P3_VERIFIED).map(([value,x])=>({value,label:x.label+" (SVG)"})),
+              ...Object.entries({...QIDI_MODELS,...SVV_MODELS}).map(([value,p])=>({value,label:p.name+" (SVG)"})),
               { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
@@ -11814,13 +12873,16 @@ function buildForm(kind) {
               { value: "coreoneplus_svg", label: "Prusa CORE One+ Gen 2 (SVG)" }, { value: "coreoneplus_indx_svg", label: "Prusa CORE One+ INDX, 8 tools (SVG)" }, { value: "coreoneplus_indx4_svg", label: "Prusa CORE One+ INDX, 4 tools (SVG)" },
               { value: "coreonelplus_svg", label: "Prusa CORE One L+ (SVG)" }, { value: "coreonelplus_indx_svg", label: "Prusa CORE One L+ INDX, 8 tools (SVG)" }, { value: "coreonelplus_indx4_svg", label: "Prusa CORE One L+ INDX, 4 tools (SVG)" },
               { value: "xl_svg", label: "Prusa XL (SVG)" }, { value: "xl2_svg", label: "Prusa XL, 2 toolheads (SVG)" }, { value: "xl5_svg", label: "Prusa XL, 5 toolheads (SVG)" },
-              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" }] } } },
+              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" },
+              ...Object.entries(K1_MODELS).map(([value,p])=>({value,label:p.name+" (SVG)"}))] } } },
             { name: "nozzle_temperatures", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "filament_color", selector: { text: {} } },
             { name: "ams", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "camera", selector: { entity: { domain: "camera" } } },
             // ams_model : AMS dessiné avec les imprimantes Bambu Lab ; vide = celui vendu avec l'imprimante, dès que des bobines sont choisies
-            { name: "ams_model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "ams_auto") }, { value: "none", label: tr(null, "ams_none") }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
-              { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }, { value: "mmu3", label: "Prusa MMU3" }] } } },
+            { name: "ams_model", selector: { select: { mode: "dropdown", get options(){
+              if(ace) return [{value:"",label:aceModel || tr(null,"ams_auto")}];
+              return [{ value: "", label: tr(null, "ams_auto") }, { value: "none", get label(){return unitLabel(tr(null, "ams_none"));} }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
+              { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }, { value: "mmu3", label: "Prusa MMU3" }]; } } } },
             { name: "ams_active", selector: { entity: { multiple: true, domain: ["binary_sensor", "sensor"] } } }, { name: "ams_colors", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_humidity", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "ams_temperature", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_drying", selector: { entity: { multiple: true, domain: "binary_sensor" } } }, { name: "ams_drying_time", selector: { entity: { multiple: true, domain: "sensor" } } },
@@ -12120,8 +13182,23 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+    computeLabel: (s) => kind==="printer_3d" && s.name==="print_duration" ? edLabel("duration")+" (Moonraker)" : unitLabel(/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+  }, kind==="printer_3d" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
+  // The single-card picker asks for schemaFor directly, without calling assertConfig.
+  if(kind==="printer_3d"){
+    const schemaFor=form.schemaFor, assert=form.assertConfig;
+    form.schemaFor=(c,e)=>{
+      syncUnit(c);
+      const fields=schemaFor(c,e);
+      if(!k1Model(c?.model))return fields;
+      return [...fields,{name:"print_duration",selector:{entity:{domain:"sensor",device_class:"duration"}}}];
+    };
+    form.assertConfig=function(c){
+      if(!k1Model(c?.model))return assert.call(this,c);
+      if(this)this.schema=form.schemaFor(c,this);
+    };
+  }
+  return form;
 }
 
 /* ------------------------------------------------------------------ */
@@ -13087,6 +14164,80 @@ margin-top: 1.5px !important;
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+.p3v-dot { fill: #94a3b8; }
+.p3v-track { fill: #64748b; opacity: 0; }
+.p3v-fill { fill: #38bdf8; }
+.p3v-job[data-job="printing"] .p3v-dot { fill: #38bdf8; animation: p3v-job-pulse 1.5s ease-in-out infinite; }
+.p3v-job[data-job="heating"] .p3v-dot { fill: #fb923c; animation: p3v-job-pulse 2s ease-in-out infinite; }
+.p3v-job[data-job="paused"] .p3v-dot { fill: #fbbf24; }
+.p3v-job[data-job="finished"] .p3v-dot { fill: #22c55e; }
+.p3v-job[data-job="failed"] .p3v-dot { fill: #ef4444; }
+.p3v-job[data-job="busy"] .p3v-dot { fill: #a78bfa; }
+@keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .p3v-dot { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }
+.qd-front .qd-progress { --qd-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--qd-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.qd-front.qd-no-progress .qd-progress { opacity: 0; }
+.k-printer_3d.st-printing .qd-telemetry > rect:first-child { stroke: #56c6df; animation: qd-report-pulse 2.4s ease-in-out infinite; }
+.k-printer_3d.st-printing .qd-x3 .qd-telemetry > rect:first-child {
+stroke-dasharray: 12 5;
+animation: qd-x3-report 1.4s linear infinite;
+}
+@keyframes qd-x3-report { to { stroke-dashoffset: -17; } }
+@keyframes qd-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .qd-progress { fill:#49cdea; }.k-printer_3d.st-paused .qd-progress { fill:#edb34f; }.k-printer_3d.st-stopped .qd-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .qd-progress { fill:#54d697; }.k-printer_3d.st-failed .qd-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .qd-lcd { fill:#edb34f; }.k-printer_3d.st-failed .qd-lcd { fill:#fa716d; }.k-printer_3d.st-finished .qd-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-lcd { fill:#98a2af; }
+.no-anim .qd-front, .no-anim .qd-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .qd-front,.qd-front * { animation:none!important; transition:none!important; } }
+.wrap.k-printer_3d:has(.qd-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.qd-front) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.qd-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+.wrap.k-printer_3d:has(.qd-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+.svv-front .svv-progress { --svv-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--svv-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.svv-front.svv-no-progress .svv-progress { opacity: 0; }
+.k-printer_3d.st-printing .svv-telemetry > rect:first-child { stroke: #56c6df; animation: svv-report-pulse 2.4s ease-in-out infinite; }
+@keyframes svv-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .svv-progress { fill:#49cdea; }.k-printer_3d.st-paused .svv-progress { fill:#edb34f; }.k-printer_3d.st-stopped .svv-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .svv-progress { fill:#54d697; }.k-printer_3d.st-failed .svv-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .svv-lcd { fill:#edb34f; }.k-printer_3d.st-failed .svv-lcd { fill:#fa716d; }.k-printer_3d.st-finished .svv-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-lcd { fill:#98a2af; }
+.no-anim .svv-front, .no-anim .svv-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .svv-front,.svv-front * { animation:none!important; transition:none!important; } }
+.wrap.k-printer_3d:has(.svv-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.svv-front) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.svv-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+.wrap.k-printer_3d:has(.svv-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+.wrap.k-printer_3d:has(.svv-front) .info .name { white-space:normal; overflow-wrap:anywhere; overflow:visible; text-overflow:clip; line-height:1.2; height:auto; }
+.wrap.k-printer_3d:has(.p3v-job) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width:200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.p3v-job) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.p3v-job) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+}
+.ac-front .front-ac-tint { fill:#0d0e0f; opacity:.36; }
+.ac-front .front-ac-tab { fill:none; stroke:#1a1d20; }
+.ac-front .front-pd-scr { fill:#1e262f; stroke:#111; }
+.ac-front .front-ac-keys rect { fill:#42464b; }
+.ac-front .front-p1-wind { fill:none; stroke:#000; opacity:.15; }
+.ac-front .front-ac-num, .ac-front .front-np-menu { display:none; }
+.ac-front [data-ace-slot] { opacity:.76; }
+.ac-front [data-ace-slot].ace-active { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+.wrap:not(.no-anim) .ac-front [data-ace-slot] { transition:opacity .35s ease; }
+.wrap:not(.no-anim) .p3v-job:has(.p3v-fill:not([width="0"])) .p3v-fill { transition:width .55s ease-in-out; }
+}
 .k-pool_pump { --spd: 1; }
 .flow { fill: none; stroke: #36b4f5; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s; }
 .k-pool_pump.st-filtering .flow { opacity: .95; animation: ac-flow calc(.7s / var(--spd)) linear infinite; }

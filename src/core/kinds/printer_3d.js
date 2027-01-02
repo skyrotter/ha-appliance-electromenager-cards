@@ -27,7 +27,7 @@ const P3_FAULT = ["runout", "cover", "ntemp", "btemp", "skip", "ams", "hfan", "c
 const p3Stage = (st) => { const s = String(st ? st.state : "").trim().toLowerCase(); return P3_KIND[s] ?? (!s ? "" : /^paus/.test(s) ? "fault" : "work"); };
 const P3_LISTS = ["fans", "ams_active", "ams_humidity", "ams_temperature", "ams_drying", "ams_drying_time", "ams_colors"], P3_ONE = ["stage", "filament_status", "top_cover", "print_error", "hms", "online", "bed_light", "ams_connected", "release_film", "release_film_max", "vat_target", "vat_heating"];
 const p3List = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((i) => typeof i === "string" && i);
-const p3Ids = (c) => [...P3_ONE, ...P3_LISTS].flatMap((k) => p3List(c[k]));
+const p3Ids = (c) => [...P3_ONE, ...P3_LISTS, ...(k1Model(c.model) ? ["print_duration"] : [])].flatMap((k) => p3List(c[k]));
 // which fan is it: translation_key of the integration, else the entity id, else its place in the list
 const P3_FANS = [["aux2", /right_aux|aux(iliary)?_?(fan_?)?2|second/], ["aux", /aux/], ["exhaust", /exhaust|chamber/], ["hotend", /heat_?break|hot_?end/], ["part", /part|cooling|print_fan|fan_print/]];
 const P3_FANS_EG = [["part", /model_?fan/], ["exhaust", /box_?fan|enclosure/], ...P3_FANS];
