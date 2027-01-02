@@ -1,7 +1,8 @@
 # Sony BRAVIA televisions
 
-Thirty-five exact reference sets have straight-on vector drawings. The bezel and stand treatment follow the representative set's listed hardware. Drawings are schematic; stand widths below are Sony's published figures, not dimensions to take from the drawing.
+Thirty-eight exact reference sets have straight-on vector drawings. The bezel and stand treatment follow the representative set's listed hardware. Drawings are schematic; stand widths below are Sony's published figures, not dimensions to take from the drawing.
 See the [UK X90K guide](sony-x90k.md) for four 2022 sets with dark silver blade stands and their exact registry requirements.
+See the [UK X95K Mini LED guide](sony-x95k.md) for three sets with titanium silver edge stands and separate narrow-position heights.
 
 ![Historical six-model Sony BRAVIA captured fixture preview; the expanded range awaits a fresh complete capture](../sony-bravia-preview.gif)
 

@@ -93,7 +93,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||dx650Model(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (dx650Model(config)||Object.hasOwn(SONY_X90K,config.model)) allowed.add("controls_size");
+      if (dx650Model(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
