@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gas rilevato alle {t}",
     "level": "Livello di gas",
     "open_valve": "Apri valvola",
-    "close_valve": "Chiudi valvola"
+    "close_valve": "Chiudi valvola",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "combined_alarm": "Allarme"
   },
   "leak_detector": {
     "name": "Rilevatore di perdite",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatura",
     "humidity": "Umidità",
     "low": "Scarica",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto"
   },
   "humidifier": {
     "name": "Umidificatore",
@@ -4037,7 +4046,12 @@
     "f_show_fault": "Mostra il riquadro zone in guasto",
     "f_show_zones": "Mostra i chip delle zone",
     "siren_on": "Sirena in funzione",
-    "siren_off": "Sirena spenta"
+    "siren_off": "Sirena spenta",
+    "battery": "Batteria",
+    "low": "Scarica",
+    "ok": "OK",
+    "charging": "In carica",
+    "not_charging": "Spento"
   },
   "door_sensor": {
     "name": "Sensore porta",
@@ -4070,7 +4084,15 @@
     "ok": "OK",
     "leaf": "Anta",
     "leaf_left": "Sinistra",
-    "leaf_right": "Destra"
+    "leaf_right": "Destra",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "reported_unknown": "Sconosciuto",
+    "abode_on": "Acceso",
+    "abode_off": "Spento",
+    "abode_battery_low": "Batteria scarica",
+    "abode_contact": "Sensore porta"
   },
   "motion_sensor": {
     "name": "Sensore di movimento",
@@ -4098,7 +4120,14 @@
     "glass_break": "Rottura vetro!",
     "glass_recent": "Rottura vetro recente",
     "glass_quiet": "Nessuna rottura vetro",
-    "glass_break_unifi": "Rottura vetro"
+    "glass_break_unifi": "Rottura vetro",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "objects": "Oggetti",
+    "presence_detected": "Presenza",
+    "presence_clear": "Nessuna presenza",
+    "reported_unknown": "Sconosciuto"
   },
   "air_quality": {
     "name": "Qualità dell'aria",
@@ -4434,6 +4463,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inattiva",
+    "reported_streaming": "Trasmissione in corso",
     "name_camera": "Telecamera",
     "name_nvr": "Videoregistratore NVR",
     "idle": "Sorveglianza",
@@ -4575,7 +4606,9 @@
     "f_entity_last_recording": "Ultima registrazione",
     "f_show_last_recording": "Riquadro: Ultima registrazione",
     "f_entity_motion_warning": "Avviso di movimento",
-    "f_show_motion_warning": "Riquadro: Avviso di movimento"
+    "f_show_motion_warning": "Riquadro: Avviso di movimento",
+    "v_front": "Fronte",
+    "v_side": "Lato"
   },
   "poe_switch": {
     "name": "Switch PoE",
@@ -5622,7 +5655,19 @@
     "backup_off": "Batteria di riserva scollegata",
     "zone_fault": "Guasto zona",
     "offline": "Offline",
-    "battery_low": "Batteria scarica"
+    "battery_low": "Batteria scarica",
+    "abode_on": "Acceso",
+    "abode_off": "Spento",
+    "abode_battery_low": "Batteria scarica",
+    "disarmed": "Disinserito",
+    "armed_home": "Inserito · A casa",
+    "armed_away": "Inserito · Fuori casa",
+    "connected": "Connessa",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteria · Backup",
+    "battery_normal": "Batteria: OK",
+    "reported_clear": "Spento",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Accesso porta",

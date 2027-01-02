@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gaz detectat la {t}",
     "level": "Nivel de gaz",
     "open_valve": "Deschide robinetul",
-    "close_valve": "Închide robinetul"
+    "close_valve": "Închide robinetul",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "combined_alarm": "Alarmă"
   },
   "leak_detector": {
     "name": "Detector de scurgeri",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatură",
     "humidity": "Umiditate",
     "low": "Slabă",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut"
   },
   "smart_lock": {
     "name": "Încuietoare inteligentă",
@@ -3813,7 +3822,12 @@
     "f_show_fault": "Afișează placa zonelor în defect",
     "f_show_zones": "Afișează etichetele zonelor",
     "siren_on": "Sirena sună",
-    "siren_off": "Sirenă oprită"
+    "siren_off": "Sirenă oprită",
+    "battery": "Baterie",
+    "low": "Scăzută",
+    "ok": "OK",
+    "charging": "Se încarcă",
+    "not_charging": "Oprit"
   },
   "door_sensor": {
     "name": "Senzor de ușă",
@@ -3846,7 +3860,15 @@
     "ok": "OK",
     "leaf": "Canat",
     "leaf_left": "Stânga",
-    "leaf_right": "Dreapta"
+    "leaf_right": "Dreapta",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "reported_unknown": "Necunoscut",
+    "abode_on": "Pornit",
+    "abode_off": "Oprit",
+    "abode_battery_low": "Baterie slabă",
+    "abode_contact": "Senzor de ușă"
   },
   "motion_sensor": {
     "name": "Senzor de mișcare",
@@ -3874,7 +3896,14 @@
     "glass_break": "Geam spart!",
     "glass_recent": "Geam spart recent",
     "glass_quiet": "Niciun geam spart",
-    "glass_break_unifi": "Geam spart"
+    "glass_break_unifi": "Geam spart",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "objects": "Obiecte",
+    "presence_detected": "Prezență",
+    "presence_clear": "Fără prezență",
+    "reported_unknown": "Necunoscut"
   },
   "air_quality": {
     "name": "Calitatea aerului",
@@ -4380,6 +4409,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inactivă",
+    "reported_streaming": "Transmisie",
     "name_camera": "Cameră",
     "name_nvr": "Recorder NVR",
     "idle": "Supraveghere",
@@ -4521,7 +4552,9 @@
     "f_entity_last_recording": "Ultima înregistrare",
     "f_show_last_recording": "Placă: Ultima înregistrare",
     "f_entity_motion_warning": "Avertizare de mișcare",
-    "f_show_motion_warning": "Placă: Avertizare de mișcare"
+    "f_show_motion_warning": "Placă: Avertizare de mișcare",
+    "v_front": "Față",
+    "v_side": "Lateral"
   },
   "poe_switch": {
     "name": "Switch PoE",
@@ -5622,7 +5655,19 @@
     "backup_off": "Baterie de rezervă deconectată",
     "zone_fault": "Defect zonă",
     "offline": "Offline",
-    "battery_low": "Baterie slabă"
+    "battery_low": "Baterie slabă",
+    "abode_on": "Pornit",
+    "abode_off": "Oprit",
+    "abode_battery_low": "Baterie slabă",
+    "disarmed": "Nearmat",
+    "armed_home": "Armat · Acasă",
+    "armed_away": "Armat · Plecată",
+    "connected": "Conectat",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Baterie · Rezervă",
+    "battery_normal": "Baterie: OK",
+    "reported_clear": "Oprit",
+    "temperature": "Temperatură"
   },
   "door_access": {
     "name": "Acces la ușă",

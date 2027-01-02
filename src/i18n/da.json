@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gas registreret kl. {t}",
     "level": "Gasniveau",
     "open_valve": "Åbn ventil",
-    "close_valve": "Luk ventil"
+    "close_valve": "Luk ventil",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lækagesensor",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfugtighed",
     "low": "Lav",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt"
   },
   "humidifier": {
     "name": "Luftfugter",
@@ -4011,7 +4020,12 @@
     "f_show_fault": "Vis feltet med zoner med fejl",
     "f_show_zones": "Vis zonechips",
     "siren_on": "Sirenen lyder",
-    "siren_off": "Sirene slukket"
+    "siren_off": "Sirene slukket",
+    "battery": "Batteri",
+    "low": "Lavt",
+    "ok": "OK",
+    "charging": "Oplader",
+    "not_charging": "Slukket"
   },
   "door_sensor": {
     "name": "Dørsensor",
@@ -4044,7 +4058,15 @@
     "ok": "OK",
     "leaf": "Fløj",
     "leaf_left": "Venstre",
-    "leaf_right": "Højre"
+    "leaf_right": "Højre",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "reported_unknown": "Ukendt",
+    "abode_on": "Tændt",
+    "abode_off": "Slukket",
+    "abode_battery_low": "Lavt batteri",
+    "abode_contact": "Dørsensor"
   },
   "motion_sensor": {
     "name": "Bevægelsessensor",
@@ -4072,7 +4094,14 @@
     "glass_break": "Glasbrud!",
     "glass_recent": "Nyligt glasbrud",
     "glass_quiet": "Intet glasbrud",
-    "glass_break_unifi": "Glasbrud"
+    "glass_break_unifi": "Glasbrud",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "objects": "Objekter",
+    "presence_detected": "Tilstedeværelse",
+    "presence_clear": "Ingen tilstedeværelse",
+    "reported_unknown": "Ukendt"
   },
   "air_quality": {
     "name": "Luftkvalitet",
@@ -4269,6 +4298,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inaktiv",
+    "reported_streaming": "Streamer",
     "name_camera": "Kamera",
     "name_nvr": "NVR-optager",
     "idle": "Overvåger",
@@ -4410,7 +4441,9 @@
     "f_entity_last_recording": "Seneste optagelse",
     "f_show_last_recording": "Felt: Seneste optagelse",
     "f_entity_motion_warning": "Bevægelsesadvarsel",
-    "f_show_motion_warning": "Felt: Bevægelsesadvarsel"
+    "f_show_motion_warning": "Felt: Bevægelsesadvarsel",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "poe_switch": {
     "name": "PoE-switch",
@@ -5622,7 +5655,19 @@
     "backup_off": "Backupbatteri frakoblet",
     "zone_fault": "Zonefejl",
     "offline": "Offline",
-    "battery_low": "Lavt batteri"
+    "battery_low": "Lavt batteri",
+    "abode_on": "Tændt",
+    "abode_off": "Slukket",
+    "abode_battery_low": "Lavt batteri",
+    "disarmed": "Ikke aktiveret",
+    "armed_home": "Aktiveret · Hjemme",
+    "armed_away": "Aktiveret · Ude",
+    "connected": "Forbundet",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteri · Nødstrøm",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Slukket",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Døradgang",

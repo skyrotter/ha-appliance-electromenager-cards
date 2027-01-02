@@ -1,0 +1,7 @@
+# Eufy T8960 alarm keypad category: verified scope
+
+Original exact white T8960, 125 × 123 × 27 mm, front drawn by hand from [OEM specification](https://service.eufy.com/article-description/Introducing-eufy-Keypad), [OEM line drawing](https://support.eufy.com/de/s/article/Wie-installiere-und-f%C3%BCge-ich-ein-Tastenfeld-in-meiner-eufy-App-hinzu) and [front photo](https://www.walmart.ca/en/ip/Eufy-by-Anker-Wireless-Security-Keypad-Connect-with-HomeBase-App/6000202438638). No OEM image is copied. Extracted only alarm-keypad from mixed PR #1174; entry/motion sensors remain in their own categories.
+
+[Community HA compatibility](https://github.com/keesmod/ha-eufy-cam/blob/main/docs/COMPATIBILITY.md) and [accessory matrix](https://github.com/keesmod/eufy-mega-client/blob/main/docs/ACCESSORIES.md) document T8960 battery/charging read-only from bridge 0.8.44/client 0.31.0; charging updates can lag or fail. Explicit battery-low/charging binary entities or actual percentage only. Voltage and unrelated units are not interpreted as battery. Optional mapped HomeBase alarm state denotes the system, not local keypad mode. No arm/disarm, PIN entry, panic or inferred physical LED/press; custom actions and extra controls are removed for this native model. Legitimate existing generic and Ring controls remain unchanged. Dashboard display is not a substitute for an operational alarm. No physical device/live Home Assistant tests.
+
+![Actual built card, simulated HA entities](eufy-keypad-readonly-category.gif)

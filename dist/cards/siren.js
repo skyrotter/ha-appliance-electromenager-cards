@@ -344,7 +344,7 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
   })();
 
   const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : String(v).split(',')).map((s) => String(s).trim()).filter(Boolean);
-  const MODELS = ['siren', 'chime', 'unifi_siren', 'unifi_chime'];
+  const MODELS = ['sonoff_6979033600829','siren', 'chime', 'unifi_siren', 'unifi_chime'];
   const CSS = `
 :host{display:block;height:100%} ha-card{display:block;height:100%;box-sizing:border-box;padding:10px 12px 12px;overflow:hidden;--sr-ok:var(--appliance-ok-color,#43a047);--sr-alert:var(--appliance-alert-color,#db4437);--sr-warn:var(--appliance-warn-color,#ffa000);transition:box-shadow .5s}
 .head{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -382,6 +382,10 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { ring_seconds: 10, battery_low: 20, show_status: true, show_last_ring: true, show_volume: true, show_battery: true, show_changed: true, show_buttons: true, show_start: false, ...c };
       if (!MODELS.includes(this._c.model)) this._c.model = 'siren';
+      if(this._c.model==='sonoff_6979033600829'){
+        for(const k of ['buttons','entity_ring','entity_battery','entity_volume','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action'])delete this._c[k];
+        this._c.show_buttons=false;this._c.show_start=false;
+      }
       this._built = false;
       if (this._hass) this._render();
     }
@@ -420,6 +424,7 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
     }
 
     _press(a) {
+      if(this._c.model==='sonoff_6979033600829')return;
       const c = this._c, h = this._hass;
       if (a === 'stop' || a === 'start') {
         const id = c.entity, d = id.split('.')[0], svc = d === 'media_player' ? 'media_stop' : a === 'stop' ? 'turn_off' : 'turn_on';
@@ -433,7 +438,39 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
       h.callService(d, d === 'script' ? 'turn_on' : 'press', { entity_id: id });
     }
 
+    _senseGuard() {
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if(!this._built){
+        const holes=[31,35,39,43].map((radius,i)=>Array.from({length:44+i*5},(_,n)=>{
+          const a=2*Math.PI*(n+i*.5)/(44+i*5);
+          return `<circle cx="${(64+radius*Math.cos(a)).toFixed(2)}" cy="${(64+radius*Math.sin(a)).toFixed(2)}" r="1.12"/>`;
+        }).join('')).join('');
+        root.innerHTML=`<style>ha-card{display:grid;justify-items:center;text-align:center;padding:12px;box-sizing:border-box;min-width:0;gap:8px;overflow-wrap:anywhere}
+          svg{width:min(100%,${c.compact?126:182}px)}output{padding:4px 11px;border-radius:20px;background:var(--secondary-background-color,#eee)}
+          output.active{background:#97272e;color:white}
+          @media(prefers-reduced-motion:no-preference){output{transition:${c.animations===false?'none':'background .22s,color .22s'}}}</style>
+          <ha-card><strong></strong><svg data-view="front" viewBox="0 0 128 128" aria-hidden="true">
+          <defs><linearGradient id="rim" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".4" stop-color="#ceced1"/><stop offset=".74" stop-color="#fbfbfc"/><stop offset="1" stop-color="#b5b5ba"/></linearGradient>
+          <linearGradient id="red" x2=".85" y2=".6"><stop stop-color="#971d24"/><stop offset=".23" stop-color="#ca4443"/><stop offset=".56" stop-color="#b92830"/><stop offset="1" stop-color="#951c25"/></linearGradient></defs>
+          <circle cx="64" cy="64" r="61" fill="url(#rim)" stroke="#ccc"/>
+          <circle cx="64" cy="64" r="56" fill="url(#red)" stroke="#fff"/>
+          <circle cx="64" cy="64" r="46" fill="#f5f5f5" stroke="#ddd"/><g fill="#656365">${holes}</g>
+          <circle cx="64" cy="64" r="25" fill="url(#red)"/>
+          <text x="64" y="67" text-anchor="middle" font-size="9" font-weight="bold" fill="white">Sonoff</text>
+          </svg><output></output></ha-card>`;
+        this._built=true;
+      }
+      const id=c.entity, sensor=typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&(!this._dvIn||this._dvIn.entity===id)&&this._st(id);
+      const raw=sensor?.state;
+      const state=!sensor||raw==='unavailable'?'unavailable':!sensor.attributes?.assumed_state&&['none','manual','scene'].includes(raw)?raw:'unknown';
+      root.querySelector('strong').textContent=c.name||'SONOFF SNZB-09P';
+      const out=root.querySelector('output');out.dataset.state=state;
+      out.classList.toggle('active',state==='manual'||state==='scene');
+      out.textContent=['unknown','unavailable'].includes(state)?this._t(state):this._hass.formatEntityState?.(sensor)||state;
+    }
+
     _render() {
+      if(this._c.model==='sonoff_6979033600829')return this._senseGuard();
       if (!this._built) this._build();
       const c = this._c, r = this._root, s = this._st(c.entity), buttons = list(c.buttons);
       const now = USP.draw(this, [[c.entity, 'siren'], [c.entity_ring, 'ring'], ...buttons.map((id) => [id, 'tone']), [c.entity_volume, 'vol'], [c.entity_battery, 'battery'], ...list(c.indicators).map((id) => [id])]);
@@ -483,7 +520,9 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const changed=this._c.model!==e.detail.value.model;
           this._c = e.detail.value;
+          if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -498,7 +537,7 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
         ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: 'siren', selector: { select: { mode: 'dropdown', options: [{ value: 'siren', label: tr.model_siren }, { value: 'chime', label: tr.model_chime }, ...USP.options('unifi_siren', 'unifi_chime')] } } },
+        { name: 'model', default: 'siren', selector: { select: { mode: 'dropdown', options: [{ value: 'siren', label: tr.model_siren }, { value: 'chime', label: tr.model_chime }, ...USP.options('unifi_siren', 'unifi_chime'),{value:'sonoff_6979033600829',label:'SONOFF SNZB-09P'}] } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
@@ -516,6 +555,9 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_last_ring'), bool('show_volume'), bool('show_battery'), bool('show_changed'), bool('show_buttons'), bool('show_start', false), bool('animations')] },
       ];
+      if(this._c.model==='sonoff_6979033600829'){
+        this._form.schema=[...this._form.schema.filter(x=>['model','name'].includes(x.name)),ent('entity','sensor'),bool('compact',false),bool('animations')];
+      }
       this._form.computeLabel = (s) => tr[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);
     }
   }

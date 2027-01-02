@@ -1,0 +1,26 @@
+# eufy security sensor front-model verification
+
+Separate local candidate, three source-backed model keys in existing door sensor, motion sensor and alarm keypad cards. No physical unit or Home Assistant integration was installed/tested. Never use a dashboard as a substitute for an operational alarm; cards render actual Home Assistant entities only.
+
+| Key | Exact hardware and finish | Entity mapping | Evidence |
+|---|---|---|---|
+| eufy_entry_t8900 | White Entry Sensor T8900, main 73 × 28 × 22 mm, shorter magnet | actual contact/opening binary sensor; optional battery-low binary or actual % only | [OEM specs](https://service.eufy.com/article-description/Introducing-eufy-Entry-Sensor), [exact OEM manual illustration via manual mirror](https://manualsfile.com/product/p7stuegki7.html), [exact T89000D4 product photo](https://www.expert.ie/eufy-smart-entry-sensor-t89000d4/) |
+| eufy_motion_t8910 | White rounded Motion Sensor T8910, 55 × 55 × 20 mm, front lower PIR window | actual motion binary sensor, optional battery-low binary or actual % | [OEM specs](https://service.eufy.com/article-description/Introducing-eufy-Motion-Sensor), [OEM front product photo](https://www.eufy.com/uk/products/t8910?fliter_category=alarm-system), [exact manual front](https://www.manualslib.com/manual/2052855/Anker-Eufy-T8910.html) |
+| eufy_keypad_t8960 | White Keypad T8960, 125 × 123 × 27 mm, physical 4×3 number grid and mode keys | optional keypad battery-low and charging binary sensors; optional actual HomeBase alarm entity (system mode, not local keypad state) | [OEM specs](https://service.eufy.com/article-description/Introducing-eufy-Keypad), [OEM T8960 kit line drawing](https://support.eufy.com/de/s/article/Wie-installiere-und-f%C3%BCge-ich-ein-Tastenfeld-in-meiner-eufy-App-hinzu), [front photo](https://www.walmart.ca/en/ip/Eufy-by-Anker-Wireless-Security-Keypad-Connect-with-HomeBase-App/6000202438638) |
+
+No OEM image asset copied. Straight-on dashboard vector outlines approximate the photographed housing; contact opening separation is schematic, not distance telemetry. Physical button/LED marks remain neutral; state overlays do not imply physical LED colors. All three models show distinct unknown and unavailable graphics; normal/reduced layouts respect animation settings.
+
+## Compatibility boundaries
+
+- Historical [bropat exact device list](https://github.com/bropat/eufy-security-client/blob/master/docs/supported_devices.md) includes T8900, T8910 and T8960; archived Sep 2026, not a current functionality guarantee. Older [eufy_security issue #1416](https://github.com/fuatakgun/eufy_security/issues/1416) reports contact and motion on actual T8900/T8910 depend on push configuration; stale states may occur. Do not infer a closed contact or quiet room if the reported entity is stale.
+- [Current keesmod/ha-eufy-cam compatibility ledger](https://github.com/keesmod/ha-eufy-cam/blob/main/docs/COMPATIBILITY.md) documents exact T8900 opening and battery-low, and T8960 battery/charging read-only, accessory support from bridge 0.8.44/client 0.31.0. Actual T8030 firmware 3.8.8.0 reporter observed correct contact polarity. Charging updates had a delay/failure report, and a missing T8900 battery parameter may default to normal in newer integration (upstream behaviour, not a new card inference). [Accessory matrix](https://github.com/keesmod/eufy-mega-client/blob/main/docs/ACCESSORIES.md) explicitly excludes T8910; don't claim this integration supplies its motion entity.
+- For T8910 another active community option [alaraun/homeassistant-eufy-home-security model ledger](https://github.com/alaraun/homeassistant-eufy-home-security/blob/main/docs/devices.md) documents exact T8910 HomeBase 2 cloud push verified and local timestamp tests, with actual motion binary sensor or detection event plus low battery and battery voltage. The card uses an actual **binary_sensor** for current motion, not inferred occupancy or event frequency. Battery voltage in volts is **not** a battery percentage; only map the low-battery binary sensor or an actual %.
+- T8960 never offers arm/disarm, PIN entry, panic or local keypad control even if entity_control is supplied; the physical key labels are decorative. Optional actual HomeBase alarm entity sets the system-state badge/border only. With battery/charging sensors only, the card reports battery/charging and no alarm state. Unknown/missing voltage/charging never manufactures a percentage or fake status. HomeBase chime T8026 is recognized as a device but exposes no useful functions in this community path; held.
+
+## Actual browser verification
+
+Historical three-model distribution: 36/36 assertions passed, zero JavaScript errors, including normal and compact, explicit reduced-motion, unknown/unavailable, low-battery polarity and charging, read-only keypad, and eight legacy generic/Ring/UniFi smoke checks. The gallery is captured from the built cards with simulated Home Assistant entities only. No physical hardware, live Home Assistant or complete repository regression claimed.
+
+The updated four-model gallery includes the E20 and independent tamper state; see [closure ledger](eufy-sensor-closure.md).
+
+![Exact four eufy fronts and simulated entity states](eufy-sensor-states.gif)

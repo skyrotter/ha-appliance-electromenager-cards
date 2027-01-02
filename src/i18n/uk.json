@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Газ виявлено о {t}",
     "level": "Рівень газу",
     "open_valve": "Відкрити кран",
-    "close_valve": "Закрити кран"
+    "close_valve": "Закрити кран",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "combined_alarm": "Сигналізація"
   },
   "leak_detector": {
     "name": "Датчик протікання",
@@ -2579,7 +2584,11 @@
     "temperature": "Температура",
     "humidity": "Вологість",
     "low": "Низький",
-    "ok": "ОК"
+    "ok": "ОК",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо"
   },
   "humidifier": {
     "name": "Зволожувач",
@@ -2777,7 +2786,12 @@
     "f_show_fault": "Показувати плитку зон з несправністю",
     "f_show_zones": "Показувати мітки зон",
     "siren_on": "Сирена лунає",
-    "siren_off": "Сирену вимкнено"
+    "siren_off": "Сирену вимкнено",
+    "battery": "Батарея",
+    "low": "Низький",
+    "ok": "ОК",
+    "charging": "Заряджається",
+    "not_charging": "Вимк."
   },
   "door_sensor": {
     "name": "Датчик дверей",
@@ -2810,7 +2824,15 @@
     "ok": "ОК",
     "leaf": "Стулка",
     "leaf_left": "Ліва",
-    "leaf_right": "Права"
+    "leaf_right": "Права",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "reported_unknown": "Невідомо",
+    "abode_on": "Увімк.",
+    "abode_off": "Вимк.",
+    "abode_battery_low": "Низький заряд",
+    "abode_contact": "Датчик дверей"
   },
   "motion_sensor": {
     "name": "Датчик руху",
@@ -2838,7 +2860,14 @@
     "glass_break": "Розбито скло!",
     "glass_recent": "Нещодавно розбито скло",
     "glass_quiet": "Скло ціле",
-    "glass_break_unifi": "Розбиття скла"
+    "glass_break_unifi": "Розбиття скла",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "objects": "Об’єкти",
+    "presence_detected": "Присутність",
+    "presence_clear": "Присутності немає",
+    "reported_unknown": "Невідомо"
   },
   "air_quality": {
     "name": "Якість повітря",
@@ -3505,6 +3534,8 @@
     "fan_auto": "Авто"
   },
   "camera": {
+    "reported_idle": "Неактивна",
+    "reported_streaming": "Трансляція",
     "name_camera": "Камера",
     "name_nvr": "Відеореєстратор NVR",
     "idle": "Спостереження",
@@ -3646,7 +3677,9 @@
     "f_entity_last_recording": "Останній запис",
     "f_show_last_recording": "Плитка: Останній запис",
     "f_entity_motion_warning": "Попередження про рух",
-    "f_show_motion_warning": "Плитка: Попередження про рух"
+    "f_show_motion_warning": "Плитка: Попередження про рух",
+    "v_front": "Спереду",
+    "v_side": "Збоку"
   },
   "poe_switch": {
     "name": "PoE-комутатор",
@@ -5622,7 +5655,19 @@
     "backup_off": "Резервну батарею відключено",
     "zone_fault": "Несправність зони",
     "offline": "Немає зв’язку",
-    "battery_low": "Низький заряд"
+    "battery_low": "Низький заряд",
+    "abode_on": "Увімк.",
+    "abode_off": "Вимк.",
+    "abode_battery_low": "Низький заряд",
+    "disarmed": "Не поставлено на охорону",
+    "armed_home": "На охороні · Вдома",
+    "armed_away": "На охороні · Не вдома",
+    "connected": "Підключено",
+    "disconnected": "Немає зв’язку",
+    "abode_battery_backup": "Батарея · Резерв",
+    "battery_normal": "Батарея: ОК",
+    "reported_clear": "Вимк",
+    "temperature": "Температура"
   },
   "door_access": {
     "name": "Доступ через двері",

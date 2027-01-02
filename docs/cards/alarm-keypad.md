@@ -102,3 +102,9 @@ The 2nd generation lights up as the real devices do. `ring_keypad_2`: the key of
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 On these models the keys do nothing until you set `entity_control`, even when `entity` is an alarm panel. The siren and the panic keys are only shown: the card never switches them.
+
+## eufy T8960 Keypad (read-only)
+
+`model: eufy_keypad_t8960` is the exact white, straight-on keypad. Its depicted keys are decorative; no command is sent, even if `entity_control` is present. Map actual `entity_battery` (battery-low binary or actual percent) and/or `entity_charging` (charging binary sensor). Optionally map `entity` to the actual HomeBase alarm state; that represents the **system**, not an inferred local keypad mode. With no alarm entity, no alarm mode is shown. Unknown battery readings do not become a percentage. [Source and HA compatibility ledger](../eufy-keypad-readonly-sources.md). Native mode discards all custom actions and extra controls; all legacy modes remain unchanged.
+
+![Actual built Eufy keypad states](../eufy-keypad-readonly-category.gif)

@@ -7015,6 +7015,1179 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Eufy cameras: exact model keys, neutral states, explicit telemetry, fixed housing, no implicit actions.
+{const keys=['eufy_cam_s330','eufy_cam_s300','eufy_indoor_e220','eufy_indoor_c120','eufy_indoor_s350','eufy_solocam_s340','eufy_cam_2','eufy_cam_2_pro','eufy_cam_2c','eufy_cam_2c_pro','eufy_cam_s3_pro','eufy_indoor_e30','eufy_indoor_e30_black','eufy_indoor_c210','eufy_solocam_s220','eufy_solocam_s230','eufy_floodlight_e340'];const ed=document.createElement('appliance-camera-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('eufy camera editor: all seventeen exact keys preserve Ring and UniFi',keys.every(k=>opts.includes(k))&&opts.some(k=>/^ring_/.test(k))&&opts.some(k=>/^unifi_/.test(k)));
+ for(const model of keys){const config={model,entity_camera:'camera.e',entity_motion:'binary_sensor.motion',entity_person:'binary_sensor.person',entity_privacy:'switch.privacy',entity_recording:'binary_sensor.rec',entity_night:'binary_sensor.night',animations:false};const c=card('camera',config,[],'en'),f=(cam,m='off',p='off',priv='off',rec='off',night='off')=>{c.el.hass=hassOf([mk('camera.e',cam),mk('binary_sensor.motion',m),mk('binary_sensor.person',p),mk('switch.privacy',priv),mk('binary_sensor.rec',rec),mk('binary_sensor.night',night)],'en');return c.sr.querySelector('ha-card').className;},svg=()=>c.sr.querySelector('svg.ec'),css=(q)=>getComputedStyle(c.sr.querySelector(q));const idle=f('idle'),shape=svg().outerHTML;ok(model+' physically dual lens only for actual dual models',(svg().querySelectorAll('.ec-real-lens').length===2)===/s350|s340|floodlight_e340/.test(model));
+ ok(model+' idle no false rec/stream',idle.includes('idle')&&idle.includes('norec')&&!idle.includes('recording')&&css('.ec-detect').opacity==='0');ok(model+' motion changes overlay, not housing',f('idle','on').includes('motion')&&css('.ec-detect').opacity==='1'&&svg().outerHTML===shape);ok(model+' person detection',f('idle','off','on').includes('person')&&css('.ec-detect').opacity==='1');ok(model+' recording explicit',f('idle','off','off','off','on').includes('recording')&&css('.ec-live').opacity==='1');ok(model+' streaming explicit',f('streaming').includes('live')&&css('.ec-live').opacity==='1');ok(model+' privacy masks and stops stream/record visuals',f('streaming','off','off','on','on').includes('privacy')&&css('.ec-privacy').opacity==='1'&&css('.ec-live').opacity==='0');ok(model+' unavailable with all mapped entities unavailable',f('unavailable','unavailable','unavailable','unavailable','unavailable','unavailable').includes('offline')&&css('.ec-fault').opacity==='1');ok(model+' unknown distinct from unavailable',f('unknown','unknown','unknown','unknown','unknown','unknown').includes('unknown')&&css('.ec-unknown').opacity==='1');ok(model+' animation false stays still',[...svg().querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none')&&!c.h.calls.length);c.el.remove();const normal=card('camera',{model,entity_camera:'camera.e',entity_motion:'binary_sensor.m'},[mk('camera.e','idle'),mk('binary_sensor.m','off')],'en');const n=()=>getComputedStyle(normal.sr.querySelector('.ec-wave')).animationName;const still=n()==='none';normal.el.hass=hassOf([mk('camera.e','idle'),mk('binary_sensor.m','on')],'en');ok(model+' active motion animates, idle stays still',still&&n()!=='none',n());normal.el.remove();}
+ // Front-on is the default; angled is optional only for the models with both real views.
+ for(const model of keys){const alternate=/cam_s330|cam_s300|indoor_s350|solocam_s340/.test(model),editor=document.createElement('appliance-camera-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model});const form=editor.querySelector('ha-form'),v=form.schema.find(x=>x.name==='view');ok(model+' front default and only valid alternate view selector',alternate? v&&v.default==='front'&&v.selector.select.options.map(o=>o.value).join()==='front,side':!v);const mkView=view=>card('camera',{model,...(view?{view}:{}),entity_camera:'camera.e',entity_motion:'binary_sensor.m',animations:false},[mk('camera.e','idle'),mk('binary_sensor.m','off')],'en'),a=mkView(),b=mkView('front'),c=mkView('side'),svg=x=>x.sr.querySelector('.ec');ok(model+' default matches straight front; angle distinct only if supported',svg(a).outerHTML===svg(b).outerHTML&&(svg(c).outerHTML!==svg(a).outerHTML)===alternate);for(const x of [a,b,c]){x.el.hass=hassOf([mk('camera.e','idle'),mk('binary_sensor.m','on')],'en');ok(model+' view state overlay consistent and still',x.sr.querySelector('ha-card').classList.contains('motion')&&getComputedStyle(x.sr.querySelector('.ec-detect')).opacity==='1'&&getComputedStyle(x.sr.querySelector('.ec-wave')).animationName==='none');x.el.remove();}for(const view of ['front',...(alternate?['side']:[])]){const x=card('camera',{model,view,compact:true,entity_camera:'camera.e',entity_motion:'binary_sensor.m'},[mk('camera.e','idle'),mk('binary_sensor.m','on')],'en');x.el.style.width='185px';const b=svg(x).getBoundingClientRect(),q=x.sr.querySelector('.stage').getBoundingClientRect();ok(model+' compact '+view+' shows active geometry within stage',b.width>20&&b.left>=q.left-1&&b.right<=q.right+1&&x.sr.querySelector('ha-card').classList.contains('motion'));x.el.remove();}if(alternate){let out;editor.addEventListener('config-changed',e=>out=e.detail.config);form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model,view:'side'}}}));ok(model+' explicit angle survives editing',out.view==='side');}}
+ for(const model of ['eufy_indoor_e30','eufy_indoor_e30_black','eufy_indoor_c210','eufy_solocam_s220','eufy_solocam_s230','eufy_floodlight_e340']){const c=card('camera',{model,entity_camera:'camera.e',entity_motion:'binary_sensor.m',entity_light:'light.l',animations:false},[mk('camera.e','idle'),mk('binary_sensor.m','on'),mk('light.l','off')],'en'),lamps=()=>[...c.sr.querySelectorAll('.ec-lamp')],count=/floodlight/.test(model)?2:/e30|s230/.test(model)?1:0;ok(model+' exact lamp count, motion does not imply actual illumination',lamps().length===count&&lamps().every(x=>getComputedStyle(x).opacity==='0'));c.el.hass=hassOf([mk('camera.e','idle'),mk('binary_sensor.m','off'),mk('light.l','on')],'en');ok(model+' only mapped actual light turns lamp on',lamps().every(x=>getComputedStyle(x).opacity==='1'));c.el.hass=hassOf([mk('camera.e','unavailable'),mk('binary_sensor.m','unavailable'),mk('light.l','unavailable')],'en');ok(model+' unavailable has no lit lamp',lamps().every(x=>getComputedStyle(x).opacity==='0'));c.el.remove();}
+ const hw=['eufy_cam_2','eufy_cam_2_pro','eufy_cam_2c','eufy_cam_2c_pro','eufy_cam_s3_pro'].map(model=>card('camera',{model,entity_camera:'camera.e',entity_battery:'sensor.b',animations:false},[mk('camera.e','idle'),mk('sensor.b',75,{unit_of_measurement:'%'})],'en'));const draw=hw.map(x=>x.sr.querySelector('svg.ec').outerHTML);ok('legacy eufy shared OEM cases match physically; family front shapes differ',draw[0]===draw[1]&&draw[2]===draw[3]&&draw[0]!==draw[2]&&draw[2]!==draw[4]);for(const x of hw){ok('legacy eufy battery model display and single physical lens',x.sr.querySelectorAll('.ec-real-lens').length===1&&x.sr.querySelector('.ec-front')&&!x.h.calls.length);x.el.remove();}
+ const c=card('camera',{model:keys[0],image:'/local/eufy.png',entity_camera:'camera.e'},[mk('camera.e','idle')],'en');ok('eufy camera manual image wins',!c.sr.querySelector('svg.ec')&&c.sr.querySelector('.ph img').getAttribute('src')==='/local/eufy.png');c.el.remove();for(const model of ['dome','ring_stick_up_1','unifi_g6_bullet']){const q=card('camera',{model,entity_camera:'camera.e',entity_motion:'binary_sensor.m',animations:false},[mk('camera.e','idle'),mk('binary_sensor.m','on')],'en');ok('existing camera '+model+' retains active motion and original drawing',q.sr.querySelector('ha-card').classList.contains('motion')&&(model==='dome'?!!q.sr.querySelector('.ph img')&&!q.sr.querySelector('svg'):!!q.sr.querySelector('svg')&&!q.sr.querySelector('svg.ec')));q.el.remove();}}
+// Eufy current camera catalogue continuation (including historical/manual C35 artwork).
+// Per-model simulated HA inputs correspond to reported working entity surfaces only;
+// no unsupported controls, speculative model capability or physical status assumed.
+{
+ const specs=[
+ ['eufy_cam_e330',1,true,'cmp'],['eufy_solocam_e30',1,false,'cm'],['eufy_cam_s4',3,false,'cmp'],
+ ['eufy_poe_s4',3,true,'c'],['eufy_outdoor_e210',1,true,'cp'],['eufy_floodlight_s330',1,true,'c'],
+ ['eufy_wall_s100',1,true,'cl'],['eufy_indoor_c220',1,true,'c'],
+ ['eufy_wired_c31_white',1,true,'c'],['eufy_wired_c31_black',1,true,'c'],['eufy_wired_c31_green',1,true,'c'],
+ ['eufy_lte_s330',1,false,'m'],['eufy_solocam_e50',2,false,'pb'],['eufy_wall_s120',1,false,'cm'],
+ ['eufy_floodlight_e30',1,true,'c'],['eufy_wall_s4',1,false,'cmp'],
+ ['eufy_cam_c37_2k',1,false,'cp'],['eufy_cam_c37_4k',1,false,'cp'],['eufy_cam_e40',1,false,'cmp'],
+ ['eufy_cam_original',1,false,'c'],['eufy_window_e10',1,true,'cp'],['eufy_solocam_e42',1,false,'c'],
+ ['eufy_floodlight_e221',1,true,'c'],['eufy_floodlight_original',1,true,'cm'],['eufy_outdoor_e220',1,true,'a'],
+ ['eufy_cam_c35_white',1,false,'a'],['eufy_cam_c35_black',1,false,'a'],['eufy_cam_c35_green',1,false,'a'],['eufy_floodlight_e_2k',1,true,'a']
+ ];
+ const ed=document.createElement('appliance-camera-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});
+ const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);
+ ok('eufy closure editor: all 29 exact keys separate from 17 prior and Ring/UniFi',specs.every(([m])=>opts.filter(x=>x===m).length===1)&&opts.includes('eufy_cam_s330')&&opts.includes('ring_stick_up_1')&&opts.includes('unifi_g6_bullet'));
+ const profile={c:['camera.e','idle'],a:['camera.e','idle'],m:['binary_sensor.m','off'],p:['binary_sensor.p','off'],l:['light.l','off'],b:['sensor.b','75']};
+ const svgMarkup=new Map();
+ for(const [model,n,mains,signals] of specs){
+  const editor=document.createElement('appliance-camera-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model});
+  const schema=editor.querySelector('ha-form').schema;ok(model+' straight-front-only and hardware-appropriate editor battery fields',!schema.some(x=>x.name==='view')&&((JSON.stringify(schema).match(/entity_battery|entity_charging|battery_low|show_battery/g)||[]).length===(mains?0:4)));
+  const cfg={model,animations:false,show_snapshot:false,...(/c|a/.test(signals)?{entity_camera:'camera.e'}:{}),...(signals.includes('m')?{entity_motion:'binary_sensor.m'}:{}),...(signals.includes('p')?{entity_person:'binary_sensor.p'}:{}),...(signals.includes('l')?{entity_light:'light.l'}:{}),...(signals.includes('b')?{entity_battery:'sensor.b'}:{})};
+  const active=[...signals].map(k=>profile[k]);
+  const rows=(over={},all=null)=>active.map(([id,v])=>mk(id,all??over[id]??v,id==='sensor.b'?{unit_of_measurement:'%'}:{}));
+  for(const compact of [false,true]){
+   const c=card('camera',{...cfg,compact,...(mains?{entity_battery:'sensor.stale'}:{})},rows(),'en');
+   if(compact)c.el.style.width='220px';
+   const q=s=>c.sr.querySelector(s),svg=q('svg.ec-closure'),shape=svg.outerHTML,cls=()=>q('ha-card').className,css=s=>getComputedStyle(q(s));
+   const calls=[],frames=[];const f=(over={},all=null)=>{const h=hassOf(rows(over,all),'en');c.el.hass=h;calls.push(h.calls.length);frames.push(geom());return cls();};
+   const id=model+(compact?' compact':' normal');
+   const geom=()=>{const r=svg.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10).join('/');};
+   const idle=f(),g=geom();
+   ok(id+' actual optics count/true front and neutral idle',svg.classList.contains('ec-front')&&svg.querySelectorAll('.ec-real-lens').length===n&&!idle.includes('recording')&&!idle.includes(' live')&&css('.ec-detect').opacity==='0'&&css('.ec-live').opacity==='0'&&(!mains||!c.el._c.entity_battery));
+   if(signals.includes('m'))ok(id+' verified motion overlay only',f({'binary_sensor.m':'on'}).includes('motion')&&css('.ec-detect').opacity==='1'&&svg.outerHTML===shape);
+   if(signals.includes('p'))ok(id+' verified person overlay only',f({'binary_sensor.p':'on'}).includes('person')&&css('.ec-detect').opacity==='1'&&svg.outerHTML===shape);
+   if(signals.includes('c'))ok(id+' live only when actual mapped camera streaming',f({'camera.e':'streaming'}).includes('live')&&css('.ec-live').opacity==='1'&&svg.outerHTML===shape);
+   if(signals.includes('l')){f({'light.l':'off'});ok(id+' light overlay dark absent actual on',q('.ec-lamp')&&css('.ec-lamp').opacity==='0');ok(id+' actual lamp on',f({'light.l':'on'}).includes('lit')&&css('.ec-lamp').opacity==='1');}
+   if(signals.includes('b')){f({'sensor.b':'13'});ok(id+' explicit battery telemetry only',!!c.el._c.entity_battery&&q('.tile[data-k="battery"]')?.textContent.includes('13'));}
+   if(!signals.includes('c'))ok(id+' no implicit camera entity or live display',!c.el._c.entity_camera||signals.includes('a')&&!cls().includes(' live'));
+   ok(id+' unavailable differs from unknown',f({},'unavailable').includes('offline')&&css('.ec-fault').opacity==='1'&&f({},'unknown').includes('unknown')&&css('.ec-unknown').opacity==='1');
+   f();ok(id+' frame stationary and animation disabled, no service calls',frames.every(frame=>frame===g)&&svg.outerHTML===shape&&[...svg.querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none')&&calls.every(n=>n===0));
+   if(!compact)svgMarkup.set(model,shape);c.el.remove();
+  }
+ }
+ ok('eufy closure exact shared OEM cases, distinct camera families and genuine coloured variants',svgMarkup.get('eufy_outdoor_e210')===svgMarkup.get('eufy_outdoor_e220')&&svgMarkup.get('eufy_cam_c37_2k')===svgMarkup.get('eufy_cam_c37_4k')&&svgMarkup.get('eufy_floodlight_original')===svgMarkup.get('eufy_floodlight_e221')&&svgMarkup.get('eufy_cam_s4')!==svgMarkup.get('eufy_poe_s4')&&svgMarkup.get('eufy_wired_c31_white')!==svgMarkup.get('eufy_wired_c31_black')&&svgMarkup.get('eufy_wired_c31_black')!==svgMarkup.get('eufy_wired_c31_green')&&svgMarkup.get('eufy_cam_c35_white')!==svgMarkup.get('eufy_cam_c35_black')&&svgMarkup.get('eufy_cam_c35_black')!==svgMarkup.get('eufy_cam_c35_green'));
+ const manual=card('camera',{model:'eufy_cam_c35_white',image:'/local/camera.jpg',entity_camera:'camera.e'},[mk('camera.e','idle')],'en');
+ ok('eufy closure: explicit custom image wins',!manual.sr.querySelector('.ec-closure')&&manual.sr.querySelector('.ph img')?.getAttribute('src')==='/local/camera.jpg');manual.el.remove();
+}
+// Eufy verified limited/manual route continuation, explicit genuine entities only.
+{const specs2=[['eufy_poe_e40','camera'],['eufy_poe_e41','camera'],['eufy_solocam_l40','motion/person'],['eufy_solocam_e20','camera'],['eufy_tracklight_s1_white','light'],['eufy_tracklight_s1_black','light']];
+ const mkConf={entity_camera:'camera.e',entity_motion:'binary_sensor.m',entity_person:'binary_sensor.p',entity_light:'light.l',entity_live:'binary_sensor.live',entity_recording:'binary_sensor.rec',entity_battery:'sensor.b',entity_ptz:'sensor.ptz',entity_siren:'siren.s',detections:['binary_sensor.other'],indicators:['sensor.i']};
+ const state=(scope,mode)=>[mk('camera.e',scope==='camera'?mode:'streaming'),mk('binary_sensor.m',scope==='motion/person'?mode:'on'),mk('binary_sensor.p',scope==='motion/person'?'off':'on'),mk('light.l',scope==='light'?mode:'on'),mk('binary_sensor.live','on'),mk('binary_sensor.rec','on'),mk('sensor.b','13',{unit_of_measurement:'%'}),mk('sensor.ptz','moving'),mk('siren.s','on'),mk('binary_sensor.other','on'),mk('sensor.i','on')];
+ const art=new Map();
+ for(const [model,scope] of specs2){
+  const allowed=scope==='camera'?['entity_camera']:scope==='light'?['entity_light']:['entity_motion','entity_person'];
+  const ed=document.createElement('appliance-camera-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});
+  const schema=ed.querySelector('ha-form').schema,names=schema.map(x=>x.name),opts=schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+  ok(model+' correct manual editor options and front only',opts.filter(k=>k===model).length===1&&!names.includes('view')&&names.filter(k=>k&&k.startsWith('entity_')).sort().join()===allowed.slice().sort().join());
+  for(const compact of [true,false]){
+   const init=scope==='camera'?'idle':'off', c=card('camera',{...mkConf,model,compact,animations:false},state(scope,init),'en'),q=s=>c.sr.querySelector(s),svg=q('svg.ec-closure'),cls=()=>q('ha-card').className,shown=s=>getComputedStyle(q(s)).opacity==='1';
+   const h0=svg.outerHTML,feed=(st,person=null)=>{const data=state(scope,st);if(person!==null)data.find(x=>x.entity_id==='binary_sensor.p').state=person;const h=hassOf(data,'en');c.el.hass=h;return h;};
+   ok(model+' '+compact+' actual front, one camera optic and irrelevant entities hard suppressed',svg.classList.contains('ec-front')&&svg.querySelectorAll('.ec-real-lens').length===1&&Object.keys(c.el._c).filter(k=>k.startsWith('entity_')).sort().join()===allowed.slice().sort().join()&&!cls().includes(' live')&&!cls().includes('recording')&&!cls().includes(' ptz')&&!cls().includes('siren')&&!shown('.ec-live')&&!shown('.ec-detect'));
+   if(scope==='camera'){feed('streaming');ok(model+' genuine actual mapped camera only',cls().includes(' live')&&shown('.ec-live')&&!shown('.ec-detect')&&!cls().includes(' lit'));}
+   if(scope==='motion/person'){feed('on');ok(model+' historical actual motion without live claim',cls().includes('motion')&&shown('.ec-detect')&&!cls().includes(' live'));feed('off','on');ok(model+' historical actual person without live claim',cls().includes('person')&&shown('.ec-detect')&&!cls().includes(' live'));}
+   if(scope==='light'){ok(model+' light off no camera monitoring claim',!shown('.ec-lamp')&&q('#cmbadge').textContent==='Light: Off');const h=feed('on');ok(model+' actual mapped light only',cls().includes(' lit')&&shown('.ec-lamp')&&q('#cmbadge').textContent==='Light: On'&&!cls().includes(' live')&&!shown('.ec-live')&&!shown('.ec-detect'));q('.tile[data-k="light"]').click();ok(model+' light is read-only no default toggle',h.calls.length===0);feed('motion');ok(model+' invalid light state unknown',cls().includes('unknown')&&!shown('.ec-lamp')&&q('.tile[data-k="light"]').textContent.includes('--'));}
+   feed('unavailable',scope==='motion/person'?'unavailable':null);ok(model+' actual unavailable state, not stale camera/light',cls().includes('offline')&&shown('.ec-fault')&&!shown('.ec-live')&&!shown('.ec-detect'));
+   feed('unknown',scope==='motion/person'?'unknown':null);ok(model+' actual unknown distinct',cls().includes('unknown')&&shown('.ec-unknown')&&!shown('.ec-live'));
+   feed(init);ok(model+' static idle frame and reduced config with stable SVG',svg===q('svg.ec-closure')&&svg.outerHTML===h0&&Array.from(svg.querySelectorAll('*')).every(e=>getComputedStyle(e).animationName==='none'));
+   if(!compact)art.set(model,h0);c.el.remove();
+  }
+ }
+ ok('Eufy six additional real appearances differ from each other',new Set(art.values()).size===6);
+ const bad=card('camera',{model:'eufy_tracklight_s1_black',entity_light:'switch.bad',entity_camera:'camera.e'},[mk('switch.bad','on'),mk('camera.e','streaming')],'en');ok('TrackLight wrong-domain light or unrelated camera never reports live/on',bad.sr.querySelector('ha-card').className.includes('unknown')&&!bad.sr.querySelector('ha-card').className.includes(' lit')&&!bad.el._c.entity_light&&!bad.el._c.entity_camera);bad.el.remove();
+ const custom=card('camera',{model:'eufy_poe_e40',image:'/local/own.png',entity_motion:'binary_sensor.m'},[mk('binary_sensor.m','on')],'en');ok('Eufy limited native artwork does not override explicit custom image',!custom.sr.querySelector('.ec-closure')&&custom.el._c.entity_motion==='binary_sensor.m');custom.el.remove();}
+// Reported camera fronts for Tapo and Reolink
+{
+ const models='tapo_c100 tapo_c110 tapo_c120 tapo_c200 tapo_c210 tapo_c220 tapo_c225 tapo_c325wb tapo_c520ws reolink_e1_pro reolink_e1_zoom reolink_rlc_810a reolink_rlc_811a reolink_rlc_820a reolink_cx410'.split(' ');
+ for(const model of models){
+  const re=model.startsWith('reolink'),cfg={model,entity_camera:'camera.native',entity_motion:'binary_sensor.motion',entity_recording:'switch.record',image:'/should-not-load.png',tap_action:{action:'toggle'}};
+  const states=(raw,motion='on',dc='motion')=>[mk('camera.native',raw,{entity_picture:'/unused'}),mk('binary_sensor.motion',motion,{device_class:dc}),mk('switch.record','on')];
+  const c=card('camera',cfg,states('idle'),'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+' '+n,b);
+  ck('white front',q('.reported-front')?.dataset.model===model&&q('.reported-front').dataset.finish==='white'&&!q('img,video,button,iframe'));
+  for(const raw of ['idle','streaming','recording','on','off','unavailable','unknown','watching']){
+   const h=hassOf(states(raw),'en');c.el.hass=h;q('ha-card').click();
+   const want=raw==='watching'?'unknown':raw;
+   ck(raw,q('ha-card').dataset.state===want&&q('#cmbadge').textContent.toLowerCase()===want&&q('.reported-motion').hidden===!(re&&['idle','on','streaming','recording'].includes(raw))&&!h.calls.length);
+  }
+  for(const [motion,dc] of [['off','motion'],['unknown','motion'],['on','occupancy'],['detected','motion'],['unavailable','motion']]){
+   c.el.hass=hassOf(states('idle',motion,dc),'en');ck('ignore '+motion+dc,q('.reported-motion').hidden);
+  }
+  for(const sensor of [{device_id:'other'},{translation_key:'person'}]){
+   c.el.hass={...hassOf(states('idle'),'en'),entities:{'camera.native':{device_id:'cam'},'binary_sensor.motion':sensor}};
+   ck('reject unrelated motion',q('.reported-motion').hidden);
+  }
+  c.el.hass=hassOf([],'en');ck('missing',q('ha-card').dataset.state==='unavailable'&&q('.reported-motion').hidden);
+  const ed=document.createElement('appliance-camera-card-editor');ed.hass=c.h;ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),schema=form.schema;
+  ck('explicit fields',schema.some(f=>f.name==='entity_camera')&&schema.some(f=>f.name==='entity_motion')===re&&!schema.some(f=>['image','device','entity_recording','view','tap_action'].includes(f.name)));
+  ck('one selector',schema.find(f=>f.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  c.el.remove();
+ }
+}
+
+// Native Shelly RTSP cameras. Actual camera state, privacy and motion; no speculative flags or commands.
+{
+ for(const [model,finish] of [['shelly_camera_white','white'],['shelly_camera_black','black'],['shelly_window_camera','white']])for(const view of ['front','side'])for(const compact of [false,true]){
+  const cfg={model,view,compact,entity_camera:'camera.native',entity_privacy:'switch.native_privacy',entity_motion:'binary_sensor.motion',entity_live:'switch.decoy',entity_siren:'switch.decoy',entity_person:'binary_sensor.decoy',tap_action:{action:'toggle'}};
+  const states=(cam,privacy='off',motion='off')=>[mk('camera.native',cam),mk('switch.native_privacy',privacy),mk('binary_sensor.motion',motion,{device_class:'motion'}),mk('switch.decoy','on'),mk('binary_sensor.decoy','on')];
+  const c=card('camera',cfg,states('idle'),'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('exact orientation/finish',q('.shelly-cam-art').dataset.view===view&&q('.shelly-cam-art').dataset.finish===finish&&q('ha-card').classList.contains('compact')===compact);
+  for(const [raw,priv,mot,want] of [['idle','off','off','idle'],['idle','off','on','motion'],['streaming','off','on','streaming'],['recording','off','on','recording'],['unavailable','off','on','offline'],['unavailable','on','on','privacy'],['unknown','off','on','unknown'],['off','off','on','off']]){
+   const h=hassOf(states(raw,priv,mot),'en');c.el.hass=h;
+   ck('native state '+want,q('ha-card').dataset.state===want&&q('.sh-motion').hidden===!(mot==='on'&&['idle','streaming','recording'].includes(raw)&&priv!=='on')&&!q('.rec,.lv,.rc-led,.uv-stat')&&!h.calls.length);
+  }
+  const bad=hassOf(states('unavailable','on','on'),'en');c.el.hass=bad;q('.stage').click();ck('privacy click no command',!bad.calls.length);
+  c.el.setConfig({...cfg,image:'data:image/gif;base64,R0lGODlhAQABAAAAACw='});c.el.hass=hassOf(states('idle'),'en');ck('custom image preserved',!!q('.ph img')&&!q('svg.shelly-cam-art'));
+  c.el.remove();
+ }
+}
+
+
+// Sonoff read-only profiles
+{ const profiles={"sonoff_6979033600355": "camera", "sonoff_6979033600799": "camera", "sonoff_6920075743357": "camera", "sonoff_6920075743173": "camera", "sonoff_cam_s2": "camera"};
+ for (const [model,kind] of Object.entries(profiles)){
+  const cam=kind==='camera',tp=kind==='room-climate',duo=model.includes('zf2'),lite=model.includes('zn');
+  const cfg=cam?{model,entity_camera:'camera.demo',entity_motion:'binary_sensor.decoy',entity_light:'light.decoy'}:tp?{variant:model,entity_climate:'climate.demo'}:{model,zones:['switch.a','switch.b'],entity_flow:'sensor.flow',entity_volume:'sensor.volume'};
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),field=tp?'variant':'model';
+  ok(model+' unique',form.schema.find(x=>x.name===field)?.selector.select.options.filter(x=>x.value===model).length===1);
+  ok(model+' default front',form.data.view==='front');
+  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
+  ok(model+' retains side',form.data.view==='side');
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const c=card(kind,{...cfg,view,compact},[],'en'),q=k=>c.sr.querySelector(k);
+   const check=(k,b)=>ok(model+' '+view+' '+compact+' '+k,b);
+   check('view',q('svg').dataset.view===(view||'front'));
+   for(const state of ['off','on','unknown','unavailable','on']){
+    const valid=['off','on'].includes(state),on=state==='on';
+    const expected=cam&&valid?(on?'streaming':'idle'):tp&&on?'heat':state;
+    const h=hassOf([mk('camera.demo',expected),mk('binary_sensor.decoy','on'),mk('light.decoy','on'),mk('climate.demo',expected,{current_temperature:21.5,temperature:23,temperature_unit:'°C',hvac_action:'idle'}),mk('switch.a',state),mk('switch.b',on?'off':'on'),mk('sensor.flow','0.3',{unit_of_measurement:'m³/h'}),mk('sensor.volume','0',{unit_of_measurement:'L'})],'en');
+    c.el.hass=h;const badge=q('.sn-state'),info=q('.sn-info').textContent;
+    check('state '+state,badge.dataset.state===expected);
+    check('no commands',!q('button,img,video,.rec,.wave')&&!h.calls.length);
+    if(tp){check('measured',q('#tp-current').textContent===(valid?'21.5°C':'—'));check('heat mode is not heating',badge.dataset.active==='false');}
+    if(cam)check('explicit camera only',badge.dataset.active===String(on)&&!info);
+    if(!cam&&!tp){
+      check('meter',lite?!info:info.includes(duo?'0.3 m³/h':'0 L'));
+      check('channel',duo?badge.textContent.includes('B · '+(on?'off':'on')):!badge.textContent.includes('B ·'));
+    }
+   }
+   if(!tp&&!cam)for(const [w,u] of [['1foo','L'],['2','W'],['-1','m³/h'],['1e999','L'],['unknown','L'],['1',duo?'L':'L/min']]){
+    c.el.hass=hassOf([mk('switch.a','on'),mk('sensor.flow',w,{unit_of_measurement:u}),mk('sensor.volume',w,{unit_of_measurement:u})],'en');
+    check('invalid '+w+u,!q('.sn-info').textContent);
+   }
+   c.el.hass=hassOf([],'en');check('missing',q('.sn-state').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+
+}
+
+// Camera category union: exact native models, legacy retention, strict explicit no-command mapping.
+{const models=["eufy_cam_s330", "eufy_cam_s300", "eufy_indoor_e220", "eufy_indoor_c120", "eufy_indoor_s350", "eufy_solocam_s340", "eufy_cam_2", "eufy_cam_2_pro", "eufy_cam_2c", "eufy_cam_2c_pro", "eufy_cam_s3_pro", "eufy_indoor_e30", "eufy_indoor_e30_black", "eufy_indoor_c210", "eufy_solocam_s220", "eufy_solocam_s230", "eufy_floodlight_e340", "eufy_cam_e330", "eufy_solocam_e30", "eufy_cam_s4", "eufy_poe_s4", "eufy_outdoor_e210", "eufy_floodlight_s330", "eufy_wall_s100", "eufy_indoor_c220", "eufy_wired_c31_white", "eufy_wired_c31_black", "eufy_wired_c31_green", "eufy_lte_s330", "eufy_solocam_e50", "eufy_wall_s120", "eufy_floodlight_e30", "eufy_wall_s4", "eufy_cam_c37_2k", "eufy_cam_c37_4k", "eufy_cam_e40", "eufy_cam_original", "eufy_window_e10", "eufy_solocam_e42", "eufy_floodlight_e221", "eufy_floodlight_original", "eufy_outdoor_e220", "eufy_cam_c35_white", "eufy_cam_c35_black", "eufy_cam_c35_green", "eufy_floodlight_e_2k", "eufy_poe_e40", "eufy_poe_e41", "eufy_solocam_l40", "eufy_solocam_e20", "eufy_tracklight_s1_white", "eufy_tracklight_s1_black", "shelly_camera_white", "shelly_camera_black", "shelly_window_camera", "sonoff_6979033600355", "sonoff_6979033600799", "sonoff_6920075743357", "sonoff_6920075743173", "sonoff_cam_s2"],ed=document.createElement('appliance-camera-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'dome'});const options=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('Camera native union exact unique choices, prior generic/Ring/UniFi',models.every(m=>options.filter(x=>x===m).length===1)&&new Set(options).size===options.length&&options.includes('dome')&&options.includes('ring_stick_up_1')&&options.includes('unifi_g6_bullet'));
+for(const model of models){const cfg={model,entity_camera:'camera.c',entity_motion:'binary_sensor.m',entity_privacy:'switch.p',entity_light:'light.l',entity_siren:'siren.s',entity_night:'switch.n',tap_action:{action:'toggle'},extra_controls:[{entity:'siren.s'}],animations:false},data=[mk('camera.c','idle'),mk('binary_sensor.m','off',{device_class:'motion'}),mk('switch.p','off'),mk('light.l','off'),mk('siren.s','off'),mk('switch.n','off')],c=card('camera',cfg,data,'en'),q=s=>c.sr.querySelector(s);ok(model+' native front strips actions and extra controls',!!q('.ec,.shelly-cam-art,svg[data-view=front]')&&!c.el._c.tap_action&&!c.el._c.extra_controls);q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));q('.tile[data-k=light]')?.click();q('.tile[data-k=night]')?.click();ok(model+' no direct light/night/siren command',c.h.calls.length===0);
+ed.setConfig(cfg);const form=ed.querySelector('ha-form'),schema=form.schema;ok(model+' editor no new custom controls and exact model options',!schema.some(f=>['tap_action','hold_action','extra_controls','extra_tiles'].includes(f.name))&&schema.find(f=>f.name==='model').selector.select.options.length===options.length);c.el.remove();}
+const c=card('camera',{model:'eufy_cam_s330',entity_camera:'camera.c',entity_motion:'binary_sensor.m',device:'A',entity_battery:false},[mk('camera.c','idle'),mk('binary_sensor.m','off')],'en'),h=hassOf([mk('camera.c','streaming'),mk('binary_sensor.m','on',{device_class:'motion'})],'en');h.entities={'camera.c':{device_id:'B',platform:'eufy_security'},'binary_sensor.m':{device_id:'B',platform:'eufy_security'}};h.devices={A:{},B:{}};c.el.hass=h;ok('Camera exact manual wrong physical device rejected no live or detection',!c.sr.querySelector('ha-card').classList.contains('live')&&!c.sr.querySelector('ha-card').classList.contains('motion'));c.el.remove();
+const off=card('camera',{model:'eufy_cam_s330',entity_camera:'camera.c',entity_motion:'binary_sensor.m',entity_recording:'binary_sensor.r'},[mk('camera.c','off'),mk('binary_sensor.m','on'),mk('binary_sensor.r','on')],'en');ok('Camera explicit off suppresses stale detection and recording',off.sr.querySelector('ha-card').classList.contains('offline')&&!off.sr.querySelector('ha-card').classList.contains('recording')&&!off.sr.querySelector('ha-card').classList.contains('motion'));off.el.remove();}
+
+// eufy doorbells: exact separate hardware, explicit states, no fake stream or implicit commands.
+{const M=['eufy_doorbell_e340','eufy_doorbell_s330_battery','eufy_doorbell_s330_wired','eufy_doorbell_s220','eufy_doorbell_c31','eufy_doorbell_c30','eufy_doorbell_c210','eufy_doorbell_2k_wired','eufy_doorbell_1080p_wired','eufy_doorbell_slim','eufy_doorbell_s4'];const ed=document.createElement('appliance-video-doorbell-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);ok('eufy doorbell editor includes eleven models and prior brands',M.every(k=>opts.includes(k))&&opts.includes('ring')&&opts.includes('unifi_g4_doorbell'));const cfg={entity_camera:'camera.d',entity_ring:'binary_sensor.r',entity_motion:'binary_sensor.m',entity_person:'binary_sensor.p',entity_package:'binary_sensor.pkg',entity_privacy:'switch.priv',entity_recording:'binary_sensor.rec',entity_battery:'sensor.bat',entity_light:'light.l',animations:false};
+ for(const model of M){const e=card('video-doorbell',{...cfg,model},[],'en'),hc=()=>e.sr.querySelector('ha-card'),cs=q=>getComputedStyle(e.sr.querySelector(q)),on=q=>cs(q).opacity==='1',svg=()=>e.sr.querySelector('.ed-bell'),states=(over={})=>{const v={'camera.d':'idle','binary_sensor.r':'off','binary_sensor.m':'off','binary_sensor.p':'off','binary_sensor.pkg':'off','switch.priv':'off','binary_sensor.rec':'off','sensor.bat':'75','light.l':'off',...over};const h=hassOf(Object.entries(v).map(([k,val])=>mk(k,val,k==='sensor.bat'?{unit_of_measurement:'%'}:{})),'en');e.el.hass=h;return h;};let h=states(),shape=svg().outerHTML;const dual=/e340|s330/.test(model);ok(model+' exact single/dual lens, idle no live or implicit controls',!!svg().querySelector('.ed-package-lens')===dual&&hc().classList.contains('idle')&&!hc().classList.contains('watch')&&e.sr.getElementById('dbctrls').classList.contains('hide')&&e.sr.getElementById('dbvp').classList.contains('hide'));states({'binary_sensor.r':'on'});ok(model+' explicit ringing overlay, fixed enclosure',hc().classList.contains('ringing')&&on('.ed-ring')&&svg().outerHTML===shape);states({'binary_sensor.m':'on'});ok(model+' motion state',hc().classList.contains('motion')&&on('.ed-detected'));states({'binary_sensor.p':'on'});ok(model+' person state',hc().classList.contains('person')&&on('.ed-detected'));states({'binary_sensor.pkg':'on'});ok(model+' explicitly mapped package state',hc().classList.contains('package')&&on(dual?'.ed-pkg':'.ed-detected'));states({'camera.d':'streaming'});ok(model+' actual stream only',hc().classList.contains('watch')&&on('.ed-watch'));states({'binary_sensor.rec':'on'});ok(model+' actual recording only',hc().classList.contains('recording')&&on('.ed-watch'));states({'switch.priv':'on','camera.d':'streaming','binary_sensor.rec':'on'});ok(model+' privacy prevents live/recording display',hc().classList.contains('privacy')&&!hc().classList.contains('watch')&&on('.ed-privacy')&&e.sr.getElementById('dbvp').classList.contains('hide'));
+ const unavailable=Object.fromEntries(Object.values(cfg).filter(v=>typeof v==='string').map(id=>[id,'unavailable']));states(unavailable);ok(model+' unavailable distinct',hc().classList.contains('unavailable')&&on('.ed-offline'));states(Object.fromEntries(Object.keys(unavailable).map(id=>[id,'unknown'])));ok(model+' unknown distinct',hc().classList.contains('unknown')&&on('.ed-unknown')&&getComputedStyle(e.sr.getElementById('dbbadge')).color==='rgb(238, 182, 78)');h=states();svg().querySelector('.bell-hit').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no implicit action and disabled motion',!h.calls.length&&[...svg().querySelectorAll('*')].every(q=>getComputedStyle(q).animationName==='none'));ok(model+' wired does not show fake battery',!!e.el._config.entity_battery===!['eufy_doorbell_s330_wired','eufy_doorbell_2k_wired','eufy_doorbell_1080p_wired'].includes(model));e.el.remove();
+ const compact=card('video-doorbell',{model,entity_ring:'binary_sensor.r',compact:true,show_snapshot:false},[mk('binary_sensor.r','off')],'en');compact.el.style.width='185px';const target=compact.sr.querySelector('.ed-wave'),still=getComputedStyle(target).animationName==='none';compact.el.hass=hassOf([mk('binary_sensor.r','on')],'en');const bb=compact.sr.querySelector('.ed-bell').getBoundingClientRect(),box=compact.sr.getElementById('dbstage').getBoundingClientRect();ok(model+' compact narrow: no clipping, real ring animation',bb.width>20&&bb.left>=box.left-1&&bb.right<=box.right+1&&still&&getComputedStyle(target).animationName!=='none');compact.el.remove();}
+ const c=card('video-doorbell',{model:M[0],entity_ring:'event.r',ring_duration:5},[mk('event.r',new Date(Date.now()-120000).toISOString())],'en');ok('eufy doorbell old event never rings',c.sr.querySelector('ha-card').classList.contains('idle'));c.el.remove();for(const model of ['', 'ring','unifi_g4_doorbell']){const q=card('video-doorbell',{model,entity_ring:'binary_sensor.r',animations:false},[mk('binary_sensor.r','on')],'en');ok('existing doorbell '+(model||'generic')+' retains ringing and original drawing',q.sr.querySelector('ha-card').classList.contains('ringing')&&!!q.sr.querySelector('svg')&&!q.sr.querySelector('.ed-bell'));q.el.remove();}}
+// Eufy exact legacy and S4 front hardware. One panoramic lens and actual backup battery, no guessed dual camera.
+{const models=[['eufy_doorbell_2k_wired','wired',43/122],['eufy_doorbell_1080p_wired','wired',43/122],['eufy_doorbell_slim','slim',45/131],['eufy_doorbell_s4','panorama',50.8/167]],draw=[];for(const [model,shape,ratio] of models){const c=card('video-doorbell',{model,name:'same',entity_camera:'camera.d',entity_ring:'binary_sensor.r',animations:false,show_snapshot:false},[mk('camera.d','idle'),mk('binary_sensor.r','off')],'en'),svg=c.sr.querySelector('.ed-bell'),box=svg.querySelector('.ed-special-case'),primary=svg.querySelector('.ed-primary'),q=sel=>svg.querySelector(sel);ok(model+' exact original straight front family and OEM ratio',svg.dataset.shape===shape&&Math.abs(Number(box.getAttribute('width'))/Number(box.getAttribute('height'))-ratio)<.0001&&svg.querySelectorAll('.ed-primary').length===1&&!q('.ed-package-lens')&&!q('.ed-pkg')&&!c.el._config.entity_battery);ok(model+' specific shell details',shape==='wired'?!!q('.ed-wired-gloss')&&Number(box.getAttribute('rx'))<2:shape==='slim'?!!q('.ed-slim-top')&&Number(box.getAttribute('rx'))>3:Number(box.getAttribute('rx'))>20&&Number(primary.querySelector('circle').getAttribute('r'))>20);draw.push(svg.outerHTML);c.el.remove();}
+ ok('2K and 1080p wired physical front shared; Slim and S4 distinct',draw[0]===draw[1]&&draw[1]!==draw[2]&&draw[2]!==draw[3]);
+ const s=card('video-doorbell',{model:'eufy_doorbell_s4',entity_ring:'binary_sensor.r',entity_battery:'sensor.b',entity_camera:'camera.d',animations:false},[mk('binary_sensor.r','off'),mk('camera.d','idle'),mk('sensor.b','64',{unit_of_measurement:'%'})],'en');ok('S4 real backup battery mapping allowed, no fabricated second lens or streaming',s.el._config.entity_battery==='sensor.b'&&!s.sr.querySelector('.ed-package-lens')&&!s.sr.querySelector('ha-card').classList.contains('watch'));s.el.remove();}
+
+// Video-doorbell category native read-only controls, actual state and explicit manual mapping.
+{const models=["eufy_doorbell_e340", "eufy_doorbell_s330_battery", "eufy_doorbell_s330_wired", "eufy_doorbell_s220", "eufy_doorbell_c31", "eufy_doorbell_c30", "eufy_doorbell_c210", "eufy_doorbell_2k_wired", "eufy_doorbell_1080p_wired", "eufy_doorbell_slim", "eufy_doorbell_s4"],ed=document.createElement('appliance-video-doorbell-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Video-doorbell exact 11 native keys plus all prior model families',models.every(m=>opts.filter(x=>x===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('ring')&&opts.includes('unifi_g4_doorbell'));
+for(const model of models){const cfg={model,entity_ring:'binary_sensor.r',entity_camera:'camera.c',entity_lock:'lock.l',entity_light:'light.l',entity_chime:'switch.ch',show_controls:true,button_action:{action:'toggle',entity:'lock.l'},tap_action:{action:'toggle'},extra_controls:[{entity:'lock.l'}],confirm_unlock:false,animations:false},data=[mk('binary_sensor.r','off'),mk('camera.c','idle'),mk('lock.l','locked'),mk('light.l','off'),mk('switch.ch','off')],c=card('video-doorbell',cfg,data,'en'),q=s=>c.sr.querySelector(s);
+ok(model+' exact native front, no lock button or custom control',!!q('.ed-bell')&&!c.el._c.show_controls&&!c.el._c.entity_lock&&!c.el._c.button_action&&!c.el._c.tap_action&&!c.el._c.extra_controls&&q('#dbctrls').classList.contains('hide'));
+q('.bell-hit').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));c.el._bell();c.el._cmd('lock');c.el._cmd('light');c.el._cmd('chime');ok(model+' cannot invoke unlock light chime or custom services',!c.h.calls.length);
+ed.setConfig(cfg);const f=ed.querySelector('ha-form'),fields=f.schema.flatMap(x=>x.schema||[x]).map(x=>x.name);ok(model+' native editor controls hidden and exact keys preserved',!fields.some(k=>['entity_lock','button_action','extra_controls','tap_action','show_controls','confirm_unlock'].includes(k))&&f.schema.find(x=>x.name==='model').selector.select.options.length===opts.length);c.el.remove();}
+const c=card('video-doorbell',{model:'eufy_doorbell_e340',entity_ring:'binary_sensor.r',entity_last_ring:'sensor.last',entity_camera:'camera.c',entity_live:'binary_sensor.live',entity_battery:'sensor.b',animations:false},[mk('binary_sensor.r','off'),mk('camera.c','off'),mk('binary_sensor.live','on'),mk('sensor.last','garbage'),mk('sensor.b','120',{unit_of_measurement:'%'})],'en');ok('Native doorbell invalid last-ring timestamp cannot ring, camera off no live stream',!c.sr.querySelector('ha-card').classList.contains('ringing')&&!c.sr.querySelector('ha-card').classList.contains('watch')&&c.sr.querySelector('.tile[data-k=battery] .v').textContent==='--');c.el.remove();
+const h=hassOf([mk('camera.c','streaming'),mk('binary_sensor.r','on')],'en');h.entities={'camera.c':{device_id:'B'},'binary_sensor.r':{device_id:'B'}};h.devices={A:{},B:{}};const z=card('video-doorbell',{model:'eufy_doorbell_s4',device:'A',entity_camera:'camera.c',entity_ring:'binary_sensor.r'},[],'en');z.el.hass=h;ok('Native doorbell explicit wrong physical device rejected',!z.sr.querySelector('ha-card').classList.contains('watch')&&!z.sr.querySelector('ha-card').classList.contains('ringing'));z.el.remove();}
+
+// Eufy native door-sensor T8900 preserved exact predecessor tests.
+{const D='eufy_entry_t8900',M='eufy_motion_t8910',K='eufy_keypad_t8960',cfg={entity:'binary_sensor.s',entity_battery:'binary_sensor.b',animations:false},feed=(st,b='off')=>[mk('binary_sensor.s',st),mk('binary_sensor.b',b,{device_class:'battery'})],sel=(c,q)=>c.sr.querySelector(q),cls=c=>sel(c,'ha-card').className,opacity=(c,q)=>getComputedStyle(sel(c,q)).opacity;
+ for(const [kind,model,svg] of [['door-sensor',D,'.ef-entry']]){const editor=document.createElement('appliance-'+kind+'-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model,entity:'binary_sensor.s'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok(model+' editor retains prior brand keys',opts.includes(model)&&opts.some(o=>/^ring_/.test(o))&&opts.some(o=>/^unifi_/.test(o)));const c=card(kind,{...cfg,model,recent_motion_minutes:0},feed('off'),'en'),shape=sel(c,svg).outerHTML,door=kind==='door-sensor';ok(model+' clear front static housing',!!sel(c,svg)&&cls(c).includes(door?'closed':'clear')&&opacity(c,door?'.ef-open':'.ef-movement')==='0');c.el.hass=hassOf(feed('on'),'en');ok(model+' actual open or motion state and fixed housing',cls(c).includes(door?'open':'motion')&&opacity(c,door?'.ef-open':'.ef-movement')==='1'&&sel(c,svg).outerHTML===shape);c.el.hass=hassOf(feed('off','on'),'en');ok(model+' low battery binary, no invented percentage',cls(c).includes('lowbat')&&opacity(c,'.ef-low')==='1'&&!sel(c,'.tile[data-k=battery] .v').textContent.includes('%'));c.el.hass=hassOf(feed('unknown','unknown'),'en');ok(model+' unknown does not imply clear or closed',cls(c).includes('unknown')&&opacity(c,'.ef-unknown')==='1'&&opacity(c,door?'.ef-open':'.ef-movement')==='0'&&opacity(c,'.ef-low')==='0'&&sel(c,'.tile[data-k=since]').classList.contains('hide')&&(!door||getComputedStyle(sel(c,'.ef-mag')).transform==='matrix(1, 0, 0, 1, 15, 0)'));c.el.hass=hassOf(feed('unavailable','unavailable'),'en');ok(model+' unavailable distinct icon',cls(c).includes('unavailable')&&opacity(c,'.ef-offline')==='1'&&opacity(c,'.ef-unknown')==='0'&&sel(c,'.tile[data-k=since]').classList.contains('hide'));ok(model+' no implicit action and animations false',!c.h.calls.length&&[...sel(c,svg).querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();const n=card(kind,{model,entity:'binary_sensor.s',recent_motion_minutes:0},feed('off'),'en');n.el.style.width='185px';const wave=sel(n,door?'.ef-wave':'.ef-motion-wave'),still=getComputedStyle(wave).animationName==='none';n.el.hass=hassOf(feed('on'),'en');const b=sel(n,svg).getBoundingClientRect(),p=sel(n,'ha-card').getBoundingClientRect();ok(model+' narrow card fits and live event animates only while active',still&&b.width>20&&b.right<=p.right+1&&getComputedStyle(wave).animationName!=='none');n.el.remove();const v=card(kind,{model,entity:'binary_sensor.s',entity_battery:'sensor.v',animations:false},[mk('binary_sensor.s','off'),mk('sensor.v','3.1',{unit_of_measurement:'V'})],'en');ok(model+' raw battery voltage not a percent or OK',!cls(v).includes('lowbat')&&sel(v,'.tile[data-k=battery] .v').textContent==='--');v.el.remove();const pct=card(kind,{model,entity:'binary_sensor.s',entity_battery:'sensor.p',animations:false},[mk('binary_sensor.s','off'),mk('sensor.p','75',{unit_of_measurement:'%'})],'en');ok(model+' actual percent only',sel(pct,'.tile[data-k=battery] .v').textContent==='75%');pct.el.remove();}
+}
+// Eufy Entry Sensor E20: exact equal-height magnet and read-only tamper independent of opening.
+{const model='eufy_entry_e20_t90e0',editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model,entity:'binary_sensor.s'});const schema=editor.querySelector('ha-form').schema,options=schema.find(x=>x.name==='model').selector.select.options;ok('E20 editor exact model and explicit tamper, no bypass command, preserves T8900/Ring/UniFi',options.some(x=>x.value===model)&&options.some(x=>x.value==='eufy_entry_t8900')&&options.some(x=>x.value.startsWith('ring_'))&&options.some(x=>x.value.startsWith('unifi_'))&&schema.some(x=>x.name==='entity_tamper')&&!schema.some(x=>x.name==='entity_bypass'));
+ const data=(st,tamper='off',bat='off')=>[mk('binary_sensor.s',st,{device_class:'door'}),mk('binary_sensor.t',tamper,{device_class:'tamper'}),mk('binary_sensor.b',bat,{device_class:'battery'})],cfg={model,entity:'binary_sensor.s',entity_tamper:'binary_sensor.t',entity_battery:'binary_sensor.b',animations:false};const c=card('door-sensor',cfg,data('off'),'en'),q=s=>c.sr.querySelector(s),svg=q('.ef-entry-e20'),same=svg.outerHTML,has=s=>q('ha-card').classList.contains(s),op=s=>getComputedStyle(q(s)).opacity,put=(...s)=>{const h=hassOf(data(...s),'en');c.el.hass=h;return h};ok('E20 exact matched magnet and upper decorative bypass, closed at rest',!!q('.ef-e20-bypass')&&q('.ef-e20-main').getAttribute('height')===q('.ef-mag rect').getAttribute('height')&&has('closed')&&op('.ef-open')==='0'&&op('.ef-tamper-sign')==='0');
+ put('on');ok('E20 actual open, magnet separation schematic and fixed SVG',has('open')&&op('.ef-open')==='1'&&svg.outerHTML===same);put('off','on');ok('E20 actual tamper independent of closed contact',has('closed')&&has('ef-tampered')&&op('.ef-tamper-sign')==='1'&&op('.ef-tamper-active')==='1'&&op('.ef-open')==='0');put('on','unknown');ok('E20 unknown tamper distinct, actual contact stays open',has('open')&&has('ef-tamper-missing')&&op('.ef-tamper-unknown')==='1'&&op('.ef-tamper-active')==='0');put('unknown','on');ok('E20 unknown contact does not infer closed or hide actual tamper',has('unknown')&&op('.ef-unknown')==='1'&&op('.ef-tamper-active')==='1'&&q('.tile[data-k=since]').classList.contains('hide'));put('unavailable','unavailable');ok('E20 actual unavailable contact and tamper separate, no fake opening',has('unavailable')&&op('.ef-offline')==='1'&&op('.ef-tamper-unavailable')==='1'&&op('.ef-open')==='0'&&q('.tile[data-k=since]').classList.contains('hide'));put('snoozed','off');ok('E20 unexpected contact string is unknown, not safe closed or inferred bypass',has('unknown')&&!has('closed')&&q('.tile[data-k=since]').classList.contains('hide'));const h=put('off','off','on');q('.ef-e20-bypass').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('E20 actual binary low battery and decorative bypass sends no service',has('lowbat')&&op('.ef-low')==='1'&&!q('.tile[data-k=battery] .v').textContent.includes('%')&&h.calls.length===0&&[...svg.querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();
+ const n=card('door-sensor',{model,entity:'binary_sensor.s'},data('off'),'en');n.el.style.width='185px';const wave=n.sr.querySelector('.ef-wave'),still=getComputedStyle(wave).animationName==='none';n.el.hass=hassOf(data('on'),'en');const bounds=n.sr.querySelector('.ef-entry-e20').getBoundingClientRect(),parent=n.sr.querySelector('ha-card').getBoundingClientRect();ok('E20 narrow front real activity wave, no unsolicited tamper glyph',still&&bounds.width>20&&bounds.right<=parent.right+1&&getComputedStyle(wave).animationName!=='none'&&getComputedStyle(n.sr.querySelector('.ef-tamper-sign')).opacity==='0');n.el.remove();
+ for(const [b,unit,want] of [['3.1','V','--'],['125','%','--'],['75','%','75%']]){const z=card('door-sensor',{model,entity:'binary_sensor.s',entity_battery:'sensor.b',animations:false},[mk('binary_sensor.s','off'),mk('sensor.b',b,{unit_of_measurement:unit})],'en');ok('E20 actual valid percentage only '+b+unit,z.sr.querySelector('.tile[data-k=battery] .v').textContent===want);z.el.remove();}}
+// Shelly BTHome contact sensors: one exact primary point, no decoy aggregation.
+{
+ const models=['shelly_door_window_2','shelly_blu_door_window_white','shelly_blu_door_window_black','shelly_blu_door_window_brown','shelly_blu_door_window_zb_white','shelly_blu_door_window_zb_black','shelly_blu_door_window_zb_brown','shelly_blu_door_window_mini_zb_white','shelly_blu_door_window_mini_zb_black','shelly_blu_door_window_outdoor_zb_ivory','shelly_blu_door_window_outdoor_zb_black','shelly_blu_door_window_outdoor_zb_mocha'];
+ for(const model of models)for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'binary_sensor.contact',entities:['binary_sensor.decoy'],open_alert_minutes:0,tap_action:{action:'toggle'}};
+   const states=(st,dc='opening')=>[mk('binary_sensor.contact',st,{device_class:dc}),mk('binary_sensor.decoy','on',{device_class:'opening'})];
+   const c=card('door-sensor',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view and finish',q('svg.shelly-art').dataset.view===view&&q('svg.shelly-art').dataset.finish===(model==='shelly_door_window_2'?'white':model.split('_').at(-1)));
+   for(const [v,k] of [['on','open'],['off','closed'],['unknown','unknown'],['unavailable','unavailable'],['on','open']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('reported '+v,q('ha-card').classList.contains(k)&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('invalid class',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+ }
+}
+// Shelly exact door-sensor DW1 legacy front/side and alert.
+{
+ for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model:'shelly_door_window_1',view,compact,entity:'binary_sensor.actual'},c=card('door-sensor',cfg,[mk('binary_sensor.actual','off',{device_class:'door'})],'en'),q=s=>c.sr.querySelector(s);
+   ok('DW1 true front/angle '+view+compact,q('.shelly-art').dataset.view===view&&q('ha-card').classList.contains('closed'));
+   const contact=(age=0)=>({...mk('binary_sensor.actual','on',{device_class:'door'}),last_changed:new Date(Date.now()-age).toISOString()});
+   c.el.hass=hassOf([contact()],'en');ok('DW1 actual open',q('ha-card').classList.contains('open'));
+   c.el.hass=hassOf([contact(6*60000)],'en');ok('DW1 actual open beyond default alert threshold',q('ha-card').classList.contains('left_open')&&q('#dsalert').classList.contains('on'));
+   c.el.hass=hassOf([mk('binary_sensor.actual','unknown',{device_class:'door'})],'en');ok('DW1 unknown neutral',q('ha-card').classList.contains('unknown'));c.el.remove();
+ }
+}
+// Shelly Wave door-sensor native readings and open-alert.
+{
+ for(const width of [360,240]){
+  const id='binary_sensor.wave_door',bat='sensor.wave_battery',lux='sensor.wave_lux',ti='sensor.wave_angle',cfg={model:'shelly_wave_door_window',entity:id,entity_battery:bat,entity_illuminance:lux,entity_tilt:ti},label='Wave Door/Window '+width;
+  const contact=(age=0)=>({...mk(id,'on'),last_changed:new Date(Date.now()-age).toISOString()});
+  const c=card('door-sensor',cfg,[contact(),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{unit_of_measurement:'lx'}),mk(ti,'29',{unit_of_measurement:'°'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');c.el.style.width=width+'px';
+  ok(label+' actual front and state',!!q('.wave-door[data-view="front"]')&&cr.classList.contains('open'));
+  ok(label+' measured lux/tilt',q('#wdlux').textContent.includes('34')&&q('#wdtilt').textContent.includes('29'));
+  c.el.hass=hassOf([contact(6*60000)],'en');ok(label+' reported open beyond default alert threshold',cr.classList.contains('left_open')&&q('#dsalert').classList.contains('on'));
+  c.el.hass=hassOf([mk(id,'off')],'en');ok(label+' closed actual and missing measure neutral',cr.classList.contains('closed')&&!q('#wdlux').textContent&&!q('#wdtilt').textContent);
+  c.el.hass=hassOf([mk(id,'unknown')],'en');ok(label+' unknown not closed',cr.classList.contains('unknown')&&!cr.classList.contains('closed'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-door-overlay')).transitionDuration==='0s');
+  c.el.remove();
+ }
+}
+// SONOFF contact, presence and USB bridge status
+{
+ for (const [kind,ids,active] of [['door-sensor',['snzb_04p','snzb_04pr2','snzt_04p','dw2_wi_fi'],'open']]) {
+  for(const id of ids){
+   const model='sonoff_'+id,key=active==='online'?'entity_connection':'entity';
+   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model,[key]:'binary_sensor.test'});
+   const form=(ed.shadowRoot||ed).querySelector('ha-form');
+   ok(model+' editor',form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model))&&form.data[key]==='binary_sensor.test');
+   for(const compact of [true,false]){
+    const cfg={model,compact,[key]:'binary_sensor.test',entity_ethernet:'binary_sensor.eth',entity_devices:'sensor.count',entity_restart_core:'button.restart',recent_motion_minutes:0,open_alert_minutes:0};
+    const c=card(kind,cfg,[],'en'),q=s=>c.sr.querySelector(s);
+    ok(model+' default front',!!q('svg.sonoff[data-view="front"]'));
+    for(const state of ['on','off','unknown','unavailable','invalid','on']){
+     const h=hassOf([mk('binary_sensor.test',state),mk('binary_sensor.eth','on'),mk('sensor.count','14')],'en');c.el.hass=h;
+     const want=state==='on'?active:state==='off'?({online:'offline',motion:'clear',open:'closed'})[active]:state==='invalid'?'unknown':state;
+     ok(model+' '+want,q('ha-card').classList.contains(want)&&!h.calls.length);
+     if(active!=='online' && ['unknown','unavailable'].includes(want)){
+      const badge=q(active==='open'?'#dsbadge':'#msbadge');
+      ok(model+' reported '+want,badge.textContent.toLowerCase()===want,badge.textContent);
+     }
+     if(active==='online')ok(model+' no inferred data',!q('.led,button,.tile:not(.hide)'));
+    }
+    c.el.setConfig({...cfg,[key]:'event.click'});c.el.hass=hassOf([mk('event.click','on'),mk('binary_sensor.eth','on')],'en');
+    ok(model+' event ignored',q('ha-card').classList.contains('unavailable'));c.el.remove();
+   }
+  }
+ }
+}
+// One editor choice per housing profile, including earlier numeric pack IDs.
+for (const [kind,pack,model] of [
+  ["door-sensor", "sonoff_6920075740646", "sonoff_snzb_04p"],
+  ["door-sensor", "sonoff_6920075743654", "sonoff_snzb_04p"],
+  ["door-sensor", "sonoff_6979033600140", "sonoff_snzb_04pr2"],
+  ["door-sensor", "sonoff_6979033600225", "sonoff_snzb_04pr2"],
+  ["door-sensor", "sonoff_6979033601260", "sonoff_snzt_04p"],
+  ["door-sensor", "sonoff_6920075775891", "sonoff_dw2_wi_fi"],
+]) {
+ const cfg={model:pack,entity:'binary_sensor.manual',name:'Saved',animations:false};
+ const c=card(kind,cfg,[mk(cfg.entity,'on')],'en');
+ const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const f=(ed.shadowRoot||ed).querySelector('ha-form'),opts=f.schema.find(x=>x.name==='model').selector.select.options;
+ ok(pack+' no duplicate',opts.filter(o=>o.value===model).length===1&&!opts.some(o=>o.value===pack));
+ ok(pack+' saved mapping',f.data.model===model&&f.data.entity===cfg.entity&&f.data.name==='Saved'&&cfg.model===pack);
+ ok(pack+' front',!!c.sr.querySelector('.noanim svg.sonoff[data-view="front"]'));
+ if(kind==='door-sensor'){
+  const contact=minutes=>({...mk(cfg.entity,'on'),last_changed:new Date(Date.now()-minutes*60000).toISOString()});
+  c.el.hass=hassOf([contact(0)],'en');
+  ok(pack+' freshly opened',c.sr.querySelector('ha-card').classList.contains('open')&&!c.sr.querySelector('#dsalert').classList.contains('on'));
+  c.el.hass=hassOf([contact(6)],'en');
+  ok(pack+' left open at six minutes',c.sr.querySelector('ha-card').classList.contains('left_open')&&c.sr.querySelector('#dsalert').classList.contains('on'));
+ }
+ const badge=c.sr.querySelector('.badge');
+ if(model.includes('_06p'))ok(pack+' presence',badge.textContent==='Presence');
+ c.el.remove();
+}
+// Abode exact read-only native door-sensor.
+{const alarm=(v,b)=>mk('alarm_control_panel.abode',v,{battery_backup:b}),key=(v,n=false,l=false,t='Keypad')=>mk('binary_sensor.abode_keypad',v,{device_class:'connectivity',device_type:t,battery_low:l,no_response:n}),door=(v,n=false,l=false,t='Door Contact',dc='door')=>mk('binary_sensor.abode_door',v,{device_class:dc,device_type:t,battery_low:l,no_response:n});
+ const common={extra_controls:[{entity:'alarm_control_panel.abode'}],extra_tiles:[{entity:'switch.s'}],tap_action:{action:'toggle'},title_tap_action:{action:'toggle'},hold_action:{action:'call-service'}};
+ const state=c=>c.el.shadowRoot.querySelector('ha-card').dataset.state,art=c=>c.el.shadowRoot.querySelector('.ab-hardware'),svg=c=>c.el.shadowRoot.querySelector('.ab-svg'),txt=c=>c.el.shadowRoot.querySelector('.ab-list').textContent;
+ const set=(c,...xs)=>{c.el.hass=hassOf(xs,'en')};
+ const safe=c=>!c.el.shadowRoot.querySelector('button,.ac-xc,.xled,.xk,.usp')&&!c.el._c.tap_action&&!c.el._c.title_tap_action&&!c.el._c.hold_action&&!c.el._c.extra_controls&&!c.el._c.extra_tiles;
+ const d=card('door-sensor',{...common,model:'abode_mini_door_window',entity:'binary_sensor.abode_door',entity_battery:'sensor.bad',entities:['binary_sensor.bad']},[door('off')],'en'),doo=art(d).innerHTML;
+ ok('Abode Mini Door/Window exact front pair',+art(d).dataset.width===27.94&&+art(d).dataset.height===53.086&&art(d).dataset.finish==='white');
+ ok('Abode Mini Door/Window reported closed no physical movement',state(d)==='closed'&&txt(d).includes('Closed')&&txt(d).includes('Off'));
+ set(d,door('on',false,true));ok('Abode Mini Door/Window reported open and native low battery',state(d)==='open'&&txt(d).includes('Open')&&txt(d).includes('On')&&svg(d).classList.contains('battery-low')&&art(d).innerHTML===doo);
+ set(d,door('on',true,true));ok('Abode Mini Door/Window no_response overrides stale Open and battery',state(d)==='unavailable'&&!svg(d).classList.contains('battery-low')&&art(d).innerHTML===doo);
+ set(d,door('on',false,false,'Motion Sensor'));ok('Abode Mini Door/Window wrong device type rejected',state(d)==='unavailable');
+ set(d,door('on',false,false,'Door Contact','window'));ok('Abode Mini Door/Window native window entity accepted',state(d)==='open');
+ set(d,door('on',false,false,'Door Contact','motion'));ok('Abode Mini Door/Window unrelated motion rejected',state(d)==='unavailable');
+ const hh=hassOf([door('on')],'en');hh.entities={'binary_sensor.abode_door':{entity_id:'binary_sensor.abode_door',platform:'abode',device_id:'A'}};hh.devices={A:{id:'A',name:'Abode contact',manufacturer:'Abode',model:'Door Contact'}};
+ d.el.setConfig({model:'abode_mini_door_window',device:'A'});d.el.hass=hh;ok('Abode Mini Door/Window exact native device picker',d.el._c.entity==='binary_sensor.abode_door'&&state(d)==='open',JSON.stringify(d.el._c));
+ svg(d).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode Mini Door/Window no actions or unrelated extra sensors',safe(d)&&!d.el._c.entity_battery&&!d.el._c.entities);
+ d.el.remove();
+}
+
+// SimpliSafe exact native door-sensor predecessor.
+{
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ const variants=[['door-sensor','simplisafe_sses3','entity','door','open','closed','ds']];
+ for(const [kind,m,field,dc,on,off,prefix] of variants){
+  const cfg={model:m,[field]:'binary_sensor.a',entity_battery:'binary_sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const A={device_class:dc};const create=(state,a=A,b='off',bat=fmt,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('binary_sensor.b',b,bat),mk('sensor.l',25,{device_class:'illuminance',unit_of_measurement:'lx'}),mk('sensor.t',-3,{device_class:'temperature',unit_of_measurement:'°C'}),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open')],'en');
+  let c=create('off');checkFront(c,m);ok(m+' reported clear not inferred',cls(c).contains(off)&&cue(c)==='none');
+  ok(m+' native battery status',c.sr.querySelector('[data-k=battery] .v').textContent==='OK');
+  ok(m+' invalid input does not clear',cls(create('off',{device_class:'problem'})).contains('unavailable')||cls(create('off',{device_class:'problem'})).contains('unknown'));
+  ok(m+' unavailable and unsupported not clear',cls(create('unavailable')).contains('unavailable')&&cls(create('not-a-valid-state')).contains('unavailable'));
+  c=create('on');
+  ok(m+' actual report',cls(c).contains(on)&&cue(c)===(reduced?'none':'ss-pulse'),badge(c));
+  ok(m+' no motion with animation disabled',cue(create('on',A,'off',fmt,{animations:false}))==='none');
+  ok(m+' low battery',cls(create('off',A,'on')).contains(kind==='motion-sensor'||kind==='door-sensor'?'lowbat':'low_battery'));
+  ok(m+' unknown battery not healthy',create('off',A,'unavailable').sr.querySelector('[data-k=battery] .v').textContent==='--');
+  if(m==='simplisafe_ca002')ok(m+' generic alarm not attributed smoke or CO',badge(c)==='Alarm'&&c.sr.querySelector('.alert').textContent==='Alarm');
+  if(m==='simplisafe_ssgb3')ok(m+' glass break not motion text',badge(c)==='Glass break!');
+  if(kind==='smoke-detector'||kind==='leak-detector'){c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(m+' no silence/test/valve services',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0)}
+  if(kind==='motion-sensor')ok(m+' no inferred PIR light/temperature',c.sr.querySelector('[data-k=lux]').classList.contains('hide')&&c.sr.querySelector('[data-k=temp]').classList.contains('hide'));
+  if(kind==='leak-detector')ok(m+' no inferred freeze from temp',!cls(create('off')).contains('freeze'));
+  editor(c,m);document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+// Hue physical detection fronts and Sensereo Matter MS-1
+{
+ const variants = [
+  ...['hue_soc001_white','hue_soc001_black'].map(m=>['door-sensor',m,'entity','opening','open','closed','ds']),
+ ];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc},L={device_class:'illuminance',unit_of_measurement:'lx'};
+  const create=(state,a=A,b=84,bb=B,opts={},lux=123,la=L)=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.l',lux,la),mk('sensor.t',21,T),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open'),mk('binary_sensor.low','on',{device_class:'battery'}),mk('binary_sensor.other','on',{device_class:'opening'})],'en');
+  const p=c=>c.sr.querySelector('ha-card').classList, badge=c=>c.sr.getElementById(prefix+'badge').textContent, cue=c=>c.sr.querySelector('.hd-cue'), tile=(c,k='battery')=>c.sr.querySelector('[data-k='+k+'] .v')?.textContent.trim();
+  let c=create('off'),g=c.sr.querySelector('svg.hd-front');
+  ok(model+' front and finish',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish===(/sml00[24]|black/.test(model)?'black':'white')&&c.sr.querySelector('.title').textContent.includes(model==='sensereo_ms1'?'Sensereo':'Hue'));
+  ok(model+' reported clear no movement',p(c).contains(off)&&getComputedStyle(cue(c)).animationName==='none',badge(c));
+  ok(model+' native battery percent',tile(c)==='84%');
+  ok(model+' invalid type/state never clear',p(create('off',{device_class:'problem'})).contains('unavailable')&&p(create('safe')).contains('unavailable'));
+  ok(model+' unavailable never clear',p(create('unavailable')).contains('unavailable')&&(p(create('unknown')).contains('unknown')||p(create('unknown')).contains('unavailable')));
+  c=create('on');
+  ok(model+' reported detection',p(c).contains(on),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(model+' cue animation only reported active and reduced static',getComputedStyle(cue(c)).animationName===(reduced?'none':'hd-pulse'));
+  ok(model+' disabled animation',getComputedStyle(cue(create('on',A,84,B,{animations:false}))).animationName==='none');
+  ok(model+' low battery warning',p(create('off',A,4)).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  ok(model+' invalid battery never OK or low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,12,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' native low battery binary preserved',p(create('off',A,84,B,{entity_battery:'binary_sensor.low'})).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  if(kind==='motion-sensor'){
+    ok(model+' direct PIR occupancy report supported',p(create('on',{device_class:'occupancy'})).contains('motion'));
+    ok(model+' measured lux temperature',tile(c,'lux')==='123lx'&&tile(c,'temp')==='21°C');
+    ok(model+' invalid lux not invented',tile(create('off',A,84,B,{},-1),'lux')==='--'&&tile(create('off',A,84,B,{},123,{device_class:'power',unit_of_measurement:'W'}),'lux')==='--');
+    ok(model+' no inferred occupancy from last state',p(create('off',A,84,B,{recent_motion_minutes:100})).contains('clear'));
+  }
+  if(kind==='door-sensor'){
+    ok(model+' one sensor no aggregate inference',p(create('off',A,84,B,{entities:['binary_sensor.other']})).contains('closed'));
+    ok(model+' contact schematic motion',c.sr.querySelector('.hd-magnet')&&getComputedStyle(c.sr.querySelector('.hd-magnet')).transitionDuration===(reduced?'0s':'0.7s'));
+  }
+  if(kind==='smoke-detector'){
+    c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote test silence valve action',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+    ok(model+' no inferred CO heat or thresholds',p(create('off',A,84,B,{entity_co:'binary_sensor.other',entity_alarm_state:'sensor.t'})).contains('ok'));
+  }
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' actual model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+
+// Aqara door-sensor manual binary reports only.
+for(const [model,platform] of [['aqara_p2_white','matter'],['aqara_mccgq11lm_white','mqtt']]){
+ const id='binary_sensor.entry',c=card('door-sensor',{model,entity:id,entity_battery:'sensor.b',extra_controls:[{entity:'switch.test'}]},[mk(id,'on',{device_class:'door'})],'en');
+ const q=k=>c.sr.querySelector(k);
+ ok(model+' static front and open report',q('.open .aq-contact')?.dataset.view==='front'&&!q('button,input,animate,.led')&&!c.el._c.entity_battery);
+ for(const [state,p,dc,assumed,expected] of [['off',platform,'door',false,'closed'],['on',platform,'door',false,'open'],['unknown',platform,'door',false,'unknown'],['unavailable',platform,'door',false,'unavailable'],['on','other','door',false,'unavailable'],['on',platform,'motion',false,'unavailable'],['on',platform,'door',true,'unavailable']]){
+  const h=hassOf([mk(id,state,{device_class:dc,assumed_state:assumed})],'en');h.entities={[id]:{platform:p}};c.el.hass=h;
+  ok(model+' '+state+' '+p+' '+dc+' '+assumed,q('ha-card').classList.contains(expected)&&q('#dsbadge').textContent.toLowerCase()===expected&&!h.calls.length);
+ }
+ c.el.remove();
+}
+// Tapo T110 manual contact, registry checks and editor round trip.
+{
+ const model='tapo_t110_white',id='binary_sensor.hall',cfg={model,type:'custom:appliance-door-sensor-card',entity:id,compact:true,layout:'stack',grid_options:{columns:6},name:'Entry'};
+ const c=card('door-sensor',cfg,[mk(id,'on',{device_class:'door'})],'en'),q=k=>c.sr.querySelector(k);
+ const shell=q('.t110-shell').innerHTML;
+ for(const [state,attrs,entry,product,expected] of [
+  ['on',{},{},'T110','open'],['off',{},{},'T110','closed'],['unknown',{},{},'T110','unknown'],
+  ['unavailable',{},{},'T110','unavailable'],['on',{assumed_state:true}],['on',{restored:true}],
+  ['on',{unit_of_measurement:'%'}],['on',{device_class:'motion'}],['on',{}, {platform:'mqtt'}],
+  ['on',{}, {translation_key:'motion'}],['on',{},{},'T100'],['open',{}]
+ ]){
+  const h=hassOf([mk(id,state,{device_class:'door',...attrs})],'en');
+  h.entities={[id]:{platform:'tplink',device_id:'a',translation_key:'is_open',...entry}};h.devices={a:{model:product}};c.el.hass=h;
+  ok('T110 '+state+' '+JSON.stringify([attrs,entry,product]),q('ha-card').classList.contains(expected||'unavailable')&&q('.t110-shell').innerHTML===shell&&!h.calls.length&&!q('button,input,animate'));
+ }
+ c.el.setConfig({...cfg,device:'b'});c.el.hass={...hassOf([mk(id,'on',{device_class:'door'})],'en'),entities:{[id]:{device_id:'a',platform:'tplink'}}};
+ ok('T110 rejects another hub child',!!q('ha-card.unavailable'));
+ c.el.remove();
+ const editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig(cfg);
+ let saved;editor.addEventListener('config-changed',e=>saved=e.detail.config);
+ const form=editor.querySelector('ha-form');form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...form.data,name:'Porch'}}}));
+ ok('T110 manual editor preserves type, layout and binding',saved?.name==='Porch'&&saved.type===cfg.type&&saved.grid_options?.columns===6&&saved.layout===cfg.layout&&saved.entity===id&&saved.model===model&&saved.compact===true);
+}
+// Door-sensor category union: all exact native models/aliases with strict manual mapping.
+{const expected=['aqara_p2_white','aqara_mccgq11lm_white','eufy_entry_t8900','eufy_entry_e20_t90e0','shelly_door_window_1','shelly_door_window_2','shelly_blu_door_window_white','shelly_blu_door_window_black','shelly_blu_door_window_brown','shelly_blu_door_window_zb_white','shelly_blu_door_window_zb_black','shelly_blu_door_window_zb_brown','shelly_blu_door_window_mini_zb_white','shelly_blu_door_window_mini_zb_black','shelly_blu_door_window_outdoor_zb_ivory','shelly_blu_door_window_outdoor_zb_black','shelly_blu_door_window_outdoor_zb_mocha','shelly_wave_door_window','sonoff_snzb_04p','sonoff_snzb_04pr2','sonoff_snzt_04p','sonoff_dw2_wi_fi','simplisafe_sses3','hue_soc001_white','hue_soc001_black','abode_mini_door_window','tapo_t110_white'];
+const editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:'front_door',entity:'binary_sensor.a'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('Door-sensor exact 27 options plus every legacy model',expected.every(m=>opts.filter(o=>o===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('front_door')&&opts.some(m=>m.startsWith('ring_'))&&opts.some(m=>m.startsWith('unifi_')));
+for(const model of expected){const cfg={model,entity:'binary_sensor.a',entity_battery:'sensor.b',entities:['binary_sensor.decoy'],tap_action:{action:'toggle'},extra_controls:[{entity:'switch.s'}],animations:false},data=[mk('binary_sensor.a','off',{device_class:'door',device_type:'Door Contact',battery_low:false,no_response:false}),mk('binary_sensor.decoy','on',{device_class:'opening'}),mk('sensor.b','-1',{device_class:'battery',unit_of_measurement:'%'})];const c=card('door-sensor',cfg,data,'en'),q=s=>c.sr.querySelector(s),state=q('ha-card').dataset.state||q('ha-card').className;ok(model+' one closed mapped contact, no decoy or control',state.includes('closed')&&!c.el._c.extra_controls&&!c.el._c.tap_action&&!c.el._c.entities);q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no direct command',c.h.calls.length===0);
+editor.setConfig(cfg);const schema=editor.querySelector('ha-form').schema;ok(model+' editor exact choices and no actions',schema.find(x=>x.name==='model').selector.select.options.length===opts.length&&!schema.some(f=>['tap_action','hold_action','extra_controls','entities'].includes(f.name)));c.el.remove();}
+for(const alias of ['QNDW-002CEU','QLDW-002CUS','QLDW-002CEU']){const c=card('door-sensor',{model:alias,entity:'binary_sensor.a'},[mk('binary_sensor.a','on',{device_class:'door'})],'en');ok(alias+' exact Wave front alias',!!c.sr.querySelector('.wave-door')&&c.sr.querySelector('ha-card').classList.contains('open'));c.el.remove();}
+const c=card('door-sensor',{model:'eufy_entry_t8900',device:['A'],entity:'binary_sensor.a',entity_battery:false},[mk('binary_sensor.a','off',{device_class:'door'})],'en'),h=hassOf([mk('binary_sensor.a','off',{device_class:'door'}),mk('sensor.b',88,{device_class:'battery',unit_of_measurement:'%'})],'en');h.entities={'binary_sensor.a':{device_id:'B',platform:'mqtt'},'sensor.b':{device_id:'A',platform:'mqtt'}};h.devices={A:{},B:{}};c.el.hass=h;ok('Door-sensor explicit mapped wrong physical device rejected and false battery not filled',!c.sr.querySelector('ha-card').classList.contains('closed')&&!c.el._c.entity_battery&&c.el._dvIn.entity_battery===false);c.el.remove();}
+
+// Eufy native motion-sensor T8910 preserved exact predecessor tests.
+{const D='eufy_entry_t8900',M='eufy_motion_t8910',K='eufy_keypad_t8960',cfg={entity:'binary_sensor.s',entity_battery:'binary_sensor.b',animations:false},feed=(st,b='off')=>[mk('binary_sensor.s',st),mk('binary_sensor.b',b,{device_class:'battery'})],sel=(c,q)=>c.sr.querySelector(q),cls=c=>sel(c,'ha-card').className,opacity=(c,q)=>getComputedStyle(sel(c,q)).opacity;
+ for(const [kind,model,svg] of [['motion-sensor',M,'.ef-motion']]){const editor=document.createElement('appliance-'+kind+'-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model,entity:'binary_sensor.s'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok(model+' editor retains prior brand keys',opts.includes(model)&&opts.some(o=>/^ring_/.test(o))&&opts.some(o=>/^unifi_/.test(o)));const c=card(kind,{...cfg,model,recent_motion_minutes:0},feed('off'),'en'),shape=sel(c,svg).outerHTML,door=kind==='door-sensor';ok(model+' clear front static housing',!!sel(c,svg)&&cls(c).includes(door?'closed':'clear')&&opacity(c,door?'.ef-open':'.ef-movement')==='0');c.el.hass=hassOf(feed('on'),'en');ok(model+' actual open or motion state and fixed housing',cls(c).includes(door?'open':'motion')&&opacity(c,door?'.ef-open':'.ef-movement')==='1'&&sel(c,svg).outerHTML===shape);c.el.hass=hassOf(feed('off','on'),'en');ok(model+' low battery binary, no invented percentage',cls(c).includes('lowbat')&&opacity(c,'.ef-low')==='1'&&!sel(c,'.tile[data-k=battery] .v').textContent.includes('%'));c.el.hass=hassOf(feed('unknown','unknown'),'en');ok(model+' unknown does not imply clear or closed',cls(c).includes('unknown')&&opacity(c,'.ef-unknown')==='1'&&opacity(c,door?'.ef-open':'.ef-movement')==='0'&&opacity(c,'.ef-low')==='0'&&sel(c,'.tile[data-k=since]').classList.contains('hide')&&(!door||getComputedStyle(sel(c,'.ef-mag')).transform==='matrix(1, 0, 0, 1, 15, 0)'));c.el.hass=hassOf(feed('unavailable','unavailable'),'en');ok(model+' unavailable distinct icon',cls(c).includes('unavailable')&&opacity(c,'.ef-offline')==='1'&&opacity(c,'.ef-unknown')==='0'&&sel(c,'.tile[data-k=since]').classList.contains('hide'));ok(model+' no implicit action and animations false',!c.h.calls.length&&[...sel(c,svg).querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();const n=card(kind,{model,entity:'binary_sensor.s',recent_motion_minutes:0},feed('off'),'en');n.el.style.width='185px';const wave=sel(n,door?'.ef-wave':'.ef-motion-wave'),still=getComputedStyle(wave).animationName==='none';n.el.hass=hassOf(feed('on'),'en');const b=sel(n,svg).getBoundingClientRect(),p=sel(n,'ha-card').getBoundingClientRect();ok(model+' narrow card fits and live event animates only while active',still&&b.width>20&&b.right<=p.right+1&&getComputedStyle(wave).animationName!=='none');n.el.remove();const v=card(kind,{model,entity:'binary_sensor.s',entity_battery:'sensor.v',animations:false},[mk('binary_sensor.s','off'),mk('sensor.v','3.1',{unit_of_measurement:'V'})],'en');ok(model+' raw battery voltage not a percent or OK',!cls(v).includes('lowbat')&&sel(v,'.tile[data-k=battery] .v').textContent==='--');v.el.remove();const pct=card(kind,{model,entity:'binary_sensor.s',entity_battery:'sensor.p',animations:false},[mk('binary_sensor.s','off'),mk('sensor.p','75',{unit_of_measurement:'%'})],'en');ok(model+' actual percent only',sel(pct,'.tile[data-k=battery] .v').textContent==='75%');pct.el.remove();}
+}
+// Shelly source tranche 2: motion and actual presence/zone object count
+{
+ for(const model of ['shelly_motion','shelly_motion_2','shelly_blu_motion','shelly_blu_motion_zb','shelly_presence_gen4_white','shelly_presence_gen4_black'])
+  for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity:'binary_sensor.motion',entity_count:'sensor.count',recent_motion_minutes:0,tap_action:{action:'toggle'}};
+   const states=(st,n='3',dc='motion')=>[mk('binary_sensor.motion',st,{device_class:dc}),mk('sensor.count',n),mk('switch.decoy','on')];
+   const c=card('motion-sensor',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg.shelly-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['on','motion'],['off','clear'],['unknown','unknown'],['unavailable','unavailable'],['on','motion']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     ck('reported '+v,q('ha-card').classList.contains(k)&&!h.calls.length);
+     ck('count explicit',model.includes('presence')?q('[data-k="objects"] .v').textContent==='3':!q('[data-k="objects"]'));
+   }
+   c.el.hass=hassOf(states('on','bad','power'),'en');
+   ck('wrong primary class',q('ha-card').classList.contains('unavailable'));
+   if(model.includes('presence'))ck('no invented count',q('[data-k="objects"] .v').textContent==='--');
+   c.el.remove();
+  }
+}
+// Shelly Wave motion-sensor verified native operations.
+{
+ for(const width of [360,240]){const bat="sensor.wave_battery",lux="sensor.wave_lux";
+  const mid='binary_sensor.wave_motion',mc=card('motion-sensor',{model:'shelly_wave_motion',entity:mid,entity_battery:bat,entity_illuminance:lux},[mk(mid,'on'),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{device_class:'illuminance',unit_of_measurement:'lx'})],'en'),mq=k=>mc.sr.querySelector(k),mcr=mq('ha-card');mc.el.style.width=width+'px';
+  ok('Wave motion '+width+' actual front and motion',!!mq('.wave-motion[data-view="front"]')&&mcr.classList.contains('motion'));
+  mc.el.hass=hassOf([mk(mid,'off')],'en');ok('Wave motion '+width+' actual clear no guessed recent motion',mcr.classList.contains('clear'));
+  mc.el.hass=hassOf([mk(mid,'unavailable')],'en');ok('Wave motion '+width+' unavailable neutral',mcr.classList.contains('unavailable'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok('Wave motion '+width+' reduced motion',getComputedStyle(mq('.wave-motion-ring')).animationName==='none');
+  mc.el.remove();
+ }
+}
+// SONOFF contact, presence and USB bridge status
+{
+ for (const [kind,ids,active] of [['motion-sensor',['snzb_03p','snzb_03pr2','snzb_06p','snzb_06p24','snzt_03p','snwf_06p24'],'motion']]) {
+  for(const id of ids){
+   const model='sonoff_'+id,key=active==='online'?'entity_connection':'entity';
+   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model,[key]:'binary_sensor.test'});
+   const form=(ed.shadowRoot||ed).querySelector('ha-form');
+   ok(model+' editor',form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model))&&form.data[key]==='binary_sensor.test');
+   for(const compact of [true,false]){
+    const cfg={model,compact,[key]:'binary_sensor.test',entity_ethernet:'binary_sensor.eth',entity_devices:'sensor.count',entity_restart_core:'button.restart',recent_motion_minutes:0,open_alert_minutes:0};
+    const c=card(kind,cfg,[],'en'),q=s=>c.sr.querySelector(s);
+    ok(model+' default front',!!q('svg.sonoff[data-view="front"]'));
+    for(const state of ['on','off','unknown','unavailable','invalid','on']){
+     const h=hassOf([mk('binary_sensor.test',state),mk('binary_sensor.eth','on'),mk('sensor.count','14')],'en');c.el.hass=h;
+     const want=state==='on'?active:state==='off'?({online:'offline',motion:'clear',open:'closed'})[active]:state==='invalid'?'unknown':state;
+     ok(model+' '+want,q('ha-card').classList.contains(want)&&!h.calls.length);
+     if(active!=='online' && ['unknown','unavailable'].includes(want)){
+      const badge=q(active==='open'?'#dsbadge':'#msbadge');
+      ok(model+' reported '+want,badge.textContent.toLowerCase()===want,badge.textContent);
+     }
+     if(active==='online')ok(model+' no inferred data',!q('.led,button,.tile:not(.hide)'));
+    }
+    c.el.setConfig({...cfg,[key]:'event.click'});c.el.hass=hassOf([mk('event.click','on'),mk('binary_sensor.eth','on')],'en');
+    ok(model+' event ignored',q('ha-card').classList.contains('unavailable'));c.el.remove();
+   }
+  }
+ }
+}
+// One editor choice per housing profile, including earlier numeric pack IDs.
+for (const [kind,pack,model] of [
+  ["motion-sensor", "sonoff_6920075740639", "sonoff_snzb_03p"],
+  ["motion-sensor", "sonoff_6979033600638", "sonoff_snzb_03pr2"],
+  ["motion-sensor", "sonoff_6979033601208", "sonoff_snzt_03p"],
+  ["motion-sensor", "sonoff_6920075741858", "sonoff_snzb_06p"],
+  ["motion-sensor", "sonoff_6979033600331", "sonoff_snzb_06p24"],
+  ["motion-sensor", "sonoff_6979033601048", "sonoff_snwf_06p24"]
+]) {
+ const cfg={model:pack,entity:'binary_sensor.manual',name:'Saved',animations:false};
+ const c=card(kind,cfg,[mk(cfg.entity,'on')],'en');
+ const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const f=(ed.shadowRoot||ed).querySelector('ha-form'),opts=f.schema.find(x=>x.name==='model').selector.select.options;
+ ok(pack+' no duplicate',opts.filter(o=>o.value===model).length===1&&!opts.some(o=>o.value===pack));
+ ok(pack+' saved mapping',f.data.model===model&&f.data.entity===cfg.entity&&f.data.name==='Saved'&&cfg.model===pack);
+ ok(pack+' front',!!c.sr.querySelector('.noanim svg.sonoff[data-view="front"]'));
+ if(kind==='door-sensor'){
+  const contact=minutes=>({...mk(cfg.entity,'on'),last_changed:new Date(Date.now()-minutes*60000).toISOString()});
+  c.el.hass=hassOf([contact(0)],'en');
+  ok(pack+' freshly opened',c.sr.querySelector('ha-card').classList.contains('open')&&!c.sr.querySelector('#dsalert').classList.contains('on'));
+  c.el.hass=hassOf([contact(6)],'en');
+  ok(pack+' left open at six minutes',c.sr.querySelector('ha-card').classList.contains('left_open')&&c.sr.querySelector('#dsalert').classList.contains('on'));
+ }
+ const badge=c.sr.querySelector('.badge');
+ if(model.includes('_06p'))ok(pack+' presence',badge.textContent==='Presence');
+ c.el.remove();
+}
+// SimpliSafe exact native motion-sensor predecessor.
+{
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ const variants=[['motion-sensor','simplisafe_ssms3','entity','motion','motion','clear','ms'],['motion-sensor','simplisafe_motion_gen2','entity','motion','motion','clear','ms'],['motion-sensor','simplisafe_ssgb3','entity','glass_break','motion','clear','ms']];
+ for(const [kind,m,field,dc,on,off,prefix] of variants){
+  const cfg={model:m,[field]:'binary_sensor.a',entity_battery:'binary_sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const A={device_class:dc};const create=(state,a=A,b='off',bat=fmt,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('binary_sensor.b',b,bat),mk('sensor.l',25,{device_class:'illuminance',unit_of_measurement:'lx'}),mk('sensor.t',-3,{device_class:'temperature',unit_of_measurement:'°C'}),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open')],'en');
+  let c=create('off');checkFront(c,m);ok(m+' reported clear not inferred',cls(c).contains(off)&&cue(c)==='none');
+  ok(m+' native battery status',c.sr.querySelector('[data-k=battery] .v').textContent==='OK');
+  ok(m+' invalid input does not clear',cls(create('off',{device_class:'problem'})).contains('unavailable')||cls(create('off',{device_class:'problem'})).contains('unknown'));
+  ok(m+' unavailable and unsupported not clear',cls(create('unavailable')).contains('unavailable')&&cls(create('not-a-valid-state')).contains('unavailable'));
+  c=create('on');
+  ok(m+' actual report',cls(c).contains(on)&&cue(c)===(reduced?'none':'ss-pulse'),badge(c));
+  ok(m+' no motion with animation disabled',cue(create('on',A,'off',fmt,{animations:false}))==='none');
+  ok(m+' low battery',cls(create('off',A,'on')).contains(kind==='motion-sensor'||kind==='door-sensor'?'lowbat':'low_battery'));
+  ok(m+' unknown battery not healthy',create('off',A,'unavailable').sr.querySelector('[data-k=battery] .v').textContent==='--');
+  if(m==='simplisafe_ca002')ok(m+' generic alarm not attributed smoke or CO',badge(c)==='Alarm'&&c.sr.querySelector('.alert').textContent==='Alarm');
+  if(m==='simplisafe_ssgb3')ok(m+' glass break not motion text',badge(c)==='Glass break!');
+  if(kind==='smoke-detector'||kind==='leak-detector'){c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(m+' no silence/test/valve services',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0)}
+  if(kind==='motion-sensor')ok(m+' no inferred PIR light/temperature',c.sr.querySelector('[data-k=lux]').classList.contains('hide')&&c.sr.querySelector('[data-k=temp]').classList.contains('hide'));
+  if(kind==='leak-detector')ok(m+' no inferred freeze from temp',!cls(create('off')).contains('freeze'));
+  editor(c,m);document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+// Hue physical detection fronts and Sensereo Matter MS-1
+{
+ const variants = [
+  ...['hue_sml001','hue_sml003','hue_sml002','hue_sml004'].map(m=>['motion-sensor',m,'entity','motion','motion','clear','ms']),
+ ];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc},L={device_class:'illuminance',unit_of_measurement:'lx'};
+  const create=(state,a=A,b=84,bb=B,opts={},lux=123,la=L)=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.l',lux,la),mk('sensor.t',21,T),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open'),mk('binary_sensor.low','on',{device_class:'battery'}),mk('binary_sensor.other','on',{device_class:'opening'})],'en');
+  const p=c=>c.sr.querySelector('ha-card').classList, badge=c=>c.sr.getElementById(prefix+'badge').textContent, cue=c=>c.sr.querySelector('.hd-cue'), tile=(c,k='battery')=>c.sr.querySelector('[data-k='+k+'] .v')?.textContent.trim();
+  let c=create('off'),g=c.sr.querySelector('svg.hd-front');
+  ok(model+' front and finish',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish===(/sml00[24]|black/.test(model)?'black':'white')&&c.sr.querySelector('.title').textContent.includes(model==='sensereo_ms1'?'Sensereo':'Hue'));
+  ok(model+' reported clear no movement',p(c).contains(off)&&getComputedStyle(cue(c)).animationName==='none',badge(c));
+  ok(model+' native battery percent',tile(c)==='84%');
+  ok(model+' invalid type/state never clear',p(create('off',{device_class:'problem'})).contains('unavailable')&&p(create('safe')).contains('unavailable'));
+  ok(model+' unavailable never clear',p(create('unavailable')).contains('unavailable')&&(p(create('unknown')).contains('unknown')||p(create('unknown')).contains('unavailable')));
+  c=create('on');
+  ok(model+' reported detection',p(c).contains(on),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(model+' cue animation only reported active and reduced static',getComputedStyle(cue(c)).animationName===(reduced?'none':'hd-pulse'));
+  ok(model+' disabled animation',getComputedStyle(cue(create('on',A,84,B,{animations:false}))).animationName==='none');
+  ok(model+' low battery warning',p(create('off',A,4)).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  ok(model+' invalid battery never OK or low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,12,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' native low battery binary preserved',p(create('off',A,84,B,{entity_battery:'binary_sensor.low'})).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  if(kind==='motion-sensor'){
+    ok(model+' direct PIR occupancy report supported',p(create('on',{device_class:'occupancy'})).contains('motion'));
+    ok(model+' measured lux temperature',tile(c,'lux')==='123lx'&&tile(c,'temp')==='21°C');
+    ok(model+' invalid lux not invented',tile(create('off',A,84,B,{},-1),'lux')==='--'&&tile(create('off',A,84,B,{},123,{device_class:'power',unit_of_measurement:'W'}),'lux')==='--');
+    ok(model+' no inferred occupancy from last state',p(create('off',A,84,B,{recent_motion_minutes:100})).contains('clear'));
+  }
+  if(kind==='door-sensor'){
+    ok(model+' one sensor no aggregate inference',p(create('off',A,84,B,{entities:['binary_sensor.other']})).contains('closed'));
+    ok(model+' contact schematic motion',c.sr.querySelector('.hd-magnet')&&getComputedStyle(c.sr.querySelector('.hd-magnet')).transitionDuration===(reduced?'0s':'0.7s'));
+  }
+  if(kind==='smoke-detector'){
+    c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote test silence valve action',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+    ok(model+' no inferred CO heat or thresholds',p(create('off',A,84,B,{entity_co:'binary_sensor.other',entity_alarm_state:'sensor.t'})).contains('ok'));
+  }
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' actual model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+
+// Motion-sensor category union: exact 21 profiles and strict explicit single-sensor telemetry.
+{const expected=['eufy_motion_t8910','shelly_motion','shelly_motion_2','shelly_blu_motion','shelly_blu_motion_zb','shelly_presence_gen4_white','shelly_presence_gen4_black','shelly_wave_motion','sonoff_snzb_03p','sonoff_snzb_03pr2','sonoff_snzb_06p','sonoff_snzb_06p24','sonoff_snzt_03p','sonoff_snwf_06p24','simplisafe_ssms3','simplisafe_motion_gen2','simplisafe_ssgb3','hue_sml001','hue_sml003','hue_sml002','hue_sml004'];
+const editor=document.createElement('appliance-motion-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:'room',entity:'binary_sensor.a'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('Motion-sensor exact 21 native options plus every legacy model',expected.every(m=>opts.filter(o=>o===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('room')&&opts.some(m=>m.startsWith('ring_'))&&opts.some(m=>m.startsWith('unifi_')));
+for(const model of expected){const cfg={model,entity:'binary_sensor.a',entity_battery:'sensor.b',entity_count:'sensor.count',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.s'}],recent_motion_minutes:100,animations:false},data=[mk('binary_sensor.a','off',{device_class:model.includes('ssgb3')?'glass_break':'motion'}),mk('sensor.count','3'),mk('sensor.b','101',{device_class:'battery',unit_of_measurement:'%'})];const c=card('motion-sensor',cfg,data,'en'),q=s=>c.sr.querySelector(s),state=q('ha-card').className;ok(model+' actual reported clear no recent inference or control',state.includes('clear')&&!c.el._c.extra_controls&&!c.el._c.tap_action&&q('.tile[data-k=battery] .v').textContent==='--');q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no direct command',c.h.calls.length===0);
+editor.setConfig(cfg);const schema=editor.querySelector('ha-form').schema;ok(model+' editor exact choices and no actions',schema.find(x=>x.name==='model').selector.select.options.length===opts.length&&!schema.some(f=>['tap_action','hold_action','extra_controls','recent_motion_minutes'].includes(f.name)));c.el.remove();}
+for(const alias of ['QLMO-003FUS','QLMO-003FEU']){const c=card('motion-sensor',{model:alias,entity:'binary_sensor.a'},[mk('binary_sensor.a','on',{device_class:'motion'})],'en');ok(alias+' exact Wave front alias',!!c.sr.querySelector('.wave-motion')&&c.sr.querySelector('ha-card').classList.contains('motion'));c.el.remove();}
+const c=card('motion-sensor',{model:'eufy_motion_t8910',device:['A'],entity:'binary_sensor.a',entity_battery:false},[mk('binary_sensor.a','off',{device_class:'motion'})],'en'),h=hassOf([mk('binary_sensor.a','off',{device_class:'motion'}),mk('sensor.b',88,{device_class:'battery',unit_of_measurement:'%'})],'en');h.entities={'binary_sensor.a':{device_id:'B',platform:'mqtt'},'sensor.b':{device_id:'A',platform:'mqtt'}};h.devices={A:{},B:{}};c.el.hass=h;ok('Motion-sensor explicit mapped wrong physical device rejected and false battery not filled',!c.sr.querySelector('ha-card').classList.contains('clear')&&!c.el._c.entity_battery&&c.el._dvIn.entity_battery===false);c.el.remove();}
+
+// Life-safety named illustrations are read-only, actual alarm state only.
+{
+ for(const model of ['shelly_plus_smoke','shelly_gas_cng','shelly_gas_lpg'])for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity_smoke:'binary_sensor.alarm',entity_test_button:'button.test',entity_silence:'switch.silence',entity_valve:'switch.valve',tap_action:{action:'toggle'}};
+   const states=(v,dc=model==='shelly_plus_smoke'?'smoke':'gas')=>[mk('binary_sensor.alarm',v,{device_class:dc}),mk('button.test','unknown'),mk('switch.silence','on'),mk('switch.valve','on')];
+   const c=card('smoke-detector',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('.shelly-alarm-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['off','ok'],['on','alarm'],['unknown','unknown'],['unavailable','unavailable']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('#sdtest').click();q('#sdmute').click();q('#sdvalve').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     ck('state and no dangerous commands '+v,q('ha-card').classList.contains(k)&&q('#sdctl').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('off','power'),'en');ck('wrong class cannot say normal',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+ }
+}
+
+
+// Shelly original SHSM01 exact native smoke-detector.
+{
+ for(const view of ["front","side"])for(const compact of [false,true]){
+   const sc={model:'shelly_smoke_gen1',view,compact,entity_smoke:'binary_sensor.smoke',entity_test_button:'button.test',entity_silence:'switch.silence',entity_valve:'switch.valve',tap_action:{action:'toggle'}},states=v=>[mk('binary_sensor.smoke',v,{device_class:'smoke'}),mk('button.test','unknown'),mk('switch.silence','on'),mk('switch.valve','on')],a=card('smoke-detector',sc,states('off'),'en'),z=s=>a.sr.querySelector(s);
+   ok('SHSM01 exact art '+view+compact,z('.shelly-alarm-art').dataset.view===view&&a.el._c.detector==='smoke'&&z('ha-card').classList.contains('ok'));
+   for(const [v,k] of [['on','alarm'],['unknown','unknown'],['unavailable','unavailable']]){
+    const h=hassOf(states(v),'en');a.el.hass=h;z('#sdtest').click();z('#sdmute').click();z('#sdvalve').click();z('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok('SHSM01 actual '+v,z('ha-card').classList.contains(k)&&!h.calls.length);
+   }a.el.remove();
+ }
+}
+// Fibaro exact read-only hazard sensor fronts
+{
+ const variants = [['smoke-detector','fibaro_fgsd_002','entity_smoke','smoke','alarm','ok','sd'],['smoke-detector','fibaro_fgcd_001','entity_co','carbon_monoxide','co','ok','sd']];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_valve:'valve.v',entity_test_button:'button.test',entity_silence:'script.mute'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc};
+  const create=(state,a=A,b=84,bb=B,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.t',-3,T),mk('siren.s','on'),mk('valve.v','open'),mk('button.test','unknown'),mk('script.mute','off')],'en');
+  const p=(c)=>c.sr.querySelector('ha-card').classList, badge=(c)=>c.sr.getElementById(prefix+'badge').textContent, ring=(c)=>c.sr.querySelector('.fb-status');
+  const tile=(c)=>c.sr.querySelector('[data-k=battery] .v').textContent.trim();
+  let c=create('off');ok(model+' exact face title',c.sr.querySelector('svg.fb-front')?.getAttribute('aria-label')?.includes(model.split('_').slice(1).join('-').toUpperCase())&&c.sr.querySelector('.title').textContent.includes('FIBARO'));
+  ok(model+' confirmed clear',p(c).contains(off)&&!p(c).contains('freeze')&&getComputedStyle(ring(c)).animationName==='none',badge(c));
+  ok(model+' actual percent and temperature',tile(c)==='84%'&&c.sr.querySelector('[data-k=temperature] .v').textContent.includes('-3'));
+  ok(model+' clear not inferred from wrong sensor',p(create('off',{device_class:'motion'})).contains('unavailable'));
+  ok(model+' unsupported text not interpreted',p(create('safe')).contains('unavailable')&&p(create('unavailable')).contains('unavailable')&&p(create('unknown')).contains('unavailable'));
+  c=create('on',A,5);ok(model+' hazard outranks low battery',p(c).contains(on)&&!p(c).contains('low_battery'),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;ok(model+' reported alarm has accessible animated cue',getComputedStyle(ring(c)).animationName===(reduced?'none':'fb-pulse'));
+  c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote siren/test/valve actions',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+  ok(model+' low battery measured',p(create('off',A,9)).contains('low_battery'));
+  ok(model+' absent or wrong unit does not become low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,5,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' user disabled motion',getComputedStyle(ring(create('on',A,84,B,{animations:false}))).animationName==='none');
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+// SimpliSafe exact native smoke-detector predecessor.
+{
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ const variants=[['smoke-detector','simplisafe_sssd3','entity_smoke','smoke','alarm','ok','sd'],['smoke-detector','simplisafe_ssco3','entity_co','gas','co','ok','sd'],['smoke-detector','simplisafe_ca002','entity_smoke','smoke','alarm','ok','sd']];
+ for(const [kind,m,field,dc,on,off,prefix] of variants){
+  const cfg={model:m,[field]:'binary_sensor.a',entity_battery:'binary_sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const A={device_class:dc};const create=(state,a=A,b='off',bat=fmt,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('binary_sensor.b',b,bat),mk('sensor.l',25,{device_class:'illuminance',unit_of_measurement:'lx'}),mk('sensor.t',-3,{device_class:'temperature',unit_of_measurement:'°C'}),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open')],'en');
+  let c=create('off');checkFront(c,m);ok(m+' reported clear not inferred',cls(c).contains(off)&&cue(c)==='none');
+  ok(m+' native battery status',c.sr.querySelector('[data-k=battery] .v').textContent==='OK');
+  ok(m+' invalid input does not clear',cls(create('off',{device_class:'problem'})).contains('unavailable')||cls(create('off',{device_class:'problem'})).contains('unknown'));
+  ok(m+' unavailable and unsupported not clear',cls(create('unavailable')).contains('unavailable')&&cls(create('not-a-valid-state')).contains('unavailable'));
+  c=create('on');
+  ok(m+' actual report',cls(c).contains(on)&&cue(c)===(reduced?'none':'ss-pulse'),badge(c));
+  ok(m+' no motion with animation disabled',cue(create('on',A,'off',fmt,{animations:false}))==='none');
+  ok(m+' low battery',cls(create('off',A,'on')).contains(kind==='motion-sensor'||kind==='door-sensor'?'lowbat':'low_battery'));
+  ok(m+' unknown battery not healthy',create('off',A,'unavailable').sr.querySelector('[data-k=battery] .v').textContent==='--');
+  if(m==='simplisafe_ca002')ok(m+' generic alarm not attributed smoke or CO',badge(c)==='Alarm'&&c.sr.querySelector('.alert').textContent==='Alarm');
+  if(m==='simplisafe_ssgb3')ok(m+' glass break not motion text',badge(c)==='Glass break!');
+  if(kind==='smoke-detector'||kind==='leak-detector'){c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(m+' no silence/test/valve services',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0)}
+  if(kind==='motion-sensor')ok(m+' no inferred PIR light/temperature',c.sr.querySelector('[data-k=lux]').classList.contains('hide')&&c.sr.querySelector('[data-k=temp]').classList.contains('hide'));
+  if(kind==='leak-detector')ok(m+' no inferred freeze from temp',!cls(create('off')).contains('freeze'));
+  editor(c,m);document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+// Hue physical detection fronts and Sensereo Matter MS-1
+{
+ const variants = [
+  ['smoke-detector','sensereo_ms1','entity_smoke','smoke','alarm','ok','sd'],
+ ];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc},L={device_class:'illuminance',unit_of_measurement:'lx'};
+  const create=(state,a=A,b=84,bb=B,opts={},lux=123,la=L)=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.l',lux,la),mk('sensor.t',21,T),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open'),mk('binary_sensor.low','on',{device_class:'battery'}),mk('binary_sensor.other','on',{device_class:'opening'})],'en');
+  const p=c=>c.sr.querySelector('ha-card').classList, badge=c=>c.sr.getElementById(prefix+'badge').textContent, cue=c=>c.sr.querySelector('.hd-cue'), tile=(c,k='battery')=>c.sr.querySelector('[data-k='+k+'] .v')?.textContent.trim();
+  let c=create('off'),g=c.sr.querySelector('svg.hd-front');
+  ok(model+' front and finish',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish===(/sml00[24]|black/.test(model)?'black':'white')&&c.sr.querySelector('.title').textContent.includes(model==='sensereo_ms1'?'Sensereo':'Hue'));
+  ok(model+' reported clear no movement',p(c).contains(off)&&getComputedStyle(cue(c)).animationName==='none',badge(c));
+  ok(model+' native battery percent',tile(c)==='84%');
+  ok(model+' invalid type/state never clear',p(create('off',{device_class:'problem'})).contains('unavailable')&&p(create('safe')).contains('unavailable'));
+  ok(model+' unavailable never clear',p(create('unavailable')).contains('unavailable')&&(p(create('unknown')).contains('unknown')||p(create('unknown')).contains('unavailable')));
+  c=create('on');
+  ok(model+' reported detection',p(c).contains(on),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(model+' cue animation only reported active and reduced static',getComputedStyle(cue(c)).animationName===(reduced?'none':'hd-pulse'));
+  ok(model+' disabled animation',getComputedStyle(cue(create('on',A,84,B,{animations:false}))).animationName==='none');
+  ok(model+' low battery warning',p(create('off',A,4)).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  ok(model+' invalid battery never OK or low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,12,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' native low battery binary preserved',p(create('off',A,84,B,{entity_battery:'binary_sensor.low'})).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  if(kind==='motion-sensor'){
+    ok(model+' direct PIR occupancy report supported',p(create('on',{device_class:'occupancy'})).contains('motion'));
+    ok(model+' measured lux temperature',tile(c,'lux')==='123lx'&&tile(c,'temp')==='21°C');
+    ok(model+' invalid lux not invented',tile(create('off',A,84,B,{},-1),'lux')==='--'&&tile(create('off',A,84,B,{},123,{device_class:'power',unit_of_measurement:'W'}),'lux')==='--');
+    ok(model+' no inferred occupancy from last state',p(create('off',A,84,B,{recent_motion_minutes:100})).contains('clear'));
+  }
+  if(kind==='door-sensor'){
+    ok(model+' one sensor no aggregate inference',p(create('off',A,84,B,{entities:['binary_sensor.other']})).contains('closed'));
+    ok(model+' contact schematic motion',c.sr.querySelector('.hd-magnet')&&getComputedStyle(c.sr.querySelector('.hd-magnet')).transitionDuration===(reduced?'0s':'0.7s'));
+  }
+  if(kind==='smoke-detector'){
+    c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote test silence valve action',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+    ok(model+' no inferred CO heat or thresholds',p(create('off',A,84,B,{entity_co:'binary_sensor.other',entity_alarm_state:'sensor.t'})).contains('ok'));
+  }
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' actual model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+
+// Smoke-detector category exact union: reported hazard states only, no new alarm/valve service.
+{const profiles=[['shelly_smoke_gen1','smoke'],['shelly_plus_smoke','smoke'],['shelly_gas_cng','gas'],['shelly_gas_lpg','gas'],['fibaro_fgsd_002','smoke'],['fibaro_fgcd_001','carbon_monoxide'],['simplisafe_sssd3','smoke'],['simplisafe_ssco3','gas'],['simplisafe_ca002','smoke'],['sensereo_ms1','smoke']],ed=document.createElement('appliance-smoke-detector-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'cylinder'});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Smoke-detector all ten native models and legacy selectors',profiles.every(([m])=>opts.filter(x=>x===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('cylinder')&&opts.some(m=>m.startsWith('ring_')));
+for(const [model,dc] of profiles){const co=model==='fibaro_fgcd_001'||model==='simplisafe_ssco3',field=co?'entity_co':'entity_smoke',cfg={model,[field]:'binary_sensor.a',entity_valve:'valve.v',entity_siren:'siren.s',entity_test_button:'button.t',entity_silence:'script.m',tap_action:{action:'toggle'},extra_controls:[{entity:'siren.s'}],animations:false},data=[mk('binary_sensor.a','on',{device_class:dc}),mk('valve.v','open'),mk('siren.s','on'),mk('button.t','unknown'),mk('script.m','off')],c=card('smoke-detector',cfg,data,'en'),q=s=>c.sr.querySelector(s);
+ok(model+' actual hazard and no control configuration',q('ha-card').classList.contains(co?'co':'alarm')&&!c.el._c.entity_valve&&!c.el._c.entity_siren&&!c.el._c.entity_test_button&&!c.el._c.tap_action&&!c.el._c.extra_controls);q('#sdtest').click();q('#sdmute').click();q('#sdvalve').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' cannot remotely operate safety apparatus',c.h.calls.length===0&&q('#sdctl').classList.contains('hide'));
+ed.setConfig(cfg);const names=ed.querySelector('ha-form').schema.map(f=>f.name);ok(model+' exact schema no command selector or thresholds',!names.some(k=>['entity_valve','entity_siren','entity_test_button','entity_silence','co_threshold','tap_action','extra_controls'].includes(k))&&(co?names.includes('entity_co'):names.includes('entity_smoke')));c.el.remove();}
+const c=card('smoke-detector',{model:'shelly_gas_cng',entity_smoke:'binary_sensor.a',entity_alarm_state:'sensor.alarm',entity_operation:'sensor.op',entity_level:'sensor.level'},[mk('binary_sensor.a','off',{device_class:'gas'}),mk('sensor.alarm','none'),mk('sensor.op','normal'),mk('sensor.level',999,{unit_of_measurement:'ppm'})],'en');ok('Shelly actual ppm never infers alarm',c.sr.querySelector('ha-card').classList.contains('ok'));c.el.hass=hassOf([mk('binary_sensor.a','off',{device_class:'gas'}),mk('sensor.alarm','heavy'),mk('sensor.op','normal')],'en');ok('Shelly actual heavy report triggers dashboard hazard',c.sr.querySelector('ha-card').classList.contains('alarm'));c.el.remove();
+const z=card('smoke-detector',{model:'fibaro_fgsd_002',device:'A',entity_smoke:'binary_sensor.a',entity_battery:false},[],'en'),h=hassOf([mk('binary_sensor.a','off',{device_class:'smoke'}),mk('sensor.b',85,{device_class:'battery',unit_of_measurement:'%'})],'en');h.entities={'binary_sensor.a':{device_id:'B'},'sensor.b':{device_id:'A'}};h.devices={A:{},B:{}};z.el.hass=h;ok('Native smoke wrong physical device does not show OK and false battery remains disabled',z.sr.querySelector('ha-card').classList.contains('unavailable')&&!z.el._c.entity_battery&&z.el._dvIn.entity_battery===false);z.el.remove();}
+
+// Shelly Flood variants: confirmed binary moisture only; no water-control operation.
+{
+ for(const model of ['shelly_flood','shelly_flood_gen4','shelly_flood_s_gen4'])
+  for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity_leak:['binary_sensor.probe'],entity_valve:'switch.valve',entity_siren:'switch.siren',tap_action:{action:'toggle'}};
+   const states=(v,dc='moisture')=>[mk('binary_sensor.probe',v,{device_class:dc}),mk('switch.valve','on'),mk('switch.siren','on')];
+   const c=card('leak-detector',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg.shelly-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['on','leak'],['off','dry'],['unknown','unknown'],['unavailable','unavailable'],['on','leak']]){
+    const h=hassOf(states(v),'en');c.el.hass=h;
+    q('#lkvalve').click();q('#lksiren').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ck('reported '+v,q('ha-card').classList.contains(k)&&q('#lkctl').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('invalid class',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+  }
+}
+// Fibaro exact read-only hazard sensor fronts
+{
+ const variants = [['leak-detector','fibaro_fgfs_101','entity_leak','moisture','leak','dry','lk']];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_valve:'valve.v',entity_test_button:'button.test',entity_silence:'script.mute'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc};
+  const create=(state,a=A,b=84,bb=B,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.t',-3,T),mk('siren.s','on'),mk('valve.v','open'),mk('button.test','unknown'),mk('script.mute','off')],'en');
+  const p=(c)=>c.sr.querySelector('ha-card').classList, badge=(c)=>c.sr.getElementById(prefix+'badge').textContent, ring=(c)=>c.sr.querySelector('.fb-status');
+  const tile=(c)=>c.sr.querySelector('[data-k=battery] .v').textContent.trim();
+  let c=create('off');ok(model+' exact face title',c.sr.querySelector('svg.fb-front')?.getAttribute('aria-label')?.includes(model.split('_').slice(1).join('-').toUpperCase())&&c.sr.querySelector('.title').textContent.includes('FIBARO'));
+  ok(model+' confirmed clear',p(c).contains(off)&&!p(c).contains('freeze')&&getComputedStyle(ring(c)).animationName==='none',badge(c));
+  ok(model+' actual percent and temperature',tile(c)==='84%'&&c.sr.querySelector('[data-k=temperature] .v').textContent.includes('-3'));
+  ok(model+' clear not inferred from wrong sensor',p(create('off',{device_class:'motion'})).contains('unavailable'));
+  ok(model+' unsupported text not interpreted',p(create('safe')).contains('unavailable')&&p(create('unavailable')).contains('unavailable')&&p(create('unknown')).contains('unavailable'));
+  c=create('on',A,5);ok(model+' hazard outranks low battery',p(c).contains(on)&&!p(c).contains('low_battery'),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;ok(model+' reported alarm has accessible animated cue',getComputedStyle(ring(c)).animationName===(reduced?'none':'fb-pulse'));
+  c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote siren/test/valve actions',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+  ok(model+' low battery measured',p(create('off',A,9)).contains('low_battery'));
+  ok(model+' absent or wrong unit does not become low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,5,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' user disabled motion',getComputedStyle(ring(create('on',A,84,B,{animations:false}))).animationName==='none');
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+ const leak=card('leak-detector',{model:'fibaro_fgfs_101',entity_leak:['binary_sensor.a','binary_sensor.b']},[mk('binary_sensor.a','off',{device_class:'moisture'}),mk('binary_sensor.b','unknown',{device_class:'moisture'})],'en');
+ ok('fibaro leak partial communication never dry',leak.sr.querySelector('ha-card').classList.contains('unavailable'));
+ leak.el.hass=hassOf([mk('binary_sensor.a','on',{device_class:'moisture'}),mk('binary_sensor.b','unknown',{device_class:'moisture'})],'en');ok('fibaro leak known alarm wins partial outage',leak.sr.querySelector('ha-card').classList.contains('leak'));leak.el.remove();
+}
+// SimpliSafe exact native leak-detector predecessor.
+{
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ const variants=[['leak-detector','simplisafe_sswt3','entity_leak','moisture','leak','dry','lk']];
+ for(const [kind,m,field,dc,on,off,prefix] of variants){
+  const cfg={model:m,[field]:'binary_sensor.a',entity_battery:'binary_sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const A={device_class:dc};const create=(state,a=A,b='off',bat=fmt,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('binary_sensor.b',b,bat),mk('sensor.l',25,{device_class:'illuminance',unit_of_measurement:'lx'}),mk('sensor.t',-3,{device_class:'temperature',unit_of_measurement:'°C'}),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open')],'en');
+  let c=create('off');checkFront(c,m);ok(m+' reported clear not inferred',cls(c).contains(off)&&cue(c)==='none');
+  ok(m+' native battery status',c.sr.querySelector('[data-k=battery] .v').textContent==='OK');
+  ok(m+' invalid input does not clear',cls(create('off',{device_class:'problem'})).contains('unavailable')||cls(create('off',{device_class:'problem'})).contains('unknown'));
+  ok(m+' unavailable and unsupported not clear',cls(create('unavailable')).contains('unavailable')&&cls(create('not-a-valid-state')).contains('unavailable'));
+  c=create('on');
+  ok(m+' actual report',cls(c).contains(on)&&cue(c)===(reduced?'none':'ss-pulse'),badge(c));
+  ok(m+' no motion with animation disabled',cue(create('on',A,'off',fmt,{animations:false}))==='none');
+  ok(m+' low battery',cls(create('off',A,'on')).contains(kind==='motion-sensor'||kind==='door-sensor'?'lowbat':'low_battery'));
+  ok(m+' unknown battery not healthy',create('off',A,'unavailable').sr.querySelector('[data-k=battery] .v').textContent==='--');
+  if(m==='simplisafe_ca002')ok(m+' generic alarm not attributed smoke or CO',badge(c)==='Alarm'&&c.sr.querySelector('.alert').textContent==='Alarm');
+  if(m==='simplisafe_ssgb3')ok(m+' glass break not motion text',badge(c)==='Glass break!');
+  if(kind==='smoke-detector'||kind==='leak-detector'){c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(m+' no silence/test/valve services',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0)}
+  if(kind==='motion-sensor')ok(m+' no inferred PIR light/temperature',c.sr.querySelector('[data-k=lux]').classList.contains('hide')&&c.sr.querySelector('[data-k=temp]').classList.contains('hide'));
+  if(kind==='leak-detector')ok(m+' no inferred freeze from temp',!cls(create('off')).contains('freeze'));
+  editor(c,m);document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+
+// Leak-detector category exact union, reported moisture, actual temperature and battery only.
+{const models=['shelly_flood','shelly_flood_gen4','shelly_flood_s_gen4','fibaro_fgfs_101','simplisafe_sswt3'],ed=document.createElement('appliance-leak-detector-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'puck'});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Leak-detector five precise native options plus all earlier models',models.every(m=>opts.filter(x=>x===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('puck')&&opts.includes('sonoff')&&opts.includes('ikea'));
+for(const model of models){const cfg={model,entity_leak:['binary_sensor.a'],entity_battery:'binary_sensor.b',entity_temperature:'sensor.t',entity_valve:'valve.v',entity_siren:'siren.s',tap_action:{action:'toggle'},extra_controls:[{entity:'siren.s'}],animations:false},data=[mk('binary_sensor.a','off',{device_class:'moisture'}),mk('binary_sensor.b','off',{device_class:'battery'}),mk('sensor.t',-5,{device_class:'temperature',unit_of_measurement:'°C'}),mk('valve.v','open'),mk('siren.s','on')],c=card('leak-detector',cfg,data,'en'),q=s=>c.sr.querySelector(s);
+ok(model+' actual dry and battery flag only, no inferred freezing/controls',q('ha-card').classList.contains('dry')&&!q('ha-card').classList.contains('freeze')&&q('.tile[data-k=battery] .v').textContent==='OK'&&!c.el._c.entity_valve&&!c.el._c.entity_siren&&!c.el._c.extra_controls&&!c.el._c.tap_action);
+q('#lkvalve').click();q('#lksiren').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no direct valve or siren commands',!c.h.calls.length&&q('#lkctl').classList.contains('hide'));ed.setConfig(cfg);const names=ed.querySelector('ha-form').schema.map(x=>x.name);ok(model+' native editor excludes command and inference controls',!names.some(k=>['entity_valve','entity_siren','tap_action','extra_controls','freeze_temp'].includes(k)));c.el.remove();}
+const z=card('leak-detector',{model:'fibaro_fgfs_101',device:'A',entity_leak:['binary_sensor.a'],entity_battery:false},[],'en'),h=hassOf([mk('binary_sensor.a','off',{device_class:'moisture'}),mk('sensor.b',85,{device_class:'battery',unit_of_measurement:'%'})],'en');h.entities={'binary_sensor.a':{entity_id:'binary_sensor.a',device_id:'B',platform:'zwave_js'},'sensor.b':{entity_id:'sensor.b',device_id:'A',platform:'zwave_js'}};h.devices={A:{},B:{}};z.el.hass=h;ok('Native leak wrong device not dry and false battery not filled',z.sr.querySelector('ha-card').classList.contains('unavailable')&&!z.el._c.entity_battery&&z.el._dvIn.entity_battery===false);z.el.remove();}
+
+// Abode verified front profiles: native panel and keypad connectivity.
+{const alarm=(v,b)=>mk('alarm_control_panel.abode',v,{battery_backup:b}),key=(v,n=false,l=false,t='Keypad')=>mk('binary_sensor.abode_keypad',v,{device_class:'connectivity',device_type:t,battery_low:l,no_response:n});
+ const common={extra_controls:[{entity:'alarm_control_panel.abode'}],extra_tiles:[{entity:'switch.s'}],tap_action:{action:'toggle'},title_tap_action:{action:'toggle'},hold_action:{action:'call-service'}};
+ const state=c=>c.el.shadowRoot.querySelector('ha-card').dataset.state,art=c=>c.el.shadowRoot.querySelector('.ab-hardware'),svg=c=>c.el.shadowRoot.querySelector('.ab-svg'),txt=c=>c.el.shadowRoot.querySelector('.ab-list').textContent;
+ const set=(c,...xs)=>{c.el.hass=hassOf(xs,'en')};
+ const safe=c=>!c.el.shadowRoot.querySelector('button,.ac-xc,.xled,.xk,.usp')&&!c.el._c.tap_action&&!c.el._c.title_tap_action&&!c.el._c.hold_action&&!c.el._c.extra_controls&&!c.el._c.extra_tiles;
+ for(const [model,w,h] of [['abode_gateway_gen2',43.18,195.58],['abode_iota',77.72,178.05]]) {
+   const c=card('alarm-device',{...common,model,entity_alarm:'alarm_control_panel.abode',entity_event:'event.bad',entity_status:'sensor.bad'},[alarm('armed_home',false)],'en'),original=art(c).innerHTML;
+   ok('Abode '+model+' exact front dimensions and finish',+art(c).dataset.width===w&&+art(c).dataset.height===h&&art(c).dataset.finish==='black-white');
+   ok('Abode '+model+' reported home arm only',state(c)==='armed_home'&&txt(c).includes('Armed')&&txt(c).includes('Home')&&txt(c).includes('Off'),txt(c));
+   set(c,alarm('armed_away',true));ok('Abode '+model+' reported away mode and active battery backup',state(c)==='armed_away'&&txt(c).includes('Away')&&txt(c).includes('On')&&art(c).innerHTML===original,txt(c));
+   set(c,alarm('disarmed',false));ok('Abode '+model+' reported disarm no physical motion',state(c)==='disarmed'&&txt(c).includes('Not armed')&&art(c).innerHTML===original);
+   set(c,alarm('triggered',true));ok('Abode '+model+' unsupported triggered state not shown as physical alarm',state(c)==='unavailable'&&!txt(c).includes('Triggered')&&!svg(c).classList.contains('armed_away'),txt(c));
+   set(c,alarm('unknown',true));ok('Abode '+model+' unknown state with stale backup suppressed',state(c)==='unavailable'&&txt(c).includes('—'));
+   set(c,alarm('armed_home','1'));ok('Abode '+model+' malformed backup rejected',state(c)==='armed_home'&&txt(c).includes('—'));
+   svg(c).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode '+model+' no arm/unlock/siren actions',safe(c)&&!c.el._c.entity_event&&!c.el._c.entity_status&&c.h.calls.length===0);
+   const hState=hassOf([alarm('armed_away',false)],'en');hState.entities={'alarm_control_panel.abode':{entity_id:'alarm_control_panel.abode',platform:'wrong',device_id:'A'}};c.el.hass=hState;ok('Abode '+model+' nonnative platform rejected',state(c)==='unavailable');
+   c.el.remove();
+ }
+ const k=card('alarm-device',{...common,model:'abode_keypad_2',entity_status:'binary_sensor.abode_keypad',entity_alarm:'alarm_control_panel.abode'},[key('on')],'en'),ko=art(k).innerHTML;
+ ok('Abode Keypad 2 exact static front',art(k).dataset.finish==='white-black'&&+art(k).dataset.width===145&&+art(k).dataset.height===80);
+ ok('Abode Keypad 2 actual native connected, not alarm',state(k)==='connected'&&txt(k).includes('Connected')&&txt(k).includes('Off')&&!k.el._c.entity_alarm,txt(k));
+ set(k,key('off',false,true));ok('Abode Keypad 2 raw disconnected and low battery',state(k)==='disconnected'&&svg(k).classList.contains('battery-low')&&txt(k).includes('On')&&art(k).innerHTML===ko);
+ set(k,key('on',true,true));ok('Abode Keypad 2 no_response overrides stale On/low battery',state(k)==='unavailable'&&!svg(k).classList.contains('battery-low')&&txt(k).includes('—'));
+ set(k,key('on',null,false));ok('Abode Keypad 2 missing boolean rejected',state(k)==='unavailable');
+ set(k,key('on',false,false,'Siren'));ok('Abode Keypad 2 other connectivity type rejected',state(k)==='unavailable');
+ svg(k).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode Keypad 2 physical controls not actionable',safe(k)&&k.h.calls.length===0);k.el.remove();
+}
+
+// SimpliSafe exact read-only alarm-device fronts
+{
+ const baseModels=['simplisafe_base_v2','simplisafe_base_v3_cloud','simplisafe_base_v3_obsidian'];
+ const batteryModels=['simplisafe_keypad_cloud','simplisafe_keypad_obsidian','simplisafe_sskf3','simplisafe_sspb3'];
+ const sirens=['simplisafe_ssws3','simplisafe_ca003'];
+ const temp=['simplisafe_ssfs3'];
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const base=(m,st,opts={})=>card('alarm-device',{model:m,entity_alarm:'alarm_control_panel.a',...opts},[mk('alarm_control_panel.a',st,{supported_features:63})],'en');
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ for(const m of baseModels){
+  let c=base(m,'disarmed');checkFront(c,m);ok(m+' disarmed reported only',cls(c).contains('ss-clear')&&badge(c)==='Disarmed'&&cue(c)==='none');
+  for(const state of ['armed_away','armed_home'])ok(m+' '+state,cls(base(m,state)).contains('ss-armed')&&cue(base(m,state))==='none');
+  for(const state of ['arming','pending'])ok(m+' '+state,cls(base(m,state)).contains('ss-pending')&&cue(base(m,state))===(reduced?'none':'ss-pulse'));
+  c=base(m,'triggered');ok(m+' trigger not physical siren',cls(c).contains('ss-alarm')&&cue(c)===(reduced?'none':'ss-pulse'));
+  ok(m+' invalid and unknown not armed or clear',cls(base(m,'unavailable')).contains('ss-unavailable')&&cls(base(m,'weird')).contains('ss-unavailable'));
+  ok(m+' user disabled animation',cue(base(m,'triggered',{animations:false}))==='none');
+  c.sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(m+' read only no buttons no services',!c.sr.querySelector('button')&&c.h.calls.length===0);editor(c,m);
+  document.querySelectorAll('appliance-alarm-device-card').forEach(e=>e.remove());
+ }
+ for(const m of [...batteryModels,...sirens,...temp]){
+  const isSiren=sirens.includes(m),isTemp=temp.includes(m);
+  const create=(state='off',b='off',a={device_class:'safety'},bat=fmt,ta=TEMP)=>card('alarm-device',{model:m,entity_battery:'binary_sensor.b',entity_status:'binary_sensor.a',entity_temperature:'sensor.t',entity_alarm:'alarm_control_panel.a'},[mk('binary_sensor.b',b,bat),mk('binary_sensor.a',state,a),mk('sensor.t',isTemp?state:62,ta),mk('alarm_control_panel.a','armed_away')],'en');
+  let c=create(isTemp?'62':'off');checkFront(c,m);
+  ok(m+' normal mapped state no guessed alarm',cls(c).contains('ss-clear')&&cue(c)==='none',badge(c));
+  ok(m+' battery binary not numeric percent',c.sr.querySelector('[data-k=battery] .v').textContent.includes('Battery')&&!c.sr.querySelector('[data-k=battery] .v').textContent.includes('%'));
+  ok(m+' reported low battery',cls(create(isTemp?'62':'off','on')).contains('ss-low'));
+  ok(m+' invalid battery unknown',create(isTemp?'62':'off','unavailable').sr.querySelector('[data-k=battery] .v').textContent==='Unavailable');
+  if(isSiren){c=create('on');ok(m+' reported safety alert',cls(c).contains('ss-alarm')&&cue(c)===(reduced?'none':'ss-pulse'));ok(m+' invalid safety class unknown',cls(create('off','off',{device_class:'motion'})).contains('ss-unavailable'))}
+  if(isTemp){ok(m+' measured native Fahrenheit not inferred freeze',badge(c).includes('62 °F')&&cls(create('-3')).contains('ss-clear'));ok(m+' invalid temperature unit unavailable',cls(create('62','off',{device_class:'safety'},fmt,{device_class:'temperature',unit_of_measurement:'V'})).contains('ss-unavailable'))}
+  if(!isTemp&&!isSiren)ok(m+' unknown battery not ready even mapped panel armed',cls(create('off','unknown')).contains('ss-unavailable')&&!cls(create('off','off')).contains('ss-armed'));
+  c.sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(m+' no buttons or services',!c.sr.querySelector('button')&&c.h.calls.length===0);editor(c,m);
+  document.querySelectorAll('appliance-alarm-device-card').forEach(e=>e.remove());
+ }
+}
+
+
+// Alarm-device category union: exact 13 new and 5 legacy, strict native manual mapping and no commands.
+{
+ const keys=["abode_gateway_gen2", "abode_iota", "abode_keypad_2", "simplisafe_base_v2", "simplisafe_base_v3_cloud", "simplisafe_base_v3_obsidian", "simplisafe_keypad_cloud", "simplisafe_keypad_obsidian", "simplisafe_sskf3", "simplisafe_sspb3", "simplisafe_ssws3", "simplisafe_ca003", "simplisafe_ssfs3"];
+ const legacy=['unifi_keyfob','unifi_keyfob_numbers','unifi_alarm_keypad','unifi_alarm_hub','unifi_relay'];
+ const editor=model=>{const ed=document.createElement('appliance-alarm-device-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});return ed.querySelector('ha-form')};
+ const opts=f=>f.schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);
+ const all=opts(editor(legacy[0]));
+ ok('alarm-device category unique 13+5 choices',all.length===18&&new Set(all).size===18&&[...keys,...legacy].every(k=>all.includes(k)),all.join(','));
+ for(const k of keys){let form=editor(k);ok('alarm-device category complete selector and no native controls '+k,opts(form).join()===all.join()&&!form.schema.some(x=>['extra_controls','extra_tiles','outputs','inputs','tap_action','entity_event'].includes(x.name)));}
+ const h=hassOf([mk('alarm_control_panel.a','armed_away'),mk('binary_sensor.b','off',{device_class:'battery'}),mk('binary_sensor.s','on',{device_class:'safety'}),mk('sensor.t','19',{device_class:'temperature',unit_of_measurement:'°C'})],'en');
+ h.entities=Object.fromEntries(Object.values(h.states).map(s=>[s.entity_id,{entity_id:s.entity_id,platform:'simplisafe',device_id:'A'}]));
+ const el=document.createElement('appliance-alarm-device-card');document.getElementById('g').append(el);
+ const evil={tap_action:{action:'call-service',service:'alarm_control_panel.alarm_disarm'},hold_action:{action:'toggle'},title_tap_action:{action:'toggle'},extra_controls:[{entity:'siren.bad'}],extra_tiles:[{entity:'switch.bad'}],outputs:['switch.bad'],entity_event:'event.bad'};
+ for(const [model,entity,cls] of [['simplisafe_base_v3_cloud','entity_alarm','ss-armed'],['simplisafe_keypad_cloud','entity_battery','ss-clear'],['simplisafe_ssws3','entity_status','ss-alarm'],['simplisafe_ssfs3','entity_temperature','ss-clear']]){
+  const id={entity_alarm:'alarm_control_panel.a',entity_battery:'binary_sensor.b',entity_status:'binary_sensor.s',entity_temperature:'sensor.t'}[entity];
+  el.setConfig({...evil,model,device:'A',[entity]:id});el.hass=h;
+  const r=el.shadowRoot,card=r.querySelector('ha-card');r.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok('alarm-device category native exact report and no actions '+model,card.classList.contains(cls)&&!r.querySelector('button,.ac-xc')&&!h.calls.length&&!el._c.tap_action&&!el._c.title_tap_action&&!el._c.outputs&&!el._c.entity_event&&!el._c.extra_controls?.length);
+  el.setConfig({...evil,model,device:'B',[entity]:id});el.hass=h;ok('alarm-device category different device rejected '+model,el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+  el.setConfig({...evil,model,device:'A',[entity]:false});el.hass=h;ok('alarm-device category manual false not discovered '+model,el._c[entity]===false&&el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+  const other={...h,entities:{...h.entities,[id]:{...h.entities[id],platform:'other'}}};el.setConfig({model,[entity]:id});el.hass=other;ok('alarm-device category wrong platform not device state '+model,el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+ }
+ el.setConfig({model:'abode_mini_door_window'});el.hass=h;ok('alarm-device category contact model remains separate kind',el._c.model==='unifi_keyfob'&&!el.shadowRoot.querySelector('.ab-hardware'));
+ el.remove();
+}
+
+// Eufy exact read-only keypad: preserved prior keypad assertions and strict native safety gates.
+{const D='eufy_entry_t8900',M='eufy_motion_t8910',K='eufy_keypad_t8960',cfg={entity:'binary_sensor.s',entity_battery:'binary_sensor.b',animations:false},feed=(st,b='off')=>[mk('binary_sensor.s',st),mk('binary_sensor.b',b,{device_class:'battery'})],sel=(c,q)=>c.sr.querySelector(q),cls=c=>sel(c,'ha-card').className,opacity=(c,q)=>getComputedStyle(sel(c,q)).opacity;
+ const editor=document.createElement('appliance-alarm-keypad-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:K,entity_battery:'binary_sensor.b'});const schema=editor.querySelector('ha-form').schema;ok('eufy keypad read-only model, battery-only accepted, no control picker',schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===K)&&schema.some(x=>x.name==='entity_charging')&&!schema.some(x=>x.name==='entity_control')&&!schema.find(x=>x.name==='entity').required);
+ const c=card('alarm-keypad',{model:K,entity_battery:'binary_sensor.b',entity_charging:'binary_sensor.q',entity_control:'alarm_control_panel.a',animations:false},[mk('binary_sensor.b','off'),mk('binary_sensor.q','off'),mk('alarm_control_panel.a','armed_away')],'en');ok('eufy keypad actual normal battery, no alarm inferred and static keys',!!sel(c,'.ef-keypad')&&cls(c).includes('ef-bat-known')&&!cls(c).includes('armed')&&!cls(c).includes('live')&&!c.sr.querySelector('.key')&&sel(c,'.tile[data-k=battery] .v').textContent==='OK');c.el.hass=hassOf([mk('binary_sensor.b','on'),mk('binary_sensor.q','off')],'en');ok('eufy keypad binary reported low battery no percentage',cls(c).includes('ef-bat-low')&&opacity(c,'.ef-k-low')==='1'&&getComputedStyle(sel(c,'.badge')).color==='rgb(229, 57, 53)'&&!sel(c,'.tile[data-k=battery] .v').textContent.includes('%'));c.el.hass=hassOf([mk('binary_sensor.b','off'),mk('binary_sensor.q','on')],'en');ok('eufy keypad actual charging only',cls(c).includes('ef-charging')&&opacity(c,'.ef-k-charge')==='1');c.el.hass=hassOf([mk('binary_sensor.b','unknown'),mk('binary_sensor.q','unknown')],'en');ok('eufy keypad unknown distinct, no invented charge or battery',cls(c).includes('unknown')&&opacity(c,'.ef-k-unknown')==='1'&&opacity(c,'.ef-k-batt')==='0');c.el.hass=hassOf([mk('binary_sensor.b','unavailable'),mk('binary_sensor.q','unavailable')],'en');ok('eufy keypad unavailable distinct icon',cls(c).includes('unavailable')&&opacity(c,'.ef-k-offline')==='1');sel(c,'.ef-keypad').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('eufy keypad even manual control entity cannot actuate',!c.h.calls.length&&[...sel(c,'.ef-keypad').querySelectorAll('*')].every(e=>getComputedStyle(e).animationName==='none'));c.el.remove();
+ const k=card('alarm-keypad',{model:K,entity:'alarm_control_panel.a',entity_battery:'sensor.b',animations:false},[mk('alarm_control_panel.a','armed_away'),mk('sensor.b','3.1',{unit_of_measurement:'V'})],'en');ok('eufy keypad optional real HomeBase alarm mode; voltage never interpreted as percent',cls(k).includes('armed')&&cls(k).includes('ef-mode-known')&&!cls(k).includes('ef-bat-known')&&sel(k,'.tile[data-k=battery] .v').textContent==='--'&&!cls(k).includes('live'));k.el.remove();
+ const legacy=card('alarm-keypad',{entity:'alarm_control_panel.a',animations:false},[mk('alarm_control_panel.a','armed_away',{supported_features:3})],'en');ok('legacy generic keypad retains generic alarm state and keys',cls(legacy).includes('armed')&&!!sel(legacy,'.key')&&cls(legacy).includes('live')&&!sel(legacy,'.ef-keypad'));legacy.el.remove();const rg=card('alarm-keypad',{model:'ring_keypad_2',entity:'alarm_control_panel.a',animations:false},[mk('alarm_control_panel.a','armed_away',{supported_features:3})],'en');ok('legacy Ring keypad remains read-only without explicit control',cls(rg).includes('armed')&&!cls(rg).includes('live')&&!!sel(rg,'svg.rkv'));rg.el.remove();}
+
+{const K='eufy_keypad_t8960',E='alarm_control_panel.a',B='sensor.b',Q='binary_sensor.q',cfg={model:K,entity:E,entity_battery:B,entity_charging:Q,entity_control:E,tap_action:{action:'call-service',service:'alarm_control_panel.alarm_disarm'},extra_controls:[{entity:E}],zones:[{entity:'binary_sensor.z'}],animations:false},data=[mk(E,'armed_away'),mk(B,'0',{device_class:'battery',unit_of_measurement:'%'}),mk(Q,'off',{device_class:'battery_charging'})],c=card('alarm-keypad',cfg,data,'en'),q=s=>c.sr.querySelector(s);
+ ok('Eufy exact read-only keypad strips action zones and controls with actual zero percent',!c.el._c.tap_action&&!c.el._c.extra_controls&&!c.el._c.entity_control&&!c.el._c.zones&&q('.tile[data-k=battery] .v').textContent==='0 %'&&q('.tile[data-k=charging] .v').textContent===c.el._t('not_charging'));
+ for(const [raw,attrs] of [[' ',{unit_of_measurement:'%'}],['-1',{unit_of_measurement:'%'}],['101',{unit_of_measurement:'%'}],['52',{device_class:'humidity',unit_of_measurement:'%'}]]){c.el.hass=hassOf([mk(E,'not armed away'),mk(B,raw,attrs),mk(Q,'on',{device_class:'motion'})],'en');ok('Eufy exact read-only keypad rejects unrelated or malformed data '+raw,q('.tile[data-k=battery] .v').textContent==='--'&&q('.tile[data-k=charging] .v').textContent==='--'&&q('ha-card').classList.contains('unknown'));}
+ c.el.setConfig({entity:E,animations:false});c.el.hass=hassOf(data,'en');c.el._press('1');c.el.setConfig(cfg);c.el._press('disarm');ok('Eufy exact read-only keypad clears legacy pending code and refuses commands',!c.el._buf&&!c.el._msg&&!c.el._ctl()&&c.el._hass.calls.length===0&&!q('.key'));c.el.remove();
+ const ed=document.createElement('appliance-alarm-keypad-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);const form=ed.querySelector('ha-form'),schema=form.schema,names=schema.map(f=>f.name);ok('Eufy exact read-only keypad editor removes every command field',!names.some(n=>['entity_control','extra_controls','zones','tap_action','hold_action','double_tap_action','extra_tiles'].includes(n))&&!form.data.tap_action);
+ const opts=schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Eufy exact read-only keypad model union 7 legacy and 1 exact Eufy',opts.length===8&&new Set(opts).size===8&&opts.includes(K)&&opts.includes('ring_keypad_2'));
+}
+// SONOFF SNZB-05P generic leak regression (original mixed donor).
+{
+ const leak=card('leak-detector',{model:'sonoff',entity_leak:'binary_sensor.water'},[mk('binary_sensor.water','off')],'en');
+ for(const [state,want] of [['on','leak'],['unavailable','unavailable'],['off','dry']]){
+  const h=hassOf([mk('binary_sensor.water',state)],'en');leak.el.hass=h;
+  ok('SNZB-05P '+state,leak.el._compute().st===want&&!h.calls.length,leak.el._compute().st);
+ }
+ leak.el.remove();
+}
+// SONOFF SenseGuard SNZB-09P exact passive alarm type, not actuation
+{
+ for(const compact of [true,false]){
+  const model='sonoff_6979033600829',cfg={model,compact,entity:'sensor.alarm_type',buttons:['button.trigger'],show_start:true};
+  const c=card('siren',cfg,[],'en'),q=s=>c.sr.querySelector(s);
+  const ed=document.createElement('appliance-siren-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const schema=ed.querySelector('ha-form').schema;
+  ok('SNZB-09P editor',schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model)&&schema.find(x=>x.name==='entity').selector.entity.domain==='sensor'&&!schema.some(x=>x.name==='buttons'));
+  for(const st of ['none','manual','scene','unknown','unavailable','on','off','manual']){
+   const h=hassOf([mk(cfg.entity,st),mk('switch.siren','on')],'en');c.el.hass=h;
+   c.el._press('start');c.el._press('0');
+   ok('SNZB-09P passive '+st,!h.calls.length&&!q('button')&&q('svg').dataset.view==='front');
+   ok('SNZB-09P alarm type '+st,q('output').dataset.state===(['on','off'].includes(st)?'unknown':st)&&q('output').classList.contains('active')===['manual','scene'].includes(st));
+  }
+  c.el.hass=hassOf([mk(cfg.entity,'scene',{assumed_state:true})],'en');ok('SNZB-09P no assumed alarm',q('output').dataset.state==='unknown');
+  c.el.setConfig({...cfg,entity:'switch.siren'});c.el.hass=hassOf([mk('switch.siren','on')],'en');ok('SNZB-09P reject command',q('output').dataset.state==='unavailable');
+  c.el.remove();
+ }
+
+
+}
+// Exact siren monitor never accepts actuator config or direct actions.
+{const c=card('siren',{model:'sonoff_6979033600829',entity:'sensor.alarm',buttons:['button.test'],show_start:true,extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[mk('sensor.alarm','scene'),mk('switch.bad','on')],'en');
+c.el._press('start');c.el._press('0');c.el._press('stop');ok('SenseGuard explicit alarm type only; all hidden commands rejected',c.sr.querySelector('output').dataset.state==='scene'&&!c.sr.querySelector('button')&&!c.h.calls.length&&!c.el._c.extra_controls&&!c.el._c.tap_action&&!c.el._c.buttons);c.el.remove();}
+// LOQED original Touch/Pure exact front and current lock entity, no live operation.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const width of [360,240]){
+   const cfg={model,finish,entity:'lock.loqed',entity_battery:'sensor.loqed_bat',entity_unlatch:'button.unrelated',entity_lock_n_go:'button.unrelated',confirm_open:true},a={supported_features:1},label=model+' '+finish+' '+width;
+   const c=card('smart-lock',cfg,[mk('lock.loqed','locked',a),mk('sensor.loqed_bat','81',{device_class:'battery',unit_of_measurement:'%'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attr=a,bat='81')=>{const h=hassOf([mk('lock.loqed',state,attr),mk('sensor.loqed_bat',bat,{device_class:'battery',unit_of_measurement:'%'})],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact front and finish',!!q('[data-view="front"][data-model="'+model+'"][data-finish="'+finish+'"]'));
+   ok(label+' no fake LED or lever motion',!q('.slv-turn')&&!q('.slv-led'));
+   ok(label+' locked actual state; no invented go',cr.classList.contains('locked')&&q('#slgo').classList.contains('hide'));
+   ok(label+' measured battery',q('.tile[data-k="battery"] .v').textContent.includes('81'));
+   const h=feed('unlocked');q('[data-a=lock]').click();ok(label+' explicit lock actual entity service',h.calls.length===1&&h.calls[0][1]==='lock');
+   for(const st of ['locking','unlocking','opening','jammed','unknown','unavailable']){
+    const ht=feed(st,a,'unknown');q('[data-a=unlock]').click();ok(label+' '+st+' correct state and disabled stale controls',cr.classList.contains(st)&&q('[data-a=unlock]').disabled&&!ht.calls.length&&q('.tile[data-k="battery"] .v').textContent.includes('--'));
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' '+st+' reduced motion',getComputedStyle(q('.slv-arr')).transitionDuration==='0s');
+   }
+   const hm=feed('locked',{supported_features:0});q('[data-a=open]').click();ok(label+' unsupported latch absent and blocked',q('[data-a=open]').classList.contains('hide')&&!hm.calls.length);
+   const ho=feed('locked',a);q('[data-a=open]').click();ok(label+' first open is confirmation only',!ho.calls.length);q('[data-a=open]').click();ok(label+' confirmed supported latch only',ho.calls.length===1&&ho.calls[0][1]==='open'&&ho.calls[0][2].entity_id==='lock.loqed');
+   c.el.remove();
+ }
+ for(const finish of ['silver','black']){const c=card('smart-lock',{model:'loqed_touch',finish,side:'outside',entity:'lock.loqed'},[mk('lock.loqed','locked')],'en');ok('LOQED Touch outside '+finish+' front',!!c.sr.querySelector('[data-view="front"][data-model="loqed_touch"]'));c.el.remove();}
+}
+
+
+// Nuki native model fronts: reported lock enum, optional scoped battery, read-only
+{
+ const models={
+  nuki_1_black:'black',nuki_2_black:'black',nuki_2_white:'white',nuki_3_white:'white',
+  nuki_3_pro_black:'black',nuki_4_white:'white',nuki_4_pro_black:'black',nuki_4_pro_white:'white',
+  nuki_go_white:'white',nuki_ultra_black_ring:'black',nuki_ultra_white_ring:'white'
+ };
+ const ids=['lock.entry_a','sensor.entry_a_battery','binary_sensor.entry_a_low','binary_sensor.entry_a_charge','lock.entry_b','sensor.entry_b_battery','binary_sensor.entry_b_low','binary_sensor.entry_a_door'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<4||i===7?'a':'b',platform:i<4||i===7?'nuki':'matter'}]));
+ const H=(state,bat,low='off',charging='off',opt={})=>{const h=hassOf([
+   mk(ids[0],state,{supported_features:1,...opt.state}),mk(ids[1],bat,{device_class:'battery',unit_of_measurement:'%',...opt.bat}),
+   mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],charging,{device_class:'battery_charging',...opt.charging}),
+   mk(ids[4],'locked',{supported_features:1}),mk(ids[5],98,{device_class:'battery',unit_of_measurement:'%'}),mk(ids[6],'off',{device_class:'battery'}),
+   mk(ids[7],'on',{device_class:'door'}),mk('switch.danger','off')
+ ],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,c={})=>{const el=document.createElement('appliance-smart-lock-card');el.setConfig({model,device:'a',...c});document.getElementById('g').append(el);return el;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motion=e=>e.shadowRoot.getAnimations().filter(a=>a.animationName==='nukiStateMotion').length;
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const shapes={};for(const [model,finish] of Object.entries(models)){
+  let e=make(model);e.hass=H('locked',79);const art=e.shadowRoot.querySelector('.native-front'),shape=art.innerHTML;shapes[model]=shape;
+  ok('Nuki native exact front '+model,art.dataset.model===model&&art.dataset.finish===finish&&art.dataset.view==='front'&&nofake(e)&&((model.includes('ultra'))===!!art.querySelector('[data-view="side"]')));
+  ok('Nuki native scoped same-lock battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&e._nativeIds.entity_battery_charging===ids[3]&&bat(e)==='79%');
+  const states=['locked','unlocked','locking','unlocking','open','opening','jammed','unknown','unavailable'],labels=['Locked','Unlocked','Locking','Unlocking','Unlatched','Unlatching','Jammed','Unknown','Unavailable'],signs=new Set();
+  for(let i=0;i<states.length;i++){
+   e.hass=H(states[i],79);
+   const glyph=get(e,'sln-glyph');signs.add(glyph.innerHTML);
+   const run=['locking','unlocking','opening'].includes(states[i]);
+   ok('Nuki native actual reported '+states[i]+' '+model,badge(e)===labels[i]&&glyph.dataset.state===states[i]&&motion(e)===(run?1:0)&&art.innerHTML===shape&&nofake(e),badge(e));
+  }
+  ok('Nuki native distinct external signs, identical static hardware '+model,signs.size===states.length);
+  e.hass=H('locking',10,'on','on',{state:{assumed_state:true},bat:{assumed_state:true},low:{assumed_state:true},charging:{assumed_state:true}});
+  ok('Nuki native assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&!motion(e)&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  e.remove();
+ }
+ ok('Nuki native documented shared shells not fabricated',shapes.nuki_1_black===shapes.nuki_2_black&&shapes.nuki_3_white===shapes.nuki_4_white&&shapes.nuki_4_white===shapes.nuki_go_white&&shapes.nuki_3_pro_black===shapes.nuki_4_pro_black);
+ ok('Nuki native actual finish differences plus Ultra ring side view',shapes.nuki_2_black!==shapes.nuki_2_white&&shapes.nuki_4_pro_black!==shapes.nuki_4_pro_white&&shapes.nuki_ultra_black_ring!==shapes.nuki_ultra_white_ring);
+ const el=make('nuki_go_white');el.hass=H('locked',0,'on','on');
+ ok('Nuki native genuine zero battery and separate reported low/charging',bat(el)==='0%'&&!get(el,'sln-battery-alert').hidden&&!get(el,'sln-charging').hidden&&!motion(el));
+ el.hass=H('locked','84bad','off');ok('Nuki native invalid battery never fabricated',bat(el)==='--'&&get(el,'sln-battery-alert').textContent.includes('off'));
+ el.hass=H('locked',21,'unknown','unknown',{bat:{unit_of_measurement:'V'}});ok('Nuki native mismatched battery unit rejected',bat(el)==='--'&&get(el,'sln-battery-alert').hidden&&get(el,'sln-charging').hidden);
+ el.hass=H('locked',101);ok('Nuki native over-range battery rejected',bat(el)==='--');
+ el.hass=H('open',55,'off','off',{lang:'fr'});ok('Nuki native localized unlatched is not door proof',badge(el)!=='Unlatched'&&nofake(el)&&!motion(el),badge(el));
+ const multi=make('nuki_2_black',{device:['a','b']});multi.hass=H('unlocked',50);
+ ok('Nuki native ambiguous devices never auto-bind',!multi._nativeIds.entity&&!multi._nativeIds.entity_battery&&badge(multi)==='Unavailable');
+ const unset=make('nuki_2_black',{device:undefined});unset.hass=H('unlocked',50);
+ ok('Nuki native no arbitrary default lock',!unset._nativeIds.entity&&badge(unset)==='Unavailable');
+ const manual=make('nuki_4_white',{device:'a',entity:ids[4],entity_battery:ids[5],entity_battery_critical:false,entity_battery_charging:false,animations:false});
+ manual.hass=H('unlocked',32);
+ ok('Nuki native explicit overrides win, no cross-device inference',manual._nativeIds.entity===ids[4]&&manual._nativeIds.entity_battery===ids[5]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&badge(manual)==='Locked'&&bat(manual)==='98%');
+ const inferred=make('nuki_4_white',{device:undefined,entity:ids[4]});inferred.hass=H('unlocked',32);
+ ok('Nuki native manually mapped lock safely scopes actual battery',inferred._nativeIds.entity_battery===ids[5]&&bat(inferred)==='98%');
+ const blocked=make('nuki_ultra_black_ring',{show_buttons:true,entity_unlatch:'switch.danger',entity_lock_n_go:'switch.danger',tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],entity_door:ids[7],animations:false});
+ let calls=H('unlocking',71,'off','off');blocked.hass=calls;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Nuki native no commands or inferred door status even if configured',calls.calls.length===0&&more===1&&nofake(blocked)&&!motion(blocked));
+ const editor=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(editor);editor.hass=calls;editor.setConfig({model:'nuki_4_pro_white'});
+ const opts=editor._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Nuki native models selectable; only read-only input fields',Object.keys(models).every(m=>opts.some(o=>o.value===m))&&!editor._form.schema.some(x=>['entity_unlatch','show_buttons','tap_action','extra_controls','entity_door','entity_lock_n_go'].includes(x.name)));
+ editor.setConfig({model:'nuki_3_pro'});
+ ok('Nuki native legacy photo model and manual commands preserved',editor._form.schema.some(x=>x.name==='entity_unlatch')&&editor._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [el,multi,unset,manual,inferred,blocked,editor])e.remove();
+}
+
+// Ultraloq and Kwikset Z-Wave native fronts; shared Nuki read-only framework
+{
+ const families={
+  ultraloq_u_bolt_zwave:['black','satin_nickel'],ultraloq_u_bolt_pro_zwave:['black'],
+  kwikset_910_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_910_contemporary:['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome'],
+  kwikset_914_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_914_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_916_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_916_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_620_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_620_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black']
+ };
+ const rows=Object.entries(families).flatMap(([k,finishes])=>finishes.map(f=>[k+'_'+f,f,k]));
+ const ids=['lock.zwave_front','sensor.zwave_front_battery','binary_sensor.zwave_front_low','binary_sensor.zwave_front_charge','binary_sensor.zwave_front_door','lock.second','sensor.second_battery'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<5?'front':'other',platform:'zwave_js'}]));
+ const H=(state,battery,low='off',opt={})=>{let h=hassOf([mk(ids[0],state,{...opt.lock}),mk(ids[1],battery,{unit_of_measurement:'%',device_class:'battery',...opt.battery}),mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],'on',{device_class:'battery_charging'}),mk(ids[4],'on',{device_class:'door'}),mk(ids[5],'unlocked'),mk(ids[6],99,{unit_of_measurement:'%',device_class:'battery'}),mk('switch.danger','off')],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,extra={})=>{let e=document.createElement('appliance-smart-lock-card');e.setConfig({model,device:'front',...extra});document.getElementById('g').append(e);return e;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motions=e=>e.shadowRoot.getAnimations().filter(a=>['nukiStateMotion','zwaveReportMotion'].includes(a.animationName));
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const distinct=new Set();
+ for(const [model,finish,family] of rows){
+  const e=make(model),h=H('locked',81);e.hass=h;
+  const front=e.shadowRoot.querySelector('.native-front'),art=front.innerHTML;
+  ok('Z-Wave lock exact model and finish '+model,front.dataset.model===model&&front.dataset.finish===finish&&front.dataset.view==='front'&&nofake(e)&&!distinct.has(art));distinct.add(art);
+  ok('Z-Wave lock uses per-device actual lock and battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&!e._nativeIds.entity_battery_charging&&bat(e)==='81%');
+  ok('Z-Wave lock initial locked state without fake movement '+model,badge(e)==='Locked'&&!motions(e).length&&h.calls.length===0);
+  e.hass=H('unlocked',81);
+  ok('Z-Wave lock actual report-change pulse '+model,badge(e)==='Unlocked'&&motions(e).length===1&&motions(e)[0].animationName==='zwaveReportMotion'&&front.innerHTML===art&&front.getAnimations({subtree:true}).length===0);
+  e.hass=H('unlocked',80);
+  ok('Z-Wave lock stable state and battery update do not replay movement '+model,!motions(e).length&&bat(e)==='80%');
+  e.hass=H('unknown',80);ok('Z-Wave lock known battery cannot imply lock state '+model,badge(e)==='Unknown'&&!motions(e).length);
+  e.hass=H('locked',79);ok('Z-Wave lock unknown to known not claimed as new movement '+model,badge(e)==='Locked'&&!motions(e).length);
+  e.hass=H('unavailable',78);ok('Z-Wave lock unavailable remains neutral '+model,badge(e)==='Unavailable'&&!motions(e).length);
+  e.hass=H('unlocked',77,'on',{lock:{assumed_state:true},battery:{assumed_state:true},low:{assumed_state:true}});
+  ok('Z-Wave lock assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&!motions(e).length);
+  e.hass=H('locked',0,'on');
+  ok('Z-Wave lock real zero percent/low flag; no inferred charging '+model,bat(e)==='0%'&&!get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  const text=Array.from(front.querySelectorAll('text')).map(n=>n.textContent);
+  ok('Z-Wave lock actual keypad geometry or dormant touchscreen '+model,
+    family.includes('916')?text.length===1&&text[0]==='Kwikset':
+    family.includes('910')?text.some(t=>t==='1 2')&&text.some(t=>t==='9 0'):
+    text.includes('1')&&text.includes('0'),text.join('|'));
+  e.remove();
+ }
+ const manual=make('kwikset_620_contemporary_matte_black',{device:'front',entity:ids[5],entity_battery:ids[6],entity_battery_critical:false,entity_battery_charging:ids[3],animations:false});
+ manual.hass=H('locked',40);
+ ok('Z-Wave lock manual override, true battery mapping and no charge inference',manual._nativeIds.entity===ids[5]&&manual._nativeIds.entity_battery===ids[6]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&bat(manual)==='99%'&&badge(manual)==='Unlocked'&&!motions(manual).length);
+ const ambiguous=make('ultraloq_u_bolt_pro_zwave_black',{device:['front','other']});ambiguous.hass=H('locked',35);
+ ok('Z-Wave lock ambiguous manual device selections do not auto bind',badge(ambiguous)==='Unavailable'&&!ambiguous._nativeIds.entity);
+ const blocked=make('kwikset_916_traditional_satin_nickel',{entity_door:ids[4],show_buttons:true,extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},entity_unlatch:'switch.danger'});
+ blocked.hass=H('locked',76);const audit=H('unlocked',75);blocked.hass=audit;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Z-Wave lock no services/door state inference even with old action config',audit.calls.length===0&&more===1&&nofake(blocked));
+ blocked.hass=H('unlocked',101,'unknown');ok('Z-Wave lock invalid percent never shown',bat(blocked)==='--'&&get(blocked,'sln-battery-alert').hidden);
+ const ed=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(ed);ed.hass=audit;ed.setConfig({model:'kwikset_910_contemporary_satin_chrome'});
+ const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Z-Wave lock editor lists every finish, no unlock/charge/door controls',rows.length===32&&rows.every(([m])=>opts.some(o=>o.value===m))&&!ed._form.schema.some(x=>['entity_unlatch','entity_door','show_buttons','extra_controls','tap_action','entity_battery_charging'].includes(x.name)));
+ ed.setConfig({model:'nuki_ultra_black_ring'});
+ ok('Z-Wave lock Nuki predecessor still has its genuine charging input',ed._form.schema.some(x=>x.name==='entity_battery_charging'));
+ ed.setConfig({model:'nuki_3_pro'});ok('Z-Wave lock original legacy manual actions preserved',ed._form.schema.some(x=>x.name==='entity_unlatch')&&ed._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [manual,ambiguous,blocked,ed])e.remove();
+}
+
+
+// Exact LOQED compact geometric regression at narrow auto-height widths.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const side of model==='loqed_touch'?['inside','outside']:[undefined])for(const width of [116,160,190,329]){
+  const id='lock.actual',c=card('smart-lock',{entity:id,model,finish,side,compact:true},[mk(id,'locked',{supported_features:1})],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),b=c.sr.querySelector('ha-card').getBoundingClientRect(),art=svg.querySelector('[data-view="front"]')?.getBoundingClientRect(),ctl=[...c.sr.querySelectorAll('.ctl:not(.hide) button:not(.hide)')];
+  ok(model+' '+finish+' '+side+' '+width+' compact native front fits and remains legible',r.width>=Math.min(width-12,170)-2||width>200&&r.width>100);
+  ok(model+' '+finish+' '+side+' '+width+' positive height and bounded portrait',r.height>=64&&art?.width>0&&art.height>=25&&r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1);
+  ok(model+' '+finish+' '+side+' '+width+' compact controls remain usable',ctl.every(e=>{const x=e.getBoundingClientRect();return x.width>0&&x.height>0&&x.left>=b.left-1&&x.right<=b.right+1}));
+  c.el.remove();
+ }
+}
+// Exact Somfy IO motor models: stationary front artwork + external HA cover-status cue, no service path.
+{
+ const M=[
+ ['somfy_dexxo_smart_800_io','garage-door','garage','smart','silver','Dexxo Smart 800 io','1216540'],
+ ['somfy_dexxo_smart_1000_io','garage-door','garage','smart','silver','Dexxo Smart 1000 io','1241570'],
+ ['somfy_dexxo_pro_800_io','garage-door','garage','pro','dark grey','Dexxo Pro 800 io'],
+ ['somfy_dexxo_pro_1000_io','garage-door','garage','pro','dark grey','Dexxo Pro 1000 io','1216325'],
+ ['somfy_dexxo_compact_600_io','garage-door','garage','compact','silver/white','Dexxo Compact 600 io'],
+ ['somfy_dexxo_compact_750_io','garage-door','garage','compact','silver/white','Dexxo Compact 750 io'],
+ ['somfy_elixo_500_3s_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S io','1216365'],
+ ['somfy_elixo_500_3s_m_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S M io','1241520'],
+ ['somfy_elixo_smart_io','sliding-gate','gate','elixosmart','silver','Elixo Smart io','1216601']];
+ const id='cover.somfy_test',bad='switch.somfy_test',raw=(k,s,a={})=>mk(id,s,{device_class:k,supported_features:15,...a});
+ const make=(kind,model,k,state,a={},cfg={})=>card(kind,{model,entity:id,...cfg},[raw(k,state,a),mk(bad,'on')],'en');
+ const tile=(c,k)=>c.sr.querySelector('.tile[data-k="'+k+'"]');
+ const st=(c)=>c.sr.querySelector('ha-card').className;
+ const svg=(c)=>c.sr.querySelector('svg.somfy-art');
+ const vis=(e)=>!e.classList.contains('hide')&&getComputedStyle(e).display!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,kind,k,profile,finish,label,ref] of M){
+   for(const alias of [model,label,'Somfy '+label,...(ref?[ref]:[])]){
+    const c=make(kind,alias.toUpperCase(),k,'closed');ok('Somfy exact alias '+alias,svg(c)?.dataset.model===model);c.el.remove();
+   }
+   for(const compact of [false,true]){
+    const icons=new Set(),arts=new Set();
+    for(const state of ['closed','open','opening','closing','unknown','unavailable']){
+      const c=make(kind,model,k,state,{current_position:40},{compact,show_controls:true,entity_control:bad,entity_open:bad,entity_power:'sensor.false',extra_controls:[bad],tap_action:{action:'toggle'},hold_action:{action:'toggle'},auto_close:1});
+      if (compact) c.el.style.height='145px';
+      const a=svg(c),moving=['opening','closing'].includes(state),valid=['open','closed','opening','closing'].includes(state);
+      ok(model+' '+compact+' '+state+' exact front',a?.dataset.profile===profile&&a?.dataset.finish===finish&&st(c).includes(state)&&st(c).includes('compact')===compact);
+      ok(model+' '+compact+' '+state+' position validity',vis(tile(c,'position'))===valid&&(!valid||tile(c,'position').querySelector('.v').textContent==='40%'));
+      const cue=a.querySelector('.somfy-motion');ok(model+' '+compact+' '+state+' only reported motion',getComputedStyle(cue).display===(moving?'inline':'none')&&getComputedStyle(cue).animationName===(moving&&!reduced?'somfy-reported':'none'));
+      icons.add(a.querySelector('.somfy-symbol').getAttribute('d'));arts.add([...a.children].filter(e=>!e.classList.contains('somfy-status')).map(e=>e.outerHTML).join(''));
+      for(const act of ['open','close','stop','command','pedestrian'])c.el._action(act);
+      let more=0;c.el.addEventListener('hass-more-info',()=>more++);a.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      ok(model+' '+compact+' '+state+' read only',!vis(c.sr.getElementById('accctl'))&&[...c.sr.querySelectorAll('.ctl button')].every(b=>b.disabled)&&!c.h.calls.length&&more===1&&!vis(tile(c,'power')));
+      const rect=a.getBoundingClientRect(),scale=rect.width/260,cardRect=c.sr.querySelector('ha-card').getBoundingClientRect(),tilesRect=c.sr.querySelector('.tiles').getBoundingClientRect();ok(model+' '+compact+' '+state+' bounded',rect.width>0&&rect.height>0&&(!compact||(rect.top>=cardRect.top-1&&rect.bottom<=cardRect.bottom+1&&tilesRect.bottom<=cardRect.bottom+1))&&[...a.querySelectorAll('path,rect,circle,text')].filter(x=>!x.closest('defs')&&getComputedStyle(x).display!=='none').every(e=>{const b=e.getBoundingClientRect();return b.left>=rect.left-2*scale&&b.right<=rect.right+2*scale&&b.top>=rect.top-2*scale&&b.bottom<=rect.bottom+2*scale;}));
+      c.el.remove();
+    }
+    ok(model+' '+compact+' six states distinct external icons, stationary art',icons.size===6&&arts.size===1);
+    for(const [attributes,state,expected] of [[{},'open',false],[{current_position:0},'closed',true],[{current_position:100},'open',true],[{current_position:'40'},'open',false],[{current_position:-1},'open',false],[{current_position:50,assumed_state:true},'open',false],[{device_class:'window',current_position:50},'open',false]]){
+      const c=make(kind,model,k,state,attributes,{compact});ok(model+' '+compact+' exact position invalid '+JSON.stringify(attributes),vis(tile(c,'position'))===expected);c.el.remove();
+    }
+    const c=make(kind,model,k,'opening',{current_position:30},{compact,animations:false});ok(model+' explicit no animation',getComputedStyle(svg(c).querySelector('.somfy-motion')).animationName==='none');c.el.remove();
+   }
+   const c=make(kind,model,k,'open',{current_position:30});const next=hassOf([raw(k,'open',{current_position:40})],'en');next.entities={[id]:{platform:'template'}};c.el.hass=next;ok(model+' wrong registry neutral',st(c).includes('unknown')&&!vis(tile(c,'position')));c.el.remove();
+   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});document.getElementById('g').appendChild(ed);const fields=ed.querySelector('ha-form').schema.flatMap(x=>x.schema||[x]);ok(model+' editor exact read only',fields.find(f=>f.name==='model').selector.select.options.some(o=>o.value===model)&&!fields.some(f=>['entity_open','entity_control','extra_controls','tap_action','auto_close'].includes(f.name)));ed.remove();
+ }
+ const g=card('garage-door',{entity:id,car_model:'puma'},[raw('garage','open',{current_position:40})],'en');ok('Somfy preserves generic Puma',!svg(g)&&g.sr.querySelector('.door')&&vis(g.sr.getElementById('accctl')));g.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -59,3 +59,15 @@ entity_battery: sensor.garden_siren_battery
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### SONOFF SenseGuard SNZB-09P
+
+Use `model: sonoff_6979033600829` and an explicit `entity: sensor.alarm_type` only if your integration provides current, non-assumed alarm reports. The [Zigbee2MQTT converter](https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/devices/sonoff.ts) gates alarm status queries on firmware 1.1.9 or newer. Its `alarm_type` values are `none`, `manual` and `scene`. It may require an explicit MQTT sensor mapping. The set-only `siren_on` command is unsuitable as readback. This profile has no controls. A reported alarm type does not establish whether the speaker or light is enabled. Missing or stale connectivity must be signalled by the integration.
+
+## Consolidated passive siren category
+
+One new exact SNZB-09P SenseGuard front from SONOFF #1182 at 9d6b3c7dfdd44cef079c22e00fbee525265a5dec. The four original siren/chime models remain available with their existing behavior; no additional actuation or automatic entity selection is introduced. This named view only displays reported non-assumed alarm types none, manual or scene, with missing/unknown neutral. The alarm source must be explicitly mapped as a sensor. Hidden or retained command configurations are discarded and direct action dispatch is blocked for this exact native model.
+
+![Actual passive alarm-type fixture, no sound or physical device recording](../siren-consolidated.gif)
+
+228 focused browser assertions, 21 actual normal/160px auto-height and reduced-motion observations; 7 distinct captured GIF frames; deterministic build/20 locales/Portuguese pass. No actual alarm device was operated.

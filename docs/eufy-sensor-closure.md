@@ -1,0 +1,26 @@
+# eufy security sensors — source-backed E20 continuation and held devices
+
+Prior tested models T8900, T8910 and T8960 stay intact from exact checkpoint 99f0c03; this separate continuation adds only T90E0. Cards show actual entities and are not a substitute for a working alarm, leak or life-safety detector. No new bypass, arm/disarm, siren, or physical command introduced. Never treat unavailable as safe.
+
+## Exact OEM E20 Entry Sensor T90E0
+
+- [OEM UK T90E0321](https://uk.eufy.com/products/t90e0321), [OEM US T90E0121](https://www.eufy.com/products/t90e0121), [OEM product support and exact guide](https://service.eufy.com/product-description/a08e2000007nIO1AAM), [OEM user guide](https://salesforce-knowledge-download.s3.us-west-2.amazonaws.com/000030030/en_US/000030030.pdf#page=1), [OEM EU German straight-on product image](https://www.eufy.com/eu-de/products/t90e0321) confirm the white same-height main+magnet, small upper indicator, large circular bypass button and logo lower on housing. The main is approximately three times taller than wide in photo; no certified dimension assertion. No second finish confirmed. OEM supports left/right magnet mounting; drawing depicts one fixed right-hand layout and schematic motion, not a measurement.
+- Exact [alaraun issue #154](https://github.com/alaraun/homeassistant-eufy-home-security/issues/154) documents 7 actual E20 units on HB3 and fixes in release v0.4.13; reporter Nov 5 explicitly confirmed both door and tamper statuses on actual devices. HomeBase delay/alarm also reported; **not** a local contact bypass state or any guarantee of every firmware/route. Active [device ledger](https://github.com/alaraun/homeassistant-eufy-home-security/blob/main/docs/devices.md) conservatively labels E20 from app code, so this exact reporter evidence is distinguished. No live devices accessed. Map actual opening binary sensor (`on` open) and actual tamper binary (`on` tamper) only. Unexpected contact state (including “snoozed”) is not silently closed. No physical distance, bypass state, or LED color is invented. Battery only explicit actual low-battery or valid percentage; neither voltage nor impossible >100% is a level.
+
+## Bounded current scope
+
+| Model | Scope/evidence | Decision |
+|---|---|---|
+| T8900 Entry | Existing three-sensor candidate. [mscodemonkey actual reports](https://github.com/mscodemonkey/eufy-mega-security#standalone-sensors) confirmed live opening state, keesmod exact HB3 contact + low battery | Already tested |
+| T8910 Motion | Existing three-sensor candidate; mscodemonkey actual HB2/HB3 motion notifications and alaraun exact HB2 cloud-push verified | Already tested |
+| T8960 Keypad | keesmod battery-low/charge read-only; alaraun removed unsupported numeric battery in v0.4.22. Optional actual HomeBase alarm mode is not local keypad mode | Already tested read-only, not control |
+| T90E0 Entry E20 | Exact OEM white and actual open/closed/tamper reporter v0.4.13 #154 | New `eufy_entry_e20_t90e0` |
+| T90M0 Motion E20 | alaraun declared motion entity, archived bropat basic support, current failed hardware report in [SDK issues](https://github.com/mega-yfue/ha-eufy-sdk/issues) | HOLD: no confirmed working current motion state found; don't imply quiet if missing |
+| T8920 Water/Freeze | [SDK #193](https://github.com/mega-yfue/ha-eufy-sdk/issues/193) actual triggered alarm event only; no moisture entity or dry/reset event confirmed | HOLD: never map one-way alert to live dry/wet state |
+| T90F0 Flood/Freeze E20 | OEM sensor product, current exact HA leak/reset state not confirmed | HOLD |
+| T8970 Siren / T90R0 E20 Siren | alaraun has declared short alarm-test command, T8970 voltage diagnostic, not authoritative continuous sounding state. No direct state proof | HOLD rather than fabricate siren state or control |
+| T8931 Smoke Listener / T90S0 Smoke E10 | alaraun app-code-derived smoke/problem/EOL/mute/testing entities, no actual hardware confirmation | HOLD safety-critical state until exact hardware evidence |
+| T90G0 Glass Break | alaraun alarm-test declaration only; no observed actual glass break state | HOLD |
+| T8026 Chime 2 / T8028 Chime mini | keesmod T8026 recognized without functions; alaraun declared read-only disabled-by-default ringtone/volume switch, no actual ringing-state confirmation | HOLD |
+
+Source: [current alaraun model list](https://github.com/alaraun/homeassistant-eufy-home-security/blob/main/docs/devices.md), [OEM HomeBase model guide](https://service.eufy.com/eu/article-description/eufy-Security-Complete-HomeBase-Compatibility-Guide), [archived bropat model list](https://github.com/bropat/eufy-security-client/blob/master/docs/supported_devices.md), [alaraun battery correction](https://github.com/alaraun/homeassistant-eufy-home-security/blob/main/CHANGELOG.md). Existing three exact model evidence archived separately. Final actual-distribution browser verification passed 49/49 with no page errors and reduced motion, preserving the three prior models and covering E20 contact/tamper independence and unavailable/unknown/low-battery states. The [four-model gallery](eufy-sensor-states.gif) contains 10 real rendered, visually inspected frames using simulated HA inputs. No full CI or physical testing.

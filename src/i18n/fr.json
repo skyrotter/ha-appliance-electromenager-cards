@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gaz détecté à {t}",
     "level": "Niveau de gaz",
     "open_valve": "Ouvrir la vanne",
-    "close_valve": "Fermer la vanne"
+    "close_valve": "Fermer la vanne",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Détecteur de fuite",
@@ -2579,7 +2584,11 @@
     "temperature": "Température",
     "humidity": "Humidité",
     "low": "Faible",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu"
   },
   "humidifier": {
     "name": "Humidificateur",
@@ -2851,7 +2860,12 @@
     "f_show_fault": "Afficher la tuile zones en défaut",
     "f_show_zones": "Afficher les pastilles de zones",
     "siren_on": "Sirène en marche",
-    "siren_off": "Sirène arrêtée"
+    "siren_off": "Sirène arrêtée",
+    "battery": "Batterie",
+    "low": "Faible",
+    "ok": "OK",
+    "charging": "En charge",
+    "not_charging": "Éteint"
   },
   "door_sensor": {
     "name": "Détecteur d'ouverture",
@@ -2884,7 +2898,15 @@
     "ok": "OK",
     "leaf": "Vantail",
     "leaf_left": "Gauche",
-    "leaf_right": "Droit"
+    "leaf_right": "Droit",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "reported_unknown": "Inconnu",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "abode_contact": "Détecteur d'ouverture"
   },
   "motion_sensor": {
     "name": "Détecteur de mouvement",
@@ -2912,7 +2934,14 @@
     "glass_break": "Bris de vitre !",
     "glass_recent": "Bris de vitre récent",
     "glass_quiet": "Aucun bris de vitre",
-    "glass_break_unifi": "Bris de verre"
+    "glass_break_unifi": "Bris de verre",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "objects": "Objets",
+    "presence_detected": "Présence",
+    "presence_clear": "Aucune présence",
+    "reported_unknown": "Inconnu"
   },
   "air_quality": {
     "name": "Qualité de l'air",
@@ -3579,6 +3608,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inactive",
+    "reported_streaming": "Diffusion en cours",
     "name_camera": "Caméra",
     "name_nvr": "Enregistreur NVR",
     "idle": "Surveillance",
@@ -3720,7 +3751,9 @@
     "f_entity_last_recording": "Dernier enregistrement",
     "f_show_last_recording": "Tuile : Dernier enregistrement",
     "f_entity_motion_warning": "Avertissement de mouvement",
-    "f_show_motion_warning": "Tuile : Avertissement de mouvement"
+    "f_show_motion_warning": "Tuile : Avertissement de mouvement",
+    "v_front": "Face",
+    "v_side": "Côté"
   },
   "poe_switch": {
     "name": "Switch PoE",
@@ -5622,7 +5655,19 @@
     "backup_off": "Batterie de secours débranchée",
     "zone_fault": "Défaut de zone",
     "offline": "Hors ligne",
-    "battery_low": "Pile faible"
+    "battery_low": "Pile faible",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "disarmed": "Non actif",
+    "armed_home": "Actif · À la maison",
+    "armed_away": "Actif · Absente",
+    "connected": "Connectée",
+    "disconnected": "Hors ligne",
+    "abode_battery_backup": "Batterie · Secours",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Arrêt",
+    "temperature": "Température"
   },
   "door_access": {
     "name": "Accès de porte",

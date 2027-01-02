@@ -17,8 +17,18 @@
   const T = /*@i18n motion_sensor*/{};
 
   /*@part unifi-sense*/
+  /*@part simplisafe-front*/
+  /*@part hue-detection*/
 
   const CSS = `
+ha-card.native-motion.shelly-compact>svg{flex:0 0 auto;height:auto;min-height:80px;max-height:130px;width:100%;max-width:160px}
+.native-motion .title{-webkit-line-clamp:unset;display:block;overflow-wrap:anywhere;white-space:normal}
+ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
+.shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
+
+.shelly-motion-cue,.shelly-motion-static{opacity:0}.motion .shelly-motion-cue,.motion .shelly-motion-static{opacity:1}.recent .shelly-motion-static{opacity:.4}
+.motion .shelly-motion-cue{animation:shelly-motion 1.5s ease-out infinite}@keyframes shelly-motion{0%{opacity:.4;transform:scale(.98);transform-origin:120px 98px}100%{opacity:.9;transform:scale(1.02);transform-origin:120px 98px}}
+
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ms-ok:var(--appliance-ok-color,#43a047);--ms-alert:var(--appliance-alert-color,#e53935);--ms-cold:var(--appliance-cold-color,#4a90d9);--ms-c:var(--ms-ok)}
 ha-card.motion{--ms-c:var(--ms-alert)}ha-card.recent{--ms-c:var(--ms-cold)}ha-card.unavailable,ha-card.unknown{--ms-c:#8a929a}
@@ -125,6 +135,20 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
 
   // Modèles « photo » : détecteurs détourés posés sur un mur uni ; fx / fy = position de la lentille (et du voyant) dans la photo, en fraction de sa taille.
+  const WAVE_MOTION=Object.freeze({"shelly_wave_motion":{"label":"Wave Motion","type":"motion","shape":"sensor","case":"#e8eaec","n":0,"channels":0,"codes":["QLMO-003FUS","QLMO-003FEU"]}});
+  const waveMotion=c=>{const k=String(c?.model||"").toLowerCase();return Object.hasOwn(WAVE_MOTION,k)?WAVE_MOTION[k]:Object.values(WAVE_MOTION).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
+  const waveMotionBinary=s=>s&&String(s.entity_id||'').startsWith('binary_sensor.')&&(!s.attributes?.device_class||['motion', 'presence', 'occupancy'].includes(s.attributes.device_class))&&['on','off'].includes(s.state)?s.state:null;
+  const waveMotionMeasure=(s,cls,unit,lo,hi)=>{const a=s?.attributes||{},raw=String(s?.state??'');if(!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!==cls)||!unit.includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return NaN;const v=Number(raw);return Number.isFinite(v)&&v>=lo&&v<=hi?v:NaN;};
+
+  const WAVE_MOTION_CSS=`
+.wave-motion-ring{opacity:0;fill:none;stroke:var(--ms-on,#f5a623);stroke-width:2.6}
+.motion .wave-motion-ring{opacity:1;animation:wave-motion-pulse 1.3s ease-in-out infinite alternate}
+@keyframes wave-motion-pulse{to{opacity:.25}}
+.noanim .wave-motion *, .unknown .wave-motion *, .unavailable .wave-motion *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.wave-motion *{animation:none!important;transition:none!important}}
+`;
+  const waveMotionArt=(m,label)=>'<svg class="wave-motion" viewBox="0 0 240 200" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'" role="img" aria-label="'+String(label).replace(/[&<>"]/g,'')+'"><rect x="44" y="43" width="152" height="116" rx="35" fill="#e7e9eb" stroke="#b7bdc3"/><path d="M45 90Q120 92 195 90V125Q194 159 161 159H79Q46 159 45 125Z" fill="#e3e6e9" stroke="#c6cbd0"/><path d="M57 93Q120 94 184 92" stroke="#fafbfc" fill="none"/><circle cx="168" cy="69" r="4" fill="none" stroke="#899096"/><path d="M168 65l2 4-2 4" stroke="#899096" fill="none"/><rect class="wave-motion-ring" x="35" y="34" width="170" height="134" rx="42"/></svg>';
+
   const MODELS = {
     room: null,
     aqara: { img: 'data:image/webp;base64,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', w: 240, h: 576, x: 89, y: 30, dw: 62, dh: 148, lens: [.51, .22], led: [.315, .07], floor: true, sc: 7 },
@@ -227,11 +251,173 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 .rk-pane rect{fill:#7fb6d8;fill-opacity:.1;stroke:#8a929a;stroke-width:1.6;stroke-opacity:.4}.rk-pane path{fill:none;stroke:#a9cfe4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rk-shine{opacity:.4}.rk-crack{opacity:0;transition:opacity .15s}.motion .rk-crack{stroke:var(--ms-alert);opacity:.9}
 .rk-mail{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s}.motion .rk-mail{opacity:1;transform:none}`;
 
-  const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since'], ['lux', 'mdi:brightness-5', 'show_lux'], ['temp', 'mdi:thermometer', 'show_temp']];
+  const SHELLY_MOTION = {
+  "shelly_motion": [
+    "Shelly Motion",
+    "oval",
+    "white"
+  ],
+  "shelly_motion_2": [
+    "Shelly Motion 2",
+    "tall",
+    "white"
+  ],
+  "shelly_blu_motion": [
+    "Shelly BLU Motion",
+    "dome",
+    "white"
+  ],
+  "shelly_blu_motion_zb": [
+    "Shelly BLU Motion ZB",
+    "facet",
+    "white"
+  ],
+  "shelly_presence_gen4_white": [
+    "Shelly Presence Gen4 White",
+    "presence",
+    "white"
+  ],
+  "shelly_presence_gen4_black": [
+    "Shelly Presence Gen4 Black",
+    "presence",
+    "black"
+  ]
+};
+
+  const shellyMotionArt = (model,view) => {
+    const [name,kind,finish]=SHELLY_MOTION[model],dark=finish==='black',side=view==='side',body=dark?'#303236':'#f0f0f2',edge=dark?'#181a1f':'#c2c3cb',ink=dark?'#777b83':'#babcc4';
+    const lens=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d5dce0" stroke="#bec5cb"/><circle cx="${cx}" cy="${cy}" r="${r-3}" fill="#e7ebee"/>`;
+    let face;
+    if(kind==='presence')face=`<rect x="60" y="159" width="120" height="20" rx="10" fill="${edge}"/><rect x="53" y="11" width="134" height="157" rx="19" fill="${body}" stroke="${edge}"/><rect x="60" y="18" width="120" height="143" rx="16" fill="none" stroke="#fff3"/><circle cx="120" cy="141" r="3.4" fill="${ink}"/><circle cx="120" cy="155" r="2" fill="${ink}"/>`;
+    else if(kind==='oval')face=`<ellipse cx="120" cy="91" rx="51" ry="79" fill="${body}" stroke="${edge}"/><ellipse cx="120" cy="90" rx="24" ry="35" fill="#e0e2e4" stroke="#c6cbd0"/><path d="M80 51Q86 20 112 15" fill="none" stroke="white" stroke-width="3" opacity=".7"/>`;
+    else if(kind==='tall')face=`<rect x="83" y="13" width="74" height="160" rx="16" fill="${body}" stroke="${edge}"/><rect x="91" y="22" width="58" height="141" rx="13" fill="#f9f9fb" stroke="#efeff0"/><circle cx="138" cy="144" r="3" fill="#9498a1"/>`;
+    else if(kind==='dome')face=`<rect x="46" y="24" width="148" height="148" rx="43" fill="${body}" stroke="${edge}"/><rect x="54" y="31" width="132" height="131" rx="43" fill="#fcfcfd" stroke="#e9e9ed"/><path d="M60 101Q65 57 108 39" fill="none" stroke="#fff" stroke-width="3"/>`;
+    else face=`<rect x="42" y="17" width="156" height="156" rx="19" fill="${body}" stroke="${edge}"/>${lens(120,91,48)}<path d="M120 61l19 11v22l-19 11-19-11V72Zm-19 11-20 11v22l20 11m38-44 20 11v22l-20 11m-19-11v23l19 11 19-11m-38-23-19 11v22" fill="none" stroke="#bac4cc" opacity=".7" stroke-width=".9"/><rect x="57" y="144" width="18" height="9" rx="4" fill="#eeeeef" stroke="#a3a8ad"/>`;
+    return `<svg class="shelly-art" data-view="${side?'side':'front'}" data-finish="${finish}" viewBox="0 0 240 200" role="img" aria-label="${name}">
+    <ellipse cx="120" cy="181" rx="74" ry="7" fill="#0002"/>
+    <g transform="${side?'matrix(.84 .06 0 .94 3 0)':'translate(0 0)'}">${side?`<rect x="${kind==='tall'?103:kind==='oval'?89:70}" y="16" width="${kind==='tall'?74:kind==='oval'?98:132}" height="154" rx="${kind==='oval'?51:18}" fill="${edge}" stroke="${ink}"/>`:''}${face}</g>
+    <g class="shelly-motion-cue" fill="none" stroke="var(--ms-alert)" stroke-width="2" stroke-linecap="round"><path d="M25 75q-15 22 0 44M215 75q15 22 0 44"/><path d="M16 61q-20 35 0 70M224 61q20 35 0 70"/></g>
+    <circle class="shelly-motion-static" cx="120" cy="190" r="3" fill="var(--ms-alert)"/>
+    </svg>`;
+  };
+  const EUFY_MOTION = 'eufy_motion_t8910';
+  const EF_MOTION = `<svg class="ef-motion" viewBox="0 0 240 200" role="img" aria-label="eufy Motion Sensor T8910"><defs><linearGradient id="ef-motion-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f0f3f1"/><stop offset="1" stop-color="#c4cdd0"/></linearGradient></defs><rect x="46" y="24" width="148" height="148" rx="34" fill="url(#ef-motion-white)" stroke="#aebdc3" stroke-width="1.2"/><rect x="51" y="29" width="138" height="138" rx="30" fill="#f3f5f3" stroke="#d3d9d9"/><text x="120" y="72" text-anchor="middle" font-size="22" fill="#a3aaad">eufy</text><text x="120" y="85" text-anchor="middle" font-size="7" fill="#9da4a6">SECURITY</text><circle cx="120" cy="99" r="5.5" fill="#d3dbdc" stroke="#849b9e" stroke-width="1.3"/><path class="ef-window" d="M58 113H182q-1 37-14 45q-48 11-96 0q-13-8-14-45Z" fill="#d6dbdb" stroke="#a3adb0"/><path d="M61 116H179" stroke="#eff2f0"/><g class="ef-movement" fill="none" stroke-width="2"><rect x="53" y="30" width="134" height="136" rx="30"/><circle class="ef-motion-wave" cx="120" cy="138" r="23" style="transform-origin:120px 138px"/></g><g class="ef-low" transform="translate(212 170)"><rect x="-10" y="-6" width="18" height="12" rx="2" fill="none" stroke="#e95353" stroke-width="2"/><path d="M9-2h3v4H9M-7-3h3v6h-3z" fill="#e95353"/></g><g class="ef-unknown" transform="translate(212 26)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-offline" transform="translate(212 26)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g></svg>`;
+  const EF_MOTION_CSS = `.ef-movement,.ef-low,.ef-unknown,.ef-offline{opacity:0}.motion .ef-movement{opacity:1;stroke:var(--ms-alert)}.motion .ef-motion-wave{animation:efMotion 1.2s ease-out infinite}.recent .ef-movement{opacity:.6;stroke:var(--ms-cold)}.recent .ef-motion-wave{opacity:0}.lowbat .ef-low{opacity:1}.unknown .ef-unknown,.unavailable .ef-offline{opacity:1}.unknown .ef-motion,.unavailable .ef-motion{filter:grayscale(.7)}@keyframes efMotion{from{transform:scale(1);opacity:1}to{transform:scale(1.6);opacity:0}}.noanim .ef-motion *,.noanim .ef-motion{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ef-motion *,.ef-motion{animation:none!important;transition:none!important}}`;
+  const sonoffStyle = `
+    ha-card.compact:has(svg.sonoff){display:flex;flex-direction:column;padding:6px;box-sizing:border-box}
+    ha-card.compact svg.sonoff{flex:1 1 125px;min-height:0;max-height:140px;width:100%;margin:3px auto}
+    ha-card.compact:has(svg.sonoff) .head{flex:none;gap:3px}
+    ha-card.compact:has(svg.sonoff) .title{font-size:12px;line-height:15px}
+    ha-card.compact:has(svg.sonoff) .badge{font-size:10px;padding:1px 5px}
+    ha-card.compact:has(svg.sonoff) .tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-top:2px;gap:3px}
+    ha-card.compact:has(svg.sonoff) .tile{padding:2px}
+    ha-card.compact:has(svg.sonoff) .line{margin-top:1px}
+
+    .sonoff .signal{opacity:0;transition:opacity .32s ease}
+    .motion .sonoff .signal,.online .sonoff .signal{opacity:1}
+    .sonoff .magnet{transition:transform .32s ease}
+    .open .sonoff .magnet,.left_open .sonoff .magnet{transform:translateX(31px)}
+    .unknown .sonoff .magnet,.unavailable .sonoff .magnet{visibility:hidden}
+    .unknown .sonoff *,.unavailable .sonoff *,.noanim .sonoff *{transition:none}
+    @media(prefers-reduced-motion:reduce){.sonoff *{transition:none!important}}
+  `;
+  const sonoffArt = (label, body) => `<svg class="sonoff" data-view="front" viewBox="0 0 240 200" role="img" aria-label="SONOFF ${label}">
+    <defs>
+      <linearGradient id="shell"><stop stop-color="#c6c7cb"/><stop offset=".04" stop-color="#e9e9ed"/><stop offset=".22" stop-color="#fcfcfe"/><stop offset=".62" stop-color="#f1f0f4"/><stop offset=".95" stop-color="#d6d6db"/><stop offset="1" stop-color="#babcc2"/></linearGradient>
+      <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-color="#424054" stop-opacity=".22"/></linearGradient>
+      <radialGradient id="shade"><stop stop-color="#182231" stop-opacity=".31"/><stop offset="1" stop-color="#182231" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="178" rx="82" ry="9" fill="url(#shade)"/>${body}</svg>`;
+  const detectors = {sonoff_snzb_03p:'SNZB-03P',sonoff_snzb_03pr2:'SNZB-03PR2',sonoff_snzb_06p:'SNZB-06P',sonoff_snzb_06p24:'SNZB-06P24',sonoff_snzt_03p:'SNZT-03P',sonoff_snwf_06p24:'SNWF-06P24'};
+  function detectorFace(id) {
+    const pir = id.includes('-03'), second = id === 'SNZT-03P' || id.endsWith('R2') || id.endsWith('24');
+    const y = pir ? 57 : 92;
+    const outline = 'M70 38Q120 33 170 38V110Q169 144 143 156Q120 160 97 156Q71 144 70 110Z';
+    return sonoffArt(id,`
+      <defs><radialGradient id="dome" cx=".42" cy=".28" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#e4e6eb"/><stop offset="1" stop-color="#a8a9b2"/></radialGradient></defs>
+      <g class="signal" fill="none" stroke="#2896ad" stroke-linecap="round" stroke-width="3">
+        <path d="M49 76q-14 18 0 36m142-36q14 18 0 36"/><path opacity=".45" d="M37 66q-22 28 0 56m166-56q22 28 0 56"/>
+      </g>
+      <path d="M60 176v-6Q60 151 120 153T180 170v6Q120 181 60 176" fill="url(#shell)" stroke="#cccdd0"/>
+      <ellipse cx="120" cy="156" rx="45" ry="6" fill="url(#shade)"/>
+      ${pir ? `<path d="M98 38A23 21 0 0 1 142 38" fill="url(#dome)" stroke="#d0d1da"/>${[-12,-6,0,6,12].map(x=>`<path d="M${120+x} 37q${-x/3} -13 ${-x*.65} -17" fill="none" stroke="#fff" opacity=".52"/>`).join('')}` : `<path d="M78 39Q86 26 120 26T162 39" fill="url(#dome)" stroke="#bebec8"/>`}
+      <path d="${outline}" fill="url(#shell)" stroke="#c3c4c9"/><path d="${outline}" fill="url(#lip)"/>
+      <path d="M71 ${pir?99:109}h98" stroke="#c8c9ce" opacity=".46"/>
+      <rect x="110" y="${y-7}" width="20" height="14" rx="7" fill="#fafafa" stroke="#a2a1a8"/><rect x="111" y="${y-6}" width="18" height="12" rx="6" fill="url(#lip)"/>
+      ${id === 'SNZT-03P' ? '<text x="120" y="76" font-size="6" font-weight="600" text-anchor="middle" fill="#69696d">Sonoff</text>' : ''}
+      ${id === 'SNWF-06P24' ? '<circle cx="120" cy="92" r="3.2" fill="#c8c7ce"/><path d="M71 53v23m98-16v10" stroke="#929398" stroke-width="1.6"/><path d="M170 173l6-1" stroke="#999"/>' : ''}
+      ${!pir && !second ? '<circle cx="120" cy="92" r="3" fill="#aaaab0"/>' : ''}
+      ${!pir ? '<path d="M71 55v40M169 55v40" stroke="#999" stroke-dasharray="2 2"/>' : ''}
+      ${second?'':'<path d="M68 175h104" stroke="#c6c7cc"/>'}`);
+  }
+  function observation(c,id,state) {
+    if (!detectors[c.model] || !state) return state;
+    if (!/^binary_sensor[.][a-z0-9_]+$/.test(id)) return null;
+    return ['unknown','unavailable','on','off'].includes(state.state) ? state : {...state, state:'unknown'};
+  }
+  // Storefront pack codes from the prototype share one model option.
+  const packIds = {
+    sonoff_6920075740639: 'sonoff_snzb_03p',
+    sonoff_6979033600638: 'sonoff_snzb_03pr2',
+    sonoff_6979033601208: 'sonoff_snzt_03p',
+    sonoff_6920075741858: 'sonoff_snzb_06p',
+    sonoff_6979033600331: 'sonoff_snzb_06p24',
+    sonoff_6979033601048: 'sonoff_snwf_06p24'
+  };
+  const normalizeModel = c => c && Object.prototype.hasOwnProperty.call(packIds, c.model)
+    ? { ...c, model: packIds[c.model] } : c;
+
+  const isSS=m=>SS.has(m,'motion1','motion2','glass'),isHue=m=>HD.has(m,'indoor','outdoor');
+  const nativeMotion=c=>c.model===EUFY_MOTION||Object.hasOwn(SHELLY_MOTION,c.model)||!!waveMotion(c)||Object.hasOwn(detectors,c.model)||isSS(c.model)||isHue(c.model);
+  const namedPresence=m=>/^shelly_presence_gen4_/.test(m)||Object.hasOwn(detectors,m)&&detectors[m].includes('-06');
+  const nativeOpts=()=>[{value:EUFY_MOTION,label:'eufy Motion Sensor T8910 (white)'},...Object.entries(SHELLY_MOTION).map(([value,p])=>({value,label:p[0]})),...Object.entries(WAVE_MOTION).map(([value,p])=>({value,label:'Shelly '+p.label})),...Object.entries(detectors).map(([value,label])=>({value,label:'SONOFF '+label})),...SS.options('motion1','motion2','glass'),...HD.options('indoor','outdoor')];
+  const nDevices=c=>Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+  const motionConfig=input=>{
+    const c=normalizeModel(input);
+    if(!nativeMotion(c))return c;
+    const out=Object.fromEntries(Object.entries(c).filter(([k])=>['type','model','name','device','entity','entity_battery','entity_illuminance','entity_temperature','entity_count','view','compact','animations','language','locale','illustration_size','transparent','tile_background','tile_order','labels','show_status','show_battery','show_since','show_lux','show_temp','show_objects','battery_low'].includes(k)));
+    if(!/^shelly_presence_gen4_/.test(c.model))delete out.entity_count;
+    if(isSS(c.model)||c.model===EUFY_MOTION){delete out.entity_illuminance;delete out.entity_temperature;}
+    if(waveMotion(c))delete out.entity_temperature;
+    return out;
+  };
+  const nativeRead=(self,id,domains)=>{
+    if(typeof id!=='string'||!domains.some(d=>id.startsWith(d+'.')))return null;
+    const c=self._c,ds=nDevices(c),reg=self._hass?.entities?.[id];
+    if(ds.length>1||reg&&ds.length===1&&reg.device_id!==ds[0])return null;
+    if(reg&&reg.platform&&isSS(c.model)&&reg.platform!=='simplisafe')return null;
+    if(reg&&reg.platform&&isHue(c.model)&&reg.platform!=='hue')return null;
+    return self._st(id);
+  };
+  const motionValid=(c,s)=>{
+    if(!s)return false;
+    if(isSS(c.model))return !!SS.binary(s,c.model==='simplisafe_ssgb3'?'glass_break':'motion');
+    if(isHue(c.model))return !!HD.binary(s,'motion','occupancy');
+    if(s.attributes?.device_class&&!['motion','presence','occupancy'].includes(s.attributes.device_class))return false;
+    return /^(on|off)$/.test(String(s.state))||(c.model===EUFY_MOTION&&/^(detected|motion|true|false|clear)$/i.test(String(s.state)));
+  };
+  const strictBattery=(c,s,id)=>{
+    if(isSS(c.model))s=SS.battery(s);else if(isHue(c.model))s=HD.battery(s);
+    if(!s)return {bat:NaN,bin:false,low:false};
+    const dc=s.attributes?.device_class,raw=String(s.state??'').trim();
+    if(dc&&dc!=='battery')return {bat:NaN,bin:false,low:false};
+    if(/^binary_sensor\./.test(id)&&/^(on|off|true|false|low|normal)$/i.test(raw))return {bat:NaN,bin:true,low:/^(on|true|low)$/i.test(raw)};
+    const n=/^\d+(?:[.,]\d+)?$/.test(raw)?Number(raw.replace(',','.')):NaN,bat=/^sensor\./.test(id)&&s.attributes?.unit_of_measurement==='%'&&n>=0&&n<=100?n:NaN;
+    return {bat,bin:false,low:Number.isFinite(bat)&&bat<Number(c.battery_low)};
+  };
+  const measured=(s,cls,units,min=-Infinity,max=Infinity)=>{const a=s?.attributes||{},raw=String(s?.state??'').trim();if(!s||(a.device_class&&a.device_class!==cls)||!units.includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return NaN;const n=Number(raw);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;};
+  const TILES = [['objects','mdi:account-group','show_objects'],['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since'], ['lux', 'mdi:brightness-5', 'show_lux'], ['temp', 'mdi:thermometer', 'show_temp']];
 
   class ApplianceMotionSensorCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c={}) {
+      if(nativeMotion(c)){
+        if(nDevices(c).length>1)return {};
+        const entity=c.model==='simplisafe_ssgb3'?'binary_sensor@glass_break+one':'binary_sensor@motion+one;binary_sensor@presence+one;binary_sensor@occupancy+one';
+        const out={entity,entity_battery:'binary_sensor@battery+one;sensor@battery+one'};
+        if(!isSS(c.model)&&c.model!==EUFY_MOTION){out.entity_illuminance='sensor@illuminance+one';if(!waveMotion(c))out.entity_temperature='sensor@temperature+one';}
+        return out;
+      }
       return {
         _: 'battery temperature', entity: 'binary_sensor@motion;binary_sensor@occupancy;binary_sensor@presence', entity_illuminance: 'sensor@illuminance',
       };
@@ -248,11 +434,11 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
-      this._c = { model: 'room', recent_motion_minutes: 10, battery_low: 20, show_status: true, show_battery: true, show_since: true, show_lux: true, show_temp: true, ...c };
+      this._stop();this._c = motionConfig({ model: 'room', recent_motion_minutes: 10, battery_low: 20, show_status: true, show_battery: true, show_since: true, show_lux: true, show_temp: true, ...c });
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || nativeMotion(this._c||{})) this._render(); }
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
     disconnectedCallback() { this._stop(); }
@@ -273,17 +459,23 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
 
+    _shellyRead(id,kind,units,min=-Infinity,max=Infinity) {
+      if(!/^sensor[.][a-z0-9_]+$/.test(id))return NaN;
+      const st=this._st(id),a=st?.attributes||{},raw=String(st?.state??'').trim();
+      if((a.device_class!=null&&a.device_class!==kind)||!units.includes(a.unit_of_measurement)||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)))return NaN;
+      const n=Number(raw);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;
+    }
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + ({ left: 'right', right: 'left' }[pos] || 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
-      const usp = USP.has(this._c.model), ring = RINGS[this._c.model]; this._photo = !!M || usp || !!ring;
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
+      const usp = USP.has(this._c.model), ring = RINGS[this._c.model],wm=waveMotion(this._c); this._photo = !!M || usp || !!ring || nativeMotion(this._c);
+      root.innerHTML = `<style>${CSS}${wm?WAVE_MOTION_CSS:''}${this._c.model===EUFY_MOTION?EF_MOTION_CSS:''}${Object.hasOwn(detectors,this._c.model)?sonoffStyle:''}${isSS(this._c.model)?SS.css:''}${isHue(this._c.model)?HD.css:''}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
-        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
+        ${this._c.model===EUFY_MOTION?EF_MOTION:Object.hasOwn(detectors,this._c.model)?detectorFace(detectors[this._c.model]):isSS(this._c.model)?SS.svg(this._c.model):isHue(this._c.model)?HD.svg(this._c.model):Object.hasOwn(SHELLY_MOTION,this._c.model)?shellyMotionArt(this._c.model,this._c.view):wm?waveMotionArt(wm,this._c.name||wm.label):usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
         <div class="line" id="msline"></div>
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        <div class="tiles">${TILES.filter(([k])=>k!=='objects'||/^shelly_presence_gen4_/.test(this._c.model)).map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more({ battery: this._c.entity_battery, since: this._c.entity, lux: this._c.entity_illuminance, temp: this._c.entity_temperature }[el.dataset.k])));
+      if(nativeMotion(this._c))root.querySelector('svg').addEventListener('click',()=>this._more(this._c.entity));else window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(this._c.entity));
+      root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>this._more({battery:this._c.entity_battery,since:this._c.entity,lux:this._c.entity_illuminance,temp:this._c.entity_temperature,objects:this._c.entity_count}[el.dataset.k])));
       this._root = root; this._card = root.querySelector('ha-card'); this._fig = root.getElementById('msfig'); this._figEls = null; this._figHtml = ''; this._built = true; this._motion = false;
     }
 
@@ -313,37 +505,38 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, s = this._st(c.entity);
-      const raw = s ? String(s.state).toLowerCase() : 'unavailable', alive = this._ok(s), on = alive && /^(on|detected|motion|true|home)$/.test(raw);
-      const mins = alive ? (Date.now() - Date.parse(s.last_changed)) / 60000 : 0;
-      const recent = alive && !on && Number(c.recent_motion_minutes) > 0 && mins < Number(c.recent_motion_minutes);
-      const usp = USP.has(c.model), glass = usp && (/glass_?break/.test(`${c.entity} ${((this._hass.entities || {})[c.entity] || {}).translation_key || ''}`) || (c.model === 'unifi_glass_break' && !((s && s.attributes) || {}).device_class)); // the entity of the glass break sensor says « broken », not « motion »
-      const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : on ? 'motion' : recent && !glass ? 'recent' : 'clear';
-      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin ? this._num(bS) : NaN;
-      const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
-      card.className = `${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('mstitle').textContent = c.name || (usp ? USP.title(c.model) : this._t('name'));
+      const c=this._c,r=this._root,card=this._card,native=nativeMotion(c),s=native?nativeRead(this,c.entity,['binary_sensor']):this._st(c.entity);
+      const wm=waveMotion(c),raw=s?String(s.state).toLowerCase():'unavailable',named=Object.hasOwn(SHELLY_MOTION,c.model),alive=native?motionValid(c,s):this._ok(s),on=alive&&/^(on|detected|motion|true|home)$/.test(raw);
+      const mins=alive?(Date.now()-Date.parse(s.last_changed))/60000:0,recent=!native&&alive&&!on&&Number(c.recent_motion_minutes)>0&&mins<Number(c.recent_motion_minutes);
+      const usp=USP.has(c.model),glass=usp&&(/glass_?break/.test(`${c.entity} ${((this._hass.entities||{})[c.entity]||{}).translation_key||''}`)||(c.model==='unifi_glass_break'&&!((s&&s.attributes)||{}).device_class)),ssGlass=c.model==='simplisafe_ssgb3',presence=namedPresence(c.model);
+      const st=!alive?(raw==='unknown'||Object.hasOwn(detectors,c.model)&&raw!=='unavailable'?'unknown':'unavailable'):on?'motion':recent&&!glass?'recent':'clear';
+      const bS=native?nativeRead(this,c.entity_battery,['sensor','binary_sensor']):this._st(c.entity_battery),B=native?strictBattery(c,bS,c.entity_battery):null,bin=native?B.bin:!!bS&&/^binary_sensor\./.test(c.entity_battery),bat=native?B.bat:!bin?this._num(bS):NaN,low=native?B.low:bin?this._ok(bS)&&/^(on|true|low)$/i.test(bS.state):isFinite(bat)&&bat<Number(c.battery_low);
+      card.className=`${st}${native?' native-motion':''}${(named||wm)&&c.compact?' shelly-compact':''}${Object.hasOwn(detectors,c.model)&&c.compact?' compact':''}${low?' lowbat':''}${c.animations===false?' noanim':''}`;
+      r.getElementById('mstitle').textContent=c.name||(named?SHELLY_MOTION[c.model][0]:wm?'Shelly '+wm.label:c.model===EUFY_MOTION?'eufy Motion Sensor T8910':Object.hasOwn(detectors,c.model)?'SONOFF '+detectors[c.model]:isSS(c.model)?SS.name(c.model):isHue(c.model)?HD.name(c.model):usp?USP.title(c.model):this._t('name'));
       const ring = RINGS[c.model];
       if (ring) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
-      const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
-      r.getElementById('msline').hidden = glass;
-      r.getElementById('msline').textContent = glass || (ring && ring.glass) ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
+      const badge = r.getElementById('msbadge'); badge.textContent = this._t(st==='unknown'&&Object.hasOwn(detectors,c.model)?'reported_unknown':presence&&alive?(on?'presence_detected':'presence_clear'):ssGlass&&alive?(on?'glass_break':'glass_quiet'):glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
+      r.getElementById('msline').hidden = glass||ssGlass||presence;
+      r.getElementById('msline').textContent = glass || ssGlass || presence || (ring && ring.glass) ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
       if (on !== this._motion) { this._motion = on; if (on) this._play(); else setTimeout(() => { if (!this._motion) this._stop(); }, 450); }
       if (usp) USP.draw(this, [[c.entity, glass ? 'glass' : 'motion'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       // les tuiles : batterie, durée, luminosité, température
-      const lS = this._st(c.entity_illuminance), tS = this._st(c.entity_temperature);
+      const lS=native?nativeRead(this,c.entity_illuminance,['sensor']):this._st(c.entity_illuminance),tS=native?nativeRead(this,c.entity_temperature,['sensor']):this._st(c.entity_temperature);
       const fmt = (x, n) => { try { return new Intl.NumberFormat(this._lang(), { maximumFractionDigits: n }).format(x); } catch (e) { return String(x); } };
       const unit = (e) => (e && e.attributes && e.attributes.unit_of_measurement) || '';
-      const lx = this._num(lS), tp = this._num(tS);
-      const V = {
-        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : this._ok(bS) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
-        since: [c.entity, this._dur(s), '', ''],
-        lux: [c.entity_illuminance, isFinite(lx) ? fmt(lx, 0) : '--', isFinite(lx) ? (unit(lS) || 'lx') : '', ''],
-        temp: [c.entity_temperature, isFinite(tp) ? fmt(tp, 1) : '--', isFinite(tp) ? unit(tS) : '', ''],
+      const lx=isHue(c.model)?(HD.numeric(lS,'illuminance','lx')>=0?HD.numeric(lS,'illuminance','lx'):NaN):native?measured(lS,'illuminance',['lx'],0,1000000):this._num(lS),tp=isHue(c.model)?HD.numeric(tS,'temperature','°C','°F'):native?measured(tS,'temperature',['°C','°F','K']):this._num(tS);
+      const countS=/^shelly_presence_gen4_/.test(c.model)&&(!this._dvIn||this._dvIn.entity_count===c.entity_count)?nativeRead(this,c.entity_count,['sensor']):null;
+      const rawCount=String(countS?.state??'').trim(),count=/^\d+$/.test(rawCount)&&Number.isSafeInteger(Number(rawCount))&&(!countS?.attributes?.unit_of_measurement||['objects','count'].includes(countS.attributes.unit_of_measurement))?Number(rawCount):NaN;
+      const V={
+        objects:[/^shelly_presence_gen4_/.test(c.model)&&c.entity_count,Number.isFinite(count)?String(count):'--','',''],
+        battery:[c.entity_battery,isFinite(bat)?String(Math.round(bat)):(native?bin:this._ok(bS))?this._t(low?'low':'ok'):'--',isFinite(bat)?'%':'',low?'bad':''],
+        since:[c.entity&&!ssGlass&&(!native||alive),this._dur(s),'',''],
+        lux:[c.entity_illuminance,isFinite(lx)?fmt(lx,0):'--',isFinite(lx)?(unit(lS)||'lx'):'',''],
+        temp:[c.entity_temperature,isFinite(tp)?fmt(tp,1):'--',isFinite(tp)?unit(tS):'',''],
       };
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', low ? 'mdi:battery-alert' : 'mdi:battery');
       TILES.forEach(([k, , opt]) => {
-        const el = r.querySelector(`.tile[data-k="${k}"]`), [show, val, un, cls] = V[k];
+        const el = r.querySelector(`.tile[data-k="${k}"]`), [show, val, un, cls] = V[k]; if(!el)return;
         el.classList.toggle('hide', !show || c[opt] === false); el.classList.toggle('bad', cls === 'bad');
         el.querySelector('.lbl').textContent = k === 'since' ? this._l(on ? 'since_motion' : 'since_clear') : this._l(k === 'lux' ? 'illuminance' : k === 'temp' ? 'temperature' : k);
         const small = document.createElement('small'); small.textContent = un; el.querySelector('.v').replaceChildren(String(val), small);
@@ -354,13 +547,13 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
   /* ---- éditeur visuel ---- */
   class ApplianceMotionSensorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = motionConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const before=this._c.model;this._c=motionConfig(e.detail.value);if(before!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -368,12 +561,24 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       const tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      this._form.data=Object.hasOwn(SHELLY_MOTION,this._c.model)?{...this._c,view:this._c.view==='side'?'side':'front'}:this._c;
       this._form.schema = [
-        { name: 'device', selector: { device: { multiple: true } } },
+        { name: 'device', selector: { device: { multiple: !nativeMotion(this._c) } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS),...nativeOpts()] } } },
+        ...(nativeMotion(this._c)?[
+          ...(Object.hasOwn(SHELLY_MOTION,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}]:[]),
+          ...(Object.hasOwn(SHELLY_MOTION,this._c.model)||waveMotion(this._c)||Object.hasOwn(detectors,this._c.model)?[{name:'compact',selector:{boolean:{}}}]:[]),
+          {name:'entity',required:true,selector:{entity:{domain:'binary_sensor'}}},{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}},
+          ...(!isSS(this._c.model)&&this._c.model!==EUFY_MOTION?[{name:'entity_illuminance',selector:{entity:{domain:'sensor',device_class:'illuminance'}}},...(!waveMotion(this._c)?[{name:'entity_temperature',selector:{entity:{domain:'sensor',device_class:'temperature'}}}]:[])]:[]),
+          ...(/^shelly_presence_gen4_/.test(this._c.model)?[{name:'entity_count',selector:{entity:{domain:'sensor'}}}]:[]),
+          {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
+          {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),bool('show_since'),bool('show_lux'),bool('show_temp'),bool('animations')]},
+        ]:[
         ...RK.finish(RINGS, this._c),
+        ...(waveMotion(this._c)?[{name:'compact',selector:{boolean:{}}}]:[]),
+        ...(Object.hasOwn(SHELLY_MOTION,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},{name:'compact',selector:{boolean:{}}}]:[]),
+        ...(/^shelly_presence_gen4_/.test(this._c.model)?[{name:'entity_count',selector:{entity:{domain:'sensor'}}}]:[]),
         ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
@@ -393,9 +598,11 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('show_lux'), bool('show_temp'), bool('animations')] },
+        ]),
       ];
+      if(Object.hasOwn(SHELLY_MOTION,this._c.model))this._form.schema=this._form.schema.filter(f=>!['extra_controls','tap_action','hold_action','double_tap_action'].includes(f.name));
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?tr.view:s.name==='entity_count'?tr.objects:window.applianceEditorLabel(s.name === 'model' ? 'door_model' : RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceMotionSensorCardEditor);

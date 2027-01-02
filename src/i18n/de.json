@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gas erkannt um {t}",
     "level": "Gaskonzentration",
     "open_valve": "Ventil öffnen",
-    "close_valve": "Ventil schließen"
+    "close_valve": "Ventil schließen",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Wassermelder",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfeuchtigkeit",
     "low": "Schwach",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt"
   },
   "humidifier": {
     "name": "Luftbefeuchter",
@@ -4643,7 +4652,12 @@
     "f_show_fault": "Kachel Zonen mit Störung anzeigen",
     "f_show_zones": "Zonen-Chips anzeigen",
     "siren_on": "Sirene ertönt",
-    "siren_off": "Sirene aus"
+    "siren_off": "Sirene aus",
+    "battery": "Batterie",
+    "low": "Schwach",
+    "ok": "OK",
+    "charging": "Lädt",
+    "not_charging": "Aus"
   },
   "door_sensor": {
     "name": "Türsensor",
@@ -4676,7 +4690,15 @@
     "ok": "OK",
     "leaf": "Flügel",
     "leaf_left": "Links",
-    "leaf_right": "Rechts"
+    "leaf_right": "Rechts",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "reported_unknown": "Unbekannt",
+    "abode_on": "Ein",
+    "abode_off": "Aus",
+    "abode_battery_low": "Batterie schwach",
+    "abode_contact": "Türsensor"
   },
   "motion_sensor": {
     "name": "Bewegungsmelder",
@@ -4704,7 +4726,14 @@
     "glass_break": "Glasbruch!",
     "glass_recent": "Kürzlicher Glasbruch",
     "glass_quiet": "Kein Glasbruch",
-    "glass_break_unifi": "Glasbruch"
+    "glass_break_unifi": "Glasbruch",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "objects": "Objekte",
+    "presence_detected": "Anwesenheit",
+    "presence_clear": "Keine Anwesenheit",
+    "reported_unknown": "Unbekannt"
   },
   "air_quality": {
     "name": "Luftqualität",
@@ -4744,6 +4773,8 @@
     "model_face": "Animiertes Gesicht (Standard)"
   },
   "camera": {
+    "reported_idle": "Inaktiv",
+    "reported_streaming": "Stream läuft",
     "name_camera": "Kamera",
     "name_nvr": "NVR-Rekorder",
     "idle": "Überwachung",
@@ -4885,7 +4916,9 @@
     "f_entity_last_recording": "Letzte Aufnahme",
     "f_show_last_recording": "Kachel: Letzte Aufnahme",
     "f_entity_motion_warning": "Bewegungswarnung",
-    "f_show_motion_warning": "Kachel: Bewegungswarnung"
+    "f_show_motion_warning": "Kachel: Bewegungswarnung",
+    "v_front": "Vorne",
+    "v_side": "Seite"
   },
   "poe_switch": {
     "name": "PoE-Switch",
@@ -5622,7 +5655,19 @@
     "backup_off": "Notstromakku getrennt",
     "zone_fault": "Zonenstörung",
     "offline": "Offline",
-    "battery_low": "Batterie schwach"
+    "battery_low": "Batterie schwach",
+    "abode_on": "Ein",
+    "abode_off": "Aus",
+    "abode_battery_low": "Batterie schwach",
+    "disarmed": "Nicht scharf",
+    "armed_home": "Scharf · Zuhause",
+    "armed_away": "Scharf · Abwesend",
+    "connected": "Verbunden",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batterie · Notstrom",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Aus",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Türzugang",

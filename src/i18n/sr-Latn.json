@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gas otkriven u {t}",
     "level": "Nivo gasa",
     "open_valve": "Otvori ventil",
-    "close_valve": "Zatvori ventil"
+    "close_valve": "Zatvori ventil",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor curenja",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatura",
     "humidity": "Vlažnost",
     "low": "Slabo",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato"
   },
   "humidifier": {
     "name": "Ovlaživač vazduha",
@@ -2851,7 +2860,12 @@
     "f_show_fault": "Prikaži pločicu zona u kvaru",
     "f_show_zones": "Prikaži oznake zona",
     "siren_on": "Sirena se oglašava",
-    "siren_off": "Sirena isključena"
+    "siren_off": "Sirena isključena",
+    "battery": "Baterija",
+    "low": "Slabo",
+    "ok": "OK",
+    "charging": "Punjenje",
+    "not_charging": "Isključeno"
   },
   "door_sensor": {
     "name": "Senzor vrata",
@@ -2884,7 +2898,15 @@
     "ok": "OK",
     "leaf": "Krilo",
     "leaf_left": "Levo",
-    "leaf_right": "Desno"
+    "leaf_right": "Desno",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "reported_unknown": "Nepoznato",
+    "abode_on": "Uključeno",
+    "abode_off": "Isključeno",
+    "abode_battery_low": "Slaba baterija",
+    "abode_contact": "Senzor vrata"
   },
   "motion_sensor": {
     "name": "Senzor pokreta",
@@ -2912,7 +2934,14 @@
     "glass_break": "Lom stakla!",
     "glass_recent": "Nedavni lom stakla",
     "glass_quiet": "Nema loma stakla",
-    "glass_break_unifi": "Lom stakla"
+    "glass_break_unifi": "Lom stakla",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "objects": "Objekti",
+    "presence_detected": "Prisustvo",
+    "presence_clear": "Nema prisustva",
+    "reported_unknown": "Nepoznato"
   },
   "air_quality": {
     "name": "Kvalitet vazduha",
@@ -3579,6 +3608,8 @@
     "fan_auto": "Automatski"
   },
   "camera": {
+    "reported_idle": "Neaktivna",
+    "reported_streaming": "Prenos",
     "name_camera": "Kamera",
     "name_nvr": "NVR snimač",
     "idle": "Nadzor",
@@ -3720,7 +3751,9 @@
     "f_entity_last_recording": "Poslednji snimak",
     "f_show_last_recording": "Pločica: Poslednji snimak",
     "f_entity_motion_warning": "Upozorenje na pokret",
-    "f_show_motion_warning": "Pločica: Upozorenje na pokret"
+    "f_show_motion_warning": "Pločica: Upozorenje na pokret",
+    "v_front": "Spreda",
+    "v_side": "Sa strane"
   },
   "poe_switch": {
     "name": "PoE svič",
@@ -5622,7 +5655,19 @@
     "backup_off": "Rezervna baterija isključena",
     "zone_fault": "Kvar zone",
     "offline": "Van mreže",
-    "battery_low": "Slaba baterija"
+    "battery_low": "Slaba baterija",
+    "abode_on": "Uključeno",
+    "abode_off": "Isključeno",
+    "abode_battery_low": "Slaba baterija",
+    "disarmed": "Nije aktiviran",
+    "armed_home": "Aktiviran · Kod kuće",
+    "armed_away": "Aktiviran · Odsutan",
+    "connected": "Povezano",
+    "disconnected": "Van mreže",
+    "abode_battery_backup": "Baterija · Rezervno napajanje",
+    "battery_normal": "Baterija: OK",
+    "reported_clear": "Isključeno",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Pristup vratima",

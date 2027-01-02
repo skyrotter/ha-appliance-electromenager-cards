@@ -108,3 +108,17 @@ entity_info: sensor.boiler_room_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 The light ring is off at rest, as on the real one. An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+## Exact native manufacturer water detector fronts
+
+| Model | Actual mapped source |
+|---|---|
+| `shelly_flood`, `shelly_flood_gen4`, `shelly_flood_s_gen4` | Actual typed Shelly moisture binary sensor (optional real temperature on legacy Flood) |
+| `fibaro_fgfs_101` | White FGFS-101, Z-Wave JS moisture binary and optional genuine measured temperature |
+| `simplisafe_sswt3` | White V3 SSWT3 actual moisture binary, native battery-low flag |
+
+Named native models render actual reports only. An actual wet probe can be displayed even with another mapped probe unavailable; partial missing reports cannot imply dry. Registry-backed mappings must be from the same physical device for a named model. Explicit false overrides are retained. Numeric temperature does not itself imply water leakage or freeze detection. No remote valve, siren, custom action or alarm control for named models. Optional Shelly side views are retained; all model types have primary front artwork. Legacy generic, IKEA, SONOFF, Ring and UniFi mappings and controls remain unchanged.
+
+[Source and native compatibility evidence](../leak-detector-native-category-sources.md)
+
+![Actual built named leak detector states, mock HA reports](../leak-detector-native-category.gif)

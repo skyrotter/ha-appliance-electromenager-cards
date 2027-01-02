@@ -86,6 +86,24 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
 .door{transform:translateY(calc(var(--acc-p) * -1.02px))}
 .bulb{opacity:0;transition:opacity .6s}
 .open .bulb,.partial .bulb,.opening .bulb,.closing .bulb{opacity:1}
+.somfy-exact .ac-xc,.somfy-exact .extra{display:none!important}
+.somfy-exact .somfy-art{transition:none;filter:none}
+.somfy-exact .somfy-status{fill:none;stroke:#87929b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.somfy-exact.open .somfy-status{stroke:var(--acc-ok)}
+.somfy-exact.opening .somfy-status,.somfy-exact.closing .somfy-status{stroke:var(--acc-move)}
+.somfy-exact .somfy-motion{display:none}
+.somfy-exact.opening .somfy-motion,.somfy-exact.closing .somfy-motion{display:inline;stroke-dasharray:5 7;animation:somfy-reported 1.1s linear infinite}
+.somfy-exact.closing .somfy-motion{animation-direction:reverse}
+@keyframes somfy-reported{to{stroke-dashoffset:-24}}
+.somfy-exact.compact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:5px;padding:7px 8px}
+.somfy-exact.compact .head{grid-column:1/-1}
+.somfy-exact.compact .scene{grid-column:1;grid-row:2;max-width:155px;margin:0 auto}
+.somfy-exact.compact .tiles{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:3px;margin:0;min-width:0}
+.somfy-exact.compact .tile{padding:2px 4px;border-radius:6px}
+.somfy-exact.compact .tile .l{font-size:9px;line-height:12px}
+.somfy-exact.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
+.somfy-exact.compact .tile.hide{display:none}
+@media(prefers-reduced-motion:reduce){.somfy-exact .somfy-motion{animation:none}}
 .noanim *{animation:none!important}
 `;
 
@@ -282,6 +300,60 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     swing_gate: { travel: 14, vb: [260, 170], re: /portail|gate|tor\b|poort/i, ico: ['mdi:gate-open', 'mdi:gate'], svg: null },
     garage_door: { travel: 14, vb: [260, 170], re: /garage/i, ico: ['mdi:garage-open-variant', 'mdi:garage-variant'], svg: SVG_GARAGE },
   };
+  // Exact manufacturer motor artwork is separate from generic door/gate scenes.
+  // Motion is an external HA state cue, never simulated physical travel or hardware LEDs.
+  const SOMFY_MODELS = Object.freeze({
+    somfy_dexxo_smart_800_io: ['garage_door', 'Dexxo Smart 800 io', 'smart', 'silver', '1216540'],
+    somfy_dexxo_smart_1000_io: ['garage_door', 'Dexxo Smart 1000 io', 'smart', 'silver', '1241570'],
+    somfy_dexxo_pro_800_io: ['garage_door', 'Dexxo Pro 800 io', 'pro', 'dark grey'],
+    somfy_dexxo_pro_1000_io: ['garage_door', 'Dexxo Pro 1000 io', 'pro', 'dark grey', '1216325'],
+    somfy_dexxo_compact_600_io: ['garage_door', 'Dexxo Compact 600 io', 'compact', 'silver/white'],
+    somfy_dexxo_compact_750_io: ['garage_door', 'Dexxo Compact 750 io', 'compact', 'silver/white'],
+    somfy_elixo_500_3s_io: ['sliding_gate', 'Elixo 500 3S io', 'elixo3s', 'dark grey', '1216365'],
+    somfy_elixo_500_3s_m_io: ['sliding_gate', 'Elixo 500 3S M io', 'elixo3s', 'dark grey', '1241520'],
+    somfy_elixo_smart_io: ['sliding_gate', 'Elixo Smart io', 'elixosmart', 'silver', '1216601'],
+  });
+  const somfyKey = (kind, model) => {
+    const v = String(model ?? '').trim().toLowerCase();
+    return Object.keys(SOMFY_MODELS).find((key) => {
+      const [k, label, , , ref] = SOMFY_MODELS[key];
+      return kind === k && (v === key || v === label.toLowerCase() || v === 'somfy ' + label.toLowerCase() || (ref && v === ref));
+    }) || '';
+  };
+  const somfyCoverState = (kind, s, registry, id) => {
+    const neutral = { st: 'unknown', pos: null, s: null };
+    if (!id || !id.startsWith('cover.') || !s || (s.entity_id && s.entity_id !== id)) return neutral;
+    const a = s.attributes || {};
+    if (registry && registry.platform && registry.platform !== 'overkiz') return neutral;
+    if (a.device_class !== (kind === 'garage_door' ? 'garage' : 'gate')) return neutral;
+    if (s.state === 'unavailable') return { ...neutral, st: 'unavailable' };
+    if (a.assumed_state === true || !['open', 'closed', 'opening', 'closing'].includes(s.state)) return neutral;
+    const pos = a.current_position;
+    return { st: s.state, pos: typeof pos === 'number' && Number.isFinite(pos) && pos >= 0 && pos <= 100 ? pos : null, s };
+  };
+  const somfyArt = (key) => {
+    const [, label, profile, finish] = SOMFY_MODELS[key];
+    const isGarage = ['smart', 'pro', 'compact'].includes(profile);
+    const dark = profile === 'pro' || profile === 'elixo3s';
+    const shell = dark ? '#606267' : '#c6c8c9', edge = dark ? '#373a3d' : '#92979b';
+    const decal = '#70777c';
+    const gradient = `<defs><linearGradient id="somfy-shell"><stop stop-color="${edge}"/><stop offset=".17" stop-color="${shell}"/><stop offset=".58" stop-color="${dark ? '#77797c' : '#e4e5e6'}"/><stop offset="1" stop-color="${edge}"/></linearGradient><radialGradient id="somfy-lens"><stop stop-color="#f2f3f0"/><stop offset=".82" stop-color="#ccd0cd"/><stop offset="1" stop-color="#a9afad"/></radialGradient></defs>`;
+    let art;
+    if (isGarage) {
+      // User-facing underside of installed overhead motor, with a short rail stub.
+      const compact = profile === 'compact';
+      art = `<rect x="9" y="64" width="78" height="20" rx="2" fill="#939b9f" stroke="#4e5559"/><rect x="9" y="69" width="80" height="9" fill="#303539"/>` +
+        (compact ? `<path d="M66 74 Q66 28 106 26 H190 Q206 26 208 40 V106 Q206 122 190 122 H106 Q66 122 66 74Z" fill="url(#somfy-shell)" stroke="${edge}" stroke-width="2"/><path d="M71 74 Q71 31 110 32 H190 Q201 32 202 44 V104 Q201 116 190 116 H110 Q71 116 71 74Z" fill="#edeef0" stroke="#c9cccd"/><path d="M189 35 Q203 41 202 74 Q203 107 189 113 H184 Q193 95 193 74 Q193 53 184 35Z" fill="#2a2d30"/>` :
+        `<rect x="67" y="26" width="176" height="96" rx="45" fill="url(#somfy-shell)" stroke="${edge}" stroke-width="2"/><rect x="71" y="31" width="168" height="86" rx="40" fill="${dark ? '#aeb0b1' : '#d7d9da'}" stroke="${edge}" stroke-width=".8"/><circle cx="191" cy="74" r="33" fill="url(#somfy-lens)" stroke="#a8adaa" stroke-width="1.5"/><circle cx="191" cy="74" r="29" fill="none" stroke="#e3e5e2" stroke-width=".8"/>`) +
+        `<text x="115" y="78" fill="${decal}" font-size="10" font-weight="600" text-anchor="middle">somfy</text>`;
+    } else {
+      art = `<path d="M84 123 Q69 123 66 110 L66 29 Q66 18 79 16 H179 Q192 18 193 29 V111 Q192 124 178 124Z" fill="url(#somfy-shell)" stroke="${edge}" stroke-width="2"/><path d="M73 121 H186 L191 126 H68Z" fill="#9c9fa1" stroke="${edge}"/>` +
+        (profile === 'elixo3s' ? `<path d="M104 16 H155 Q159 17 160 24 V50 Q159 57 153 59 H106 Q99 57 99 50 V24 Q100 17 104 16Z" fill="#47494c" stroke="#353638"/><text x="129" y="42" fill="#d1d3d4" font-size="9" text-anchor="middle">somfy</text>` :
+        `<text x="131" y="53" fill="#7b8184" font-size="10" text-anchor="middle">somfy</text>`) +
+        `<rect x="106" y="86" width="50" height="30" rx="11" fill="#494e50" stroke="#393d40"/><rect x="110" y="89" width="42" height="24" rx="8" fill="#b7babc" stroke="#8b9092"/><circle cx="119" cy="101" r="5" fill="#919699" stroke="#656b6e"/><path d="M129 96 H144 V106 H129Z" fill="#a0a4a6" stroke="#777d80" stroke-width=".8"/>`;
+    }
+    return `<svg class="somfy-art" viewBox="0 0 260 170" role="presentation" data-model="${esc(key)}" data-profile="${esc(profile)}" data-finish="${esc(finish)}">${gradient}${isGarage ? art : `<g transform="translate(19 0) scale(.85 1)">${art}</g>`}<g class="somfy-status" aria-hidden="true"><path class="somfy-symbol" d="M117 145 H143"/><path class="somfy-motion" d="M97 156 H163"/></g><text x="130" y="137" font-size="10" fill="var(--secondary-text-color,#899299)" text-anchor="middle">${esc(label)}</text></svg>`;
+  };
   const TILES = [
     ['position', 'mdi:arrow-expand-horizontal', 'show_position'],
     ['power', 'mdi:flash', 'show_power'],
@@ -306,6 +378,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_position: true, show_power: true, show_energy: true, show_cost: true, show_since: true,
         travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, pedestrian_position: 30, ...c };
+      this._somfy = somfyKey(this.kind, c.model);
+      if (this._somfy) {
+        clearTimeout(this._acTimer); clearTimeout(this._optTimer);
+        for (const k of ['entity_control', 'entity_open', 'entity_close', 'entity_stop', 'entity_pedestrian', 'entity_power', 'entity_energy', 'entity_cost', 'extra_controls', 'tap_action', 'hold_action', 'double_tap_action', 'extra_tiles', 'auto_close']) delete this._c[k];
+        this._c.show_controls = false;
+      }
       this._built = false; this._pos = null; this._anim = null; this._opt = null;
       if (this._hass) this._render();
     }
@@ -326,6 +404,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
     _scene() {
+      if (this._somfy) return `<div class="scene somfy-exact-scene" style="aspect-ratio:260/170">${somfyArt(this._somfy)}</div>`;
       const K = KINDS[this.kind], [w, h] = K.vb;
       if (this.kind !== 'swing_gate') return `<div class="scene" style="aspect-ratio:${w}/${h}">${K.svg(this._c)}</div>`;
       // vantaux entre les piliers (x 36 → 224) : un seul vantail pleine largeur ou deux demi-vantaux
@@ -363,6 +442,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     // déclenche une entité de commande : bouton, script, scène, interrupteur, cover…
     // a = commande demandée (open / close / stop) : pour une entité cover, close → close_cover, stop → stop_cover (sinon open_cover)
     _fire(id, a) {
+      if (this._somfy) return;
       const h = this._hass, d = id.split('.')[0];
       if (d === 'button' || d === 'input_button') h.callService(d, 'press', { entity_id: id });
       else if (d === 'cover') h.callService('cover', a === 'close' ? 'close_cover' : a === 'stop' ? 'stop_cover' : 'open_cover', { entity_id: id });
@@ -378,6 +458,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     // commande immédiate : le dessin réagit tout de suite, sans attendre le retour d'état du portail (qui n'arrive qu'à la fin du mouvement
     // pour beaucoup d'équipements). L'état réel reprend la main dès qu'il change (voir _compute).
     _action(a) {
+      if (this._somfy) return;
       const c = this._c; if (!this._hass) return;
       if (['open', 'close', 'stop', 'pedestrian'].includes(a)) {
         const s = this._st(c.entity), cur = this._cur();
@@ -388,6 +469,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     }
 
     _send(a) {
+      if (this._somfy) return;
       const c = this._c, h = this._hass;
       if (a === 'pedestrian') { this._fire(c.entity_pedestrian); return; } // ouverture partielle : entité dédiée
       // contact sec double : une entité par commande (entity_open / entity_close / entity_stop)
@@ -487,8 +569,33 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
+    _renderSomfy() {
+      const c = this._c, r = this._root;
+      const { st, pos, s } = somfyCoverState(this.kind, this._st(c.entity), this._hass.entities?.[c.entity], c.entity);
+      this._card.className = `somfy-exact ${st} ${c.compact ? 'compact' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      const name = c.name || 'Somfy ' + SOMFY_MODELS[this._somfy][1];
+      r.getElementById('acctitle').textContent = name;
+      this._sceneEl.setAttribute('role', 'img');
+      this._sceneEl.setAttribute('aria-label', `${name} – ${this._t(st)}`);
+      const badge = r.getElementById('accbadge');
+      badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      r.getElementById('accctl').classList.add('hide');
+      r.querySelectorAll('.ctl button').forEach((b) => { b.disabled = true; b.classList.add('hide'); });
+      const icons = { open: 'M114 151 V141 H126 M146 151 V141 H134', closed: 'M116 141 H144 V151 H116Z M123 141 V151 M137 141 V151', opening: 'M113 151 L130 141 L147 151', closing: 'M113 141 L130 151 L147 141', unavailable: 'M122 141 L138 151 M122 151 L138 141', unknown: 'M125 142 Q130 137 135 142 Q138 147 130 148 M130 152 V153' };
+      this._sceneEl.querySelector('.somfy-symbol').setAttribute('d', icons[st] || icons.unknown);
+      const V = { position: [pos !== null, pos === null ? '' : this._fmt(pos, 0), '%'], since: [!!s, this._since(s), ''] };
+      TILES.forEach(([k, , opt]) => {
+        const el = r.querySelector(`.tile[data-k="${k}"]`), [show, val, unit] = V[k] || [false, '', ''];
+        el.classList.toggle('hide', !show || c[opt] === false);
+        el.querySelector('.lbl').textContent = this._l(k);
+        const small = document.createElement('small'); small.textContent = unit;
+        el.querySelector('.v').replaceChildren(String(val), small);
+      });
+    }
+
     _render() {
       if (!this._built) this._build();
+      if (this._somfy) { this._renderSomfy(); return; }
       const c = this._c, r = this._root, K = KINDS[this.kind];
       const { st, pos, known, pw, moving, s, tfull } = this._compute();
       this._card.className = `${typed ? '' : 'notyped'} ${st} ${moving ? 'moving' : ''} ${c.animations === false ? 'noanim' : ''}`;
@@ -552,7 +659,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const was = somfyKey(this.kind, this._c.model);
           this._c = e.detail.value;
+          if (was !== somfyKey(this.kind, this._c.model)) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -562,7 +671,19 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      this._form.schema = [
+      const choices = Object.entries(SOMFY_MODELS).filter(([, v]) => v[0] === this.kind);
+      const modelField = choices.length ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'default', label: window.applianceEditorLabel('model_drawing', this._hass) }, ...choices.map(([value, v]) => ({ value, label: 'Somfy ' + v[1] }))] } } }] : [];
+      if (somfyKey(this.kind, this._c.model)) {
+        this._form.schema = [
+          { name: 'device', selector: { device: { multiple: true } } },
+          { name: 'name', selector: { text: {} } }, ...modelField, ent('entity', 'cover'),
+          { name: 'labels', selector: { object: {} } },
+          { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+          { name: 'transparent', selector: { boolean: {} } }, { name: 'compact', selector: { boolean: {} } }, window.applianceLanguageField(T),
+          { type: 'grid', name: '', schema: [bool('show_status'), bool('show_position'), bool('show_since'), bool('animations')] },
+        ];
+      } else this._form.schema = [
+        ...modelField,
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
@@ -588,7 +709,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name, this._hass);
     }
   }
 

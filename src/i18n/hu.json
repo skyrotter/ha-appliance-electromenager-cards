@@ -1575,7 +1575,12 @@
     "gas_alarm_at": "Gáz észlelve: {t}",
     "level": "Gázszint",
     "open_valve": "Szelep nyitása",
-    "close_valve": "Szelep zárása"
+    "close_valve": "Szelep zárása",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "combined_alarm": "Riasztó"
   },
   "leak_detector": {
     "name": "Szivárgásérzékelő",
@@ -1602,7 +1607,11 @@
     "temperature": "Hőmérséklet",
     "humidity": "Páratartalom",
     "low": "Alacsony",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen"
   },
   "rain_gauge": {
     "name": "Esőmérő",
@@ -3896,7 +3905,12 @@
     "f_show_fault": "Hibás zónák csempe megjelenítése",
     "f_show_zones": "Zónajelvények megjelenítése",
     "siren_on": "A sziréna szól",
-    "siren_off": "Sziréna ki"
+    "siren_off": "Sziréna ki",
+    "battery": "Akkumulátor",
+    "low": "Alacsony",
+    "ok": "OK",
+    "charging": "Töltés",
+    "not_charging": "Ki"
   },
   "door_sensor": {
     "name": "Ajtóérzékelő",
@@ -3929,7 +3943,15 @@
     "ok": "OK",
     "leaf": "Szárny",
     "leaf_left": "Bal",
-    "leaf_right": "Jobb"
+    "leaf_right": "Jobb",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "reported_unknown": "Ismeretlen",
+    "abode_on": "Be",
+    "abode_off": "Ki",
+    "abode_battery_low": "Alacsony akkuszint",
+    "abode_contact": "Ajtóérzékelő"
   },
   "motion_sensor": {
     "name": "Mozgásérzékelő",
@@ -3957,7 +3979,14 @@
     "glass_break": "Üvegtörés!",
     "glass_recent": "Nemrégi üvegtörés",
     "glass_quiet": "Nincs üvegtörés",
-    "glass_break_unifi": "Üvegtörés"
+    "glass_break_unifi": "Üvegtörés",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "objects": "Objektumok",
+    "presence_detected": "Jelenlét",
+    "presence_clear": "Nincs jelenlét",
+    "reported_unknown": "Ismeretlen"
   },
   "air_quality": {
     "name": "Levegőminőség",
@@ -4269,6 +4298,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Tétlen",
+    "reported_streaming": "Közvetítés",
     "name_camera": "Kamera",
     "name_nvr": "NVR rögzítő",
     "idle": "Megfigyelés",
@@ -4410,7 +4441,9 @@
     "f_entity_last_recording": "Utolsó felvétel",
     "f_show_last_recording": "Csempe: Utolsó felvétel",
     "f_entity_motion_warning": "Mozgásfigyelmeztetés",
-    "f_show_motion_warning": "Csempe: Mozgásfigyelmeztetés"
+    "f_show_motion_warning": "Csempe: Mozgásfigyelmeztetés",
+    "v_front": "Elölről",
+    "v_side": "Oldalról"
   },
   "poe_switch": {
     "name": "PoE switch",
@@ -5622,7 +5655,19 @@
     "backup_off": "Tartalék akkumulátor leválasztva",
     "zone_fault": "Zónahiba",
     "offline": "Offline",
-    "battery_low": "Alacsony akkuszint"
+    "battery_low": "Alacsony akkuszint",
+    "abode_on": "Be",
+    "abode_off": "Ki",
+    "abode_battery_low": "Alacsony akkuszint",
+    "disarmed": "Nincs élesítve",
+    "armed_home": "Élesítve · Otthon",
+    "armed_away": "Élesítve · Távol",
+    "connected": "Csatlakoztatva",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Akkumulátor · Tartalék",
+    "battery_normal": "Akkumulátor: OK",
+    "reported_clear": "Ki",
+    "temperature": "Hőmérséklet"
   },
   "door_access": {
     "name": "Ajtóbeléptetés",

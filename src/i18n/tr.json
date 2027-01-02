@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "{t} saatinde gaz algılandı",
     "level": "Gaz seviyesi",
     "open_valve": "Vanayı aç",
-    "close_valve": "Vanayı kapat"
+    "close_valve": "Vanayı kapat",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Su kaçak dedektörü",
@@ -2579,7 +2584,11 @@
     "temperature": "Sıcaklık",
     "humidity": "Nem",
     "low": "Düşük",
-    "ok": "Tamam"
+    "ok": "Tamam",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor"
   },
   "humidifier": {
     "name": "Nemlendirici",
@@ -2851,7 +2860,12 @@
     "f_show_fault": "Arızalı bölgeler kutucuğunu göster",
     "f_show_zones": "Bölge çiplerini göster",
     "siren_on": "Siren çalıyor",
-    "siren_off": "Siren kapalı"
+    "siren_off": "Siren kapalı",
+    "battery": "Pil",
+    "low": "Düşük",
+    "ok": "Tamam",
+    "charging": "Şarj oluyor",
+    "not_charging": "Kapalı"
   },
   "door_sensor": {
     "name": "Kapı sensörü",
@@ -2884,7 +2898,15 @@
     "ok": "Tamam",
     "leaf": "Kanat",
     "leaf_left": "Sol",
-    "leaf_right": "Sağ"
+    "leaf_right": "Sağ",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "reported_unknown": "Bilinmiyor",
+    "abode_on": "Açık",
+    "abode_off": "Kapalı",
+    "abode_battery_low": "Düşük pil",
+    "abode_contact": "Kapı sensörü"
   },
   "motion_sensor": {
     "name": "Hareket sensörü",
@@ -2912,7 +2934,14 @@
     "glass_break": "Cam kırıldı!",
     "glass_recent": "Yakın zamanda cam kırılması",
     "glass_quiet": "Cam kırılması yok",
-    "glass_break_unifi": "Cam kırılması"
+    "glass_break_unifi": "Cam kırılması",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "objects": "Nesneler",
+    "presence_detected": "Varlık",
+    "presence_clear": "Varlık algılanmadı",
+    "reported_unknown": "Bilinmiyor"
   },
   "air_quality": {
     "name": "Hava kalitesi",
@@ -3579,6 +3608,8 @@
     "fan_auto": "Otomatik"
   },
   "camera": {
+    "reported_idle": "Boşta",
+    "reported_streaming": "Yayın yapılıyor",
     "name_camera": "Kamera",
     "name_nvr": "NVR kayıt cihazı",
     "idle": "İzliyor",
@@ -3720,7 +3751,9 @@
     "f_entity_last_recording": "Son kayıt",
     "f_show_last_recording": "Kutucuk: Son kayıt",
     "f_entity_motion_warning": "Hareket uyarısı",
-    "f_show_motion_warning": "Kutucuk: Hareket uyarısı"
+    "f_show_motion_warning": "Kutucuk: Hareket uyarısı",
+    "v_front": "Önden",
+    "v_side": "Yandan"
   },
   "poe_switch": {
     "name": "PoE anahtar",
@@ -5622,7 +5655,19 @@
     "backup_off": "Yedek pil bağlı değil",
     "zone_fault": "Bölge arızası",
     "offline": "Çevrimdışı",
-    "battery_low": "Düşük pil"
+    "battery_low": "Düşük pil",
+    "abode_on": "Açık",
+    "abode_off": "Kapalı",
+    "abode_battery_low": "Düşük pil",
+    "disarmed": "Kurulu değil",
+    "armed_home": "Kurulu · Evde",
+    "armed_away": "Kurulu · Dışarıda",
+    "connected": "Bağlı",
+    "disconnected": "Çevrimdışı",
+    "abode_battery_backup": "Pil · Yedek",
+    "battery_normal": "Pil: Tamam",
+    "reported_clear": "Kapalı",
+    "temperature": "Sıcaklık"
   },
   "door_access": {
     "name": "Kapı erişimi",

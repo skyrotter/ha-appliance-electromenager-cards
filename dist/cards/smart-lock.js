@@ -16,7 +16,18 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
+ha-card.shelly-lock-compact .shelly-layout-controls .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}ha-card.shelly-lock-compact .shelly-layout-controls .tile .v{font-size:12px;line-height:14px;margin-top:0}
+ha-card.shelly-compact,ha-card.wave-cover-compact,ha-card.shelly-lock-compact{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:3px;padding:6px}ha-card.shelly-compact>.head,ha-card.wave-cover-compact>.head,ha-card.shelly-lock-compact>.head{grid-column:1/-1;grid-row:1;min-width:0}ha-card.shelly-compact>.scene,ha-card.wave-cover-compact>.scene,ha-card.shelly-compact>svg,ha-card.shelly-lock-compact>svg{grid-column:1;grid-row:2;min-height:0;height:100%;max-height:100%;width:100%;margin:0;align-self:center}ha-card.shelly-compact>.scene>svg,ha-card.wave-cover-compact>.scene>svg{width:100%;height:100%;max-height:100%}.shelly-layout-controls{display:contents}ha-card.shelly-compact>.shelly-layout-controls,ha-card.wave-cover-compact>.shelly-layout-controls,ha-card.shelly-lock-compact>.shelly-layout-controls{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}ha-card.shelly-compact>.shelly-layout-controls>*,ha-card.wave-cover-compact>.shelly-layout-controls>*,ha-card.shelly-lock-compact>.shelly-layout-controls>*{flex:none;min-width:0;margin:0}ha-card.shelly-compact .shelly-layout-controls .ctl:not(.hide),ha-card.wave-cover-compact .shelly-layout-controls .ctl:not(.hide),ha-card.shelly-lock-compact .shelly-layout-controls .ctl:not(.hide){display:flex;flex-wrap:wrap;gap:2px}ha-card.shelly-compact .shelly-layout-controls .ctl button,ha-card.wave-cover-compact .shelly-layout-controls .ctl button,ha-card.shelly-lock-compact .shelly-layout-controls .ctl button{padding:3px 2px;min-width:0;font-size:10px;flex:1 1 43%}ha-card.shelly-compact .shelly-layout-controls .tile,ha-card.wave-cover-compact .shelly-layout-controls .tile,ha-card.shelly-lock-compact .shelly-layout-controls .tile{padding:2px 3px}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
+/* Keep exact LOQED faces readable in genuinely narrow auto-height compact cards. */
+:host([loqed-native-compact]){container-type:inline-size}
+@container(max-width:200px){
+ ha-card.shelly-lock-compact{display:flex;flex-direction:column;gap:4px}
+ ha-card.shelly-lock-compact>svg{width:100%;height:auto;min-height:64px;max-height:none;max-width:170px;flex:0 1 auto;margin:0 auto}
+ ha-card.shelly-lock-compact>.shelly-layout-controls{overflow:visible;flex:none}
+}
+
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--sl-ok:var(--appliance-ok-color,#43a047);--sl-alert:var(--appliance-alert-color,#db4437);
   --sl-warn:var(--appliance-warn-color,#ffa000);--sl-cold:var(--appliance-cold-color,#2b9af9);--sl-c:#9aa3ad}
 /* repère couleur (option color) : barre sur le bord gauche + point devant le titre, pour distinguer plusieurs serrures */
@@ -535,7 +546,27 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   };
 
   // turn: turning part [cx, cy, r]; a: its angles [locked, unlocked]; fin: finishes really sold, the first is the default
+
+  // LOQED verified original Touch and Pure: front elevations, static exterior display (no PIN or data).
+  const loqedArt=(pure)=>(f,side)=>{
+    const dark=f===FIN.black,shade=dark?'#222427':'#b9bdc0',edge=dark?'#101113':'#7b8187',hi=dark?'#47494c':'#eff0f1';
+    const face=lin('loq-face',[[0,edge],[.12,shade],[.38,hi],[.65,shade],[1,edge]]);
+    const knob=rad('loq-knob',[[0,shade],[.2,hi],[.75,shade],[1,edge]],'cx=".38" cy=".3" r=".8"');
+    const outside='<rect x="96" y="55" width="48" height="74.2" rx="24" fill="#151719" stroke="#34373b"/><rect x="101" y="61" width="38" height="62" rx="19" fill="#111315"/><circle cx="115" cy="116" r="1" fill="#74777b"/><circle cx="125" cy="116" r="1" fill="#74777b"/>';
+    if(side==='outside')return face+knob+'</defs><g data-view="front" data-model="loqed_touch" data-finish="'+(dark?'black':'silver')+'">'+outside+'</g>';
+    const H=154,W=H*(pure?63/165:60/284),X=120-W/2,Y=10,cy=pure?40:113;
+    const inset=pure?'<rect x="'+(X+5)+'" y="16" width="'+(W-10)+'" height="104" rx="'+(W-10)/2+'" fill="#17191b" stroke="#26282b"/>':'<rect x="'+(X+3)+'" y="94" width="'+(W-6)+'" height="49" rx="'+(W-6)/2+'" fill="#27292b"/>';
+    const lever=pure?'':'<rect x="120" y="58" width="66" height="11" rx="5.5" fill="url(#slv-loq-face)" stroke="'+edge+'" stroke-width=".65"/><circle cx="120" cy="63.5" r="6.4" fill="url(#slv-loq-knob)" stroke="'+edge+'" stroke-width=".55"/>';
+    const r=pure?(W-15)/2:(W-10)/2;
+    return face+knob+'</defs><g data-view="front" data-model="'+(pure?'loqed_pure':'loqed_touch')+'" data-finish="'+(dark?'black':'silver')+'"><rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" rx="1.5" fill="url(#slv-loq-face)" stroke="'+edge+'" stroke-width=".8"/><rect x="'+(X+1.5)+'" y="'+(Y+1.5)+'" width="'+(W-3)+'" height="'+(H-3)+'" rx="1" fill="none" stroke="'+hi+'" stroke-opacity=".38"/>'+inset+lever+'<circle cx="120" cy="'+cy+'" r="'+(r+.9)+'" fill="#141618" stroke="'+edge+'" stroke-width=".5"/><circle cx="120" cy="'+cy+'" r="'+r+'" fill="url(#slv-loq-knob)"/><text x="120" y="'+(pure?145:24)+'" text-anchor="middle" fill="'+(dark?'#999da3':'#787d83')+'" font-size="'+(pure?8:5.5)+'" letter-spacing=".4">LOQED</text></g>';
+  };
+  const isLoqed=m=>m==='loqed_touch'||m==='loqed_pure';
+  const loqedReady=s=>!!s&&String(s.entity_id||'').startsWith('lock.')&&['locked','unlocked','open'].includes(s.state);
+  const loqedOpen=s=>loqedReady(s)&&Number.isInteger(s.attributes?.supported_features)&&(s.attributes.supported_features&1)===1;
+
   const DRAWN = {
+    loqed_touch:{name:'Shelly LOQED Touch Smart Lock',fin:['silver','black'],a:[0,0],led:'loqed',art:loqedArt(false),sides:{inside:{turn:[120,113,13],w:35},outside:{turn:[120,92,33],w:28}}},
+    loqed_pure:{name:'Shelly LOQED Pure',fin:['silver','black'],a:[0,0],led:'loqed',art:loqedArt(true),turn:[120,40,23],w:34},
     yale_linus_l2: { name: 'Yale Linus L2', fin: ['black', 'silver'], turn: [120, 39.6, 26], a: [0, -90], led: 'none', w: 27, art: linusL2 },
     // sides: what can be shown, the first is the default; arc: half the angle of the arrow, up: the arrow points up to lock
     yale_conexis: { name: 'Yale Conexis L1 / L2', fin: ['chrome', 'brass', 'nickel', 'black', 'white'], a: [0, -90], led: 'rg cx', art: conexis, sides: {
@@ -622,9 +653,209 @@ ${SIGNS}
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['door', 'mdi:door', 'show_door'], ['since', 'mdi:clock-outline', 'show_since']];
   const STATES = ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening', 'jammed'];
 
+  // Verified Nuki retrofit models not already in the legacy photo picker. Some
+  // generations intentionally share the same physical shell; the choice is cosmetic.
+  // Z-Wave JS identifies a device family, not its trim or finish. These are
+  // original cosmetic exteriors, explicitly selected by the user.
+  const ZWAVE_FINISHES={
+    black:{label:'Black',edge:'#12171c',base:'#30343a',light:'#656a6e',dark:'#202328',key:'#262a2e'},
+    satin_nickel:{label:'Satin Nickel',edge:'#8b847e',base:'#c6beb5',light:'#f2ede5',dark:'#aca398',key:'#d6d9da'},
+    venetian_bronze:{label:'Venetian Bronze',edge:'#1c1717',base:'#332b2a',light:'#69534c',dark:'#1e1819',key:'#d6d8d7'},
+    lifetime_polished_brass:{label:'Lifetime Polished Brass',edge:'#806125',base:'#d1ab4f',light:'#fff0ac',dark:'#9e7a2b',key:'#d9dbd9'},
+    polished_chrome:{label:'Polished Chrome',edge:'#6d777e',base:'#c8d1d7',light:'#ffffff',dark:'#67727c',key:'#e2e5e7'},
+    satin_chrome:{label:'Satin Chrome',edge:'#838c91',base:'#b9c2c6',light:'#eef2f4',dark:'#919ca2',key:'#dfe5e7'},
+    matte_black:{label:'Matte Black',edge:'#16191b',base:'#2e3134',light:'#51565a',dark:'#1d2022',key:'#dce0e1'}
+  };
+  const ZWAVE_MODELS=Object.fromEntries([
+    ['ultraloq_u_bolt_zwave','ULTRALOQ U-Bolt Z-Wave','ubolt',['black','satin_nickel']],
+    ['ultraloq_u_bolt_pro_zwave','ULTRALOQ U-Bolt Pro Z-Wave','ubolt_pro',['black']],
+    ['kwikset_910_traditional','Kwikset SmartCode 910 Traditional Z-Wave','910trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_910_contemporary','Kwikset SmartCode 910 Contemporary Z-Wave','910cnt',['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome']],
+    ['kwikset_914_traditional','Kwikset SmartCode 914 Traditional Z-Wave','914trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_914_contemporary','Kwikset SmartCode 914 Contemporary Z-Wave','914cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']],
+    ['kwikset_916_traditional','Kwikset SmartCode 916 Traditional Z-Wave','916trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_916_contemporary','Kwikset SmartCode 916 Contemporary Z-Wave','916cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']],
+    ['kwikset_620_traditional','Kwikset Home Connect 620 Traditional Z-Wave','620trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_620_contemporary','Kwikset Home Connect 620 Contemporary Z-Wave','620cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']]
+  ].flatMap(([key,name,shape,finishes])=>finishes.map(finish=>[
+    key+'_'+finish,{name:name+' · '+ZWAVE_FINISHES[finish].label,shape,finish,family:'zwave'}
+  ])));
+
+  const NATIVE = Object.freeze(Object.assign(Object.create(null),Object.fromEntries([
+    ['nuki_1_black','Nuki Smart Lock 1st Gen · Black','silver','black','aa'],
+    ['nuki_2_black','Nuki Smart Lock 2.0 · Black','silver','black','aa'],
+    ['nuki_2_white','Nuki Smart Lock 2.0 · Limited White','silver','white','aa'],
+    ['nuki_3_white','Nuki Smart Lock 3.0 · White','white','white','aa'],
+    ['nuki_3_pro_black','Nuki Smart Lock 3.0 Pro · Black','silver','black','pack'],
+    ['nuki_4_white','Nuki Smart Lock 4th Gen · White','white','white','aa'],
+    ['nuki_4_pro_black','Nuki Smart Lock Pro 4th Gen · Black','silver','black','pack'],
+    ['nuki_4_pro_white','Nuki Smart Lock Pro 4th Gen · White','silver','white','pack'],
+    ['nuki_go_white','Nuki Smart Lock Go · White','white','white','aa'],
+    ['nuki_ultra_black_ring','Nuki Smart Lock Ultra · Black Base Ring','silver','black','ultra'],
+    ['nuki_ultra_white_ring','Nuki Smart Lock Ultra · White Base Ring','silver','white','ultra']
+  ].map(([key,name,knob,finish,shape])=>[key,{name,knob,finish,shape}])),ZWAVE_MODELS));
+  const NATIVE_KEYS=['entity','entity_battery','entity_battery_critical','entity_battery_charging'];
+  const NATIVE_CSS=`
+ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(--secondary-text-color,#81909c)}
+.sl-native.locked,.sl-native.locking{--sl-native-state:var(--appliance-ok-color,#38995d)}
+.sl-native.unlocked,.sl-native.unlocking{--sl-native-state:var(--appliance-warn-color,#c58824)}
+.sl-native.open,.sl-native.opening{--sl-native-state:var(--appliance-cold-color,#3386c9)}
+.sl-native.jammed{--sl-native-state:var(--appliance-error-color,#d64d41)}
+.sl-native .title{font-size:13px;min-width:min(100%,8em);-webkit-line-clamp:3}
+.sl-native.zwave-native .title{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+.sl-native .badge{background:color-mix(in srgb,var(--sl-native-state) 15%,transparent);color:var(--sl-native-state);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sl-native .native-stage{display:grid;grid-template-columns:minmax(70px,54%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.sl-native svg.native-front{height:calc(190px * var(--illus-scale,1));width:100%;display:block;overflow:visible;cursor:pointer}
+.sl-native .native-info{display:grid;gap:7px;min-width:0}
+.sl-native .native-state{display:flex;justify-content:center;align-items:center}
+.sl-native .native-symbol{width:48px;height:48px;overflow:visible;display:block}
+.sl-native .native-symbol .native-frame{stroke:var(--sl-native-state);stroke-width:2;fill:none;opacity:.3}
+.sl-native .native-symbol .native-motion{stroke:var(--sl-native-state);stroke-width:2;stroke-dasharray:18 8;fill:none;opacity:0;transform-origin:24px 24px}
+.sl-native.locking .native-motion,.sl-native.unlocking .native-motion,.sl-native.opening .native-motion{opacity:1;animation:nukiStateMotion 1.8s linear infinite}
+.sl-native.unlocking .native-motion{animation-direction:reverse}
+.sl-native .native-symbol .native-glyph{stroke:var(--sl-native-state);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sl-native .native-symbol .native-glyph text{stroke:none;fill:var(--sl-native-state);font:600 20px sans-serif}
+.sl-native .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:8px 7px;min-width:0;cursor:pointer}
+.sl-native .native-tile[aria-disabled=true]{cursor:default}
+.sl-native .native-label{font-size:10px;color:var(--secondary-text-color);overflow-wrap:anywhere}
+.sl-native .native-value{font-size:19px;font-weight:650;line-height:1.25;color:var(--primary-text-color);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sl-native .native-detail{font-size:11px;line-height:1.3;color:var(--secondary-text-color);overflow-wrap:anywhere}
+.sl-native .native-alert{color:var(--appliance-warn-color,#b27d28)}
+.sl-native [hidden]{display:none!important}
+@container(max-width:170px){.sl-native .native-stage{grid-template-columns:1fr;gap:4px;margin-top:5px}.sl-native svg.native-front{height:calc(155px * var(--illus-scale,1))}.sl-native .native-info{grid-template-columns:minmax(40px,.7fr) minmax(0,1fr);gap:4px;align-items:center}.sl-native .native-symbol{width:39px;height:39px}.sl-native .native-tile{padding:6px 5px}.sl-native .native-value{font-size:16px}}
+@keyframes nukiStateMotion{to{transform:rotate(360deg)}}
+.sl-native.zwave-report-change .native-frame{animation:zwaveReportMotion .8s ease-out 1}
+@keyframes zwaveReportMotion{0%{stroke-width:4;opacity:.9}100%{stroke-width:2;opacity:.3}}
+@media(prefers-reduced-motion:reduce){.sl-native *{animation:none!important;transition:none!important}}
+`;
+  const zwaveFront=(key,m)=>{
+    const isU=m.shape.startsWith('ubolt'),f=isU&&m.finish==='satin_nickel'?{...ZWAVE_FINISHES[m.finish],edge:'#838e94',base:'#c8ced1',light:'#f1f3f4',dark:'#a0a9ad'}:ZWAVE_FINISHES[m.finish],pro=m.shape==='ubolt_pro',
+      traditional=m.shape.endsWith('trl'),k910=m.shape.startsWith('910'),k914=m.shape.startsWith('914'),
+      k916=m.shape.startsWith('916'),k620=m.shape.startsWith('620'),
+      dark=m.finish==='black'||m.finish==='venetian_bronze'||m.finish==='matte_black',
+      high=f.light,mid=f.base,edge=f.edge,bodyDark=f.dark;
+    const surfaceDefs=`<linearGradient id="zwl-surface" x1="0" y1=".05" x2=".98" y2=".96"><stop stop-color="${edge}"/><stop offset=".16" stop-color="${high}"/><stop offset=".45" stop-color="${mid}"/><stop offset=".8" stop-color="${bodyDark}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+      <linearGradient id="zwl-bevel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${high}"/><stop offset=".28" stop-color="${mid}"/><stop offset=".56" stop-color="${edge}"/><stop offset="1" stop-color="${high}"/></linearGradient>
+      <linearGradient id="zwl-disc" x1="0" y1=".04" x2=".93" y2=".95"><stop stop-color="${edge}"/><stop offset=".25" stop-color="${high}"/><stop offset=".5" stop-color="${mid}"/><stop offset=".65" stop-color="${bodyDark}"/><stop offset=".82" stop-color="${high}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="zwl-key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eef2f2"/><stop offset="1" stop-color="#b8c1c5"/></linearGradient>
+      <linearGradient id="zwl-darkkey" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42474b"/><stop offset=".4" stop-color="#30343a"/><stop offset="1" stop-color="#1d2024"/></linearGradient>
+      <linearGradient id="zwl-touch" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#292f35"/><stop offset=".28" stop-color="#0c1117"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+      <radialGradient id="zwl-shadow"><stop stop-color="#263341" stop-opacity=".3"/><stop offset="1" stop-color="#263341" stop-opacity="0"/></radialGradient>`;
+    const keyhole=(cx,cy,r,darkMetal=false)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${darkMetal?'#34363a':'#a4aaac'}" stroke="${darkMetal?'#15181b':'#70797d'}" stroke-width=".65"/>
+      <path d="M${cx-1.2} ${cy-r*.64} H${cx+1.4} V${cy+r*.60} H${cx-1.4}Z" fill="#171c20"/><circle cx="${cx-2.8}" cy="${cy+r*.14}" r=".75" fill="#292e31"/>`;
+    const cylinder=(cy,r)=>`<circle cx="70" cy="${cy}" r="${r+1.5}" fill="${edge}" opacity=".6"/><circle cx="70" cy="${cy}" r="${r}" fill="url(#zwl-disc)" stroke="${edge}" stroke-width=".75"/>
+      <circle cx="70" cy="${cy+1}" r="${r*.75}" fill="url(#zwl-surface)" stroke="${edge}" stroke-width=".65"/>
+      ${k620?'':`<text x="70" y="${cy-r*.28}" text-anchor="middle" font-size="5.1" font-style="italic" font-weight="700" fill="${dark?'#7d7976':'#68675f'}">Kwikset</text>`}
+      ${keyhole(70,cy+r*.18,r*.30,dark)}<path d="M${70-r*.72} ${cy-r*.63}A${r*.96} ${r*.96} 0 0 1 ${70+r*.72} ${cy-r*.63}" stroke="#fff" opacity=".45" stroke-width=".7" fill="none"/>`;
+    const padlock=(x,y,c)=>`<rect x="${x-2.1}" y="${y-1}" width="4.2" height="3.8" rx=".55" fill="${c}"/><path d="M${x-1.5} ${y-1}V${y-2.2}a1.5 1.5 0 0 1 3 0v1.2" fill="none" stroke="${c}" stroke-width=".8"/>`;
+    const button=(x,y,w,h,label,shape='rect',darkKey=false,brand=false)=>{
+      const ct=darkKey?'#d6dcde':'#202327',fill=darkKey?'url(#zwl-darkkey)':'url(#zwl-key)',rx=shape==='oval'?w/2:shape==='round'?w/2:Math.min(3,h*.22);
+      return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${darkKey?'#171b1f':edge}" stroke-width=".8"/>
+      ${label==='lock'?padlock(x,y,ct):`<text x="${x}" y="${y+(brand?1.65:2.1)}" font-size="${brand?4.4:6.8}" font-weight="700" font-style="${brand?'italic':'normal'}" text-anchor="middle" fill="${ct}">${label}</text>`}`;
+    };
+    let art='',view='0 0 140 170';
+    if(isU){
+      view='0 0 140 150';
+      // 75 mm square exterior, numeric buttons placed exactly as the OEM front;
+      // the non-Pro key cylinder is visible, the Pro fingerprint disc is dormant.
+      const silver=m.finish==='satin_nickel',kk=silver?'#d4d9dc':'#41464b',positions=[[39,106,'1'],[27,87,'2'],[27,65,'3'],[39,46,'4'],[57,33,'5'],[83,33,'6'],[101,46,'7'],[113,65,'8'],[113,87,'9'],[101,106,'0']];
+      art=`<ellipse cx="70" cy="137" rx="53" ry="5.5" fill="url(#zwl-shadow)"/>
+        <rect x="16" y="21" width="108" height="108" rx="19" fill="${edge}" opacity=".85"/>
+        <rect x="16" y="18" width="108" height="108" rx="18" fill="url(#zwl-surface)" stroke="${edge}" stroke-width=".85"/>
+        <path d="M19 35Q19 21 34 21H107" fill="none" stroke="#fff" stroke-width=".85" opacity=".38"/>
+        ${positions.map(([x,y,n])=>button(x,y,12.2,12.2,n,'round',true)).join('')}
+        <circle cx="70" cy="76" r="34" fill="${silver?'#8d9498':'#20252a'}" stroke="${edge}" stroke-width=".8"/>
+        <circle cx="70" cy="76" r="29.5" fill="${pro?'#3b4146':kk}" stroke="${silver?'#c7cccf':'#11171b'}" stroke-width=".9"/>
+        ${pro?`<circle cx="70" cy="76" r="25" fill="none" stroke="#565c63" stroke-width="1.4"/><circle cx="70" cy="76" r="14" fill="#333a40" stroke="#c4cdd1" stroke-width="1.1"/><circle cx="70" cy="76" r="11.3" fill="#363b40" stroke="#2a3035" stroke-width=".5"/>`:
+          `<text x="70" y="66" text-anchor="middle" font-size="6.4" font-weight="700" font-style="italic" fill="${silver?'#a0a9ad':'#262a2d'}">ULTRALOQ</text>${keyhole(70,86,11,!silver)}`}
+        <rect x="51" y="112" width="38" height="10" rx="5" fill="url(#zwl-darkkey)" stroke="#171c20" stroke-width=".65"/>
+        <text x="70" y="119" text-anchor="middle" font-size="5.3" font-style="italic" font-weight="700" fill="#dce0e2">ULTRALOQ</text>`;
+    }else{
+      const x=k916?35:k910?32:29,w=140-2*x,top=k916?5:k910?14:7,bottom=k916?164:k910?156:162,
+        shell=traditional?(k910?`M${x} ${top+23}Q${x+10} ${top+18} ${x+15} ${top+10}Q70 ${top-8} ${140-x-15} ${top+10}Q${140-x-10} ${top+18} ${140-x} ${top+23}V${bottom-23}Q${140-x-10} ${bottom-18} ${140-x-15} ${bottom-10}Q70 ${bottom+8} ${x+15} ${bottom-10}Q${x+10} ${bottom-18} ${x} ${bottom-23}Z`:
+          `M${x} ${top+13}Q${x+16} ${top+12} 55 ${top+3}Q70 ${top-4} 85 ${top+3}Q${140-x-16} ${top+12} ${140-x} ${top+13}V${bottom-13}Q${140-x-16} ${bottom-12} 85 ${bottom-3}Q70 ${bottom+4} 55 ${bottom-3}Q${x+16} ${bottom-12} ${x} ${bottom-13}Z`):
+        `M${x+2} ${top}H${140-x-2}Q${140-x} ${top} ${140-x} ${top+2}V${bottom-2}Q${140-x} ${bottom} ${140-x-2} ${bottom}H${x+2}Q${x} ${bottom} ${x} ${bottom-2}V${top+2}Q${x} ${top} ${x+2} ${top}Z`;
+      const inset=k914&&traditional?1.8:0;
+      const kC=k916?132:k910?116:128,rad=k910?29:k916?26:29,
+        face=`<path d="${shell}" fill="url(#zwl-bevel)" stroke="${edge}" stroke-width="1.25"/><path d="${shell}" transform="translate(70 ${(top+bottom)/2}) scale(.94 .95) translate(-70 -${(top+bottom)/2})" fill="url(#zwl-surface)" stroke="${high}" stroke-opacity=".43" stroke-width=".7"/>${inset?`<path d="${shell}" transform="translate(70 ${(top+bottom)/2}) scale(.90 .91) translate(-70 -${(top+bottom)/2})" fill="none" stroke="${edge}" stroke-width=".65"/>`:''}`;
+      let keys='';
+      if(k910&&traditional){
+        keys=[[70,36,'5 6'],[55,48,'3 4'],[85,48,'7 8'],[70,57,'lock'],[51,68,'1 2'],[89,68,'9 0']].map(([a,b,n])=>button(a,b,15.4,15.4,n,'round')).join('');
+      }else if(k910){
+        keys=['1 2','3 4','5 6','7 8','lock','9 0'].map((n,i)=>button(46+(i%3)*24,38+Math.floor(i/3)*20,20,16,n)).join('');
+      }else if(k916){
+        // The touchscreen is dark; HA lock state does not describe numbers lit,
+        // user PINs, a backlight, keypad activity, or a physical display mode.
+        const p=traditional?`M${x+7} ${top+19}Q70 ${top-3} ${140-x-7} ${top+19}V111L${140-x-13} 115Q70 94 ${x+13} 115L${x+7} 111Z`:
+          `M${x+8} ${top+9}H${140-x-8}V112H${x+8}Z`;
+        keys=`<path d="${p}" fill="url(#zwl-touch)" stroke="#171b20" stroke-width=".85"/><path d="M${x+11} ${top+20}L${x+30} ${top+11}L${x+11} 69Z" fill="#fff" opacity=".028"/>`;
+      }else{
+        const darkKey=k914&&!traditional;
+        keys=button(70,36,k620?31:27,14,k620?'Kwikset':'lock',traditional&&k914?'oval':'rect',darkKey,k620)+
+          Array.from({length:10},(_,i)=>button(42+(i%5)*14,56+Math.floor(i/5)*18,traditional&&k914?11:10.5,14.5,String((i+1)%10),traditional&&k914?'oval':'rect',darkKey)).join('');
+      }
+      art=`<ellipse cx="70" cy="${bottom+3}" rx="${w*.52}" ry="4.5" fill="url(#zwl-shadow)"/><path d="${shell}" transform="translate(0 1.5)" fill="${bodyDark}" stroke="${edge}" stroke-width=".65"/>${face}${keys}${cylinder(kC,rad)}`;
+    }
+    return `<svg class="native-front" viewBox="${view}" data-model="${window.applianceEsc(key)}" data-finish="${window.applianceEsc(m.finish)}" data-view="front" role="img" aria-label="${window.applianceEsc(m.name)}">
+      <defs>${surfaceDefs}</defs>${art}</svg>`;
+  };
+
+  const nativeFront=(key,m)=>{
+    if(m.family==='zwave')return zwaveFront(key,m);
+    const white=m.finish==='white',ultra=m.shape==='ultra',silver=m.knob==='silver',pack=m.shape==='pack',
+      bodyEdge=white?'#a5b1b7':'#15181c',bodyHigh=white?'#f7f8f8':'#45484b',bodyLow=white?'#d1d6d8':'#24272b',
+      buttonEdge=silver?'#777f85':'#aab3b7';
+    const brush=(cx,cy,r)=>Array.from({length:32},(_,i)=>{
+      const angle=(i/32)*Math.PI*2,other=angle+Math.PI/16;
+      return `<path d="M${cx} ${cy} L${(cx+r*Math.cos(angle)).toFixed(2)} ${(cy+r*Math.sin(angle)).toFixed(2)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(other)).toFixed(2)} ${(cy+r*Math.sin(other)).toFixed(2)}Z" fill="${i%2?'#000':'#fff'}" opacity="${i%2?.017:.025}"/>`;
+    }).join('');
+    const disc=(cx,cy,r,metal)=>
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#nuki-${metal?'metal':'white'})" stroke="${metal?'#7c898e':'#b4bdc0'}" stroke-width=".7"/>
+      ${metal?brush(cx,cy,r-.6):''}
+      <circle cx="${cx}" cy="${cy}" r="${r*.51}" fill="#353c40" stroke="${buttonEdge}" stroke-width=".6"/>
+      <circle cx="${cx}" cy="${cy}" r="${r*.465}" fill="url(#nuki-${metal?'inner':'white'})" stroke="${metal?'#687378':'#d9dddf'}" stroke-width=".4"/>
+      ${metal?brush(cx,cy,r*.45):''}
+      <path d="M${cx-r*.72} ${cy-r*.67} A${r*.97} ${r*.97} 0 0 1 ${cx+r*.72} ${cy-r*.67}" stroke="#fff" stroke-width=".7" opacity=".56" fill="none"/>`;
+    return `<svg class="native-front" viewBox="0 0 140 170" data-model="${window.applianceEsc(key)}" data-finish="${window.applianceEsc(m.finish)}" data-view="front" role="img" aria-label="${window.applianceEsc(m.name)}">
+      <defs><linearGradient id="nuki-body" x1="0" y1="0" x2="1" y2=".9"><stop stop-color="${bodyHigh}"/><stop offset=".35" stop-color="${white?'#edf0f1':'#33373b'}"/><stop offset="1" stop-color="${bodyLow}"/></linearGradient>
+      <linearGradient id="nuki-metal" x1="0" y1=".05" x2="1" y2=".78"><stop stop-color="#666e73"/><stop offset=".22" stop-color="#b9c2c6"/><stop offset=".42" stop-color="#f0f3f4"/><stop offset=".61" stop-color="#9ca7ad"/><stop offset=".81" stop-color="#4c555e"/><stop offset="1" stop-color="#bbc5ca"/></linearGradient>
+      <linearGradient id="nuki-inner" x1=".16" y1="0" x2=".92" y2="1"><stop stop-color="#667279"/><stop offset=".33" stop-color="#d7dfe1"/><stop offset=".54" stop-color="#a1aeb4"/><stop offset=".76" stop-color="#59646c"/><stop offset="1" stop-color="#c6cdd0"/></linearGradient>
+      <linearGradient id="nuki-white" x1=".06" y1="0" x2=".95" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e8ecec"/><stop offset="1" stop-color="#c2cbd0"/></linearGradient>
+      <linearGradient id="nuki-side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dce2e5"/><stop offset=".35" stop-color="#f3f5f6"/><stop offset=".6" stop-color="#a4afb5"/><stop offset="1" stop-color="#64737c"/></linearGradient>
+      <radialGradient id="nuki-shadow"><stop stop-color="#253545" stop-opacity=".28"/><stop offset="1" stop-color="#253545" stop-opacity="0"/></radialGradient></defs>
+      ${ultra?`<ellipse cx="70" cy="105" rx="43" ry="6" fill="url(#nuki-shadow)"/>
+        <circle cx="70" cy="58" r="45" fill="#8a959a" stroke="#66747a" stroke-width=".7"/>
+        ${disc(70,58,44,true)}
+        <g data-view="side" aria-hidden="true"><ellipse cx="70" cy="161" rx="24" ry="4.5" fill="url(#nuki-shadow)"/>
+          <rect x="49" y="119" width="42" height="41" rx="5" fill="url(#nuki-side)" stroke="#7b878e" stroke-width=".7"/>
+          <path d="M85 119Q91 119 91 124V155Q91 160 85 160H84V119Z" fill="${white?'#ebeff0':'#282c32'}" stroke="${bodyEdge}" stroke-width=".6"/>
+          <path d="M51 124V155" stroke="#535f64" stroke-width=".8" opacity=".75"/>
+        </g>`:`<ellipse cx="70" cy="${pack?164:155}" rx="40" ry="5.5" fill="url(#nuki-shadow)"/>
+        ${pack?`<rect x="38" y="143" width="64" height="16" rx="4" fill="${bodyLow}" stroke="${bodyEdge}" stroke-width=".7"/>`:''}
+        <rect x="32" y="39" width="76" height="115" rx="7" fill="url(#nuki-body)" stroke="${bodyEdge}" stroke-width=".85"/>
+        <path d="M34 84V146Q34 152 40 152H101" stroke="#fff" opacity=".22" fill="none" stroke-width=".7"/>
+        <path d="M38 150H102" stroke="${bodyEdge}" stroke-width=".7" opacity=".45"/>
+        <ellipse cx="70" cy="52" rx="38.2" ry="38.8" fill="${silver?'#929da3':'#d6dddf'}" stroke="${buttonEdge}" stroke-width=".7"/>
+        ${disc(70,48,38,silver)}
+        <text x="70" y="141" text-anchor="middle" font-size="8.4" font-weight="600" letter-spacing="1.4" fill="${white?'#8c9ba2':'#a2a9ae'}">NUKI</text>`}
+    </svg>`;
+  };
+  const NATIVE_SIGNS={
+    locked:'<rect x="16" y="22" width="16" height="13" rx="3"/><path d="M19 22v-5a5 5 0 0 1 10 0v5 M24 28v3"/>',
+    unlocked:'<rect x="16" y="22" width="16" height="13" rx="3"/><path d="M19 22v-5a5 5 0 0 1 10 0 M24 28v3"/>',
+    locking:'<path d="M14 24a10 10 0 1 1 9 10 M14 24l-1 -6 M14 24l6 -1"/><rect x="21" y="23" width="9" height="8" rx="2"/><path d="M23 23v-3a2.5 2.5 0 0 1 5 0v3"/>',
+    unlocking:'<path d="M34 24a10 10 0 1 0 -9 10 M34 24l1 -6 M34 24l-6 -1"/><rect x="18" y="23" width="9" height="8" rx="2"/><path d="M20 23v-3a2.5 2.5 0 0 1 5 0"/>',
+    opening:'<path d="M14 24h20 M29 19l5 5 -5 5 M18 16v16"/>',
+    open:'<path d="M14 24h19 M28 19l5 5 -5 5 M16 16v16 M19 21v6"/>',
+    jammed:'<path d="M24 13 L36 35 H12Z M24 21v6 M24 31h.01"/>',
+    unknown:'<text x="24" y="31" text-anchor="middle">?</text>',
+    unavailable:'<path d="M16 24h16"/>'
+  };
+
   class ApplianceSmartLockCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if(NATIVE[c?.model])return {};
       return {
         _: 'battery', entity: 'lock+own', entity_battery_charging: 'binary_sensor@battery_charging', entity_battery_critical: 'binary_sensor@battery', entity_door: 'binary_sensor@door',
       };
@@ -647,10 +878,21 @@ ${SIGNS}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'nuki_3_pro', battery_low: 20, confirm_open: true, show_status: true, show_buttons: true, show_battery: true, show_door: true, show_since: true, ...c };
+      this.toggleAttribute("loqed-native-compact",isLoqed(this._c.model)&&this._c.compact===true);
+      if(NATIVE[this._c.model]){
+        this._c={...this._c,show_since:c.show_since===true,show_buttons:false,extra_controls:[],extra_tiles:[],tap_action:undefined,hold_action:undefined,double_tap_action:undefined};
+        clearTimeout(this._confirmTimer);this._confirmUntil=0;
+      }
+      this._nativeIds=null;this._watch=null;this._zwaveLast=null;
       this._built = false;
+      if(isLoqed(this._c.model)){this._confirmUntil=0;clearTimeout(this._confirmTimer);}
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) {
+      if(this._c&&NATIVE[this._c.model]){this._hass=h;this._resolveNative();if(window.applianceChanged(this,h,this._watch))this._render();return;}
+      const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render();
+    }
+    disconnectedCallback(){this._zwaveLast=null;}
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -672,24 +914,119 @@ ${SIGNS}
     }
     // bouton : entité button / script, sinon service lock
     _press(id) {
-      if (!this._hass || !id) return;
+      if (NATIVE[this._c?.model] || !this._hass || !id) return;
       const d = id.split('.')[0];
       const [dom, svc] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[d] || ['homeassistant', 'turn_on'];
       this._hass.callService(dom, svc, { entity_id: id });
     }
-    _lock(svc) { if (this._hass && this._c.entity) this._hass.callService('lock', svc, { entity_id: this._c.entity }); }
+    _lock(svc) { if (!NATIVE[this._c?.model] && this._hass && this._c.entity) this._hass.callService('lock', svc, { entity_id: this._c.entity }); }
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
       const raw = s ? String(s.state).toLowerCase() : 'unavailable';
       const st = STATES.includes(raw) ? raw : raw === 'unknown' ? 'unknown' : this._ok(s) ? 'unknown' : 'unavailable';
       // batterie : % (sensor), ou binary_sensor « critique » ; en charge : binary_sensor
-      const bS = this._st(c.entity_battery), bat = this._num(bS), batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
+      const bS = this._st(c.entity_battery), rawBat = this._num(bS), batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
+      const bat=isLoqed(c.model)&&(!this._ok(bS)||!/^\d+(?:\.\d+)?$/.test(String(bS?.state))||rawBat<0||rawBat>100)?NaN:rawBat;
       const crit = this._on(this._st(c.entity_battery_critical)) || (batBinary && this._on(bS));
       const low = crit || (!isNaN(bat) && bat < Number(c.battery_low));
       const charging = this._on(this._st(c.entity_battery_charging));
-      const dS = this._st(c.entity_door), door = this._on(dS);
+      const dS = this._st(c.entity_door), door = isLoqed(c.model)?!!dS&&String(c.entity_door).startsWith('binary_sensor.')&&dS.state==='on':this._on(dS);
       return { st, s, bS, bat, batBinary, crit, low, charging, dS, door };
+    }
+
+    _resolveNative(){
+      const c=this._c,h=this._hass,reg=Object.values(h.entities||{}).filter(e=>e.entity_id&&e.device_id);
+      const manual=key=>Object.prototype.hasOwnProperty.call(c,key),accept=(key,id)=>typeof id==='string'&&(
+        key==='entity'?id.startsWith('lock.'):key==='entity_battery'?id.startsWith('sensor.')||id.startsWith('binary_sensor.'):id.startsWith('binary_sensor.'))?id:undefined;
+      const selected=Array.isArray(c.device)?c.device.filter(Boolean):c.device?[c.device]:[];
+      let dev=selected.length===1?selected[0]:undefined;
+      if(!selected.length&&manual('entity')){
+        const lock=accept('entity',c.entity);
+        dev=reg.find(e=>e.entity_id===lock)?.device_id;
+      }
+      const mine=dev?reg.filter(e=>e.device_id===dev):[];
+      const pickUnique=fn=>{const a=mine.filter(fn);return a.length===1?a[0].entity_id:undefined;};
+      const cls=id=>h.states[id]?.attributes?.device_class;
+      let ids={entity:manual('entity')?accept('entity',c.entity):pickUnique(e=>e.entity_id.startsWith('lock.'))};
+      // No diagnostics are guessed from another device when a mapped lock points elsewhere.
+      const actual=reg.find(e=>e.entity_id===ids.entity)?.device_id;
+      const allow=!!dev&&(!ids.entity||actual===dev)&&mine.filter(e=>e.entity_id.startsWith('lock.')).length===1;
+      for(const key of NATIVE_KEYS.slice(1)){
+        if(NATIVE[c.model]?.family==='zwave'&&key==='entity_battery_charging')continue; // AA lock, no physical charging telemetry
+        if(manual(key)){ids[key]=accept(key,c[key]);continue;}
+        if(!allow)continue;
+        ids[key]=key==='entity_battery'?pickUnique(e=>e.entity_id.startsWith('sensor.')&&cls(e.entity_id)==='battery'):
+          key==='entity_battery_critical'?pickUnique(e=>e.entity_id.startsWith('binary_sensor.')&&cls(e.entity_id)==='battery'):
+          pickUnique(e=>e.entity_id.startsWith('binary_sensor.')&&cls(e.entity_id)==='battery_charging');
+      }
+      if(!this._nativeIds||NATIVE_KEYS.some(k=>ids[k]!==this._nativeIds[k])){this._nativeIds=ids;this._watch={...ids};}
+    }
+    _nativeStatus(){
+      const s=this._st(this._nativeIds.entity),raw=String(s?.state??'').toLowerCase();
+      if(s?.attributes?.assumed_state===true)return 'unknown';
+      if(!s||raw==='unavailable')return 'unavailable';
+      return Object.prototype.hasOwnProperty.call(NATIVE_SIGNS,raw)?raw:'unknown';
+    }
+    _nativeBinary(id){
+      const s=this._st(id);
+      if(!s||s.attributes?.assumed_state===true||!id?.startsWith('binary_sensor.'))return null;
+      return s.state==='on'?true:s.state==='off'?false:null;
+    }
+    _nativeBattery(){
+      const ids=this._nativeIds,id=ids.entity_battery,s=this._st(id),v=String(s?.state??'').trim();
+      const n=id?.startsWith('sensor.')&&s?.attributes?.unit_of_measurement==='%'&&s.attributes.assumed_state!==true&&/^[0-9]+(?:[.][0-9]+)?$/.test(v)?Number(v):NaN;
+      const percent=Number.isFinite(n)&&n<=100?n:null;
+      const flags=[this._nativeBinary(ids.entity_battery_critical),this._nativeBinary(id)];
+      const alert=flags.includes(true)?true:flags.includes(false)?false:null;
+      return {percent,alert,charging:this._nativeBinary(ids.entity_battery_charging)};
+    }
+    _buildNative(m){
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>${CSS}${NATIVE_CSS}</style><ha-card class="sl-native">
+        <div class="head"><div class="title" id="sltitle"></div><div class="badge" id="slbadge"></div></div>
+        <div class="native-stage">${nativeFront(c.model,m)}<div class="native-info">
+          <div class="native-state" id="sln-state"><svg class="native-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle class="native-frame" cx="24" cy="24" r="19"/><circle class="native-motion" cx="24" cy="24" r="19"/><g id="sln-glyph" class="native-glyph"></g></svg></div>
+          <div class="native-tile" id="sln-battery" role="button" tabindex="0"><div class="native-label" id="sln-battery-label"></div><div class="native-value" id="sln-battery-value"></div><div class="native-detail native-alert" id="sln-battery-alert"></div><div class="native-detail" id="sln-charging"></div></div>
+          <div class="native-tile" id="sln-since" role="button" tabindex="0"><div class="native-label" id="sln-since-label"></div><div class="native-value" id="sln-since-value"></div></div>
+        </div></div></ha-card>`;
+      const bind=(el,id)=>{
+        el.addEventListener('click',()=>{const value=id();if(value)this._more(value);});
+        el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const value=id();if(value)this._more(value);}});
+      };
+      const art=root.querySelector('.native-front');art.setAttribute('tabindex','0');bind(art,()=>this._nativeIds.entity);
+      bind(root.getElementById('sln-battery'),()=>this._nativeIds.entity_battery||this._nativeIds.entity_battery_critical||this._nativeIds.entity_battery_charging);
+      bind(root.getElementById('sln-since'),()=>this._nativeIds.entity);
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+    }
+    _renderNative(m){
+      this._resolveNative();
+      if(!this._built)this._buildNative(m);
+      const c=this._c,r=this._root,card=this._card,st=this._nativeStatus(),s=this._st(this._nativeIds.entity),battery=this._nativeBattery();
+      const previous=this._zwaveLast;this._zwaveLast=m.family==='zwave'&&['locked','unlocked'].includes(st)?st:null;
+      card.className=`sl-native ${st}${m.family==='zwave'?' zwave-native':''}${c.animations===false||c.show_status===false?' noanim':''}`;
+      // Stock Z-Wave JS lock states normally change directly. Animate the outside
+      // report cue once on a known-state value change, never the actual mechanism.
+      if(m.family==='zwave'&&previous&&this._zwaveLast&&previous!==st&&c.animations!==false&&c.show_status!==false){void card.offsetWidth;card.classList.add('zwave-report-change');}
+      const v=c['color_'+st],custom=Array.isArray(v)&&v.length>=3?`rgb(${v.slice(0,3).map(n=>Math.max(0,Math.min(255,Math.round(Number(n)||0)))).join(',')})`:
+        typeof v==='string'&&/^[#a-z0-9(),.%\s-]+$/i.test(v.trim())?v.trim():'';
+      if(custom)card.style.setProperty('--sl-native-state',custom);else card.style.removeProperty('--sl-native-state');
+      r.getElementById('sltitle').textContent=c.name||m.name;
+      const badge=r.getElementById('slbadge');badge.textContent=this._l(st);badge.hidden=c.show_status===false;
+      r.getElementById('sln-state').hidden=c.show_status===false;
+      const glyph=r.getElementById('sln-glyph');
+      if(glyph.dataset.state!==st){glyph.innerHTML=NATIVE_SIGNS[st];glyph.dataset.state=st;}
+      const batTile=r.getElementById('sln-battery'),mapped=NATIVE_KEYS.slice(1).some(k=>this._nativeIds[k]);
+      batTile.hidden=c.show_battery===false||!mapped;
+      r.getElementById('sln-battery-label').textContent=this._l('battery');
+      r.getElementById('sln-battery-value').textContent=battery.percent===null?'--':`${battery.percent.toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:1})}%`;
+      const low=r.getElementById('sln-battery-alert');const lowLabel=window.applianceEditorLabel('entity_battery_low',this._hass);
+      low.textContent=battery.alert===true?lowLabel:battery.alert===false&&battery.percent===null?lowLabel+': off':'';
+      low.hidden=!(battery.alert===true||battery.alert===false&&battery.percent===null);
+      const charging=r.getElementById('sln-charging');charging.textContent=this._l('charging');charging.hidden=battery.charging!==true;
+      const since=r.getElementById('sln-since');since.hidden=c.show_since!==true||!this._nativeIds.entity;
+      r.getElementById('sln-since-label').textContent=this._l('since');
+      r.getElementById('sln-since-value').textContent=st==='unknown'||st==='unavailable'?'--':this._since(s);
     }
 
     _build() {
@@ -697,7 +1034,7 @@ ${SIGNS}
       root.innerHTML = `<style>${CSS}${isDrawn(this._c.model) ? CSS_DRAWN : ''}</style><ha-card><div class="idbar"></div>
         <div class="head"><div class="title"><span class="iddot"></span><span id="sltitle"></span></div><div class="badge" id="slbadge"></div></div>
         ${SVG(this._c.model, this._c.name || this._t('name'), this._c.finish, this._c.side)}
-        <div class="alert" id="slalert"></div>
+        ${isLoqed(this._c.model)?'<div class="shelly-layout-controls">':''}<div class="alert" id="slalert"></div>
         <div class="ctl" id="slctl">
           <button data-a="lock"><ha-icon icon="mdi:lock"></ha-icon><span></span></button>
           <button data-a="unlock"><ha-icon icon="mdi:lock-open-variant"></ha-icon><span></span></button>
@@ -708,7 +1045,7 @@ ${SIGNS}
           <button data-a="lock_n_go_unlatch"><ha-icon icon="mdi:door-open"></ha-icon><span></span></button>
         </div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
-      </ha-card>`;
+      ${isLoqed(this._c.model)?'</div>':''}</ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
@@ -719,6 +1056,11 @@ ${SIGNS}
 
     _action(a) {
       const c = this._c;
+      if(isLoqed(c.model)){
+        const s=this._st(c.entity);
+        if(!loqedReady(s)||!['lock','unlock','open'].includes(a)||(a==='open'&&!loqedOpen(s))||(a==='lock'&&s.state==='locked')||(a==='unlock'&&s.state==='unlocked'))return;
+      }
+      if(NATIVE[c.model])return;
       if (a === 'lock') return this._lock('lock');
       if (a === 'unlock') return this._lock('unlock');
       if (a === 'lock_n_go') return this._press(c.entity_lock_n_go);
@@ -733,15 +1075,18 @@ ${SIGNS}
           return;
         }
         this._confirmUntil = 0; clearTimeout(this._confirmTimer);
-        if (c.entity_unlatch) this._press(c.entity_unlatch); else this._lock('open');
+        if (!isLoqed(c.model)&&c.entity_unlatch) this._press(c.entity_unlatch); else this._lock('open');
         this._render();
       }
     }
 
     _render() {
+      const native=NATIVE[this._c.model];
+      if(native)return this._renderNative(native);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, s, bS, bat, batBinary, crit, low, charging, dS, door } = this._compute();
+      if(isLoqed(c.model)&&!loqedReady(s)){this._confirmUntil=0;clearTimeout(this._confirmTimer);}
       // color : [r,g,b] (éditeur) ou texte CSS (#hex, rgb(), nom)
       const col = Array.isArray(c.color) && c.color.length >= 3 ? `rgb(${c.color.slice(0, 3).map((x) => Math.round(Number(x) || 0)).join(',')})`
         : typeof c.color === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(c.color.trim()) ? c.color.trim() : '';
@@ -751,7 +1096,7 @@ ${SIGNS}
         : typeof v === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(v.trim()) ? v.trim() : '');
       const sc = stCol(c['color_' + st]);
       if (sc) card.style.setProperty('--sl-c', sc); else card.style.removeProperty('--sl-c');
-      card.className = `${col ? 'hasid ' : ''}${st}${door ? ' door' : ''}${low ? ' lowbat' : ''}${crit ? ' critbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${isLoqed(c.model)&&c.compact?'shelly-lock-compact ':''}${col ? 'hasid ' : ''}${st}${door ? ' door' : ''}${low ? ' lowbat' : ''}${crit ? ' critbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('sltitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('slbadge');
       badge.textContent = this._t(st) + (door ? ` · ${this._t('door_open')}` : '');
@@ -764,8 +1109,8 @@ ${SIGNS}
 
       // commandes : Ouvrir seulement si la serrure sait tirer le pêne (LockEntityFeature.OPEN = 1) ou avec un bouton dédié
       const sf = Number(s && s.attributes && s.attributes.supported_features);
-      const canOpen = !!c.entity_unlatch || (isFinite(sf) && (sf & 1) === 1);
-      const busy = /ing$/.test(st), dead = st === 'unavailable';
+      const canOpen = isLoqed(c.model)?loqedOpen(s):!!c.entity_unlatch || (isFinite(sf) && (sf & 1) === 1);
+      const busy = /ing$/.test(st), dead = isLoqed(c.model)?!loqedReady(s):st === 'unavailable';
       const confirm = this._confirmUntil && Date.now() < this._confirmUntil;
       const ctl = r.getElementById('slctl');
       ctl.classList.toggle('hide', c.show_buttons === false || !c.entity);
@@ -780,17 +1125,17 @@ ${SIGNS}
       const go = r.getElementById('slgo');
       go.querySelectorAll('button').forEach((b) => {
         b.querySelector('span').textContent = this._t(`btn_${b.dataset.a}`);
-        b.classList.toggle('hide', !c[`entity_${b.dataset.a}`]);
+        b.classList.toggle('hide', isLoqed(c.model)||!c[`entity_${b.dataset.a}`]);
         b.disabled = dead || busy;
       });
-      go.classList.toggle('hide', c.show_buttons === false || (!c.entity_lock_n_go && !c.entity_lock_n_go_unlatch));
+      go.classList.toggle('hide', isLoqed(c.model)||c.show_buttons === false || (!c.entity_lock_n_go && !c.entity_lock_n_go_unlatch));
 
       const batIcon = charging ? 'mdi:battery-charging' : low ? 'mdi:battery-alert' : 'mdi:battery';
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', batIcon);
       const V = {
-        battery: [c.entity_battery || c.entity_battery_critical, !isNaN(bat) && !batBinary ? String(Math.round(bat)) : this._t(crit ? 'critical' : 'ok'),
-          !isNaN(bat) && !batBinary ? '%' : '', crit ? 'bad' : low ? 'warn' : ''],
-        door: [c.entity_door, this._ok(dS) ? this._t(door ? 'door_opened' : 'door_closed') : '--', '', door ? 'warn' : ''],
+        battery: [c.entity_battery || c.entity_battery_critical, isLoqed(c.model)&&(!this._ok(bS)||(!batBinary&&(!Number.isFinite(bat)||bat<0||bat>100)))&&!crit?'--':!isNaN(bat) && !batBinary ? String(Math.round(bat)) : this._t(crit ? 'critical' : 'ok'),
+          !isNaN(bat) && !batBinary && (!isLoqed(c.model)||(bat>=0&&bat<=100)) ? '%' : '', crit ? 'bad' : low ? 'warn' : ''],
+        door: [c.entity_door, (isLoqed(c.model)?!!dS&&String(c.entity_door).startsWith('binary_sensor.')&&['on','off'].includes(dS.state):this._ok(dS)) ? this._t(door ? 'door_opened' : 'door_closed') : '--', '', door ? 'warn' : ''],
         since: [s, this._since(s), '', ''],
       };
       TILES.forEach(([k, , opt]) => {
@@ -813,7 +1158,8 @@ ${SIGNS}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const previous=this._c?.model; this._c=e.detail.value;
+          if(previous!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -823,11 +1169,21 @@ ${SIGNS}
       const tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass;
       this._form.data = this._c;
-      this._form.schema = [
+      const modelSelect={name:'model',selector:{select:{mode:'dropdown',options:[{value:'nuki_3_pro',label:tr.model_nuki_3_pro},{value:'nuki_pro_5',label:tr.model_nuki_pro_5},{value:'yale_linus',label:tr.model_yale_linus},...Object.entries(DRAWN).map(([value,D])=>({value,label:D.name})),...Object.entries(NATIVE).map(([value,D])=>({value,label:D.name}))]}}};
+      const native=NATIVE[this._c?.model];
+      this._form.schema = native?[
+        {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},modelSelect,
+        ...['locked','unlocked','jammed','locking','unlocking','open'].map(st=>({name:'color_'+st,selector:{color_rgb:{}}})),
+        {name:'labels',selector:{object:{}}},
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},
+        ent('entity','lock'),ent('entity_battery',['sensor','binary_sensor']),ent('entity_battery_critical','binary_sensor'),...(native.family==='zwave'?[]:[ent('entity_battery_charging','binary_sensor')]),
+        window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),{name:'show_since',selector:{boolean:{}},default:false},bool('animations')]}
+      ]:[
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'nuki_3_pro', label: tr.model_nuki_3_pro }, { value: 'nuki_pro_5', label: tr.model_nuki_pro_5 }, { value: 'yale_linus', label: tr.model_yale_linus },
-          ...Object.entries(DRAWN).map(([value, D]) => ({ value, label: D.name }))] } } }, // brand and model names: not translated
+        modelSelect, // brand and model names: not translated
         ...(isDrawn(this._c.model) ? [{ name: 'finish', selector: { select: { mode: 'dropdown', options: DRAWN[this._c.model].fin.map((v) => ({ value: v, label: window.applianceEditorLabel(`finish_${v}`, this._hass) })) } } }] : []),
         ...(isDrawn(this._c.model) && DRAWN[this._c.model].sides ? [{ name: 'side', selector: { select: { mode: 'dropdown', options: Object.keys(DRAWN[this._c.model].sides).map((v) => ({ value: v, label: window.applianceEditorLabel(`lock_side_${v}`, this._hass) })) } } }] : []),
         { name: 'color', selector: { color_rgb: {} } },
@@ -840,6 +1196,7 @@ ${SIGNS}
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
+        ...(isLoqed(this._c.model)?[bool('compact',false)]:[]),
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)

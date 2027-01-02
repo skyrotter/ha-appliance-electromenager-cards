@@ -2552,7 +2552,12 @@
     "gas_alarm_at": "Gás detectado às {t}",
     "level": "Nível de gás",
     "open_valve": "Abrir válvula",
-    "close_valve": "Fechar válvula"
+    "close_valve": "Fechar válvula",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Detector de vazamentos",
@@ -2579,7 +2584,11 @@
     "temperature": "Temperatura",
     "humidity": "Umidade",
     "low": "Baixo",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido"
   },
   "humidifier": {
     "name": "Umidificador",
@@ -2856,7 +2865,15 @@
     "ok": "OK",
     "leaf": "Folha",
     "leaf_left": "Esquerda",
-    "leaf_right": "Direita"
+    "leaf_right": "Direita",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "reported_unknown": "Desconhecido",
+    "abode_on": "Ligado",
+    "abode_off": "Desligado",
+    "abode_battery_low": "Bateria fraca",
+    "abode_contact": "Sensor de porta"
   },
   "motion_sensor": {
     "name": "Sensor de movimento",
@@ -2884,7 +2901,14 @@
     "glass_break": "Quebra de vidro!",
     "glass_recent": "Quebra de vidro recente",
     "glass_quiet": "Sem quebra de vidro",
-    "glass_break_unifi": "Quebra de vidro"
+    "glass_break_unifi": "Quebra de vidro",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "objects": "Objetos",
+    "presence_detected": "Presença",
+    "presence_clear": "Sem presença",
+    "reported_unknown": "Desconhecido"
   },
   "air_quality": {
     "name": "Qualidade do ar",
@@ -3551,6 +3575,8 @@
     "fan_auto": "Auto"
   },
   "camera": {
+    "reported_idle": "Inativa",
+    "reported_streaming": "Transmitindo",
     "name_camera": "Câmera",
     "name_nvr": "Gravador NVR",
     "idle": "Monitorando",
@@ -3692,7 +3718,9 @@
     "f_entity_last_recording": "Última gravação",
     "f_show_last_recording": "Bloco: Última gravação",
     "f_entity_motion_warning": "Aviso de movimento",
-    "f_show_motion_warning": "Bloco: Aviso de movimento"
+    "f_show_motion_warning": "Bloco: Aviso de movimento",
+    "v_front": "Frente",
+    "v_side": "Lateral"
   },
   "poe_switch": {
     "name": "Switch PoE",
@@ -4033,7 +4061,12 @@
     "f_show_fault": "Mostrar o bloco de zonas em falha",
     "f_show_zones": "Mostrar os chips das zonas",
     "siren_on": "Sirene tocando",
-    "siren_off": "Sirene desligada"
+    "siren_off": "Sirene desligada",
+    "battery": "Bateria",
+    "low": "Fraca",
+    "ok": "OK",
+    "charging": "Carregando",
+    "not_charging": "Desligado"
   },
   "htpc": {
     "f_switch": "Tomada do PC (interruptor)",
@@ -5622,7 +5655,19 @@
     "backup_off": "Bateria reserva desconectada",
     "zone_fault": "Falha de zona",
     "offline": "Off-line",
-    "battery_low": "Bateria fraca"
+    "battery_low": "Bateria fraca",
+    "abode_on": "Ligado",
+    "abode_off": "Desligado",
+    "abode_battery_low": "Bateria fraca",
+    "disarmed": "Desarmado",
+    "armed_home": "Armado · Em casa",
+    "armed_away": "Armado · Ausente",
+    "connected": "Conectada",
+    "disconnected": "Off-line",
+    "abode_battery_backup": "Bateria · Backup",
+    "battery_normal": "Bateria: OK",
+    "reported_clear": "Desligado",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Acesso da porta",
