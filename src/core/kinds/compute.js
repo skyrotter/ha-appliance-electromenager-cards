@@ -70,8 +70,23 @@ ApplianceCardBase.prototype._compute = function () {
   };
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
   if (kind === "phone_charger" && nativePhoneModel(c)) {
-    m.status = nativePhoneState(c,main);
-    m.batt = nativePhoneBattery(c,S(c.battery_level));
+    let state=main, level=S(c.battery_level);
+    if (TAB_A9.has(c.model)) {
+      const device=hass.entities?.[c.entity]?.device_id;
+      const reported=(id,s,key)=>{
+        const reg=hass.entities?.[id], a=s?.attributes;
+        return s && (!s.entity_id || s.entity_id===id) && !a?.assumed_state && !a?.restored &&
+          (!reg?.platform || reg.platform==="mobile_app") && (!reg?.translation_key || reg.translation_key===key) &&
+          (!device || !reg?.device_id || device===reg.device_id);
+      };
+      if (!reported(c.entity,state,"battery_state") || state.attributes?.unit_of_measurement ||
+          (state.attributes?.device_class && state.attributes.device_class!=="enum") ||
+          !["charging","full","not_charging","discharging"].includes(state.state)) state=null;
+      if (!reported(c.battery_level,level,"battery_level") || level.attributes?.unit_of_measurement!=="%" ||
+          !/^\d{1,3}$/.test(level.state)) level=null;
+    }
+    m.status = nativePhoneState(c,state);
+    m.batt = nativePhoneBattery(c,level);
     m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = null;
     m.energy = m.energyS = m.cost = null;
     return m;

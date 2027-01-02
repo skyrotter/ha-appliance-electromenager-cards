@@ -7307,6 +7307,59 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
+// Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB, Companion only.
+{
+ const entity='sensor.tab_state',battery_level='sensor.tab_level';
+ const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
+ const opts=flat(customElements.get('appliance-phone-charger-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+ ok('Tab A9 picker preserves all choices',opts.length===903&&new Set(opts.map(x=>x.value)).size===903);
+ for(const [key,code,ratio] of [['tab_a9','X110',124.7/211],['tab_a9_plus','X210',257.1/168.7]]){
+  for(const [finish,suffix] of [['Graphite','ZA'],['Mystic Silver','ZS'],['Mystic Navy','DB']]){
+   const model='galaxy_'+key+'_'+finish.toLowerCase().replaceAll(' ','_'),sku='SM-'+code+'N'+suffix+'AEUA';
+   const cfg={model,entity,battery_level,layout:'split',power:'sensor.w',switch:'switch.fake',entity_presence:'device_tracker.tab',tap_action:{action:'toggle'}};
+   const inputs=(state='charging',value='64',unit='%')=>[mk(entity,state,{device_class:'enum'}),mk(battery_level,value,{device_class:'battery',unit_of_measurement:unit}),mk('sensor.w',90,W),mk('device_tracker.tab','home'),mk('switch.fake','on')];
+   const a=card('phone-charger',cfg,inputs(),'en'),q=s=>a.sr.querySelector(s),front=q('.galaxy-front'),shell=q('.galaxy-shell');
+   const pulse=()=>getComputedStyle(q('.galaxy-bolt')).animationName;
+   ok(sku+' exact front',front.dataset.sku===sku&&front.dataset.view==='front'&&front.dataset.finish===finish&&Math.abs(shell.width.baseVal.value/shell.height.baseVal.value-ratio)<.001);
+   for(const [raw,status] of [['charging','charging'],['full','charged'],['discharging','standby'],['not_charging','standby'],['unknown','unavailable'],['powered','unavailable'],['unavailable','unavailable']]){
+    a.el.hass=hassOf(inputs(raw,'100'),'en');
+    ok(sku+' '+raw,has(a,'st-'+status)&&q('.galaxy-pct').textContent==='100 %'&&pulse()===(raw==='charging'?'galaxy-charge-pulse':'none'));
+   }
+   for(const [n,u] of [['101','%'],['-1','%'],['55.5','%'],['unknown','%'],['64','W'],['64',null]]){
+    a.el.hass=hassOf(inputs('charging',n,u),'en');
+    ok(sku+' invalid level '+n+u,q('.galaxy-pct').textContent==='— %'&&pulse()==='galaxy-charge-pulse');
+   }
+   const feed=(state={},level={},attrs={})=>{
+    const h=hassOf(inputs('charging','0'),'en');
+    h.entities={[entity]:{platform:'mobile_app',device_id:'a',...state},[battery_level]:{platform:'mobile_app',device_id:'a',...level}};
+    Object.assign(h.states[entity].attributes,attrs);a.el.hass=h;
+   };
+   feed();ok(sku+' zero',q('.galaxy-pct').textContent==='0 %');
+   for(const bad of [{device_id:'b'},{platform:'mqtt'},{translation_key:'temperature'}]){
+    feed({},bad);ok(sku+' unrelated '+JSON.stringify(bad),q('.galaxy-pct').textContent==='— %'&&has(a,'st-charging'));
+   }
+   for(const bad of [{assumed_state:true},{restored:true},{unit_of_measurement:'W'},{device_class:'power'}]){
+    feed({},{},bad);ok(sku+' invalid state '+JSON.stringify(bad),has(a,'st-unavailable')&&pulse()==='none'&&q('.galaxy-pct').textContent==='0 %');
+   }
+   feed({platform:'mqtt'});ok(sku+' wrong platform',pulse()==='none');
+   feed();a.el._action1({action:'toggle'});
+   ok(sku+' recovery and no commands',has(a,'st-charging')&&!a.el._sw&&!a.el._hass.calls.length&&a.el._compute().watts===null&&!q('.phn-ring,.phn-aico,.toggle'));
+   const ed=document.createElement('appliance-card-editor');ed.hass=a.h;ed.setConfig({...cfg,type:'custom:appliance-card',appliance:'appliance-phone-charger-card'});document.getElementById('g').appendChild(ed);
+   const sub=(ed._impl||ed)._sub;let saved;ed.addEventListener('config-changed',ev=>saved=ev.detail.config);
+   sub.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...sub.data,model,name:'Tablet'}}}));
+   ok(sku+' editor',saved?.name==='Tablet'&&saved.model===model&&saved.layout==='split'&&saved.entity===entity&&saved.battery_level===battery_level&&saved.appliance==='appliance-phone-charger-card');
+   ed.remove();a.el.remove();
+   for(const width of [160,320]){
+    const b=card('phone-charger',{model,entity,battery_level,title_layout:'stacked',animations:false},inputs(),'en');
+    b.el.style.cssText='display:block;width:'+width+'px;flex:none';
+    const hc=b.sr.querySelector('ha-card'),title=b.sr.querySelector('.name');
+    ok(sku+' readable stacked title '+width,hc.clientWidth===width&&hc.scrollWidth<=width+1&&title.clientWidth>100&&getComputedStyle(b.sr.querySelector('.galaxy-bolt')).animationName==='none',hc.clientWidth+' '+hc.scrollWidth+' '+title.clientWidth);
+    b.el.remove();
+   }
+  }
+ }
+}
+
 // Consolidated phone-charger families: one collision-free picker, mixed native front states, narrow layouts and action guards.
 {
  const ff=customElements.get('appliance-phone-charger-card').getConfigForm().schema;

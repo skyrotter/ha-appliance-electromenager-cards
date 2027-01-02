@@ -667,6 +667,16 @@ class ApplianceCardBase extends HTMLElement {
       const a = s.attributes || {};
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
     }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
+    // Registry metadata can change independently of the reported value.
+    if (this._kind==="phone_charger" && TAB_A9.has(this._config.model)) {
+      const metadata=[this._config.entity,this._config.battery_level].map(id=>{
+        const r=hass.entities?.[id], a=hass.states[id]?.attributes;
+        return [r?.platform,r?.device_id,r?.translation_key,a?.unit_of_measurement,a?.device_class,a?.assumed_state,a?.restored];
+      });
+      const signature=JSON.stringify(metadata);
+      if (signature!==this._tabMetadata) force=true;
+      this._tabMetadata=signature;
+    }
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
     this._render(this._compute());

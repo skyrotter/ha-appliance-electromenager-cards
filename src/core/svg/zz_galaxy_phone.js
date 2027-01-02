@@ -913,7 +913,23 @@ const GALAXY_MODELS = Object.fromEntries([...GALAXY_FAMILIES.flatMap(f => f.fini
   "galaxy_"+f.key+"_"+finish.toLowerCase().replaceAll(" ","_")+"_"+view,
   {...f,finish,frame:GALAXY_Z_FINISHES[finish]||GALAXY_FINISHES[finish],view,w:f[view][0],h:f[view][1]}
 ]))) ]);
-const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : null;
+// Samsung UK Wi-Fi 64 GB. A9 has a short-edge camera and asymmetric bezel.
+// A9+ has a long-edge camera and a pair of keys along the upper left rail.
+const TAB_A9 = new Map([
+  ["tab_a9", "Tab A9", 124.7, 211, "X110"],
+  ["tab_a9_plus", "Tab A9+", 257.1, 168.7, "X210"]
+].flatMap(([key,name,w,h,code]) => [["Graphite","ZA","#545356"],["Mystic Silver","ZS","#c9c9c8"],["Mystic Navy","DB","#2a3244"]].map(([finish,suffix,frame]) => [
+  "galaxy_"+key+"_"+finish.toLowerCase().replaceAll(" ","_"), {
+    key,name,w,h,finish,frame,sku:"SM-"+code+"N"+suffix+"AEUA",
+    a9:true,cam:"bezel",r:w>h?4:5,b:w>h?4.15:3.2
+  }
+])));
+const tabA9Keys = (x,y,w,h,frame) => w>h
+  ? `<g fill="${frame}"><rect x="${x+w*.172}" y="${y-.55}" width="${w*.041}" height="1" rx=".4"/>
+     <rect x="${x+w*.252}" y="${y-.55}" width="${w*.085}" height="1" rx=".4"/></g>`
+  : `<g fill="${frame}"><rect x="${x+w-.25}" y="${y+h*.21}" width="1" height="${h*.05}" rx=".4"/>
+     <rect x="${x+w-.25}" y="${y+h*.31}" width="1" height="${h*.10}" rx=".4"/></g>`;
+const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : TAB_A9.get(c?.model) || null;
 const galaxyOptions = () => Object.entries(GALAXY_MODELS).map(([value,f])=>({value,label:"Samsung Galaxy "+f.name+" — "+f.finish+(f.foldable?" — "+tr(null,"galaxy_foldable_"+f.view):"")}));
 const galaxyState = (s,id) => {
   if (!s || !id || domainOf(id)!=="sensor") return "unavailable";
@@ -928,13 +944,14 @@ const galaxyGenericPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=galaxyModel(c); if(!f) return galaxyGenericPhone(c);
   if(f.foldable) return galaxyFoldableFront(f);
-  const tablet=f.w>f.h, scale=tablet?110/326.4:122/163.6;
+  const tablet=f.w>f.h, scale=f.a9?(tablet?110/f.w:120/f.h):tablet?110/326.4:122/163.6;
   const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=f.rugged?2.8:.7;
-  const sx=x+b,sy=y+b,sw=w-2*b,sh=h-2*b-(f.chin||0),sr=Math.max(1,f.r-b*.6);
+  const by=f.a9&&!tablet?5.85:b;
+  const sx=x+b,sy=y+by,sw=w-2*b,sh=h-2*by-(f.chin||0),sr=Math.max(1,f.r-b*.6);
   // Front of the physical phone/tablet only; symbolic battery information is not a screenshot.
   const camera=(cx,cy,r=1.35)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#04060a"/><circle cx="${cx}" cy="${cy}" r="${r*.48}" fill="#1c2b40"/><circle cx="${cx-r*.16}" cy="${cy-r*.15}" r="${r*.15}" fill="#728cab" opacity=".68"/>`;
   const hole=f.cam==="hole",notch=f.cam==="notch"||f.cam==="dual_notch",dual=f.cam==="dual_notch";
-  const cy=hole?sy+3.05:notch?sy+(f.series?1.75:.95):y+b*.50;
+  const cy=hole?sy+3.05:notch?sy+(f.series?1.75:.95):y+by*.50;
   return `<defs>${DEFS}
     <linearGradient id="ID-galaxy-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${f.frame}"/><stop offset=".22" stop-color="${f.frame}"/><stop offset=".55" stop-color="#11151d" stop-opacity=".72"/><stop offset=".88" stop-color="${f.frame}"/><stop offset="1" stop-color="${f.frame}"/></linearGradient>
     <linearGradient id="ID-galaxy-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28384a"/><stop offset=".44" stop-color="#172332"/><stop offset="1" stop-color="#0b111b"/></linearGradient>
@@ -942,7 +959,7 @@ SVG.phone_charger = c => {
     </defs>
     <g class="galaxy-front" data-model="${f.name}" data-finish="${f.finish}" data-view="front" data-sku="${f.sku||''}" data-camera="${f.cam}">
     <ellipse cx="60" cy="${Math.min(137,y+h+4)}" rx="${w*.52}" ry="3" fill="url(#ID-shadow)"/>
-    ${tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
+    ${f.a9?tabA9Keys(x,y,w,h,f.frame):tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
     ${f.keyIsland?`<path class="galaxy-key-island" d="M${x+w-1} ${y+h*.19} q2 0 2 2v${h*.30}q0 2 -2 2z" fill="${f.frame}" stroke="#181b20" stroke-opacity=".35" stroke-width=".35"/>`:""}
     ${f.rugged?`<rect x="${x-.65}" y="${y+h*.21}" width="1.5" height="${h*.11}" rx=".5" fill="#d04b32"/>${f.key==="xcover7"?"":`<rect x="${x+w*.60}" y="${y-.6}" width="${w*.12}" height="1.3" rx=".45" fill="#d04b32"/>`}`:""}
     <rect class="galaxy-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r}" fill="${f.frame}" stroke="#141920" stroke-width=".5"/>
