@@ -658,9 +658,15 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    // X 3 validation also depends on registry changes without new sensor readings.
+    const x3 = this._kind === "printer_3d" && qidiModel(this._config.model)?.x3;
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
+      if (x3) {
+        const e = hass.entities?.[i], a = s.attributes;
+        return JSON.stringify([s.state,s.last_updated,a?.unit_of_measurement,a?.restored,a?.assumed_state,e?.platform,e?.translation_key,e?.device_id]);
+      }
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;

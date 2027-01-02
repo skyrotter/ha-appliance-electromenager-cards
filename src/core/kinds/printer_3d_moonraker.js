@@ -1,6 +1,9 @@
 // Verified QIDI physical models. Moonraker's print_stats.state is not printer.info.state.
 // Never infer axis movement, a part, readiness, a heater state, or print progress from other telemetry.
 const QIDI_MODELS = {
+  qidi_x_max3_svg: { name: "QIDI X-Max 3", w:553, depth:553, h:601, finish:"graphite", front:"max3", x3:true },
+  qidi_x_plus3_svg: { name: "QIDI X-Plus 3", finish:"graphite", front:"plus3", x3:true },
+  qidi_x_smart3_svg: { name: "QIDI X-Smart 3", finish:"white", front:"smart3", x3:true },
   qidi_q1_pro_svg: { name: "QIDI Q1 Pro", w: 477, h: 489, depth: 467, finish: "graphite", front: "q1" },
   qidi_plus4_svg: { name: "QIDI Plus4", w: 505, h: 550, depth: 487, finish: "silver", front: "plus4" },
   qidi_q2_svg: { name: "QIDI Q2", w: 402, h: 494, depth: 438, finish: "silver", front: "q2" },
@@ -67,8 +70,8 @@ const k1Duration = st => {
   return Number.isSafeInteger(seconds) ? seconds : null;
 };
 const p3MoonCompute = (c, m, S, hass) => {
-  const k1=k1Model(c.model);
-  if(k1){
+  const k1=k1Model(c.model), x3=qidiModel(c.model)?.x3;
+  if(k1 || x3){
     const read=S, registry=hass.entities||{}, device=registry[c.entity]?.device_id;
     const roles={entity:"print_state",progress:"progress",temperature:"heater_temperature",bed_temperature:"bed_temperature",print_duration:"print_duration"};
     S=id=>{
@@ -85,10 +88,10 @@ const p3MoonCompute = (c, m, S, hass) => {
   m.progress = ["standby", "unavailable", "unknown"].includes(m.status) ? null : p3MoonNumber(S(c.progress), c.progress, false);
   m.tempVal = p3MoonNumber(S(c.temperature), c.temperature, true);
   m.bedTemp = p3MoonNumber(S(c.bed_temperature), c.bed_temperature, true);
-  if(k1){
+  if(k1 || x3){
     const valid=!["unavailable","unknown"].includes(m.status);
     if(!valid) m.tempVal=m.bedTemp=null;
-    m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
+    if(k1) m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
   }
   m.tempUnit = "°C";
   m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = m.energy = m.energyS = m.cost = m.remaining = null;

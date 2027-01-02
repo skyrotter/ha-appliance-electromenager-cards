@@ -4873,7 +4873,50 @@ const qdInterior = (x,y,w,h,kind) => {
  ${max?`<rect x="${x+w*.07}" y="${bed+3.5}" width="${w*.86}" height="1.1" fill="#98a9b5"/>`:""}
  ${qdScrews(x,y,w,h)}`;
 };
+// X 3 series. Front proportions from QIDI Studio, not print volume.
+// The status strip is outside the machine. Glass, screen and mechanics stay fixed.
+const qdX3Front = m => {
+ const smart=m.front==="smart3", max=m.front==="max3";
+ const W=max?110*m.w/m.h:smart?95:99, x=60-W/2;
+ const y=smart?10:max?11:22, H=120-y;
+ const left=x+(smart?6:max?4:3), top=y+(smart?22:max?24:17);
+ const w=W-(smart?21:max?12:6), h=120-top-(smart?10:max?12:17);
+ const screenX=smart?x+W*.40:max?x+W*.22:x+W*.365;
+ const shell=smart?"#eef0f1":"url(#ID-qd-graphite)";
+ return qdDefs+`<g class="qd-front qd-x3" data-model="${m.front}" data-finish="${m.finish}"${max?` data-width="${m.w}" data-height="${m.h}"`:""}>
+   <ellipse cx="60" cy="122" rx="${W/2}" ry="2.2" fill="#000" opacity=".22"/>
+   <g class="qd-shell">
+    ${!smart&&!max?`<path d="M${x+12} 24l5-12 Q60 7 ${x+W-17} 12l5 12Z" fill="#dde3e6" stroke="#9fa7ac"/>
+      <path d="M${x+20} 18Q60 11 ${x+W-20} 18" fill="none" stroke="#b3bcc2"/>`:""}
+    <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${smart?7:5}" fill="${shell}" stroke="#8c9296" stroke-width=".65"/>
+    ${smart?`<path d="M${x+W-8} 11q7 0 7 7v94q0 7-7 7Z" fill="#17191e"/>
+      <rect x="${x+9}" y="18" width="22" height="7" rx="3.5" fill="#d0d3d5"/>`:
+      max?`<path d="M${x+6} 15H${x+W-6}l-7 17H${x+13}Z" fill="#202327"/>
+      <path d="M${x+3} 32l8 8-8 6ZM${x+W-3} 32l-8 8 8 6ZM${x+4} 118l8-9H${x+W-12}l8 9Z" fill="url(#ID-qd-metal)"/>`:
+      `<path d="M${x+5} 26l17 5 4 5H${x+8}ZM${x+W-5} 26l-17 5-4 5h18Z" fill="#181b20"/>
+       <path d="M${x+5} 104h${W-10}l-4 15H${x+9}Z" fill="#212428"/>`}
+    <rect x="${screenX}" y="${y+2}" width="${smart?30:26}" height="${smart?17:13}" rx="1.5" fill="#111721"/>
+    <rect x="${screenX+2}" y="${y+3}" width="${smart?26:22}" height="${smart?15:11}" rx=".7" fill="url(#ID-qd-scr)"/>
+    <text x="${smart?x+20:max?x+W*.66:60}" y="${smart?23:max?23:115}" text-anchor="middle" fill="${smart?'#626971':'#e5e9eb'}" font-weight="700" font-size="${smart?3.2:5}">${smart?"QIDI":max?"QIDI TECH":"X-Plus 3"}</text>
+    ${qdInterior(left,top,w,h,m.front)}
+    <rect x="${left}" y="${top}" width="${w}" height="${h}" rx="${smart?1:max?4:6}" fill="url(#ID-qd-glass)" stroke="${smart?'#b1b5bc':'#14171b'}" stroke-width="${smart?1:2}"/>
+    ${!smart&&!max?`<rect x="${left+3}" y="${top+3}" width="${w-6}" height="${h-6}" rx="8" fill="#17191e" opacity=".53" stroke="#101216" stroke-width="5"/>`:""}
+    <path d="M${left+2} ${top+2}h${w*.59}l-${w*.46} ${h-4}H${left+2}Z" fill="#eaf7ff" opacity=".10"/>
+    <rect x="${left+w-(smart?0:5)}" y="${top+h*.35}" width="${smart?6:3}" height="${h*.3}" rx="1.4" fill="${smart?'url(#ID-qd-metal)':'#2c3036'}" stroke="#92989b" stroke-width=".5"/>
+    ${[.2,.8].map(n=>`<rect x="${left-1}" y="${top+h*n-3}" width="2" height="6" fill="url(#ID-qd-rod)"/>`).join("")}
+   </g>
+   <g class="qd-telemetry" aria-hidden="true">
+    <rect x="9" y="125" width="102" height="12" rx="4" stroke="#798690" fill="#1b2530" stroke-width="1.4"/>
+    <text class="qd-lcd" x="26" y="133" font-size="5.4" text-anchor="middle" font-weight="700" fill="#ebf3fa">—</text>
+    <rect x="42" y="129" width="40" height="4" rx="2" fill="#49535f"/>
+    <rect class="qd-progress" x="42" y="129" width="40" height="4" rx="2" fill="#50cba0"/>
+    <text class="qd-progress-value" x="96" y="133" font-size="5.4" text-anchor="middle" font-weight="600" fill="#ebf3fa">—</text>
+   </g>
+ </g>`;
+};
+
 const qdFront = m => {
+ if(m.x3)return qdX3Front(m);
  const q1=m.front==="q1",plus=m.front==="plus4",q2=m.front==="q2"||m.front==="q2c",dark=m.front==="q2c",max=m.front==="max4",
    H=110,W=H*m.w/m.h,x=60-W/2,yt=10,bodyY=yt+(plus||q2?5:0),bodyH=H-(bodyY-yt),bottom=yt+H,
    left=x+(q1?2:W*.10),right=x+W*(q1?.79:.90),top=bodyY+bodyH*(q1?.07:max?.155:.13),bot=bottom-bodyH*(q1?.15:.10),cw=right-left,ch=bot-top;
@@ -9110,9 +9153,15 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    // X 3 validation also depends on registry changes without new sensor readings.
+    const x3 = this._kind === "printer_3d" && qidiModel(this._config.model)?.x3;
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
+      if (x3) {
+        const e = hass.entities?.[i], a = s.attributes;
+        return JSON.stringify([s.state,s.last_updated,a?.unit_of_measurement,a?.restored,a?.assumed_state,e?.platform,e?.translation_key,e?.device_id]);
+      }
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
@@ -11140,6 +11189,9 @@ const egSlots = (hass, c, m) => {
 // Verified QIDI physical models. Moonraker's print_stats.state is not printer.info.state.
 // Never infer axis movement, a part, readiness, a heater state, or print progress from other telemetry.
 const QIDI_MODELS = {
+  qidi_x_max3_svg: { name: "QIDI X-Max 3", w:553, depth:553, h:601, finish:"graphite", front:"max3", x3:true },
+  qidi_x_plus3_svg: { name: "QIDI X-Plus 3", finish:"graphite", front:"plus3", x3:true },
+  qidi_x_smart3_svg: { name: "QIDI X-Smart 3", finish:"white", front:"smart3", x3:true },
   qidi_q1_pro_svg: { name: "QIDI Q1 Pro", w: 477, h: 489, depth: 467, finish: "graphite", front: "q1" },
   qidi_plus4_svg: { name: "QIDI Plus4", w: 505, h: 550, depth: 487, finish: "silver", front: "plus4" },
   qidi_q2_svg: { name: "QIDI Q2", w: 402, h: 494, depth: 438, finish: "silver", front: "q2" },
@@ -11206,8 +11258,8 @@ const k1Duration = st => {
   return Number.isSafeInteger(seconds) ? seconds : null;
 };
 const p3MoonCompute = (c, m, S, hass) => {
-  const k1=k1Model(c.model);
-  if(k1){
+  const k1=k1Model(c.model), x3=qidiModel(c.model)?.x3;
+  if(k1 || x3){
     const read=S, registry=hass.entities||{}, device=registry[c.entity]?.device_id;
     const roles={entity:"print_state",progress:"progress",temperature:"heater_temperature",bed_temperature:"bed_temperature",print_duration:"print_duration"};
     S=id=>{
@@ -11224,10 +11276,10 @@ const p3MoonCompute = (c, m, S, hass) => {
   m.progress = ["standby", "unavailable", "unknown"].includes(m.status) ? null : p3MoonNumber(S(c.progress), c.progress, false);
   m.tempVal = p3MoonNumber(S(c.temperature), c.temperature, true);
   m.bedTemp = p3MoonNumber(S(c.bed_temperature), c.bed_temperature, true);
-  if(k1){
+  if(k1 || x3){
     const valid=!["unavailable","unknown"].includes(m.status);
     if(!valid) m.tempVal=m.bedTemp=null;
-    m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
+    if(k1) m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
   }
   m.tempUnit = "°C";
   m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = m.energy = m.energyS = m.cost = m.remaining = null;
@@ -14099,6 +14151,11 @@ margin-top: 1.5px !important;
 .qd-front .qd-progress { --qd-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--qd-progress)); transition: transform .45s ease-out, fill .25s linear; }
 .qd-front.qd-no-progress .qd-progress { opacity: 0; }
 .k-printer_3d.st-printing .qd-telemetry > rect:first-child { stroke: #56c6df; animation: qd-report-pulse 2.4s ease-in-out infinite; }
+.k-printer_3d.st-printing .qd-x3 .qd-telemetry > rect:first-child {
+stroke-dasharray: 12 5;
+animation: qd-x3-report 1.4s linear infinite;
+}
+@keyframes qd-x3-report { to { stroke-dashoffset: -17; } }
 @keyframes qd-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
 .k-printer_3d.st-printing .qd-progress { fill:#49cdea; }.k-printer_3d.st-paused .qd-progress { fill:#edb34f; }.k-printer_3d.st-stopped .qd-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .qd-progress { fill:#54d697; }.k-printer_3d.st-failed .qd-progress { fill:#fa716d; }
 .k-printer_3d.st-paused .qd-lcd { fill:#edb34f; }.k-printer_3d.st-failed .qd-lcd { fill:#fa716d; }.k-printer_3d.st-finished .qd-lcd { fill:#54d697; }

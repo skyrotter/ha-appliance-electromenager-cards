@@ -1,5 +1,7 @@
 # QIDI enclosed 3D printers (Moonraker)
 
+For the three additional [X 3 series models](qidi-x3-moonraker.md), see their separate references and unavailable-state behavior.
+
 Five original, front-on vector illustrations of recent QIDI printers, using the existing [3D printer card](printer-3d.md). The mechanical parts never animate from print status alone. Only the card's reported percentage fill and explicitly reported printing status cue animate; idle, paused, cancelled, error, unknown and unavailable are distinct.
 
 <p align="center"><img src="../qidi-q1-plus4-states.gif" width="650" alt="Actual QIDI Q1 Pro and Plus4 cards showing native Moonraker print state and progress"></p>

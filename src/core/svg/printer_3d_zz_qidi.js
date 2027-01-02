@@ -40,7 +40,50 @@ const qdInterior = (x,y,w,h,kind) => {
  ${max?`<rect x="${x+w*.07}" y="${bed+3.5}" width="${w*.86}" height="1.1" fill="#98a9b5"/>`:""}
  ${qdScrews(x,y,w,h)}`;
 };
+// X 3 series. Front proportions from QIDI Studio, not print volume.
+// The status strip is outside the machine. Glass, screen and mechanics stay fixed.
+const qdX3Front = m => {
+ const smart=m.front==="smart3", max=m.front==="max3";
+ const W=max?110*m.w/m.h:smart?95:99, x=60-W/2;
+ const y=smart?10:max?11:22, H=120-y;
+ const left=x+(smart?6:max?4:3), top=y+(smart?22:max?24:17);
+ const w=W-(smart?21:max?12:6), h=120-top-(smart?10:max?12:17);
+ const screenX=smart?x+W*.40:max?x+W*.22:x+W*.365;
+ const shell=smart?"#eef0f1":"url(#ID-qd-graphite)";
+ return qdDefs+`<g class="qd-front qd-x3" data-model="${m.front}" data-finish="${m.finish}"${max?` data-width="${m.w}" data-height="${m.h}"`:""}>
+   <ellipse cx="60" cy="122" rx="${W/2}" ry="2.2" fill="#000" opacity=".22"/>
+   <g class="qd-shell">
+    ${!smart&&!max?`<path d="M${x+12} 24l5-12 Q60 7 ${x+W-17} 12l5 12Z" fill="#dde3e6" stroke="#9fa7ac"/>
+      <path d="M${x+20} 18Q60 11 ${x+W-20} 18" fill="none" stroke="#b3bcc2"/>`:""}
+    <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${smart?7:5}" fill="${shell}" stroke="#8c9296" stroke-width=".65"/>
+    ${smart?`<path d="M${x+W-8} 11q7 0 7 7v94q0 7-7 7Z" fill="#17191e"/>
+      <rect x="${x+9}" y="18" width="22" height="7" rx="3.5" fill="#d0d3d5"/>`:
+      max?`<path d="M${x+6} 15H${x+W-6}l-7 17H${x+13}Z" fill="#202327"/>
+      <path d="M${x+3} 32l8 8-8 6ZM${x+W-3} 32l-8 8 8 6ZM${x+4} 118l8-9H${x+W-12}l8 9Z" fill="url(#ID-qd-metal)"/>`:
+      `<path d="M${x+5} 26l17 5 4 5H${x+8}ZM${x+W-5} 26l-17 5-4 5h18Z" fill="#181b20"/>
+       <path d="M${x+5} 104h${W-10}l-4 15H${x+9}Z" fill="#212428"/>`}
+    <rect x="${screenX}" y="${y+2}" width="${smart?30:26}" height="${smart?17:13}" rx="1.5" fill="#111721"/>
+    <rect x="${screenX+2}" y="${y+3}" width="${smart?26:22}" height="${smart?15:11}" rx=".7" fill="url(#ID-qd-scr)"/>
+    <text x="${smart?x+20:max?x+W*.66:60}" y="${smart?23:max?23:115}" text-anchor="middle" fill="${smart?'#626971':'#e5e9eb'}" font-weight="700" font-size="${smart?3.2:5}">${smart?"QIDI":max?"QIDI TECH":"X-Plus 3"}</text>
+    ${qdInterior(left,top,w,h,m.front)}
+    <rect x="${left}" y="${top}" width="${w}" height="${h}" rx="${smart?1:max?4:6}" fill="url(#ID-qd-glass)" stroke="${smart?'#b1b5bc':'#14171b'}" stroke-width="${smart?1:2}"/>
+    ${!smart&&!max?`<rect x="${left+3}" y="${top+3}" width="${w-6}" height="${h-6}" rx="8" fill="#17191e" opacity=".53" stroke="#101216" stroke-width="5"/>`:""}
+    <path d="M${left+2} ${top+2}h${w*.59}l-${w*.46} ${h-4}H${left+2}Z" fill="#eaf7ff" opacity=".10"/>
+    <rect x="${left+w-(smart?0:5)}" y="${top+h*.35}" width="${smart?6:3}" height="${h*.3}" rx="1.4" fill="${smart?'url(#ID-qd-metal)':'#2c3036'}" stroke="#92989b" stroke-width=".5"/>
+    ${[.2,.8].map(n=>`<rect x="${left-1}" y="${top+h*n-3}" width="2" height="6" fill="url(#ID-qd-rod)"/>`).join("")}
+   </g>
+   <g class="qd-telemetry" aria-hidden="true">
+    <rect x="9" y="125" width="102" height="12" rx="4" stroke="#798690" fill="#1b2530" stroke-width="1.4"/>
+    <text class="qd-lcd" x="26" y="133" font-size="5.4" text-anchor="middle" font-weight="700" fill="#ebf3fa">—</text>
+    <rect x="42" y="129" width="40" height="4" rx="2" fill="#49535f"/>
+    <rect class="qd-progress" x="42" y="129" width="40" height="4" rx="2" fill="#50cba0"/>
+    <text class="qd-progress-value" x="96" y="133" font-size="5.4" text-anchor="middle" font-weight="600" fill="#ebf3fa">—</text>
+   </g>
+ </g>`;
+};
+
 const qdFront = m => {
+ if(m.x3)return qdX3Front(m);
  const q1=m.front==="q1",plus=m.front==="plus4",q2=m.front==="q2"||m.front==="q2c",dark=m.front==="q2c",max=m.front==="max4",
    H=110,W=H*m.w/m.h,x=60-W/2,yt=10,bodyY=yt+(plus||q2?5:0),bodyH=H-(bodyY-yt),bottom=yt+H,
    left=x+(q1?2:W*.10),right=x+W*(q1?.79:.90),top=bodyY+bodyH*(q1?.07:max?.155:.13),bot=bottom-bodyH*(q1?.15:.10),cw=right-left,ch=bot-top;
