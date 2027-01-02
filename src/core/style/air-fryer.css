@@ -49,3 +49,16 @@
 .cs-n { font: 700 8px Arial, sans-serif; fill: #6b7178; } .cs-lcd { font: 700 17px "Courier New", monospace; fill: #4a5057; }
 .k-air_fryer.active:not(.has-bk) .cs-lcd, .af-b.on .cs-lcd { fill: #fff; } .af-b.done .cs-lcd { fill: #3ddc84; } .af-b.hold .cs-lcd, .af-b.out .cs-lcd { fill: #ffc53d; }
 @keyframes cs-heat { 0%, 100% { opacity: .5; } 50% { opacity: .9; } }
+/* Cosori TwinFry : un seul tiroir pour les deux zones ; voyants du bandeau allumés par multiplication (blanc → orange) */
+.twinfry:has(.af-b.out) .cs-hole { opacity: .9; } .twinfry:has(.af-b.out) .cs-drawer { transform: translateY(26px) scale(1.04); filter: drop-shadow(0 10px 9px rgba(0,0,0,.5)); }
+.twinfry:has(.af-b.out) :is(.tf-full, .cs-glow, .cs-seam) { opacity: 0 !important; animation: none !important; }
+.twinfry .cs-lcd { font-size: 30px; }
+.wrap.k-air_fryer:not(.layout-split) .illus:has(.twinfry) { --illus-wide: 2; max-width: calc(100% - 8px); }
+/* grande zone, ou simple prise : une seule lueur sur toute la largeur */
+.tf-whole { opacity: 0; mix-blend-mode: screen; transition: opacity .8s; }
+.k-air_fryer.active:is(.bk-whole, :not(.has-bk)) .twinfry .cs-glow { opacity: 0; animation: none; }
+.k-air_fryer.active:is(.bk-whole, :not(.has-bk)) .tf-whole { opacity: .8; animation: cs-heat 2.4s ease-in-out infinite; }
+.tf-dim { fill: #161617; opacity: .62; transition: opacity .6s; } .k-air_fryer.active .tf-dim, .twinfry:has(.af-b:is(.on, .hold, .out, .done)) .tf-dim { opacity: 0; }
+.tf-led { fill: #ff8a3a; mix-blend-mode: multiply; opacity: 0; transition: opacity .6s; }
+.k-air_fryer.active:not(.has-bk) .tf-z, .k-air_fryer.has-bk:not(.bk-whole) .af-b:is(.on, .hold, .out) .tf-z, .bk-whole .tf-grand, .bk-synced .tf-sync { opacity: 1; }
+.bk-sync { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; opacity: .8; cursor: pointer; --mdc-icon-size: 16px; }
