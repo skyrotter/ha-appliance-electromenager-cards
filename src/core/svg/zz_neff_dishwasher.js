@@ -13,6 +13,16 @@ const neffDwFront = ({sku, excellent}) => {
       <rect width="2.56" height="2.8" fill="none" stroke="#494d51" stroke-width=".14"/>
       <path d="M.75 1.4h1.06" stroke="#44484c" stroke-width=".24"/>
     </g>`).join("");
+  return semiIntegratedFront("neff-dw", "NEFF", sku, "brushed-steel", `
+    <text x="60" y="15.8" font-weight="bold" font-size="2.45" text-anchor="middle" fill="#1b1d21">NEFF</text>
+    ${excellent ? '<text x="92" y="18.6" font-size="1.65" fill="#303234">excellent</text>' : ""}
+    <g transform="translate(0 -3.2)">${keys(35.8)}${keys(66.28)}<rect x="53.72" y="20" width="12.56" height="2.8" fill="#141519"/></g>
+    <rect x="51.6" y="22.2" width="16.8" height="4.25" rx=".32" fill="url(#ID-ndw-grip)" stroke="#303134" stroke-width=".25"/>
+  `);
+};
+
+// Shared 598 × 815 mm fitted front, illustrated fascia and external status cues.
+const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
   return `<defs>${DEFS}
     <linearGradient id="ID-ndw-inox">
       <stop stop-color="#7b7f82"/><stop offset=".25" stop-color="#bcbfc3"/>
@@ -28,7 +38,7 @@ const neffDwFront = ({sku, excellent}) => {
       <path d="M0 .1H4" stroke="#fff" stroke-opacity=".22" stroke-width=".12"/>
     </pattern>
   </defs>
-  <g class="neff-dw" data-model="${sku}" data-view="front" data-finish="brushed-steel" role="img" aria-label="NEFF ${sku}">
+  <g class="${cls}" data-model="${sku}" data-view="front" data-finish="${finish}" role="img" aria-label="${brand} ${sku}">
     <ellipse cx="60" cy="130" rx="46" ry="3" fill="url(#ID-shadow)"/>
     <rect x="19" y="115" width="82" height="13" fill="#807c76"/>
     <rect x="17.44" y="12" width="85.12" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
@@ -36,10 +46,7 @@ const neffDwFront = ({sku, excellent}) => {
     <path d="M17.5 117H102.5" stroke="#4c4944" stroke-width="1.1"/>
     <rect x="17.44" y="12" width="85.12" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
     <rect x="17.5" y="12" width="85" height="16.5" fill="url(#ID-ndw-brush)"/>
-    <text x="60" y="15.8" font-weight="bold" font-size="2.45" text-anchor="middle" fill="#1b1d21">NEFF</text>
-    ${excellent ? '<text x="92" y="18.6" font-size="1.65" fill="#303234">excellent</text>' : ""}
-    <g transform="translate(0 -3.2)">${keys(35.8)}${keys(66.28)}<rect x="53.72" y="20" width="12.56" height="2.8" fill="#141519"/></g>
-    <rect x="51.6" y="22.2" width="16.8" height="4.25" rx=".32" fill="url(#ID-ndw-grip)" stroke="#303134" stroke-width=".25"/>
+    ${fascia}
     <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
       <path d="M29 135H81" stroke-dasharray="8 6"/>
     </g>

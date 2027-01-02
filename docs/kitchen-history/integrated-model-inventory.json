@@ -1387,6 +1387,26 @@
     {
       "value": "gaggenau_df481101f",
       "label": "Gaggenau DF481101F · 400 · Integrated (cabinet panel)"
+    },
+    {
+      "value": "bosch_smi4hbs00d",
+      "label": "Bosch SMI4HBS00D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hbs02d",
+      "label": "Bosch SMI4HBS02D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hbs19e",
+      "label": "Bosch SMI4HBS19E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hus00d",
+      "label": "Bosch SMI4HUS00D · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_smi4hvs32e",
+      "label": "Bosch SMI4HVS32E · 598 mm · Edelstahl"
     }
   ],
   "fridge": [

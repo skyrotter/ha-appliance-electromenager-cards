@@ -7547,6 +7547,48 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   }
  }
 }
+// Bosch SMI4 Home Connect: reports only, never activate an appliance.
+{
+ const models=['SMI4HBS00D', 'SMI4HBS02D', 'SMI4HBS19E', 'SMI4HUS00D', 'SMI4HVS32E'];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const opts=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+ const cfg={entity:'sensor.neff_operation',door:'sensor.neff_door',online:'binary_sensor.neff_link',progress:'sensor.neff_progress',
+   power:'sensor.watts',switch:'switch.neff',extra_controls:['switch.neff'],tap_action:{action:'toggle'},estimate:true};
+ const states=(op='run',door='closed',link='on',pct='42',unit='%')=>[mk(cfg.entity,op),mk(cfg.door,door),mk(cfg.online,link),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,2200,W),mk(cfg.switch,'on')];
+ for(const sku of models){
+  const model='bosch_'+sku.toLowerCase();
+  ok(sku+' unique model',opts.filter(o=>o.value===model).length===1);
+  const c=card('dishwasher',{...cfg,model},states(),'en'),q=s=>c.sr.querySelector(s);
+  const art=q('.smi4-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
+  ok(sku+' steel fascia, static front',art?.dataset.model===sku&&art.dataset.view==='front'&&art.dataset.finish===(sku==='SMI4HVS32E'?'stainless-steel':'brushed-steel')&&!q('.arm,.jets,.drops,.steam-in,.lcd'));
+  const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+  for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+   update(op);
+   ok(sku+' '+op,has(c,'st-'+cls)&&cue()===(op==='run'?'ndw-cycle':'none'),c.wrap.className+' '+cue());
+  }
+  update('run','locked');
+  ok(sku+' lock and percentage',has(c,'neff-door-locked')&&q('#barfill').style.width==='42%'&&cue()==='ndw-cycle');
+  update('run','open');
+  ok(sku+' reported door open stops motion',has(c,'neff-door-open')&&cue()==='none');
+  for(const bad of [['run','closed','on','45','W'],['run','closed','on','105'],['run','closed','on','15x']]){
+   update(...bad);ok(sku+' invalid progress '+bad.join(),q('#bar').style.display==='none'||q('#bar').style.visibility==='hidden');
+  }
+  update('run','locked','off');
+  ok(sku+' disconnected',has(c,'st-unavailable')&&!has(c,'neff-door-locked')&&cue()==='none');
+  const mismatch=hassOf(states(),'en');
+  mismatch.entities={[cfg.entity]:{platform:'mqtt'}};
+  c.el.hass=mismatch;
+  ok(sku+' rejects unrelated platform',has(c,'st-unavailable')&&cue()==='none');
+  update();let actions=0;c.el.addEventListener('hass-action',()=>actions++);q('.illus').click();
+  ok(sku+' recovery, read only',cue()==='ndw-cycle'&&!c.el._sw&&!c.el._hass.calls.length&&!actions&&!c.el._config.extra_controls.length&&!c.el._config.power);
+  c.el.remove();
+  for(const entity of [cfg.entity,cfg.switch,undefined]){
+   const x=card('dishwasher',{...cfg,model,entity,animations:false},states(),'en');
+   ok(sku+' no animation or assumed status '+entity,has(x,entity===cfg.entity?'st-running':'st-unavailable')&&getComputedStyle(x.sr.querySelector('.ndw-cycle')).animationName==='none');x.el.remove();
+  }
+ }
+}
+
 // NEFF S145 Home Connect: reports only, never activate an appliance.
 {
  const models=['S145HTS01G','S145ITS04G','S145HTS01E','S145HCS03E','S145EBS02D','S145EBS03D','S145EBS04D','S145ECS15E','S145EVS04E'];

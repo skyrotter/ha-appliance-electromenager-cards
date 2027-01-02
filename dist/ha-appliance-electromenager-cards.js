@@ -8795,7 +8795,7 @@ const gagDishwasher = m => `${gagDefs(m)}<g class="gaggenau-front gg-dishwasher"
   <path class="gg-phase" d="M25 137h70"/>
   </g>`;
 
-const categoryDishModel = c => NEFF_DW.has(c?.model) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
+const categoryDishModel = c => (NEFF_DW.has(c?.model) || BOSCH_SMI4.has(c?.model)) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
 const CATEGORY_DW_BASE = SVG.dishwasher;
 SVG.dishwasher = c => Object.hasOwn(BOSCH_DISHWASHERS,c?.model) ? boschDishwasher(c.model) : siemensDwModel(c) ? siemensDwFront(c) : eluxDishModel(c) ? eluxDishView(c) : honDishModel(c) ? honDishView(c,honDishModel(c)) : mieleDwModel(c) ? mieleDwView(c,mieleDwModel(c)) : gagModel("dishwasher",c) ? gagDishwasher(gagModel("dishwasher",c)) : CATEGORY_DW_BASE(c);
 
@@ -9648,6 +9648,16 @@ const neffDwFront = ({sku, excellent}) => {
       <rect width="2.56" height="2.8" fill="none" stroke="#494d51" stroke-width=".14"/>
       <path d="M.75 1.4h1.06" stroke="#44484c" stroke-width=".24"/>
     </g>`).join("");
+  return semiIntegratedFront("neff-dw", "NEFF", sku, "brushed-steel", `
+    <text x="60" y="15.8" font-weight="bold" font-size="2.45" text-anchor="middle" fill="#1b1d21">NEFF</text>
+    ${excellent ? '<text x="92" y="18.6" font-size="1.65" fill="#303234">excellent</text>' : ""}
+    <g transform="translate(0 -3.2)">${keys(35.8)}${keys(66.28)}<rect x="53.72" y="20" width="12.56" height="2.8" fill="#141519"/></g>
+    <rect x="51.6" y="22.2" width="16.8" height="4.25" rx=".32" fill="url(#ID-ndw-grip)" stroke="#303134" stroke-width=".25"/>
+  `);
+};
+
+// Shared 598 × 815 mm fitted front, illustrated fascia and external status cues.
+const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
   return `<defs>${DEFS}
     <linearGradient id="ID-ndw-inox">
       <stop stop-color="#7b7f82"/><stop offset=".25" stop-color="#bcbfc3"/>
@@ -9663,7 +9673,7 @@ const neffDwFront = ({sku, excellent}) => {
       <path d="M0 .1H4" stroke="#fff" stroke-opacity=".22" stroke-width=".12"/>
     </pattern>
   </defs>
-  <g class="neff-dw" data-model="${sku}" data-view="front" data-finish="brushed-steel" role="img" aria-label="NEFF ${sku}">
+  <g class="${cls}" data-model="${sku}" data-view="front" data-finish="${finish}" role="img" aria-label="${brand} ${sku}">
     <ellipse cx="60" cy="130" rx="46" ry="3" fill="url(#ID-shadow)"/>
     <rect x="19" y="115" width="82" height="13" fill="#807c76"/>
     <rect x="17.44" y="12" width="85.12" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
@@ -9671,10 +9681,7 @@ const neffDwFront = ({sku, excellent}) => {
     <path d="M17.5 117H102.5" stroke="#4c4944" stroke-width="1.1"/>
     <rect x="17.44" y="12" width="85.12" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
     <rect x="17.5" y="12" width="85" height="16.5" fill="url(#ID-ndw-brush)"/>
-    <text x="60" y="15.8" font-weight="bold" font-size="2.45" text-anchor="middle" fill="#1b1d21">NEFF</text>
-    ${excellent ? '<text x="92" y="18.6" font-size="1.65" fill="#303234">excellent</text>' : ""}
-    <g transform="translate(0 -3.2)">${keys(35.8)}${keys(66.28)}<rect x="53.72" y="20" width="12.56" height="2.8" fill="#141519"/></g>
-    <rect x="51.6" y="22.2" width="16.8" height="4.25" rx=".32" fill="url(#ID-ndw-grip)" stroke="#303134" stroke-width=".25"/>
+    ${fascia}
     <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
       <path d="M29 135H81" stroke-dasharray="8 6"/>
     </g>
@@ -9686,6 +9693,40 @@ const neffDwFront = ({sku, excellent}) => {
 };
 const BEFORE_NEFF_DW = SVG.dishwasher;
 SVG.dishwasher = c => NEFF_DW.has(c.model) ? neffDwFront(NEFF_DW.get(c.model)) : BEFORE_NEFF_DW(c);
+
+// Bosch Serie 4, semi-integrated. The centre display stays unlit.
+const BOSCH_SMI4 = new Map([
+  ["SMI4HBS00D", "EXCLUSIV", true],
+  ["SMI4HBS02D", "EXCLUSIV"],
+  ["SMI4HBS19E", "SilencePlus"],
+  ["SMI4HUS00D", "EXCLUSIV"],
+  ["SMI4HVS32E", "Silence"]
+].map(([sku, badge, chrome]) => ["bosch_" + sku.toLowerCase(), {
+  sku, badge, chrome, finish: sku === "SMI4HVS32E" ? "Edelstahl" : "Gebürsteter Stahl"
+}]));
+
+const smi4Front = ({sku, badge, chrome, finish}) => {
+  const buttons = x => Array.from({length:6}, (_,i) => `
+    <g transform="translate(${x+i*2.85} 15.35)">
+      <rect width="2.7" height="1.2" rx=".18" fill="#414346"/>
+      <path d="M.75 2.45h1.2" stroke="#ced0d4" stroke-width=".26"/>
+    </g>`).join("");
+  return semiIntegratedFront("smi4-dw", "Bosch", sku, finish === "Edelstahl" ? "stainless-steel" : "brushed-steel", `
+    <rect x="39.7" y="14.85" width="40.6" height="11.55" rx=".32" fill="#141619" stroke="#616468" stroke-width=".35"/>
+    ${buttons(40.15)}${buttons(62.9)}
+    <rect x="40" y="18.45" width="40" height="2.45" fill="url(#ID-ndw-inox)"/>
+    <text x="60" y="20.38" text-anchor="middle" font-size="1.95" font-weight="bold" fill="#494a4d">BOSCH</text>
+    <rect x="40" y="20.9" width="40" height="5.2" fill="url(#ID-ndw-grip)"/>
+    ${chrome ? '<path d="M40 21.1Q60 23 80 21.1" stroke="#ccc" fill="none" stroke-width=".65"/>' : ""}
+    <g fill="url(#ID-ndw-inox)" stroke="#545558" stroke-width=".22">
+      <circle cx="36.9" cy="17" r="1.72"/><circle cx="83.1" cy="17" r="1.72"/>
+    </g>
+    <text x="38.9" y="26" text-anchor="end" font-size="1.15" fill="#383a3d">${badge}</text>
+    ${sku === "SMI4HUS00D" ? '<text x="81.5" y="26" font-size="1.2" fill="#383a3d">Silence</text>' : ""}
+  `);
+};
+const BEFORE_SMI4 = SVG.dishwasher;
+SVG.dishwasher = c => BOSCH_SMI4.has(c.model) ? smi4Front(BOSCH_SMI4.get(c.model)) : BEFORE_SMI4(c);
 
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
@@ -10668,7 +10709,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     const laundryKind=this.constructor.kind;
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
-    if (nativeDish && NEFF_DW.has(config.model)) {
+    if (nativeDish && (NEFF_DW.has(config.model) || BOSCH_SMI4.has(config.model))) {
       const fields = ["type","model","entity","door","progress","online","show_door_alert","name","language",
         "layout","animations","transparent","illustration_size","illustration_only","illustration_background",
         "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options","labels"];
@@ -10728,6 +10769,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
+      if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
       let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if(this._kind==="oven")nc=categoryOvenConfig(nc);
@@ -11278,6 +11320,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="oven"&&categoryOvenModel(this._config))ATTRS.push("device_class","unit_of_measurement","restored");
     if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
+    if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._config.model)) ATTRS.push("restored","assumed_state");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -11905,21 +11948,30 @@ function boschLaundryReport(m, c, S, hass) {
 }
 // Home Connect Operation State is authoritative. A programme selection,
 // a power reading or a closed door alone never implies a running machine.
-const neffDwReport = (c, m, hass) => {
+const semiIntegratedReport = (c, m, hass) => {
   const states = { inactive:"idle", ready:"ready", delayedstart:"idle", run:"running",
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
-  const operation = domainOf(c.entity) === "sensor" ? m.main?.state : null;
-  const linked = !c.online || (domainOf(c.online) === "binary_sensor" && hass.states[c.online]?.state === "on");
+  const reported = (id, key) => {
+    if (!BOSCH_SMI4.has(c.model)) return true;
+    const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
+    const device = hass.entities?.[c.entity]?.device_id;
+    return !attr?.assumed_state && !attr?.restored &&
+      (!reg?.platform || reg.platform === "home_connect") &&
+      (!device || !reg?.device_id || reg.device_id === device) &&
+      (!key || !reg?.translation_key || reg.translation_key === key);
+  };
+  const operation = domainOf(c.entity) === "sensor" && reported(c.entity,"operation_state") ? m.main?.state : null;
+  const linked = !c.online || (domainOf(c.online) === "binary_sensor" && reported(c.online) && hass.states[c.online]?.state === "on");
   const valid = linked && typeof operation === "string" && Object.hasOwn(states, operation);
   m.status = valid ? states[operation] : "unavailable";
   if (valid) m.phaseText = stateText(hass, m.main);
-  const door = valid && domainOf(c.door) === "sensor" ? m.door?.state : null;
+  const door = valid && domainOf(c.door) === "sensor" && reported(c.door,"door") ? m.door?.state : null;
   m.neffDoor = door === "open" || door === "locked" ? door : null;
   m.door = null;
   if (door === "open" && c.show_door_alert !== false) m.alerts.push("door_open");
   const running = m.status === "running" && door !== "open";
   m.halted = door === "open";
-  const p = domainOf(c.progress) === "sensor" ? hass.states[c.progress] : null;
+  const p = domainOf(c.progress) === "sensor" && reported(c.progress,"program_progress") ? hass.states[c.progress] : null;
   const value = p?.attributes?.unit_of_measurement === "%" ? categoryDecimal(p.state) : null;
   m.progress = running && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
   return m;
@@ -12046,7 +12098,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (samLaundry(kind,c)) return samReadLaundry(kind,hass,this._cfgIn,m);
   if (siemensLaundryModel(kind,c)) return siemensLaundryReport(this._cfgIn,m,hass);
   if (whirlpoolModel(kind,c)) return whirlpoolReport(kind,this._cfgIn,m,hass);
-  if (kind === "dishwasher" && NEFF_DW.has(c.model)) return neffDwReport(c,m,hass);
+  if (kind === "dishwasher" && (NEFF_DW.has(c.model) || BOSCH_SMI4.has(c.model))) return semiIntegratedReport(c,m,hass);
   if (kind==="dishwasher"&&siemensDwModel(c)) return siemensDwReport(c,m,hass);
   if (mieleLaundry(kind, c)) {
     const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";
@@ -15711,7 +15763,8 @@ const lgKitchenForm = (kind) => {
       ...Array.from(NEFF_DW, ([value, {sku}]) => ({value, label:`NEFF ${sku} · 598 mm · Brushed steel`})),
       ...Object.keys(ELUX_DISH).map(value=>({value,label:(value.startsWith("aeg_")?"AEG "+value.slice(4):"Electrolux "+value.slice(11)).toUpperCase()+" · Integrated"})),
       ...Object.entries(HON_DISH).map(([value,m])=>({value,label:value.replace(/_/g," ").toUpperCase()+" · "+(m.finish||"Integrated cabinet").replaceAll("_"," ")})),
-      ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind)]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
+      ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
+      ...Array.from(BOSCH_SMI4, ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -16894,11 +16947,11 @@ margin-top: 1.5px !important;
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
-.neff-dw :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+:is(.neff-dw,.smi4-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
 .neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
-.st-running:not(.halted) .neff-dw .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+.st-running:not(.halted) :is(.neff-dw,.smi4-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
 @keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
-@media (prefers-reduced-motion: reduce) { .neff-dw .ndw-cycle { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw) .ndw-cycle { animation:none!important; } }
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }
