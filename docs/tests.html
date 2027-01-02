@@ -5853,9 +5853,13 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
    const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.v',entity_battery:'sensor.b',entity_charging:'binary_sensor.charge',entity_emptying:'binary_sensor.charge'},data('idle'),'en');
    const q=s=>c.sr.querySelector(s),svg=q('#svg'),art=svg.innerHTML,errors=[];
    if(options.filter(x=>x.value===model).length!==1||q('.rrp-front')?.dataset.model!==model||!q('.rrp-station'))errors.push('selector');
-   for(const [st,services] of Object.entries({idle:'start,return_to_base',cleaning:'pause,return_to_base',returning:'',paused:'start,return_to_base',docked:'start',unknown:'',unavailable:'',error:''})){
+   for(const [st,services] of Object.entries({idle:'start,return_to_base',cleaning:'pause,return_to_base',returning:'',paused:'start,return_to_base',docked:'start',charging:'',unknown:'',unavailable:'',error:''})){
      c.el.hass=hassOf(data(st),'en');
-     if(!svg.matches('.rrp.'+st)||art!==svg.innerHTML||svg.getAnimations({subtree:true}).length)errors.push(st+' art');
+     if(!svg.matches('.rrp.'+st)||art!==svg.innerHTML||q('.rrp-front').getAnimations({subtree:true}).length)errors.push(st+' art');
+     const glyphs=[...svg.querySelectorAll('.rrp-status path')].filter(x=>getComputedStyle(x).display!=='none');
+     if(glyphs.length!==1||!glyphs[0].classList.contains('rrp-'+st))errors.push(st+' glyph');
+     const expected=matchMedia('(prefers-reduced-motion:no-preference)').matches&&({cleaning:'rrp-pulse',returning:'rrp-return'})[st];
+     if(getComputedStyle(q('.rrp-ring')).animationName!==(expected||'none'))errors.push(st+' motion');
      if(q('#stats').textContent.includes('72')===['unknown','unavailable'].includes(st))errors.push(st+' battery');
      for(const a of ['start','pause','dock']) c.el._call(a);
      if(c.el._hass.calls.map(x=>x[1]).join(',')!==services)errors.push(st+' services');
@@ -5865,6 +5869,11 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
    if(c.el._hass.calls.length||q('#stats').textContent.includes('72')||q('#stats').textContent.includes('98'))errors.push('features or unit');
    ok('Roborock package '+model+' '+layout,!errors.length,errors.join(', '));c.el.remove();
  }
+}
+
+{
+ const still=card('robot-vacuum-solo',{model:'roborock_q5_max_plus_black',entity:'vacuum.v',animations:false},[mk('vacuum.v','cleaning')],'en');
+ ok('Roborock package animation disabled',getComputedStyle(still.sr.querySelector('.rrp-ring')).animationName==='none');still.el.remove();
 }
 
 // Shark Matrix Plus UK: front illustration, truthful vacuum telemetry, explicit dock artwork and guarded services.

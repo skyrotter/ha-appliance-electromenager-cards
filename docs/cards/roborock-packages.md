@@ -12,7 +12,11 @@ show_buttons: true
 
 Map the vacuum and, optionally, its percentage battery sensor from the [Home Assistant Roborock integration](https://www.home-assistant.io/integrations/roborock/). Replace both example IDs. Omit the battery line if no such sensor exists. A custom image replaces the built-in illustrations.
 
-![Normal layout at 320 pixels, simulated states](../roborock-packages.png)
+![Reported cleaning and returning states in the built card](../roborock-package-states.gif)
+
+A dashboard symbol above the robot shows the primary vacuum state. The green cleaning ring pulses and the blue returning ring advances. All other symbols stay still. A lightning bolt requires an explicit charging state. Docked alone shows a check mark. Reduced motion or `animations: false` stops both rings. The robot and dock never move.
+
+[Static normal layout at 320 pixels](../roborock-packages.png)
 
 [Compact layout at 160 pixels with reduced motion](../roborock-packages-compact.png). These are synthetic examples rendered through the distributed card. The sixth example repeats Q5 Max+ to illustrate returning.
 
@@ -34,6 +38,6 @@ No white Q5 Max+ variant was listed in the reviewed US product record. The S8 Ma
 
 ## Reported state and controls
 
-The pinned HA Core [activity mapping](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/roborock/vacuum.py#L48-L85) maps several device activities to docked. A docked report alone says nothing about charging or station activity. The card uses the primary vacuum state, ignores accessory overrides and draws no motion, water, cleaning progress or physical indicators. Missing and unavailable entities clear battery readings and disable commands. [Battery](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/roborock/sensor.py#L228-L234) requires a mapped sensor in percent, from 0 through 100.
+The pinned HA Core [activity mapping](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/roborock/vacuum.py#L48-L85) maps several device activities to docked. A docked report alone says nothing about charging or station activity. The card uses the primary vacuum state, ignores accessory overrides and draws no mechanical movement, water, cleaning progress or physical indicators. Missing and unavailable entities clear battery readings and disable commands. [Battery](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/roborock/sensor.py#L228-L234) requires a mapped sensor in percent, from 0 through 100.
 
 Only the existing Start, Pause and Dock buttons are eligible. Each requires an enabled button layout, a mapped vacuum, an eligible state and its individual [advertised feature](https://github.com/home-assistant/core/blob/519d9d22e6aeb8830f12d45400016d280f2170b1/homeassistant/components/roborock/vacuum.py#L147-L161). Start is available from idle, docked or paused. Pause requires cleaning. Dock is available from idle, cleaning or paused. A missing capability hides its button and blocks direct calls. No other service is added.

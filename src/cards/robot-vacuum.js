@@ -914,6 +914,21 @@ function rrPackageArt(model) {
       <linearGradient id="rrp-smoke"><stop stop-color="#28282c"/><stop offset=".3" stop-color="#555659"/><stop offset=".88" stop-color="#3d3e41"/><stop offset="1" stop-color="#252528"/></linearGradient>
       <pattern id="rrp-ribs" width="1.7" height="4" patternUnits="userSpaceOnUse"><path d="M0 0v4" stroke="#fff" opacity=".16"/></pattern>
     </defs>
+    <g class="rrp-status" transform="translate(177 49)" aria-hidden="true">
+      <circle r="24" fill="currentColor" opacity=".12"/>
+      <circle class="rrp-ring" r="22" stroke="currentColor" stroke-width="3" fill="none"/>
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path class="rrp-cleaning" d="M-4 -12 Q-3 -2 6 0 Q-3 2 -4 12 Q-6 2 -14 0 Q-6 -2 -4 -12Z M10 -12v7 M6.5 -8.5h7 M9 6v5 M6.5 8.5h5"/>
+        <path class="rrp-returning" d="M-12 -2L0 -12 12 -2 M-9 -4V10H9V-4 M-5 2H5L1 -2 M5 2L1 6"/>
+        <path class="rrp-docked" d="M-12 -5V9H12V-5 M-6 -3L-2 1 6 -8"/>
+        <path class="rrp-charging" d="M3 -13L-8 2H0L-3 13 8 -2H0Z"/>
+        <path class="rrp-paused" d="M-5 -9V9 M5 -9V9" stroke-width="5"/>
+        <path class="rrp-idle" d="M-9 0h.1 M0 0h.1 M9 0h.1" stroke-width="5"/>
+        <path class="rrp-error" d="M0 -11V3 M0 10v.1" stroke-width="5"/>
+        <path class="rrp-unknown" d="M-7 -5C-7 -15 7 -15 7 -6C7 0 0 -1 0 4 M0 11v.1"/>
+        <path class="rrp-unavailable" d="M-9 0H9"/>
+      </g>
+    </g>
     <g class="rrp-front" data-model="${model}">
       <ellipse cx="58" cy="131" rx="55" ry="3" fill="#000" opacity=".15"/>
       <g class="rrp-station">${station}</g>
@@ -1012,6 +1027,22 @@ function sharkArt(model, compact, chosenDock) {
   </svg>`;
 }
 const DIRECT_CSS = `
+ .rrp-status { color:#738197; }
+ .rrp-status path { display:none; }
+ .rrp.cleaning .rrp-cleaning,.rrp.returning .rrp-returning,.rrp.paused .rrp-paused,
+ .rrp.docked .rrp-docked,.rrp.charging .rrp-charging,.rrp.error .rrp-error,
+ .rrp.idle .rrp-idle,.rrp.unknown .rrp-unknown,.rrp.unavailable .rrp-unavailable { display:inline; }
+ .rrp.cleaning .rrp-status { color:#0b9876; }
+ .rrp.returning .rrp-status { color:#237dd9; }
+ .rrp.returning .rrp-ring { stroke-dasharray:24 10.56; }
+ .rrp.error .rrp-status { color:#da384c; }
+ .rrp.unavailable .rrp-status { opacity:.65; }
+ @media (prefers-reduced-motion:no-preference) {
+   .rrp.cleaning .rrp-ring { animation:rrp-pulse 1.4s ease-in-out infinite; }
+   .rrp.returning .rrp-ring { animation:rrp-return 1.2s linear infinite; }
+ }
+ @keyframes rrp-pulse { 50% { opacity:.2;stroke-width:6; } }
+ @keyframes rrp-return { to { stroke-dashoffset:-34.56; } }
  .shark { --sh-cue:#657183; }
  .shark.cleaning { --sh-cue:#138269; } .shark.returning { --sh-cue:#1478c2; }
  .shark.docked { --sh-cue:#50699b; } .shark.charging { --sh-cue:#12814c; }
