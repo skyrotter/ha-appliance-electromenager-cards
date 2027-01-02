@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [LIFX Neon Flex](lifx-neon.md) for three matte silicone rope kits and local controller reporting.
+
 See [Govee Floor Lamp Basic](govee-floor.md) for H6076 LAN light setup and three UK finishes.
 
 See [Tapo Wi-Fi light strips](tapo-strips.md) for four read-only TP-Link kits and foreground colour reporting.

@@ -7212,8 +7212,8 @@ for(const sku of ['7820130P7','7820131P7']){
   'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk','nanoleaf_nl59_k_0002lw_9pk_uk','nanoleaf_nl59_k_6002lw_15pk_uk',
   'hue_tube_915005987901','hue_tube_915005988001','hue_tube_915005988101','hue_tube_915005988201','hue_play_strip_929002422801','hue_play_strip_929002422901',
   'hue_play_pc_929003498501','hue_play_pc_929003498701','tapo_l900_5','tapo_l900_10','tapo_l920_5','tapo_l930_5',
-  'govee_h6076_black','govee_h6076_silver','govee_h6076_champagne'];
- ok('Govee and retained LED choices',retained.length===25&&picker.length===47&&new Set(picker).size===47&&[...retained,...added].every(v=>picker.includes(v)));
+  'govee_h6076_black','govee_h6076_silver','govee_h6076_champagne','lifx_neon_65','lifx_neon_16','lifx_neon_16_wp'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===50&&new Set(picker).size===50&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
@@ -7291,6 +7291,38 @@ for(const sku of ['7820130P7','7820131P7']){
    ok('Native localized '+kind+' '+language+' '+state+' blocked controls/no stale glow',ha.classList.contains('unavailable')&&Number(ha.style.getPropertyValue(level))===0&&!ha.classList.contains('cycle')&&!ha.classList.contains('fx')&&!h.calls.length&&(i===0||!q('linearGradient')));
   }
   c.el.remove();
+ }
+}
+
+// LIFX Neon Flex: one reported sample, no inference from zone commands.
+{
+ const type='custom:appliance-led-strip-card',entity='light.neon';
+ for(const [suffix,sku] of [['65','LFXNEON6.5'],['16','LFXNEON16'],['16_wp','LFXNEON16/WP']])for(const compact of [true,false]){
+  const model='lifx_neon_'+suffix,cfg={type,model,entity,compact,segment_entities:['light.one','light.two'],tap_action:{action:'toggle'},show_controls:true};
+  const ids=suffix==='16_wp'?['151','152','161','162']:['141','142','205','206'];
+  const {el,sr}=card('led-strip',cfg,[],'en'),q=x=>sr.querySelector(x),cls=x=>q('ha-card').classList.contains(x);
+  const put=(attrs={},pid=ids[0],platform='lifx',state='on')=>{
+   const h=hassOf([mk(entity,state,{brightness:204,hs_color:[180,100],color_mode:'hs',supported_color_modes:['hs','color_temp'],min_color_temp_kelvin:1500,max_color_temp_kelvin:9000,...attrs})],'en');
+   h.entities={[entity]:{platform,device_id:'lamp'}};h.devices={lamp:{model_id:pid}};el.hass=h;
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+   ok(model+' read only',!h.calls.length&&!q('button,input,select,.ac-xc')&&!el._c.segment_entities);return h;
+  };
+  const first=put();
+  ok(model+' front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&q('.neon-report'));
+  for(const pid of ids){put({},pid);ok(model+' sample '+pid,cls('lit')&&q('ha-card').style.getPropertyValue('--ls-c')==='0,255,255'&&q('output').textContent==='80 %'&&getComputedStyle(q('.neon-report')).opacity==='0.8')}
+  el.hass={...first,entities:{[entity]:{platform:'matter',device_id:'lamp'}}};ok(model+' platform change',cls('unavailable'));
+  for(const pid of [null,'31',suffix==='16_wp'?'141':'151']){put({},pid);ok(model+' wrong family',cls('unavailable')&&!cls('lit'))}
+  put({color_mode:'color_temp',color_temp_kelvin:3100});ok(model+' kelvin',cls('lit')&&q('output').textContent.includes('3100 K'));
+  for(const a of [{effect:'effect_move'},{effect:'<b>scene</b>'},{zones:[1]},{zone_colors:[]},{gradient:[1]},{segments:[2]},{brightness:0},{brightness:256},{brightness:'204'},{hs_color:[0,0]},{hs_color:[400,10]},{hs_color:null},{supported_color_modes:[]},{color_mode:'rgb',rgb_color:[100,200,0],supported_color_modes:['rgb']},{color_mode:'color_temp',color_temp_kelvin:9200},{color_mode:'color_temp',color_temp_kelvin:3000,min_color_temp_kelvin:null}]){
+   put(a);ok(model+' clears '+JSON.stringify(a),cls('on')&&!cls('lit')&&getComputedStyle(q('.neon-report')).opacity==='0'&&!q('output b')&&(!a.effect||q('output').textContent.includes(a.effect)));
+  }
+  for(const a of [{restored:true},{assumed_state:true},{entity_id:[entity]}]){put(a);ok(model+' stale/group',cls('unavailable')&&q('output').hidden)}
+  for(const state of ['off','unknown','unavailable']){put({},ids[0],'lifx',state);ok(model+' '+state,cls(state)&&!cls('lit')&&q('output').hidden&&getComputedStyle(q('.badge'),'::before').animationName==='none')}
+  el.setConfig({...cfg,animations:false});put();ok(model+' static',cls('lit')&&getComputedStyle(q('.badge'),'::before').animationName==='none');el.remove();
+  const ed=document.createElement('appliance-led-strip-card-editor');ed.hass=first;ed.setConfig({type,entity,model:'',controls_size:120,layout:'compact'});
+  const f=ed.querySelector('ha-form'),pick=model=>f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model}}}));
+  pick(model);ok(model+' editor',f.data.model===model&&!f.schema.some(x=>['device','segment_entities','extra_controls'].includes(x.name)));
+  pick('');ok(model+' round trip',f.data.type===type&&f.data.entity===entity&&f.data.layout==='compact'&&f.data.controls_size===120&&f.schema.some(x=>x.name==='segment_entities'));
  }
 }
 

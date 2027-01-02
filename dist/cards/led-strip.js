@@ -474,6 +474,37 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     nanoleaf_nl48_0002tw_9pk_uk:{sku:'NL48-0002TW-9PK-UK',finish:'White',shape:'Mini Triangles'}
   };
   const shapes=c=>Object.hasOwn(SHAPES,c?.model)?SHAPES[c.model]:null;
+  // Product IDs identify the Neon family, not a retail length or installed path.
+  const NEON_KITS={
+    lifx_neon_65:{sku:'LFXNEON6.5',length:'6.5 ft',path:'M50 103C90 103 65 34 116 34S146 103 190 103'},
+    lifx_neon_16:{sku:'LFXNEON16',length:'16 ft',path:'M22 96C61 96 28 30 69 30S89 108 126 108S144 30 181 30Q203 30 218 72'},
+    lifx_neon_16_wp:{sku:'LFXNEON16/WP',length:'16 ft',outdoor:true,path:'M20 108H56Q68 108 68 96V79Q68 67 80 67H125Q137 67 137 55V40Q137 28 149 28H220'}
+  };
+  const neon=c=>Object.hasOwn(NEON_KITS,c?.model)?NEON_KITS[c.model]:null;
+  const neonName=m=>'LIFX Neon '+m.length+(m.outdoor?' Outdoor':'');
+  function neonFront(m){
+    return `<g fill="none" stroke-linecap="round" stroke-width="9">
+      <path d="${m.path}" stroke="#929ca7" stroke-width="11"/>
+      <path d="${m.path}" stroke="#e4e8ea"/>
+      <g class="neon-report" stroke="rgb(var(--ls-c))">
+        <path d="${m.path}" stroke-width="18" opacity=".65" style="filter:blur(7px)"/>
+        <path d="${m.path}"/>
+        <path d="${m.path}" stroke="white" stroke-width="3" opacity=".32"/>
+      </g>
+    </g>`;
+  }
+  function renderNeon(self,m){
+    const h=self._hass,id=self._c.entity,s=h.states[id],a=s?.attributes||{};
+    const reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
+    const ids=m.outdoor?['151','152','161','162']:['141','142','205','206'];
+    const valid=typeof id==='string'&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+      reg?.platform==='lifx'&&reg.device_id&&ids.includes(device?.model_id)&&device.entry_type!=='service'&&
+      !a.assumed_state&&!a.restored&&!s.restored&&!a.entity_id&&!a.lights;
+    const mode=a.color_mode==='color_temp'
+      ?sfStripValid(a.min_color_temp_kelvin,1000,10000)&&sfStripValid(a.max_color_temp_kelvin,a.min_color_temp_kelvin,10000)
+      :a.color_mode==='hs'&&a.hs_color?.[1]>0;
+    paintReport(self,s,valid,mode,a.effect==null&&!a.zones&&!a.zone_colors,'neon',neonName(m));
+  }
   const FLOOR_LAMPS={
     govee_h6076_black:{sku:'H6076213',finish:'Black',rim:'#11151b',metal:'#414953'},
     govee_h6076_silver:{sku:'H6076283',finish:'Silver',rim:'#89939e',metal:'#e7ebee'},
@@ -559,7 +590,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':'',effect].filter(Boolean).join(' · ');
     output.hidden=c.show_tiles===false||!output.textContent;
   }
-  const manualLight=c=>huePlay(c)||shapes(c)||tapoStrip(c)||floorLamp(c);
+  const manualLight=c=>huePlay(c)||shapes(c)||tapoStrip(c)||floorLamp(c)||neon(c);
   const shapesName=m=>m.bars?'Nanoleaf Lines · 60° · '+m.bars+' × '+m.finish:'Nanoleaf Shapes · '+(m.shape||'Hexagons')+' · '+m.finish;
   // Fixed nine-panel examples, one controller tint. Mini faces have broader rounded corners.
   function triangleFront(m){
@@ -610,6 +641,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   function buildReportedLight(root,m,name,art){
     const dark=m.finish==='Black';
     root.innerHTML=`<style>${CSS}
+      .neon-report{opacity:var(--neon-level,0)}
       .floor-report{opacity:var(--floor-level,0)}
       .tapo-report{opacity:var(--tapo-level,0)}
       ha-card.nl{display:flex;flex-direction:column;gap:5px;--nl-face:${dark?'#25262c':'#cdd3dc'}}
@@ -683,7 +715,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
     set hass(h) {
       const changed=this._c&&window.applianceChanged(this,h,this._c);
-      const metadata=(floorLamp(this._c)&&this._hass?.entities!==h.entities)||(manualLight(this._c)||mapped(this._c))&&this._hass?.devices!==h.devices;
+      const metadata=((floorLamp(this._c)||neon(this._c))&&this._hass?.entities!==h.entities)||(manualLight(this._c)||mapped(this._c))&&this._hass?.devices!==h.devices;
       this._hass=h;
       if((changed||metadata)&&!this._dragging)this._render();
     }
@@ -710,8 +742,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
       if(manualLight(c)){
-        const strip=tapoStrip(c),lamp=floorLamp(c);
-        if(lamp)buildReportedLight(root,lamp,floorName(lamp),floorFront(lamp));
+        const strip=tapoStrip(c),lamp=floorLamp(c),rope=neon(c);
+        if(rope)buildReportedLight(root,rope,neonName(rope),neonFront(rope));
+        else if(lamp)buildReportedLight(root,lamp,floorName(lamp),floorFront(lamp));
         else if(strip)buildReportedLight(root,strip,tapoName(strip),tapoFront(strip));
         else if(shapes(c))buildShapes(root,shapes(c));
         else buildPlay(root,huePlay(c));
@@ -767,6 +800,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if (!this._built) this._build();
+      if(neon(this._c))return renderNeon(this,neon(this._c));
       if(floorLamp(this._c))return renderFloor(this,floorLamp(this._c));
       if(tapoStrip(this._c))return renderTapo(this,tapoStrip(this._c));
       if(shapes(this._c))return renderShapes(this,shapes(this._c));
@@ -881,7 +915,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)})),...Object.entries(SHAPES).map(([value,m])=>({value,label:shapesName(m)})),...Object.entries(FLOOR_LAMPS).map(([value,m])=>({value,label:floorName(m)})),...Object.entries(TAPO_STRIPS).map(([value,m])=>({value,label:tapoName(m)}))]}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)})),...Object.entries(SHAPES).map(([value,m])=>({value,label:shapesName(m)})),...Object.entries(NEON_KITS).map(([value,m])=>({value,label:neonName(m)})),...Object.entries(FLOOR_LAMPS).map(([value,m])=>({value,label:floorName(m)})),...Object.entries(TAPO_STRIPS).map(([value,m])=>({value,label:tapoName(m)}))]}}},
         { name: 'shape', selector: { select: { mode: 'dropdown', options: [{ value: 'strip', label: window.applianceEditorLabel('shape_strip', this._hass) }, { value: 'bars', label: window.applianceEditorLabel('shape_bars', this._hass) }] } } },
         ent('entity', ['light', 'switch', 'input_boolean']), { name: 'color', selector: { text: {} } }, { name: 'color2', selector: { text: {} } },
         ...(!this._c.model?[{name:'segment_entities',selector:{entity:{domain:'light',multiple:true}}}]:[]),

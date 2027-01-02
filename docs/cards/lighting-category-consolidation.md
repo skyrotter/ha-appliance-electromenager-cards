@@ -3,8 +3,8 @@
 This source-preserving change combines the exact tested bulb, dimmer and LED-strip additions on the existing lighting card kinds.
 
 - 28 ordinary bulb/dimmer choices, 10 colour bulb/controllers and 6 filament bulb choices, including 13 exact Wave radio order-code aliases (aliases are not additional model keys).
-- 46 LED-strip choices (7 Shelly Nolu kit layouts, 10 exact SONOFF strips, 5 [Govee light bar finishes](govee-bars.md), 2 [Hue Play single bars](hue-play-bars.md), 4 [Hue gradient tubes](hue-tubes.md), 2 [Hue Play TV strips](hue-tv-strips.md), 2 [Hue Play PC strips](hue-pc-strips.md), 2 [Nanoleaf Shapes Hexagons kits](nanoleaf-shapes.md), 3 [Triangles and Mini Triangles kits](nanoleaf-triangles.md), 2 [Nanoleaf Lines kits](nanoleaf-lines.md), 4 [Tapo strips](tapo-strips.md) and 3 [Govee Floor Lamp Basic finishes](govee-floor.md)) with the validated compact auto-height front geometry.
-- 90 distinct new native selectors. Legacy light cards, artwork, existing controls and manual entity mapping remain identical.
+- 49 LED-strip choices (7 Shelly Nolu kit layouts, 10 exact SONOFF strips, 5 [Govee light bar finishes](govee-bars.md), 2 [Hue Play single bars](hue-play-bars.md), 4 [Hue gradient tubes](hue-tubes.md), 2 [Hue Play TV strips](hue-tv-strips.md), 2 [Hue Play PC strips](hue-pc-strips.md), 2 [Nanoleaf Shapes Hexagons kits](nanoleaf-shapes.md), 3 [Triangles and Mini Triangles kits](nanoleaf-triangles.md), 2 [Nanoleaf Lines kits](nanoleaf-lines.md), 4 [Tapo strips](tapo-strips.md), 3 [Govee Floor Lamp Basic finishes](govee-floor.md) and 3 [LIFX Neon Flex kits](lifx-neon.md)) with the validated compact auto-height front geometry.
+- 93 distinct new native selectors. Legacy light cards, artwork, existing controls and manual entity mapping remain identical.
 
 ## Actual light states, without fabricated gradients
 
