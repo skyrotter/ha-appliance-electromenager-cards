@@ -901,10 +901,73 @@
     return `<svg viewBox="0 0 300 170" role="img" aria-label="${esc(label)}" class="asus-art"><defs><linearGradient id="asusface"><stop stop-color="${dark?'#1b1e20':'#c7ccce'}"/><stop offset=".25" stop-color="${body}"/><stop offset=".80" stop-color="${dark?'#303235':'#f0f1f2'}"/><stop offset="1" stop-color="${edge}"/></linearGradient><pattern id="asusbrush" width="1" height="2" patternUnits="userSpaceOnUse"><path d="M0 1H1" stroke="${ink}" opacity=".11" stroke-width=".3"/></pattern></defs><g class="asus-cabinet" data-profile="${m.profile}" data-finish="${m.finish}">${art}</g><g class="asus-flow asus-rx" style="display:none"><text x="70" y="151" text-anchor="middle" font-size="6" fill="#65c4e8">RX</text><path d="M95 157H45" stroke="#65c4e8" stroke-width="1.3"/><path class="asus-packet" d="M95 157H45" stroke="#bde7f7" stroke-width="2.1" stroke-dasharray="6 44"/></g><g class="asus-flow asus-tx" style="display:none"><text x="230" y="151" text-anchor="middle" font-size="6" fill="#ebbe6d">TX</text><path d="M205 157H255" stroke="#ebbe6d" stroke-width="1.3"/><path class="asus-packet" d="M205 157H255" stroke="#ffe0a7" stroke-width="2.1" stroke-dasharray="6 44"/></g></svg>`;
   };
 
+  // Exact indoor Deco nodes tested by tplink_deco. Legacy M4 retains its own path.
+  const DECO_ROWS = [
+    ['M5',120,38,'disc'], ['M9 Plus',144,46,'disc'], ['P7',120,38,'disc'],
+    ['P9',90.7,190,'vent'], ['PX50',105,169,'vent'],
+    ['S4',90.7,162.3,'notch'], ['S7',90.7,162.3,'notch'],
+    ['X20',110,114,'curl'], ['X50',110,114,'curl'], ['X60',110,114,'curl'],
+    ['X68',105,168,'vent'], ['XE75',105,169,'vent'],
+    ['X73-DSL',130,210.5,'wing'], ['X90',130,210,'wing'],
+  ];
+  const DECO_MODELS = Object.fromEntries(DECO_ROWS.map(([code,w,h,shape])=>[
+    'tplink_deco_'+code.toLowerCase().replace(/[ -]/g,'_'),
+    {deco:true,code,w,h,shape,label:'TP-Link Deco '+code+(code==='X73-DSL'?' (V1.0)':'')}
+  ]));
+  const decoKey = name => String(name||'').trim().toLowerCase().replace(/^tp-link +/,'').replace(/^deco +/,'');
+  const decoStatus = (m,s,reg) => {
+    const a=s?.attributes;
+    if(!/^device_tracker\.[a-z0-9_]+$/.test(s?.entity_id||'') || (reg?.platform && reg.platform!=='tplink_deco') ||
+       a?.restored===true || a?.device_type!=='deco' || decoKey(a.device_model)!==m.code.toLowerCase())return 'unavailable';
+    if(m.code==='X73-DSL' && !/^v?1\.0$/i.test(String(a.hw_version)))return 'unavailable';
+    return s.state==='home'?'online':s.state==='not_home'?'offline':'unavailable';
+  };
+  const decoArt = (m,label,view) => {
+    const {shape,code}=m,disc=shape==='disc',wing=shape==='wing',top=disc&&view==='top';
+    const scale=Math.min(228/m.w,134/m.h),w=m.w*scale,h=m.h*scale;
+    const mark=(x,y,t,size=6)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-family="system-ui" fill="#78818a">${t}</text>`;
+    const lid=shape==='curl'?'#e3e7ea':'#292c32';
+    let face='';
+    if(top){
+      face=`<circle r="66" fill="url(#deco-shell)" stroke="#bfc6cd"/>
+        <path d="M-65 0 Q-51 -71 10 -65 Q49 -60 64 -18 Q13 -20 0 0Z" fill="#fff" opacity=".6"/>
+        <path d="M-65 0 Q-44 -8 0 0" stroke="#b4bbc4" fill="none"/>
+        <circle r="1.9" fill="#8d9499"/>`+mark(0,47,'tp-link',7);
+    }else if(disc){
+      face=`<path d="M-112 -8 Q-108 -35 -42 -35 Q-2 -38 55 -34 Q110 -32 113 -8 L109 18 Q96 34 0 35 Q-96 34 -109 18Z" fill="url(#deco-shell)" stroke="#bcc4ce"/>
+        <path d="M-112 1 Q-88 17 0 17 T112 1" fill="none" stroke="#9ca5b0"/>
+        <path d="M-90 -31 Q-47 -36 0 -35 L-32 -28Z" fill="#d8dce1"/>`+mark(0,3,'tp-link',9);
+      face=`<g transform="scale(${w/226} ${h/70})">${face}</g>`;
+    }else if(wing){
+      face=`<path d="M-42 -63 Q-20 -71 42 -63 L36 61 Q0 73 -36 61Z" fill="url(#deco-shell)" stroke="#b2bac2"/>
+        <path d="M-41 -63 Q-7 -55 0 -65 Q20 -72 42 -63 Q6 -54 -41 -63" fill="#f6f7f9" stroke="#c0c6ce"/>
+        <path d="M-40 -62 L-34 60 L-29 63 L-32 -60Z" fill="#c1c7cf"/>
+        <path d="M-32 -60 L-29 63" stroke="#fff" stroke-width="2"/>
+        <path d="M-32 49v12" stroke="#949c9e" stroke-width="1.6"/>`+mark(9,53,'deco',5);
+    }else{
+      const notch=shape==='notch',curl=shape==='curl';
+      face=`<g transform="translate(${-w/2} ${-h/2})">
+        <path d="M0 5 H${w} V${h-5} Q${w/2} ${h+4} 0 ${h-5}Z" fill="url(#deco-shell)" stroke="#c1c7cc"/>
+        <ellipse cx="${w/2}" cy="5" rx="${w/2}" ry="5" fill="${lid}" stroke="#adb3bb" stroke-width=".55"/>`;
+      if(curl)face+=`<path d="M1 5 Q${w*.4} 0 ${w*.6} 5 T${w-1} 5 Q${w*.56} 13 1 5" fill="#fff"/>`;
+      else{
+        face+=Array.from({length:5},(_,i)=>`<ellipse cx="${w/2}" cy="5" rx="${w*(.2+.064*i)}" ry="${1.5+i*.65}" fill="none" stroke="#636970" stroke-width=".5"/>`).join('');
+        if(notch)face+=`<path d="M${w*.34} 9h${w*.32}l-3 4h${-w*.32+6}Z" fill="#35383b"/>`;
+      }
+      face+=mark(curl?w*.71:w/2,h-12,notch||code==='P9'?'tp-link':code==='XE75'?'deco 6E':'deco',curl?8:6)+'</g>';
+    }
+    return `<svg class="deco-art" viewBox="0 0 300 174" role="img" aria-label="${esc(label)}" data-view="${top?'top':'front'}" data-model="${code}">
+      <defs><linearGradient id="deco-shell"><stop stop-color="#c0c6ce"/><stop offset=".12" stop-color="#f1f3f8"/><stop offset=".43" stop-color="#fff"/><stop offset=".88" stop-color="#e7eaf0"/><stop offset="1" stop-color="#bcc3cc"/></linearGradient></defs>
+      <g transform="translate(150 74)">${face}</g>
+      <rect class="deco-state" x="130" y="153" width="40" height="3" rx="1.5"/>
+    </svg>`;
+  };
+
   const MODELS = {
     ...FRITZ_MODELS,
     ...OMADA_MODELS,
     ...ASUS_MODELS,
+    ...DECO_MODELS,
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
       img: window.__acImg("internet-box",0),
@@ -1100,6 +1163,10 @@
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
+  for(const [key,m] of Object.entries(DECO_MODELS)){
+    const name='deco'+m.code.toLowerCase().replace(/[ -]/g,'');
+    ALIAS[name]=ALIAS['tplink'+name]=key;
+  }
   const ufName = (n) => n.toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '').replace(/^(unifi|uap)/, '');
   for (const k in MODELS) if (/^unifi_(.*_black|u7_industrial|airwire)$/.test(k)) MODELS[k].ink = true; // black cases: offline they get a thin pale edge
   const UNIFI_KEYS = Object.fromEntries(Object.keys(MODELS).filter((k) => MODELS[k].uf).flatMap((k) => [[ufName(MODELS[k].label), k], [ufName(k), k]]));
@@ -1237,7 +1304,13 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 /* Exact ASUS values retain units in narrow cards; compact cabinet remains legible. */
-.asus .tile .v,.asus .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.deco .badge{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.deco .deco-state{fill:#929daa}
+.deco.online .deco-state{fill:var(--ib-ok)}
+.deco.offline .deco-state{fill:var(--ib-alert)}
+@media(prefers-reduced-motion:no-preference){.deco:not(.unavailable):not(.noanim) .deco-state{transition:fill .35s ease-in-out}}
+.deco.compact>svg.deco-art{flex:0 0 auto;height:74px}
+.deco .tile .v,.deco .tile .l span,.asus .tile .v,.asus .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .asus.compact .tiles{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}.asus.compact>svg.asus-art{flex:0 0 auto;width:100%;height:74px;min-height:74px}
 .asus.compact .tile .v small{white-space:normal;overflow-wrap:anywhere}
 .compact .head{flex:none;gap:4px}
@@ -1444,6 +1517,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   const SVG = (label, m, drawing, c) => {
     if(m.fritz)return fritzArt(label,m,c);
     if(m.omada)return omadaArt(label,m,c);
+    if(m.deco)return decoArt(m,label,c.view);
     if(m.asus)return asusArt(m,label);
     if (m.link) return LINK(label);
     if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
@@ -1544,6 +1618,13 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
         const raw=this._dvIn||c;
         this._c={show_status:true,show_controls:false,show_download:true,show_upload:true,show_devices:true,...raw};
         for(const k of ['entity_reboot','entity_led','prefix','ports','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action'])delete this._c[k];
+      }
+      if(MODELS[modelKey(c.model)].deco){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['model','view','entity','entity_devices','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_status','show_devices','show_cpu','show_memory','compact','animations']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
       }
       // rack gateways with a prefix: the entities of their ports are followed too
       this._watch = this._c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
@@ -1699,6 +1780,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
 
     _cmd(k) {
       const c = this._c, hass = this._hass; if (!hass) return; const native=MODELS[modelKey(c.model)];if(native.fritz||native.omada||native.asus)return;
+      if(native.deco)return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
       if (wid) {
@@ -1895,6 +1977,28 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         const t=r.querySelector('.tile[data-k="omada_wan"]'),description=this._l('omada_wan');t.querySelector('.lbl').textContent='WAN';t.title=description+': '+t.querySelector('.v').textContent;t.setAttribute('aria-label',t.title);
       }
     }
+    _renderDeco(){
+      const c=this._c,r=this._root,h=this._hass,s=this._st(c.entity),reg=h?.entities?.[c.entity];
+      const status=decoStatus(this._model,s,reg);
+      this._card.className='deco '+status+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      const badge=r.getElementById('ibbadge');
+      badge.textContent='Mesh · '+this._t(status);
+      badge.style.display=c.show_status===false?'none':'';
+      r.getElementById('ibctrls').classList.add('hide');
+      for(const k of ['devices','cpu','memory']){
+        const id=c['entity_'+k],tile=r.querySelector('.tile[data-k="'+k+'"]');
+        const count=k==='devices',node=count||s?.attributes?.master===true;
+        const value=this._st(id),meta=h?.entities?.[id],unit=value?.attributes?.unit_of_measurement;
+        const valid=status==='online'&&node&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&value?.entity_id===id&&
+          (!meta?.platform||meta.platform==='tplink_deco')&&(!reg?.device_id||!meta?.device_id||meta.device_id===reg.device_id)&&
+          (count?!unit:unit==='%')&&/^\d+(?:\.\d+)?$/.test(value.state);
+        const n=valid?Number(value.state):NaN;
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.lbl').textContent=this._l(k);
+        tile.querySelector('.v').textContent=(count?Number.isSafeInteger(n):n<=100)?this._fmt(n,1)+(count?'':' %'):'—';
+      }
+    }
     _renderAsus() {
       const c=this._c,r=this._root,card=this._card,m=this._model,st=asusLink(this._st(c.entity));
       card.className=`asus ${c.compact===true?'compact':''} ${c.animations===false?'noanim':''}`;
@@ -1927,6 +2031,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
       if(m.omada){this._renderOmada();return;}
+      if(m.deco){this._renderDeco();return;}
       if(m.asus){this._renderAsus();return;}
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
@@ -2026,10 +2131,18 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, deco, shape } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
       if (omada) this._form.schema=[{name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},model,...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),ent('entity','sensor'),...(kind==='controller'?[]:[ent('entity_cpu','sensor'),ent('entity_memory','sensor')]),ent('entity_firmware','update'),...(kind==='gateway'?[{...ent('entity_wan','binary_sensor'),label:this._own('omada_wan','')}]:[]),{name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),{type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else if(deco)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,
+        ...(shape==='disc'?[{name:'view',selector:{select:{mode:'dropdown',options:['front','top'].map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),
+        ent('entity','device_tracker'),...['devices','cpu','memory'].map(k=>ent('entity_'+k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_devices'),bool('show_cpu'),bool('show_memory'),bool('animations')]}
+      ];
       else if (asus) this._form.schema = [
         {name:'name',selector:{text:{}}},model,ent('entity','binary_sensor'),...['download','upload','devices','uptime','cpu','memory','cpu_temp','data_received','data_sent'].map(k=>ent('entity_'+k,'sensor')),
         {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),window.applianceLanguageField(T),

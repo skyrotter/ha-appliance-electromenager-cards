@@ -11,5 +11,5 @@ const a=GA(W);ok(a.includes('data-model="ha_zwa2"')&&a.includes('data-finish="wh
 for(const v of ['ready','jammed','unresponsive','unknown','unavailable','alive','on','offline','dead']){const h=H(m,[mk(ctrl,v)]),st=GS(h,ctrl).st;ok(st===(['ready','jammed','unresponsive','unknown','unavailable'].includes(v)?v:'unknown'),'native controller status '+v)}
 const q=H(m,[mk(ctrl,'ready')]);q.entities[ctrl].translation_key='node_status';ok(GS(q,ctrl).st==='unknown','not Z-Wave node status');q.entities[ctrl].platform='mqtt';ok(GS(q,ctrl).st==='unknown','wrong platform');ok(GS(H(m,[mk('switch.foo','ready')]),'switch.foo').st==='unknown','not switch');
 
-for(const k of ['if(this._zwa2){this._renderZwa2();return;}','if (this._zwa2 ||','zwave_stick:','ring_extender_2:','prefers-reduced-motion'])ok(g.includes(k),'actual dispatch '+k);
+for(const k of ['if(this._zwa2){this._renderZwa2();return;}','if (this._model().native || this._zwa2 || Object.hasOwn(SHELLY_GATEWAYS,this._mk)|| !c.entity_restart || !this._hass) return;','zwave_stick:','ring_extender_2:','prefers-reduced-motion'])ok(g.includes(k),'actual dispatch '+k);
 console.log('Gateway exact compiled checks passed: '+n);

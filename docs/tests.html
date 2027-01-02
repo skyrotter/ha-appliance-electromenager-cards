@@ -6987,6 +6987,45 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('native status anchored lookup, firmware role, explicit false and no automatic WAN mapping',discovery._config.entity_cpu===cpu&&discovery._config.entity_firmware===fw&&!discovery._config.entity_memory&&!discovery._config.entity_wan);discovery.remove();
 }
 
+// Deco mesh node trackers: node membership only, no traffic or hardware state.
+{
+ const codes=['M5','M9 Plus','P7','P9','PX50','S4','S7','X20','X50','X60','X68','XE75','X73-DSL','X90'];
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'tplink_deco_m5'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('Deco existing M4 and prior choices',options.includes('tplink_deco_m4')&&options.includes('fritzbox')&&options.includes('asus_rt_ac88u'));
+ ok('Deco explicit node editor',fields.find(f=>f.name==='entity').selector.entity.domain==='device_tracker'&&!fields.some(f=>['entity_reboot','extra_controls','entity_download'].includes(f.name)));
+ ed.remove();
+ for(const code of codes){
+  const key='tplink_deco_'+code.toLowerCase().replace(/[ -]/g,'_'),tracker='device_tracker.mesh';
+  const states=(state,attrs={},n='0')=>[mk(tracker,state,{device_type:'deco',device_model:'Deco '+code,hw_version:'1.0',master:true,internet_online:false,...attrs}),
+    mk('sensor.clients',n),mk('sensor.cpu','12.5',{unit_of_measurement:'%'}),mk('sensor.mem','52',{unit_of_measurement:'%'}),mk('sensor.rx','40',{unit_of_measurement:'Mbit/s'}),mk('switch.led','on')];
+  const cfg={entity:tracker,entity_devices:'sensor.clients',entity_cpu:'sensor.cpu',entity_memory:'sensor.mem',entity_download:'sensor.rx',entity_led:'switch.led',extra_controls:[{entity:'switch.led'}],tap_action:{action:'toggle'}};
+  ok(key+' picker once',options.filter(x=>x===key).length===1);
+  for(const compact of [false,true]){
+   const model=compact?'TP-Link Deco '+code:key,view=compact?'top':'front';
+   const c=card('internet-box',{...cfg,model,view,compact},states('home'),'en'),q=k=>c.sr.querySelector(k),ck=(t,b)=>ok(key+' '+compact+' '+t,b);
+   const art=q('.deco-art'),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent,check=s=>q('ha-card').classList.contains(s);
+   ck('exact drawing',art.dataset.model===code&&art.dataset.view===(compact&&['M5','M9 Plus','P7'].includes(code)?'top':'front')&&art.getBBox().width>0);
+   ck('mesh online independent of WAN',check('online')&&tile('devices')==='0'&&tile('cpu')==='12.5 %'&&tile('memory')==='52 %');
+   c.el._cmd('led');c.el._cmd('reboot');
+   ck('no services, traffic or generic controls',!c.h.calls.length&&!c.el._c.tap_action&&!c.el._c.extra_controls&&!q('button,.waves,.led,.beam')&&q('.tile[data-k="download"]').classList.contains('hide'));
+   for(const s of ['not_home','unknown','unavailable','on']){
+    c.el.hass=hassOf(states(s,{internet_online:true}),'en');
+    ck(s+' rejects stale readings',check(s==='not_home'?'offline':'unavailable')&&tile('devices')==='—'&&tile('cpu')==='—');
+   }
+   for(const attrs of [{device_type:'client'},{device_model:'Deco X50-5G'},{restored:true},...(code==='X73-DSL'?[{hw_version:'2.0'}]:[])]){
+    c.el.hass=hassOf(states('home',attrs),'en');ck('wrong source '+JSON.stringify(attrs),check('unavailable'));
+   }
+   c.el.hass=hassOf(states('home',{master:false},'7'),'en');
+   ck('satellite count without root load',tile('devices')==='7'&&tile('cpu')==='—'&&tile('memory')==='—');
+   const h=hassOf(states('home',{},'3.5'),'en');
+   h.entities={[tracker]:{device_id:'A',platform:'tplink_deco'},'sensor.cpu':{device_id:'B',platform:'tplink_deco'},'sensor.mem':{device_id:'A',platform:'other'}};
+   c.el.hass=h;ck('no mixed device or malformed count',tile('devices')==='—'&&tile('cpu')==='—'&&tile('memory')==='—');
+   c.el.remove();
+  }
+ }
+ const old=card('internet-box',{model:'deco'},[],'en');ok('legacy Deco alias still M4',old.el._model.label.includes('M4')&&!old.sr.querySelector('.deco-art'));old.el.remove();
+}
 // ASUS exact source-led front profiles and explicit telemetry-only behavior.
 {
  const keys=['asus_zenwifi_xt8_white','asus_zenwifi_xt8_black','asus_zenwifi_pro_xt12','asus_zenwifi_pro_et12','asus_zenwifi_bq16','asus_rt_ax58u','asus_rt_ax86u','asus_rt_ax88u'];
