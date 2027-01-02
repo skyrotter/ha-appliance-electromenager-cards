@@ -2064,26 +2064,32 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ['plant','sensor','plant_photo','sensor_photo','inconnu'].forEach((st)=>{c=card('plant-monitor',{...E,style:st},S(45)); ok(`plant style ${st}`,st==='plant'||st==='inconnu'?!!c.sr.querySelector('.lf'):st==='sensor'?!!c.sr.querySelector('.led'):/data:image\/webp/.test(c.sr.querySelector('image').getAttribute('href')),st);});
  c=card('plant-monitor',{...E,compact:true,transparent:true},S(45)); ok('plant compact + transparent',/compact/.test(hc(c))&&c.sr.host.style.getPropertyValue('--ha-card-background')==='transparent',hc(c));
  // Simulate HA /local/ using real repository images without sending requests to an HA instance.
- const NativeImage=window.Image,requests=[];
+ const nativeFetch=window.fetch,requests=[];
  try {
-   window.Image=class extends NativeImage {
-     set src(path){requests.push(this);super.src=path==='/local/fern.gif'?'plant-monitor.gif':path==='/local/fern.png'?'gallery-pets-air-plants.png':'data:image/png,broken';}
+   window.fetch=async(url,options)=>{
+     if(!(url instanceof URL)||!url.pathname.startsWith('/local/'))return nativeFetch(url,options);
+     requests.push({url,options});
+     if(url.pathname==='/local/missing.jpg')return new Response('',{status:404});
+     if(url.pathname==='/local/broken.jpg')return new Response('broken',{headers:{'Content-Type':'image/jpeg'}});
+     const gif=url.pathname.endsWith('.gif');
+     const data=await nativeFetch(gif?'plant-monitor.gif':'gallery-pets-air-plants.png');
+     return new Response(await data.blob(),{headers:{'Content-Type':gif?'image/gif':'image/png'}});
    };
-   for(const path of ['//example.invalid/p.gif','javascript:bad','/local/../p.png','/local/%2e%2e/p.png','/local/a.svg']){
+   for(const path of ['//example.invalid/p.gif','javascript:bad','/local/../p.png','/local/%2e%2e/p.png','/local/a.svg','/local/a.png?x=1','/local/a\\b.jpg']){
      c=card('plant-monitor',{...E,plant_image:path},S(45));
      ok('plant rejects '+path,!requests.length&&!c.sr.querySelector('.portrait'));
    }
-   for(const ext of ['png','gif','missing.jpg']){
-     const compact=ext==='gif';
-     c=card('plant-monitor',{...E,plant_image:'/local/fern.'+ext,compact,animations:!compact,min_temperature:10},S(45,6));
+   for(const file of ['fern.png','fern.gif','missing.jpg','broken.jpg']){
+     const compact=file==='fern.gif',valid=file.startsWith('fern');
+     c=card('plant-monitor',{...E,plant_image:'/local/'+file,compact,animations:!compact,min_temperature:10},S(45,6));
      c.el.style.cssText='display:block;width:'+(compact?160:400)+'px';
-     const img=requests.at(-1);
-     if(img)await img.decode().catch(()=>{});
-     await new Promise(resolve=>setTimeout(resolve,20));
+     const {url,options}=requests.at(-1)||{};
+     ok('plant local request '+file,url?.href===location.origin+'/local/'+file&&options.mode==='same-origin'&&options.redirect==='error'&&options.credentials==='omit'&&options.referrerPolicy==='no-referrer');
+     for(let i=0;i<(valid?200:5)&&!c.sr.querySelector('.portrait');i++)await new Promise(resolve=>setTimeout(resolve,20));
      const shown=c.sr.querySelector('img.portrait'),still=c.sr.querySelector('canvas.portrait');
-     ok('plant image '+ext,!!c.sr.querySelector('svg')&&hc(c).includes('cold')&&(ext==='missing.jpg'?!shown:shown===img&&img.naturalWidth>0&&still&&(compact?still:shown).offsetWidth>0&&(!compact||!shown.offsetWidth)),hc(c));
+     ok('plant image '+file,!!c.sr.querySelector('svg')&&hc(c).includes('cold')&&(valid?shown?.naturalWidth>0&&still&&(compact?still:shown).offsetWidth>0&&(!compact||!shown.offsetWidth):!shown),hc(c));
    }
- } finally {window.Image=NativeImage;}
+ } finally {window.fetch=nativeFetch;}
  document.querySelectorAll('appliance-plant-monitor-card').forEach((e)=>e.remove());
 }
 // imprimante Brother MFC-J5955DW : état texte, niveaux d'encre (barres), message, seuil d'encre faible (modèle Brother seulement)

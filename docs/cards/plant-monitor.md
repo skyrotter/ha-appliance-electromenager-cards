@@ -15,9 +15,11 @@
 
 ## Identify a plant
 
-In the editor, set **Plant photo / GIF** to a local path such as `/local/plants/fern.jpg` (file `www/plants/fern.jpg` in the Home Assistant configuration directory). Use a picture suitable for public access. Home Assistant serves `/local/` without authentication. The card does not upload files.
+In the editor, set **Plant photo / GIF** to a local path such as `/local/plants/fern.jpg` (file `www/plants/fern.jpg` in the Home Assistant configuration directory). Use a picture suitable for public access. Home Assistant serves `/local/` without authentication. The card fetches the image from the same origin without credentials or redirects. It does not upload files.
 
 The circular thumbnail sits beside the title. The selected illustration and its controls stay in place even if the file is missing. Reduced motion and `animations: false` show a still frame.
+
+![At 6 °C with a 10 °C minimum, the LG power badge previously hid the warning. Too cold now stays visible with a local GIF in reduced motion and when the image is missing.](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/plant-monitor-warning.png)
 
 ## Options
 

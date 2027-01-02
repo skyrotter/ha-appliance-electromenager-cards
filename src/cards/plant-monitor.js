@@ -35,6 +35,39 @@
     return n;
   }
 
+  async function portrait(head, path) {
+    if (typeof path !== 'string' || !/^\/local\/(?:[\w -]+\/)*[\w .-]+\.(?:png|jpe?g|webp|gif)$/i.test(path)) return;
+    let url;
+    try {
+      // Pin the origin even with a document base URL. Never follow redirects from /local/.
+      const response = await fetch(new URL(path, location.origin), {
+        mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok || !head.parentNode) return;
+      const file = await response.blob();
+      if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) return;
+      const photo = new Image();
+      photo.alt = '';
+      photo.className = 'portrait';
+      url = URL.createObjectURL(file);
+      photo.src = url;
+      await photo.decode();
+
+      // Static frame for reduced motion, including animated WebP and PNG.
+      const still = document.createElement('canvas');
+      still.width = still.height = 128;
+      still.className = 'portrait';
+      still.setAttribute('aria-hidden', 'true');
+      const w = photo.naturalWidth, h = photo.naturalHeight, size = Math.min(w, h);
+      still.getContext('2d').drawImage(photo, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 128, 128);
+      head.prepend(photo, still);
+    } catch {
+      // Missing, blocked or undecodable image: leave the original header intact.
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+    }
+  }
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --pm-ok:var(--appliance-ok-color,#43a047);--pm-warn:var(--appliance-warn-color,#ffa000);--pm-alert:var(--appliance-alert-color,#db4437);
@@ -212,26 +245,7 @@ canvas.portrait,.noanim img.portrait{display:none}
         <div class="body">${SVG(this._style(), this._c.name || this._t('name'))}
           <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div></ha-card>`;
-      const image = this._c.plant_image;
-      if (typeof image === 'string' && /^\/local\/(?:[\w -]+\/)*[\w .-]+\.(?:png|jpe?g|webp|gif)$/i.test(image)) {
-        const photo = new Image();
-        photo.alt = '';
-        photo.className = 'portrait';
-        photo.referrerPolicy = 'no-referrer';
-        const head = root.querySelector('.head');
-        photo.onload = () => {
-          // Static frame for reduced motion, including animated WebP and PNG.
-          const still = document.createElement('canvas');
-          still.width = still.height = 128;
-          still.className = 'portrait';
-          still.setAttribute('aria-hidden', 'true');
-          const w = photo.naturalWidth, h = photo.naturalHeight, size = Math.min(w, h);
-          still.getContext('2d').drawImage(photo, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 128, 128);
-          head.prepend(photo, still);
-        };
-        photo.onerror = () => photo.remove();
-        photo.src = image;
-      }
+      if (this._c.plant_image) portrait(root.querySelector('.head'), this._c.plant_image);
       if (window.applianceLgArt) window.applianceLgArt(this, 'plant_monitor', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_moisture || TILES.map(([k]) => this._c[ENT[k]]).find(Boolean) || [].concat(this._c.lamps || [])[0]));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[ENT[el.dataset.k]])));
