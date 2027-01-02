@@ -91,6 +91,12 @@ svg:has(.br1500) .dev{opacity:.32}
 .ups-range-model .devled,.ups-range-model .amp{display:none}
 .ups-range-model .dev{opacity:.28}
 .range-charge,.range-load{transform-box:fill-box;transform-origin:left center;transition:transform .45s ease}
+.sc-cue{stroke:none}
+.charging .sc-cue{stroke:var(--up-ok);animation:sc-charge 1.8s linear infinite}
+.on_battery .sc-cue,.low_battery .sc-cue{stroke:var(--up-warn);animation:sc-charge 1.8s linear infinite reverse}
+.low_battery .sc-cue{stroke:var(--up-alert)}
+@keyframes sc-charge{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.sc-cue{animation:none!important}}
 .range-charge{fill:var(--up-ok);transform:scaleX(var(--bat))}
 .on_battery .range-charge{fill:var(--up-warn)}
 .low_battery .range-charge{fill:var(--up-alert)}
@@ -269,6 +275,38 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 
   // Original SVG front elevations; fixed OEM finishes, not simulated hardware LEDs.
   // Model geometry and protocol references: docs/cards/ups.md.
+  // Eaton's tower manual gives D × W × H. All four fronts are 150 × 210 mm.
+  const SC_DEPTH = {eaton_5sc500i:240, eaton_5sc750i:340, eaton_5sc1000i:340, eaton_5sc1500i:410};
+  const isSC = model => Object.hasOwn(SC_DEPTH, model);
+  const scFields = new Set(['type','model','view','name','language','labels','illustration_size','transparent','animations',
+    'entity','entity_charge','entity_load','show_status','show_charge','show_load','show_tiles','grid_options']);
+  const scReport = (hass,c) => {
+    const read = (id,key) => {
+      const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
+      if (!id || !s || !id.startsWith('sensor.') || s.attributes?.assumed_state || s.attributes?.restored ||
+          (reg?.platform && reg.platform!=='nut') || (reg?.translation_key && reg.translation_key!==key) ||
+          (device && reg?.device_id && reg.device_id!==device)) return null;
+      return s;
+    };
+    const pct = (id,key) => {
+      const s=read(id,key), v=String(s?.state??'').trim();
+      if (id===c.entity || c.entity_charge===c.entity_load || s?.attributes?.unit_of_measurement!=='%' ||
+          !/^\d+(?:\.\d+)?$/.test(v) || !Number.isFinite(Number(v))) return NaN;
+      return key==='battery_charge' && Number(v)>100 ? NaN : Number(v);
+    };
+    const codes=String(read(c.entity,'ups_status')?.state??'').trim().toUpperCase().split(/\s+/);
+    const has=code=>codes.includes(code), alerts=[];
+    let st='unavailable';
+    // Require explicit NUT flags. Charge and load thresholds never generate faults.
+    if (codes.every(code=>['OL','OB','OFF','CHRG','DISCHRG','LB','RB','OVER','TRIM','BOOST'].includes(code)) &&
+        ['OL','OB','OFF'].filter(has).length===1 && !(has('CHRG') && has('DISCHRG'))) {
+      st=has('OFF')?'offline':has('OL')?(has('CHRG')?'charging':'online'):(has('LB')?'low_battery':'on_battery');
+      if (has('LB')) alerts.push('low_battery');
+      if (has('RB')) alerts.push('replace_battery');
+      if (has('OVER')) alerts.push('overload');
+    }
+    return {st,alerts,charge:pct(c.entity_charge,'battery_charge'),load:pct(c.entity_load,'ups_load'),vin:NaN};
+  };
   const UPS_RANGE = {
     __proto__: null,
     apc_bx500mi: ['APC BX500MI', 'bx-compact', '#26282b'],
@@ -504,6 +542,8 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     eaton_5e650iusb: ['Eaton 5E650iUSB', '5e', '#24272b'],
     eaton_5px1500irt: ['Eaton 5PX1500IRT', 'rack-eaton-5', '#272a2c'],
     eaton_9px1500irt2u: ['Eaton 9PX1500IRT2U', 'rack-eaton-9', '#272a2c'],
+    ...Object.fromEntries(Object.entries(SC_DEPTH).map(([key,depth])=>
+      [key,['Eaton '+key.slice(6).toUpperCase(),'5sc-'+depth,'#343437']])),
   };
   const rangeKey = m => {
     if (typeof m !== 'string') return m;
@@ -576,7 +616,23 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 `}      <rect width="222" height="44" rx="2" fill="url(#a-edge)" stroke="#131317"/>
       ${steel?'<path d="M2 1H220V2H2Z" fill="#999a9e"/>':''}
       ${front}</g>`; };
-    if (shape === 'pfc' || shape === 'pfc-small' || shape === 'value' || shape === 'pfc-eu-gen2') {
+    if (isSC(model)) {
+      const depth=SC_DEPTH[model], dx=headOn?0:depth*.135, dy=dx*.31;
+      body=`<g class="sc-case" data-depth="${depth}" data-finish="black" transform="translate(${90+dx/2} 19)">
+        ${headOn?'':`<path d="M0 0L${-dx} ${-dy}h90L90 0Z" fill="url(#a-shell)"/>
+          <path d="M0 0L${-dx} ${-dy}v126L0 126Z" fill="url(#a-side)" stroke="#19191c"/>`}
+        <rect width="90" height="126" rx="2" fill="url(#a-edge)" stroke="#121214"/>
+        <rect x="2" y="3" width="86" height="121" rx="1" fill="#343437"/>
+        <path d="M3 2H87" stroke="#69696c" stroke-width=".7"/>
+        <rect x="3" y="40" width="84" height="49" rx="1" fill="url(#a-dots)" stroke="#1c1d1f"/>
+        <rect x="35" y="59" width="20" height="10" rx="1" fill="#393a3c"/>
+        <text x="45" y="65.8" font-size="5" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#eee">EATON</text>
+        <rect x="54" y="7" width="32" height="28" rx="1" fill="#161618" stroke="#080809"/>
+        <rect x="56" y="10" width="19" height="22" rx=".6" fill="url(#a-glass)" stroke="#414549" stroke-width=".45"/>
+        ${repeat(3,i=>`<circle cx="80.5" cy="${13+i*8}" r="3.1" fill="#151517" stroke="#535456" stroke-width=".5"/>`)}
+        <path d="M80.5 11v2m-1-1a1.6 1.6 0 1 0 2 0M79 21h3m-2 7l1.5 1-1.5 1" fill="none" stroke="#cbcccf" stroke-width=".6"/>
+      </g>`;
+    } else if (shape === 'pfc' || shape === 'pfc-small' || shape === 'value' || shape === 'pfc-eu-gen2') {
       const small = shape === 'pfc-small', vp = shape === 'value';
       const ports = shape==='pfc-eu-gen2' || ['cyberpower_cp1000pfclcd','cyberpower_cp1500pfclcd'].includes(model);
       const w = small ? 54 : 48, depth = small ? 23 : 32;
@@ -949,6 +1005,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         <ellipse cx="134" cy="${headOn?faceShadowY:shape.startsWith('eaton-3s-')?(shape.endsWith('large')?142:134):shape.startsWith('rack-eaton-9-g2')?148:shape.startsWith('rack-eaton-5-g2-3u')||shape.endsWith('eaton-5-3u')||shape.endsWith('eaton-9-3u')?137:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?112:146}" rx="${headOn?(shape.startsWith('rack')||shape.startsWith('cp-pr-rack')||shape==='strip'||shape.startsWith('eaton-3s')?108:34):shape==='srt'?64:106}" ry="${headOn?2:5}" opacity=".12"/>
         ${body}
         <g class="range-readings" font-size="9" fill="var(--primary-text-color,#777)">
+          ${isSC(model)?'<path class="sc-cue" d="M99 149H171" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 6"/>':''}
           <text x="82" y="164" text-anchor="end" id="uplcd"/><text x="188" y="164" id="uplcds"/>
           <rect x="90" y="154" width="90" height="4" rx="2" class="range-charge"/>
           <rect x="90" y="161" width="90" height="3" rx="1.5" class="range-load"/>
@@ -1090,6 +1147,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       };
     }
     setConfig(c) {
+      if (isSC(rangeKey(c?.model))) {
+        c=Object.fromEntries(Object.entries(c).filter(([k])=>scFields.has(k)));
+        c.view=c.view==='side'?'side':'front';
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_charge: true, show_runtime: true, show_load: true, show_power: true, show_voltage: true, show_energy: true, show_battery_voltage: true, show_nominal_power: true, show_beeper: true,
@@ -1167,6 +1228,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
+      if (isSC(c.model)) return scReport(this._hass,c);
       const scoped = !!UPS_RANGE[c.model];
       const percent = (id, max) => {
         const value = this._num(id);
@@ -1317,8 +1379,8 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD (legacy photo)'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UPS_RANGE).map(([value,[label]])=>[value,label]), ...Object.entries(UNIFI).map(([k, m]) => [k, m.label])].map(([value, label]) => ({ value, label })) } } },
-        ...(UPS_RANGE[this._c.model] ? [{ name: 'view', default: 'side', selector: { select: { mode: 'dropdown', options: ['front','side'].map(value=>({value,label:T[window.applianceLang(T,this._c,this._hass)]['v_'+value]})) } } }] : []),
+        { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD (legacy photo)'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UPS_RANGE).filter(([k])=>!isSC(k)).map(([value,[label]])=>[value,label]), ...Object.entries(UNIFI).map(([k, m]) => [k, m.label]), ...Object.keys(SC_DEPTH).map(k=>[k,UPS_RANGE[k][0]])].map(([value, label]) => ({ value, label })) } } },
+        ...(UPS_RANGE[this._c.model] ? [{ name: 'view', default: isSC(this._c.model)?'front':'side', selector: { select: { mode: 'dropdown', options: ['front','side'].map(value=>({value,label:T[window.applianceLang(T,this._c,this._hass)]['v_'+value]})) } } }] : []),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -1337,6 +1399,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
           bool('show_status'), bool('show_charge'), bool('show_runtime'), bool('show_load'), bool('show_power'), bool('show_voltage'), bool('show_energy'), bool('show_battery_voltage'), bool('show_nominal_power'), bool('show_beeper'), bool('animations'),
         ] },
       ];
+      if (isSC(this._c.model)) {
+        this._form.schema=this._form.schema.map(f=>f.schema?{...f,schema:f.schema.filter(x=>scFields.has(x.name))}:f)
+          .filter(f=>f.schema?f.schema.length:scFields.has(f.name));
+      }
       if ((UNIFI[ufKey(this._c.model)] || {}).pdu) { // no battery, and only its power is measured
         const own = (l) => l.filter((f) => !/^(entity|show)_(charge|runtime|load|battery_voltage|input_voltage|output_\w+|voltage|power_factor|bypass_voltage|energy|beeper)$|^(battery_low|mains_min)$/.test(f.name)).map((f) => (f.schema ? { ...f, schema: own(f.schema) } : f));
         this._form.schema = own(this._form.schema);
