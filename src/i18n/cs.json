@@ -4128,6 +4128,7 @@
     "salt_days": "Výdrž soli"
   },
   "internet_box": {
+    "today": "Dnes",
     "name": "Internetový box",
     "online": "Online",
     "offline": "Offline",

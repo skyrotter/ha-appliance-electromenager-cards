@@ -4239,6 +4239,7 @@
     "power": "Effekt"
   },
   "internet_box": {
+    "today": "I dag",
     "name": "Internettboks",
     "online": "Online",
     "offline": "Offline",

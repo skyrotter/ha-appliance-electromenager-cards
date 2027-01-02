@@ -726,7 +726,36 @@
     </svg>`;
   };
 
+  // Original hardware only. Front-panel marks are fixed, never simulated telemetry.
+  const NETGEAR_MODELS = {
+    netgear_r6300: {label:'NETGEAR R6300',netgear:true,code:'R6300'},
+    netgear_wndr4500: {label:'NETGEAR WNDR4500',netgear:true,code:'WNDR4500'}
+  };
+  function netgearArt(m,label){
+    const wide=m.code==='R6300';
+    return `<svg class="ng-art" viewBox="0 0 300 174" role="img" aria-label="${esc(label)}" data-model="${m.code}">
+      <defs>
+        <linearGradient id="ng-gloss" x2=".45" y2="1"><stop stop-color="#65666a"/><stop offset=".42" stop-color="#38393d"/><stop offset="1" stop-color="#141517"/></linearGradient>
+        <linearGradient id="ng-edge"><stop stop-color="#929399"/><stop offset=".32" stop-color="#f3f2f0"/><stop offset=".84" stop-color="#c2c1c6"/><stop offset="1" stop-color="#89898d"/></linearGradient>
+      </defs>
+      <ellipse cx="150" cy="158" rx="${wide?96:35}" ry="4" fill="#000" opacity=".16"/>
+      ${wide?`<rect x="61" y="16" width="178" height="142" rx="2" fill="#171619" stroke="#868588"/>
+        <path d="M62 142H238V157H62Z" fill="#9b5310"/><path d="M62 152H238V157H62Z" fill="#ffae34"/>
+        <rect x="61" y="16" width="178" height="129" rx="2" fill="url(#ng-gloss)" stroke="#68696c"/>
+        <text x="150" y="84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="7" fill="#eee">NETGEAR</text>
+        <path d="M136 136h28" stroke="#999" stroke-width="2" stroke-dasharray="4 4"/>`:
+        `<path d="M153 9H163V151H181L184 158H116L119 151H153Z" fill="url(#ng-edge)" stroke="#aaa"/>
+        <rect x="139" y="8" width="21" height="140" rx="2" fill="#19181a" stroke="#87878b"/>
+        <rect x="140" y="17" width="18" height="122" fill="url(#ng-gloss)"/>
+        <path d="M140 32h18M140 47h18" stroke="#131216"/>
+        <g fill="#cdcdd0" font-family="sans-serif" font-size="5" text-anchor="middle"><text x="149" y="26">WPS</text><text x="149" y="41">WiFi</text>
+        ${['⏻','◎','2.4','5','1','2','3','4','USB','USB'].map((v,i)=>`<text x="149" y="${56+i*8.6}">${v}</text>`).join('')}</g>
+        <path d="M157 21v114" stroke="#797b7e" stroke-dasharray="4 5"/>`}
+    </svg>`;
+  }
+
   const MODELS = {
+    ...NETGEAR_MODELS,
     ...FRITZ_MODELS,
     ...OMADA_MODELS,
     ...ASUS_MODELS,
@@ -926,6 +955,10 @@
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
+  for(const [key,m] of Object.entries(NETGEAR_MODELS)){
+    const code=m.code.toLowerCase();
+    ALIAS[code]=ALIAS['netgear'+code]=key;
+  }
   for(const [key,m] of Object.entries(DECO_MODELS)){
     const name='deco'+m.code.toLowerCase().replace(/[ -]/g,'');
     ALIAS[name]=ALIAS['tplink'+name]=key;
@@ -1067,6 +1100,9 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 /* Exact ASUS values retain units in narrow cards; compact cabinet remains legible. */
+.netgear .head{flex-wrap:wrap}
+.netgear .title,.netgear .tile .v,.netgear .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.netgear.compact>svg.ng-art{flex:0 0 auto;height:74px}
 .deco .badge{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 .deco .deco-state{fill:#929daa}
 .deco.online .deco-state{fill:var(--ib-ok)}
@@ -1280,6 +1316,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   const SVG = (label, m, drawing, c) => {
     if(m.fritz)return fritzArt(label,m,c);
     if(m.omada)return omadaArt(label,m,c);
+    if(m.netgear)return netgearArt(m,label);
     if(m.deco)return decoArt(m,label,c.view);
     if(m.asus)return asusArt(m,label);
     if (m.link) return LINK(label);
@@ -1381,6 +1418,13 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
         const raw=this._dvIn||c;
         this._c={show_status:true,show_controls:false,show_download:true,show_upload:true,show_devices:true,...raw};
         for(const k of ['entity_reboot','entity_led','prefix','ports','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action'])delete this._c[k];
+      }
+      if(MODELS[modelKey(c.model)].netgear){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['model','entity_data_received','entity_data_sent','name','language','labels','illustration_size','transparent','show_data_received','show_data_sent','compact']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
       }
       if(MODELS[modelKey(c.model)].deco){
         const raw=this._dvIn||c;
@@ -1543,6 +1587,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
 
     _cmd(k) {
       const c = this._c, hass = this._hass; if (!hass) return; const native=MODELS[modelKey(c.model)];if(native.fritz||native.omada||native.asus)return;
+      if(native.netgear)return;
       if(native.deco)return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
@@ -1740,6 +1785,27 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         const t=r.querySelector('.tile[data-k="omada_wan"]'),description=this._l('omada_wan');t.querySelector('.lbl').textContent='WAN';t.title=description+': '+t.querySelector('.v').textContent;t.setAttribute('aria-label',t.title);
       }
     }
+    _renderNetgear(){
+      const c=this._c,r=this._root,h=this._hass;
+      this._card.className='netgear'+(c.compact?' compact':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      r.getElementById('ibbadge').textContent=this._t('today');
+      r.getElementById('ibctrls').classList.add('hide');
+      const rx=c.entity_data_received,tx=c.entity_data_sent;
+      const a=h.entities?.[rx]?.device_id,b=h.entities?.[tx]?.device_id;
+      for(const [key,direction] of [['data_received','download_today'],['data_sent','upload_today']]){
+        const id=c['entity_'+key],s=this._st(id),meta=h.entities?.[id],unit=s?.attributes?.unit_of_measurement;
+        const model=h.devices?.[meta?.device_id]?.model;
+        const valid=rx!==tx&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+          (!meta?.platform||meta.platform==='netgear')&&(!meta?.translation_key||meta.translation_key===direction)&&
+          (!model||modelKey(model)===modelKey(c.model))&&s.attributes?.device_class==='data_size'&&
+          /^(?:[kMGT]|[KMGT]i)?B$/.test(unit)&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number.isFinite(Number(s.state));
+        const tile=r.querySelector('.tile[data-k="'+key+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+key]===false);
+        tile.querySelector('.lbl').textContent=this._l(key);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),6)+' '+unit:'—';
+      }
+    }
     _renderDeco(){
       const c=this._c,r=this._root,h=this._hass,s=this._st(c.entity),reg=h?.entities?.[c.entity];
       const status=decoStatus(this._model,s,reg);
@@ -1794,6 +1860,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
       if(m.omada){this._renderOmada();return;}
+      if(m.netgear){this._renderNetgear();return;}
       if(m.deco){this._renderDeco();return;}
       if(m.asus){this._renderAsus();return;}
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
@@ -1894,10 +1961,16 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, deco, shape } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, netgear, deco, shape } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
       if (omada) this._form.schema=[{name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},model,...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),ent('entity','sensor'),...(kind==='controller'?[]:[ent('entity_cpu','sensor'),ent('entity_memory','sensor')]),ent('entity_firmware','update'),...(kind==='gateway'?[{...ent('entity_wan','binary_sensor'),label:this._own('omada_wan','')}]:[]),{name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),{type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else if(netgear)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,
+        ...['data_received','data_sent'].map(k=>({...ent('entity_'+k,'sensor'),label:this._own(k,'')+' · '+this._own('today','')})),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('compact',false),bool('show_data_received'),bool('show_data_sent')]}];
       else if(deco)this._form.schema=[
         {name:'name',selector:{text:{}}},model,
         ...(shape==='disc'?[{name:'view',selector:{select:{mode:'dropdown',options:['front','top'].map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),

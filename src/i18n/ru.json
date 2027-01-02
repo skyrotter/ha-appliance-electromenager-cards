@@ -3349,6 +3349,7 @@
     "salt_days": "Запас соли"
   },
   "internet_box": {
+    "today": "Сегодня",
     "name": "Роутер",
     "online": "В сети",
     "offline": "Не в сети",

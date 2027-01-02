@@ -4293,6 +4293,7 @@
     "power": "Potenza"
   },
   "internet_box": {
+    "today": "Oggi",
     "name": "Box internet",
     "online": "Online",
     "offline": "Offline",

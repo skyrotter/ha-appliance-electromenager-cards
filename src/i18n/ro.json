@@ -4239,6 +4239,7 @@
     "salt_days": "Autonomie sare"
   },
   "internet_box": {
+    "today": "Azi",
     "name": "Router internet",
     "online": "Conectat",
     "offline": "Deconectat",

@@ -3423,6 +3423,7 @@
     "salt_days": "Autonomie du sel"
   },
   "internet_box": {
+    "today": "Aujourd'hui",
     "name": "Box internet",
     "online": "En ligne",
     "offline": "Hors ligne",

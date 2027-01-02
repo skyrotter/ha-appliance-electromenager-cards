@@ -3423,6 +3423,7 @@
     "salt_days": "Tuz kalan süre"
   },
   "internet_box": {
+    "today": "Bugün",
     "name": "İnternet modemi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

@@ -3423,6 +3423,7 @@
     "salt_days": "Zaliha soli"
   },
   "internet_box": {
+    "today": "Danas",
     "name": "Internet ruter",
     "online": "Na mreži",
     "offline": "Van mreže",

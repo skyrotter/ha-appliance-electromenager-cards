@@ -4128,6 +4128,7 @@
     "salt_days": "Zapas soli"
   },
   "internet_box": {
+    "today": "Dzisiaj",
     "name": "Modem internetowy",
     "online": "Online",
     "offline": "Offline",

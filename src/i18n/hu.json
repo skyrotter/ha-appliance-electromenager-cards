@@ -4128,6 +4128,7 @@
     "power": "Teljesítmény"
   },
   "internet_box": {
+    "today": "Ma",
     "name": "Internet box",
     "online": "Online",
     "offline": "Offline",

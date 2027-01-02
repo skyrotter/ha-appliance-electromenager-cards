@@ -6987,6 +6987,32 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('native status anchored lookup, firmware role, explicit false and no automatic WAN mapping',discovery._config.entity_cpu===cpu&&discovery._config.entity_firmware===fw&&!discovery._config.entity_memory&&!discovery._config.entity_wan);discovery.remove();
 }
 
+// NETGEAR Traffic Meter diagnostic counters, original hardware only.
+{
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'netgear_r6300'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('NETGEAR manual diagnostics',fields.some(f=>f.name==='entity_data_received'&&f.selector.entity.domain==='sensor')&&!fields.some(f=>['entity_reboot','entity_download','entity'].includes(f.name)));
+ ed.remove();
+ for(const code of ['R6300','WNDR4500']){
+  const key='netgear_'+code.toLowerCase(),attr={device_class:'data_size',unit_of_measurement:'MB'};
+  const states=(s,attrs={})=>[mk('sensor.rx',s,{...attr,...attrs}),mk('sensor.tx','12.5',attr),mk('switch.test','on')];
+  ok(key+' retained and unique',options.filter(k=>k===key).length===1&&options.includes('tplink_deco_x90')&&options.includes('tplink_deco_m4'));
+  for(const model of [key,code,'NETGEAR '+code]){
+   const c=card('internet-box',{model,compact:model===code,entity_data_received:'sensor.rx',entity_data_sent:'sensor.tx',entity_reboot:'switch.test',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'}},states(0),'en');
+   const tile=k=>c.sr.querySelector('.tile[data-k="data_'+k+'"] .v').textContent;
+   ok(model+' front and daily counters',c.sr.querySelector('.ng-art')?.dataset.model===code&&tile('received')==='0 MB'&&tile('sent')==='12.5 MB'&&c.sr.getElementById('ibbadge').textContent==='Today');
+   c.el._cmd('reboot');
+   ok(model+' read only',!c.h.calls.length&&!c.el._c.tap_action&&!c.el._c.extra_controls&&!c.sr.querySelector('button,.waves,.led,.beam,.online,.offline'));
+   for(const [s,attrs,meta] of [['unknown'],['unavailable'],['-1'],['4',{unit_of_measurement:'Mbit/s'}],['3',{device_class:'power'}],['2',{},{platform:'other'}],['5',{},{translation_key:'upload_today'}],['0',{},{device_id:'other'}]]){
+    const h=hassOf(states(s,attrs),'en');
+    h.entities={'sensor.rx':meta,'sensor.tx':{device_id:'router',platform:'netgear',translation_key:'upload_today'}};
+    c.el.hass=h;
+    ok(model+' invalid '+s,tile('received')==='—'&&tile('sent')===(meta?.device_id?'—':'12.5 MB'));
+   }
+   c.el.remove();
+  }
+ }
+}
 // Deco mesh node trackers: node membership only, no traffic or hardware state.
 {
  const codes=['M5','M9 Plus','P7','P9','PX50','S4','S7','X20','X50','X60','X68','XE75','X73-DSL','X90'];

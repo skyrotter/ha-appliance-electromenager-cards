@@ -3081,6 +3081,7 @@
     "salt_days": "Saltrækkevidde"
   },
   "internet_box": {
+    "today": "I dag",
     "name": "Router",
     "online": "Online",
     "offline": "Offline",

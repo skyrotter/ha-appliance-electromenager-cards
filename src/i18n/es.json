@@ -3423,6 +3423,7 @@
     "salt_days": "Autonomía de sal"
   },
   "internet_box": {
+    "today": "Hoy",
     "name": "Router de internet",
     "online": "En línea",
     "offline": "Desconectado",

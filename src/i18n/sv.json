@@ -3423,6 +3423,7 @@
     "salt_days": "Saltets räckvidd"
   },
   "internet_box": {
+    "today": "Idag",
     "name": "Internetbox",
     "online": "Online",
     "offline": "Offline",

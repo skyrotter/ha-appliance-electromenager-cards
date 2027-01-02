@@ -4321,6 +4321,7 @@
     "power": "Vermogen"
   },
   "internet_box": {
+    "today": "Vandaag",
     "name": "Internetbox",
     "online": "Online",
     "offline": "Offline",

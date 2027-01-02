@@ -3423,6 +3423,7 @@
     "salt_days": "Salt autonomy"
   },
   "internet_box": {
+    "today": "Today",
     "name": "Internet box",
     "online": "Online",
     "offline": "Offline",
