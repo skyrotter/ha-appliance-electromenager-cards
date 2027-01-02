@@ -7209,8 +7209,8 @@ for(const sku of ['7820130P7','7820131P7']){
   'sonoff_l3_5m_p','hue_play_7820130p7','hue_play_7820131p7',
   ...options.map(v=>'govee_'+v)];
  const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk',
-  'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk'];
- ok('Govee and retained LED choices',retained.length===25&&picker.length===30&&new Set(picker).size===30&&[...retained,...added].every(v=>picker.includes(v)));
+  'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk','nanoleaf_nl59_k_0002lw_9pk_uk','nanoleaf_nl59_k_6002lw_15pk_uk'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===32&&new Set(picker).size===32&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
@@ -7291,21 +7291,23 @@ for(const sku of ['7820130P7','7820131P7']){
  }
 }
 
-// Nanoleaf Shapes NL42, NL47 and NL48 UK nine-panel kits. One controller, no inferred layout, no commands.
+// Nanoleaf Shapes NL42, NL47 and NL48 UK nine-panel kits and NL59 Lines. One controller, no inferred layout, no commands.
 {
  const id='light.shapes',type='custom:appliance-led-strip-card',a={brightness:204,color_mode:'hs',hs_color:[180,100],supported_color_modes:['hs','color_temp']};
  for(const [model,sku] of [['nanoleaf_nl42_0002hx_9pk','NL42-0002HX-9PK'],['nanoleaf_nl42_0102hx_9pk','NL42-0102HX-9PK'],
    ['nanoleaf_nl47_0002tw_9pk','NL47-0002TW-9PK'],['nanoleaf_nl47_0102tw_9pk_n','NL47-0102TW-9PK-N'],
-   ['nanoleaf_nl48_0002tw_9pk_uk','NL48-0002TW-9PK-UK']])for(const compact of [false,true]){
+   ['nanoleaf_nl48_0002tw_9pk_uk','NL48-0002TW-9PK-UK'],
+   ['nanoleaf_nl59_k_0002lw_9pk_uk','NL59-K-0002LW-9PK-UK'],['nanoleaf_nl59_k_6002lw_15pk_uk','NL59-K-6002LW-15PK-UK']])for(const compact of [false,true]){
+  const lines=sku.startsWith('NL59');
   const cfg={model,type,compact,entity:id,device:['wrong'],extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'},show_controls:true};
   const c=card('led-strip',cfg,[mk(id,'on',a)],'en'),q=s=>c.sr.querySelector(s),cls=s=>q('ha-card').classList.contains(s);
-  const put=(st,attrs=a,platform='nanoleaf',device='NL42')=>{
+  const put=(st,attrs=a,platform='nanoleaf',device=lines?'NL59':'NL42')=>{
    const h=hassOf([mk(id,st,attrs),mk('light.decoy','on',a)],'en');
    h.entities={[id]:{platform,device_id:'controller'}};h.devices={controller:{model:device}};c.el.hass=h;
    q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
    ok(model+' read only '+st,!h.calls.length&&!q('button,input,select,.ctl,.ac-xc'));
   };
-  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&c.sr.querySelectorAll('.nl-panel').length===9);
+  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&(lines?c.sr.querySelectorAll('.nl-bar').length===(sku.includes('15PK')?15:9):c.sr.querySelectorAll('.nl-panel').length===9));
   ok(model+' HS',cls('on')&&cls('lit')&&q('ha-card').style.getPropertyValue('--ls-c')==='0,255,255'&&q('output').textContent==='80 %');
   ok(model+' no stale mappings',!c.el._c.device&&!c.el._c.extra_controls&&!c.el._c.tap_action);
   put('on',{...a,color_mode:'color_temp',color_temp_kelvin:2700});
@@ -7316,9 +7318,14 @@ for(const sku of ['7820130P7','7820131P7']){
   for(const st of ['off','unknown','unavailable']){put(st);ok(model+' neutral '+st,cls(st)&&!cls('lit')&&q('output').hidden&&getComputedStyle(q('.badge'),'::before').animationName==='none')}
   for(const bad of [{restored:true},{assumed_state:true},{entity_id:[id]}]){put('on',{...a,...bad});ok(model+' invalid',cls('unavailable')&&!cls('lit'))}
   put('on',a,'group');ok(model+' platform',cls('unavailable'));
-  put('on',a,'nanoleaf','NL59');ok(model+' different controller',cls('unavailable'));
+  put('on',a,'nanoleaf',lines?'NL42':'NL59');ok(model+' different controller',cls('unavailable'));
   put('on');ok(model+' recovers',cls('lit'));
-  if(!sku.startsWith('NL42')){
+  if(lines){
+   put('on',a,'nanoleaf',sku);
+   ok(model+' white face and reported backlight',q('.nl-bar').getAttribute('stroke')==='#fafafa'&&getComputedStyle(q('.nl-wash')).opacity==='0.8'&&!q('svg').style.opacity);
+   put('on',{...a,effect:'Ocean'});ok(model+' no effect wash',getComputedStyle(q('.nl-wash')).opacity==='0');
+   put('on');
+  }else if(!sku.startsWith('NL42')){
    ok(model+' nine triangles',c.sr.querySelectorAll('.nl-triangle').length===9);
    ok(model+' finish and size',q('.title').textContent.includes(sku.includes('0102')?'Black':'White')&&q('.title').textContent.includes('Mini')===sku.startsWith('NL48'));
    put('on',a,'nanoleaf',sku.slice(0,4));ok(model+' matching device metadata',cls('lit'));

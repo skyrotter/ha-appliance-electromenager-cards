@@ -330,6 +330,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   // UK nine-panel kits. The selector describes the physical kit, never the installed layout.
   const SHAPES={
+    nanoleaf_nl59_k_0002lw_9pk_uk:{sku:'NL59-K-0002LW-9PK-UK',finish:'White',bars:9},
+    nanoleaf_nl59_k_6002lw_15pk_uk:{sku:'NL59-K-6002LW-15PK-UK',finish:'White',bars:15},
     nanoleaf_nl42_0002hx_9pk:{sku:'NL42-0002HX-9PK',finish:'White'},
     nanoleaf_nl42_0102hx_9pk:{sku:'NL42-0102HX-9PK',finish:'Black'},
     nanoleaf_nl47_0002tw_9pk:{sku:'NL47-0002TW-9PK',finish:'White',shape:'Triangles'},
@@ -338,7 +340,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
   const shapes=c=>Object.hasOwn(SHAPES,c?.model)?SHAPES[c.model]:null;
   const manualLight=c=>huePlay(c)||shapes(c);
-  const shapesName=m=>'Nanoleaf Shapes · '+(m.shape||'Hexagons')+' · '+m.finish;
+  const shapesName=m=>m.bars?'Nanoleaf Lines · 60° · '+m.bars+' × '+m.finish:'Nanoleaf Shapes · '+(m.shape||'Hexagons')+' · '+m.finish;
   // Fixed nine-panel examples, one controller tint. Mini faces have broader rounded corners.
   function triangleFront(m){
     const mini=m.shape==='Mini Triangles',dark=m.finish==='Black';
@@ -353,11 +355,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       <path d="${face}" fill="var(--nl-face)"/>
     </g>`).join('');
   }
+  // Static 60° starter-kit arrangements. Only the wall wash samples the controller.
+  function linesFront(m){
+    const nine=m.bars===9;
+    const points=nine?[[0,1],[1,0],[2,1],[1,2],[3,0],[4,1],[3,2]]:
+      [[0,0],[4,0],[1,1],[3,1],[0,2],[2,2],[4,2],[1,3],[3,3],[0,4],[2,4],[4,4]];
+    const edges=nine?['01','12','23','30','24','45','56','62','25']:
+      ['02','13','23','25','35','36','45','56','47','57','58','78','79','8a','8b'];
+    const nodes=points.map(([x,y])=>nine?[120+(x-2)*26,69+(y-1)*45.03]:[120+(y-2)*43.3,69+(2-x)*25]);
+    const bars=edges.map(([a,b])=>'M'+nodes[parseInt(a,16)]+'L'+nodes[parseInt(b,16)]);
+    return `<path class="nl-wash" d="${bars.join('')}" fill="none" stroke="var(--nl-face)" stroke-width="14" stroke-linecap="round"/>
+      <g fill="none" stroke="#aab1bc" stroke-width="4.2"><path d="${bars.join('')}"/></g>
+      ${bars.map(d=>`<path class="nl-bar" d="${d}" fill="none" stroke="#fafafa" stroke-width="3.4"/>`).join('')}
+      ${nodes.map(([x,y])=>`<path transform="translate(${x} ${y}) rotate(${nine?0:30})" d="M0 -3.8L3.3 -1.9V1.9L0 3.8L-3.3 1.9V-1.9Z" fill="#e3e6eb" stroke="#adb4bf" stroke-width=".45"/>`).join('')}`;
+  }
   function buildShapes(root,m){
     const dark=m.finish==='Black';
     // Flat sides, clipped rims and rounded diffusers. One illustrative, edge-connected layout.
     const panels=[];
-    if(m.shape)panels.push(triangleFront(m));
+    if(m.bars)panels.push(linesFront(m));
+    else if(m.shape)panels.push(triangleFront(m));
     else for(let col=-2;col<=2;col++){
       const count=3-Math.abs(col);
       for(let row=0;row<count;row++){
@@ -374,6 +391,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       .nl .badge{white-space:normal;overflow-wrap:anywhere}
       .nl svg{height:auto;flex:1 1 auto;min-height:45px;cursor:default}
       .nl.lit .nl-panel{filter:drop-shadow(0 0 3px rgba(var(--ls-c),.25))}
+      .nl .nl-wash{opacity:0;filter:blur(4px)}
+      .nl.lit .nl-wash{opacity:var(--nl-level)}
       .nl.lit svg{--nl-face:rgb(var(--ls-c))}
       .nl output{text-align:center;font-size:12px;overflow-wrap:anywhere}
       .nl [hidden]{display:none}
@@ -390,8 +409,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
     const valid=typeof id==='string'&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
       (!reg?.platform||reg.platform==='nanoleaf')&&device?.entry_type!=='service'&&
-      (!device?.model||!/^NL\d/i.test(device.model)||/^NL42(?:-|$)/i.test(device.model)||
-        (m.shape&&[m.sku.slice(0,4),m.sku].includes(device.model.toUpperCase())))&&
+      (!device?.model||!/^NL\d/i.test(device.model)||(m.bars?["NL59",m.sku].includes(device.model.toUpperCase()):
+        /^NL42(?:-|$)/i.test(device.model)||
+        (m.shape&&[m.sku.slice(0,4),m.sku].includes(device.model.toUpperCase()))))&&
       !a.assumed_state&&!a.restored&&!s.restored&&!Array.isArray(a.entity_id)&&!Array.isArray(a.lights);
     const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
     const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
@@ -402,7 +422,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
     card.className='nl '+state+(color?' lit':'')+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
     card.style.setProperty('--ls-c',(color||[155,163,177]).join(','));
-    card.querySelector('svg').style.opacity=color?String(level/255):'1';
+    if(m.bars)card.style.setProperty('--nl-level',String(level/255));
+    else card.querySelector('svg').style.opacity=color?String(level/255):'1';
     card.querySelector('.title').textContent=c.name||shapesName(m);
     badge.textContent=self._t(state);badge.hidden=c.show_status===false;
     output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':'',effect].filter(Boolean).join(' · ');

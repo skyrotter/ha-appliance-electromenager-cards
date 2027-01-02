@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Nanoleaf Lines](nanoleaf-lines.md) for the white 60° kits with 9 and 15 bars.
+
 See [Nanoleaf Triangles and Mini Triangles](nanoleaf-triangles.md) for three nine-panel starter kits.
 See [Nanoleaf Shapes Hexagons](nanoleaf-shapes.md) for two read-only NL42 nine-panel kits.
 
