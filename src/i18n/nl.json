@@ -2868,6 +2868,7 @@
     "view": "Liveweergave"
   },
   "scale": {
+    "reported": "Gerapporteerd",
     "name": "Slimme weegschaal",
     "weight": "Gewicht",
     "fat": "Vetpercentage",
@@ -3836,6 +3837,8 @@
     "f_entity_tire_warning_rr": "Bandenwaarschuwing rechts achter"
   },
   "toothbrush": {
+    "mode_unavailable": "Niet beschikbaar",
+    "mode_unknown": "Onbekend",
     "name": "Elektrische tandenborstel",
     "brushing": "Poetsen",
     "charging": "Opladen",

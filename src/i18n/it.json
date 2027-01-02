@@ -2868,6 +2868,7 @@
     "view": "Vista dal vivo"
   },
   "scale": {
+    "reported": "Registrato",
     "name": "Bilancia smart",
     "weight": "Peso",
     "fat": "Massa grassa",
@@ -3808,6 +3809,8 @@
     "f_entity_tire_warning_rr": "Avviso pneumatico, posteriore destro"
   },
   "toothbrush": {
+    "mode_unavailable": "Non disponibile",
+    "mode_unknown": "Sconosciuto",
     "name": "Spazzolino elettrico",
     "brushing": "Spazzolatura",
     "charging": "In carica",

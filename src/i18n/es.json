@@ -3087,6 +3087,7 @@
     "view": "Vista en directo"
   },
   "scale": {
+    "reported": "Registrado",
     "name": "Báscula inteligente",
     "weight": "Peso",
     "fat": "Grasa corporal",
@@ -5095,6 +5096,8 @@
     "f_entity_tire_warning_rr": "Alerta del neumático trasero derecho"
   },
   "toothbrush": {
+    "mode_unavailable": "No disponible",
+    "mode_unknown": "Desconocido",
     "name": "Cepillo de dientes eléctrico",
     "brushing": "Cepillando",
     "charging": "Cargando",

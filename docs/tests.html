@@ -593,6 +593,75 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  e2.hass=hassOf([mk('sensor.tb','idle'),mk('sensor.tbb',9,{unit_of_measurement:'%'}),mk('sensor.tb_time',131,{unit_of_measurement:'s'})],'fr');
  ok('toothbrush manual entities, no registry: English suffix, low battery, French (#974)',!e2.shadowRoot.querySelector('svg image')&&e2.shadowRoot.querySelector('.d-h')&&e2._ids.entity_time==='sensor.tb_time'&&e2.shadowRoot.getElementById('tbbar').classList.contains('crit')&&/Dernier brossage : 2:11/.test(e2.shadowRoot.getElementById('tbsub').textContent)&&/Au repos/.test(e2.shadowRoot.getElementById('tbbadge').textContent),e2.shadowRoot.getElementById('tbsub').textContent);
 }
+// Oral-B native fronts: real BLE status, read-only and exact cosmetic choices
+{
+ const models = {
+  io4:['matte_black','matte_white','light_blue','lavender'],io5:['matte_black','white','grayish_blue','pink'],io6:['black_lava','grey_opal','pink_sand'],
+  io7:['black_onyx','white_alabaster'],io8:['black_onyx','white_alabaster','violet_ametrine'],io9:['black_onyx','white_alabaster','rose_quartz','aqua_marine','sapphire_blue'],
+  io10:['cosmic_black','stardust_white','lunar_gold','eclipse_gold'],genius_8000:['white'],genius_9000:['black','white','rose_gold'],genius_x:['black','white']
+ };
+ const keys=Object.entries(models).flatMap(([model,finishes])=>finishes.map(f=>['oralb_'+model+'_'+f,f]));
+ const ids=['sensor.a_etat','sensor.a_batterie','sensor.a_duree','sensor.b_etat','sensor.b_batterie','sensor.b_duree'];
+ const mkReg=(id,dev,key)=>({entity_id:id,device_id:dev,platform:'oralb',translation_key:key});
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,mkReg(id,i<3?'a':'b',i%3===0?'toothbrush_state':null)]));
+ const H=(state,bat,time,opt={})=>{let ha=hassOf([mk(ids[0],state,{...opt.state}),mk(ids[1],bat,{device_class:'battery',unit_of_measurement:'%',...opt.bat}),mk(ids[2],time,{device_class:'duration',unit_of_measurement:'s',...opt.time}),mk(ids[3],'charging'),mk(ids[4],99,{device_class:'battery',unit_of_measurement:'%'}),mk(ids[5],320,{device_class:'duration',unit_of_measurement:'s'}),mk('switch.test','off'),mk('sensor.other',71,{unit_of_measurement:'%'})],opt.lang||'en');ha.entities=reg;return ha;};
+ const make=(model,c={})=>{const el=document.createElement('appliance-toothbrush-card');el.setConfig({model,device:'a',...c});document.getElementById('g').appendChild(el);return el;};
+ const get=(el,id)=>el.shadowRoot.getElementById(id);
+ const cls=el=>el.shadowRoot.querySelector('ha-card').classList;
+ const active=el=>el.shadowRoot.getAnimations().some(a=>a.animationName==='tbNativePulse');
+ const metric=(el,k)=>get(el,'tbn-'+k+'-value')?.textContent;
+ const badge=el=>get(el,'tbbadge').textContent;
+ const finishArts=new Map();
+ for(const [model,finish] of keys){
+   const el=make(model);el.hass=H('running',73,47);
+   const svg=el.shadowRoot.querySelector('svg');
+   ok('Oral-B native front '+model,svg.dataset.model===model&&svg.dataset.finish===finish&&svg.dataset.view==='front'&&!svg.querySelector('image,.ring,.sec,.wave,.glow,.bolt')&&svg.querySelectorAll('path').length>=4);
+   ok('Oral-B native scoped elapsed and battery '+model,el._ids.entity_state===ids[0]&&el._ids.entity_battery===ids[1]&&el._ids.entity_time===ids[2]&&metric(el,'battery')==='73%'&&metric(el,'time')==='0:47');
+   ok('Oral-B native reported running '+model,cls(el).contains('brushing')&&badge(el)==='Brushing'&&active(el)&&!el.hass?.calls?.length);
+   // Within a model, distinct finishes must change actual drawing markup (not only data/name labels).
+   const series=Object.keys(models).find(m=>model==='oralb_'+m+'_'+finish), art=finishArts.get(series)||new Set();
+   ok('Oral-B native distinct finish artwork '+model,!art.has(svg.innerHTML));art.add(svg.innerHTML);finishArts.set(series,art);
+   el.hass=H('charging',88,139);
+   ok('Oral-B native reported charging '+model,cls(el).contains('charging')&&active(el)&&metric(el,'battery')==='88%'&&metric(el,'time')==='2:19');
+   el.hass=H('idle',88,139);
+   ok('Oral-B native idle is static '+model,cls(el).contains('idle')&&!active(el));
+   el.hass=H('running',88,139,{state:{assumed_state:true},bat:{assumed_state:true},time:{assumed_state:true}});
+   ok('Oral-B native assumed BLE does not claim live running or readings '+model,cls(el).contains('unknown')&&badge(el)==='Unknown'&&!active(el)&&metric(el,'battery')==='--'&&metric(el,'time')==='--');
+   el.remove();
+ }
+ const el=make(keys[0][0]);el.hass=H('sleeping',0,0);
+ ok('Oral-B native real zero and sleeping',cls(el).contains('standby')&&metric(el,'battery')==='0%'&&metric(el,'time')==='0:00'&&!active(el));
+ el.hass=H('off',100,1.5,{time:{unit_of_measurement:'min'}});
+ ok('Oral-B native off, native duration in minutes',cls(el).contains('off')&&metric(el,'time')==='1:30'&&!active(el));
+ el.hass=H('post_brushing_statistics',100,0.5,{time:{unit_of_measurement:'h'}});
+ ok('Oral-B native other enum is not falsely idle',cls(el).contains('other')&&badge(el)==='Post brushing statistics'&&metric(el,'time')==='30:00'&&!active(el),badge(el));
+ el.hass=H('unavailable','101','-1');
+ ok('Oral-B native unavailable and invalid ranges',badge(el)==='Unavailable'&&!active(el)&&metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72abc','9x');
+ ok('Oral-B native rejects malformed numeric readings',metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72','9',{bat:{unit_of_measurement:'V'},time:{unit_of_measurement:'W'}});
+ ok('Oral-B native rejects mismatched units',metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72','9',{state:{assumed_state:true}});
+ ok('Oral-B native assumed state suppressed independently of valid readings',!active(el)&&metric(el,'battery')==='72%'&&metric(el,'time')==='0:09');
+ el.hass=H('unknown',80,60,{lang:'pt-BR'});
+ ok('Oral-B native locale unknown',badge(el)!=='Unknown'&&!active(el),badge(el));
+ const ambiguous=make(keys[0][0],{device:undefined});ambiguous.hass=H('running',80,60);
+ ok('Oral-B native multiple brushes do not cross-bind',!ambiguous._ids.entity_state&&!ambiguous._ids.entity_battery&&!ambiguous._ids.entity_time&&!active(ambiguous));
+ const manual=make(keys[0][0],{device:undefined,entity_state:ids[0],entity_battery:'sensor.other',entity_time:false,animations:false});
+ manual.hass=H('running',83,60);
+ ok('Oral-B native manual override, disabled time and animation',manual._ids.entity_battery==='sensor.other'&&!manual._ids.entity_time&&metric(manual,'battery')==='71%'&&metric(manual,'time')==='--'&&!active(manual));
+ const cross=make(keys[0][0],{device:undefined,entity_state:ids[0],entity_battery:ids[4]});cross.hass=H('idle',22,5);
+ ok('Oral-B native intentionally mapped across devices but no inferred timer',cross._ids.entity_state===ids[0]&&cross._ids.entity_battery===ids[4]&&!cross._ids.entity_time);
+ const blocked=make(keys[0][0],{extra_controls:[{entity:'switch.test'}],extra_tiles:[{entity:'switch.test'}],tap_action:{action:'toggle',entity:'switch.test'},hold_action:{action:'call-service',service:'switch.turn_on'},show_status:false});
+ let h=H('running',50,10);blocked.hass=h;await new Promise(r=>setTimeout(r,30));blocked.shadowRoot.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,10));
+ ok('Oral-B native no commands, extras or physical-state simulation',h.calls.length===0&&!blocked.shadowRoot.querySelector('.ac-extra-controls,.extra,.sec,.ring,.glow')&&!active(blocked)&&get(blocked,'tbbadge').hidden,JSON.stringify({calls:h.calls,extra:!!blocked.shadowRoot.querySelector('.ac-extra-controls,.extra,.sec,.ring,.glow'),active:active(blocked),hidden:get(blocked,'tbbadge').hidden}));
+ const editor=document.createElement('appliance-toothbrush-card-editor');document.getElementById('g').appendChild(editor);editor.hass=h;editor.setConfig({model:keys[0][0]});
+ const picker=editor._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Oral-B native editor lists exact finish choices and no commands',picker.length===keys.length+1&&keys.every(([m])=>picker.some(o=>o.value===m))&&!editor._form.schema.some(x=>['extra_controls','tap_action','entity_pressure','target_seconds'].includes(x.name)));
+ editor.setConfig({});ok('Oral-B native legacy editor retains generic features',editor._form.schema.some(x=>x.name==='entity_pressure')&&editor._form.schema.some(x=>x.name==='target_seconds'));
+ for(const e of [el,ambiguous,manual,cross,blocked,editor])e.remove();
+}
+
  c=card('dishwasher',{power:'sensor.p',unload_entity:'binary_sensor.u',unload_label:'À vider !'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('binary_sensor.u','on')]);
  hc(c).click(); ok('dishwasher unload: custom label, binary_sensor not turned off (#967)',/À vider !/.test(c.txt())&&!c.h.calls.length,c.txt()+' '+JSON.stringify(c.h.calls));
  c=card('dryer',{power:'sensor.p',unload_entity:'switch.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('switch.u','on')],'en');
@@ -4240,6 +4309,58 @@ ok('mini-pc energy tile hidden without entity',card('mini-pc',{entity_cpu:'senso
  ok('tv-box hidden buttons',!c.sr.querySelector('#tvctrls [data-k=mute]')&&!c.sr.querySelector('#tvctrls [data-k=prev]')&&!!c.sr.querySelector('#tvctrls [data-k=next]'));
  c=card('scale',{entity_weight:'sensor.w',entity_bone_mass:'sensor.b',entity_muscle_mass:'sensor.m',show_bone:false,animations:false},[mk('sensor.w',70,{unit_of_measurement:'kg'}),mk('sensor.b',3,{unit_of_measurement:'kg'}),mk('sensor.m',55,{unit_of_measurement:'kg'})]);
  ok('scale show_bone false',c.sr.querySelector('.tile[data-k=bone]').classList.contains('hide')&&!c.sr.querySelector('.tile[data-k=muscle]').classList.contains('hide'));}
+// Withings native model fronts: profile measurements, separate battery, no simulated weighing
+{
+ const families={body_plus:['black','white'],body_cardio:['black','white'],body_smart:['black','white'],body_comp:['black','white'],body_scan:['black','white'],body_scan_2:['onyx_black'],body_fit:['carbon_black']};
+ const rows=Object.entries(families).flatMap(([m,finishes])=>finishes.map(f=>['withings_'+m+'_'+f,f]));
+ const ids=['sensor.profile_weight','sensor.profile_fat','sensor.profile_fat_mass','sensor.profile_muscle','sensor.profile_bone','sensor.profile_water','sensor.scale_battery'];
+ const regs=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i===6?'physical':'profile',platform:'withings',translation_key:['weight_kg','fat_ratio','fat_mass','muscle_mass','bone_mass','hydration','battery'][i]}]));
+ const H=(w,fat,battery,opt={})=>{let h=hassOf([mk(ids[0],w,{device_class:'weight',unit_of_measurement:'kg',...opt.weight}),mk(ids[1],fat,{unit_of_measurement:'%',...opt.fat}),mk(ids[2],12.5,{device_class:'weight',unit_of_measurement:'kg'}),mk(ids[3],23,{device_class:'weight',unit_of_measurement:'kg'}),mk(ids[4],2.7,{device_class:'weight',unit_of_measurement:'kg'}),mk(ids[5],42,{device_class:'weight',unit_of_measurement:'kg'}),mk(ids[6],battery,{device_class:'enum',options:['low','medium','high'],...opt.battery}),mk('sensor.other_profile_weight',99,{device_class:'weight',unit_of_measurement:'kg'}),mk('switch.test','off')],opt.lang||'en');h.entities={...regs,'sensor.other_profile_weight':{entity_id:'sensor.other_profile_weight',device_id:'other_profile',platform:'withings',translation_key:'weight_kg'}};return h;};
+ const cfg={entity_weight:ids[0],entity_fat_ratio:ids[1],entity_fat_mass:ids[2],entity_muscle_mass:ids[3],entity_bone_mass:ids[4],entity_hydration:ids[5],entity_battery:ids[6]};
+ const make=(model,extra={})=>{let e=document.createElement('appliance-scale-card');e.setConfig({model,...cfg,...extra});document.getElementById('g').appendChild(e);return e;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), val=(e,k)=>get(e,'scn-'+k+'-value').textContent, badge=e=>get(e,'scbadge').textContent;
+ const active=e=>e.shadowRoot.getAnimations().some(a=>a.animationName==='scNativeReport');
+ const nofake=e=>!e.shadowRoot.querySelector('.feet,.ring,.scan,.gauge,.needle,.goal,.trend,.lcd,svg image,.ac-extra-controls,.extra');
+ const arts=new Set();
+ for(const [model,finish] of rows){
+   let e=make(model),h=H(72.5,24,'high');e.hass=h;
+   const svg=e.shadowRoot.querySelector('svg');
+   ok('Withings native exact model front '+model,svg.dataset.model===model&&svg.dataset.finish===finish&&svg.dataset.view==='front'&&nofake(e));
+   // Within the complete set, shape/finish are visible artwork differences, not just data identifiers.
+   ok('Withings native distinct artwork '+model,!arts.has(svg.innerHTML));arts.add(svg.innerHTML);
+   ok('Withings native first snapshot static '+model,val(e,'weight')==='72.5kg'&&!active(e)&&badge(e)==='Reported'&&h.calls.length===0);
+   ok('Withings native enum battery not fabricated percentage '+model,val(e,'battery')==='High');
+   ok('Withings native reported composition '+model,val(e,'fat')==='24.0%');
+   e.hass=H(71.9,23.5,'medium');
+   ok('Withings native actual changed report cue '+model,active(e)&&val(e,'weight')==='71.9kg'&&val(e,'battery')==='Medium');
+   e.hass=H(71.9,23.5,'medium');
+   ok('Withings native identical reports do not replay physical weighing '+model,!active(e)&&nofake(e));
+   e.hass=H(71.9,23.5,'low');
+   ok('Withings native battery-only report does not imply weigh-in '+model,!active(e)&&val(e,'battery')==='Low');
+   e.hass=H('unknown','unavailable','unknown');
+   ok('Withings native unavailable values retained as dashes '+model,val(e,'weight')==='--'&&val(e,'battery')==='--'&&!active(e));
+   e.remove();
+ }
+ const e=make(rows[0][0],{show_composition:false});e.hass=H('72junk',23,'low');ok('Withings native rejects bad weight, actual battery low',val(e,'weight')==='--'&&val(e,'battery')==='Low'&&badge(e)==='Unavailable');
+ e.hass=H('0',0,'low');ok('Withings native zero is reported without classification',val(e,'weight')==='0.0kg'&&badge(e)==='Reported'&&!active(e));
+ e.hass=H(72,22,'low',{weight:{assumed_state:true}});ok('Withings native assumed reading not claimed',val(e,'weight')==='--'&&!active(e));
+ e.hass=H(159.8,22,'unknown',{weight:{unit_of_measurement:'lb'}});ok('Withings native explicit unit conversion not forced',val(e,'weight')==='159.8lb'&&!active(e));
+ e.hass=H(72.1,22,'unknown',{weight:{unit_of_measurement:'W'}});ok('Withings native rejects mismatched units',val(e,'weight')==='--'&&!active(e));
+ const unavailable=make('withings_body_smart_black',{entity_fat_ratio:false,entity_fat_mass:false,entity_muscle_mass:false,entity_bone_mass:false,entity_hydration:false});
+ unavailable.hass=H('unavailable',24,'low');ok('Withings native physical battery does not imply available profile report',badge(unavailable)==='Unavailable'&&val(unavailable,'battery')==='Low');
+ const explicit=document.createElement('appliance-scale-card');explicit.setConfig({model:'withings_body_comp_black',device:['profile','physical']});document.getElementById('g').append(explicit);explicit.hass=H(72,20,'high');
+ ok('Withings native no device/profile automatic assignment','--'===val(explicit,'weight')&&!explicit._c.entity_weight&&!explicit._c.entity_battery&&explicit.shadowRoot.querySelector('[data-k="battery"]').hidden);
+ const disabled=make('withings_body_scan_black',{animations:false,show_status:false,extra_controls:[{entity:'switch.test'}],extra_tiles:[{entity:'switch.test'}],tap_action:{action:'toggle',entity:'switch.test'},height:170,entity_bmi:ids[0],entity_weight_goal:ids[0]});
+ disabled.hass=H(71,23,'high');const h2=H(72,21,'low');disabled.hass=h2;await new Promise(r=>setTimeout(r,25));disabled.shadowRoot.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ ok('Withings native ignores controls, goals and derived classifications',nofake(disabled)&&!active(disabled)&&h2.calls.length===0&&get(disabled,'scbadge').hidden);
+ const out=make('withings_body_comp_white');out.hass=H(72,'101','high',{lang:'pt-BR'});ok('Withings native percentage validity and locale',val(out,'fat')==='--'&&badge(out)==='Informado');
+ const ed=document.createElement('appliance-scale-card-editor');document.getElementById('g').append(ed);ed.hass=H(72,24,'high');ed.setConfig({model:rows[0][0]});
+ const picker=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Withings native editor exact variants and no profile guessing or medical inputs',picker.length===rows.length+1&&rows.every(([m])=>picker.some(o=>o.value===m))&&ed._form.schema.some(x=>x.name==='entity_fat_ratio')&&!ed._form.schema.some(x=>['device','entity_bmi','tap_action','extra_controls'].includes(x.name)));
+ ed.setConfig({});ok('Withings native legacy editor preserves old options',ed._form.schema.some(x=>x.name==='device')&&ed._form.schema.some(x=>x.name==='entity_bmi'));
+ for(const x of [e,unavailable,explicit,disabled,out,ed])x.remove();
+}
+
 // Portuguese regions: actual card output, editors, picker, aliases and overrides.
 {
  const cases = [

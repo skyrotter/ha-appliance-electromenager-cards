@@ -3087,6 +3087,7 @@
     "view": "Prikaz uživo"
   },
   "scale": {
+    "reported": "Prijavljeno",
     "name": "Pametna vaga",
     "weight": "Težina",
     "fat": "Telesna mast",
@@ -5267,6 +5268,8 @@
     "f_entity_tire_warning_rr": "Upozorenje za gumu, zadnja desna"
   },
   "toothbrush": {
+    "mode_unavailable": "Nedostupno",
+    "mode_unknown": "Nepoznato",
     "name": "Električna četkica za zube",
     "brushing": "Pranje zuba",
     "charging": "Punjenje",

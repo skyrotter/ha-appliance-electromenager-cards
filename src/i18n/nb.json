@@ -2749,6 +2749,7 @@
     "view": "Direktevisning"
   },
   "scale": {
+    "reported": "Rapportert",
     "name": "Smartvekt",
     "weight": "Vekt",
     "fat": "Kroppsfett",
@@ -3635,6 +3636,8 @@
     "f_entity_tire_warning_rr": "Dekkvarsel, bak til høyre"
   },
   "toothbrush": {
+    "mode_unavailable": "Utilgjengelig",
+    "mode_unknown": "Ukjent",
     "name": "Elektrisk tannbørste",
     "brushing": "Pusser",
     "charging": "Lader",

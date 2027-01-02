@@ -2868,6 +2868,7 @@
     "view": "Livevisning"
   },
   "scale": {
+    "reported": "Rapporteret",
     "name": "Smart vægt",
     "weight": "Vægt",
     "fat": "Fedtprocent",
@@ -3782,6 +3783,8 @@
     "f_entity_info": "Enhedens infosensor (netstrøm eller forbindelse)"
   },
   "toothbrush": {
+    "mode_unavailable": "Utilgængelig",
+    "mode_unknown": "Ukendt",
     "name": "Elektrisk tandbørste",
     "brushing": "Børster",
     "charging": "Oplader",

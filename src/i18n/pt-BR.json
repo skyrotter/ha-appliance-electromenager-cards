@@ -3059,6 +3059,7 @@
     "view": "Visualização ao vivo"
   },
   "scale": {
+    "reported": "Informado",
     "name": "Balança inteligente",
     "weight": "Peso",
     "fat": "Gordura corporal",
@@ -5267,6 +5268,8 @@
     "f_entity_tire_warning_rr": "Alerta do pneu traseiro direito"
   },
   "toothbrush": {
+    "mode_unavailable": "Indisponível",
+    "mode_unknown": "Desconhecido",
     "name": "Escova de dentes elétrica",
     "brushing": "Escovando",
     "charging": "Carregando",

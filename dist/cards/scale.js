@@ -10,7 +10,7 @@
   const TAG = 'appliance-scale-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Smart scale","weight":"Weight","fat":"Body fat","fat_mass":"Fat mass","muscle":"Muscle","bone":"Bone","water":"Water","visceral":"Visceral fat","pulse":"Pulse","goal":"Goal","battery":"Battery","bmi":"BMI","goal_reached":"Goal reached","last":"Weighed","just_now":"just now","min_ago":"{n} min ago","h_ago":"{n} h ago","d_ago":"{n} d ago","unavailable":"Unavailable","trend":"{n} days","under":"Under","normal":"Normal","over":"Over","obese":"Obese"},"cs":{"name":"Chytrá váha","weight":"Hmotnost","fat":"Tělesný tuk","fat_mass":"Tuková hmota","muscle":"Svaly","bone":"Kosti","water":"Voda","visceral":"Viscerální tuk","pulse":"Tep","goal":"Cíl","battery":"Baterie","bmi":"BMI","goal_reached":"Cíl splněn","last":"Váženo","just_now":"právě teď","min_ago":"před {n} min","h_ago":"před {n} h","d_ago":"před {n} d","unavailable":"Nedostupné","trend":"{n} dní","under":"Podváha","normal":"Norma","over":"Nadváha","obese":"Obezita"},"da":{"name":"Smart vægt","weight":"Vægt","fat":"Fedtprocent","fat_mass":"Fedtmasse","muscle":"Muskler","bone":"Knogler","water":"Vand","visceral":"Visceralt fedt","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"BMI","goal_reached":"Mål nået","last":"Vejet","just_now":"lige nu","min_ago":"for {n} min siden","h_ago":"for {n} t siden","d_ago":"for {n} d siden","unavailable":"Utilgængelig","trend":"{n} dage","under":"Under","normal":"Normal","over":"Over","obese":"Svær overvægt"},"de":{"name":"Smarte Waage","weight":"Gewicht","fat":"Körperfett","fat_mass":"Fettmasse","muscle":"Muskeln","bone":"Knochen","water":"Wasser","visceral":"Viszeralfett","pulse":"Puls","goal":"Ziel","battery":"Akku","bmi":"BMI","goal_reached":"Ziel erreicht","last":"Gewogen","just_now":"gerade eben","min_ago":"vor {n} Min.","h_ago":"vor {n} Std.","d_ago":"vor {n} T.","unavailable":"Nicht verfügbar","trend":"{n} Tage","under":"Unter","normal":"Normal","over":"Über","obese":"Adipös"},"es":{"name":"Báscula inteligente","weight":"Peso","fat":"Grasa corporal","fat_mass":"Masa grasa","muscle":"Músculo","bone":"Hueso","water":"Agua","visceral":"Grasa visceral","pulse":"Pulso","goal":"Objetivo","battery":"Batería","bmi":"IMC","goal_reached":"Objetivo alcanzado","last":"Pesado","just_now":"ahora mismo","min_ago":"hace {n} min","h_ago":"hace {n} h","d_ago":"hace {n} d","unavailable":"No disponible","trend":"{n} días","under":"Bajo peso","normal":"Normal","over":"Sobrepeso","obese":"Obesidad"},"fr":{"name":"Balance connectée","weight":"Poids","fat":"Masse grasse","fat_mass":"Graisse","muscle":"Muscles","bone":"Os","water":"Eau","visceral":"Graisse viscérale","pulse":"Pouls","goal":"Objectif","battery":"Batterie","bmi":"IMC","goal_reached":"Objectif atteint","last":"Pesée","just_now":"à l'instant","min_ago":"il y a {n} min","h_ago":"il y a {n} h","d_ago":"il y a {n} j","unavailable":"Indisponible","trend":"{n} jours","under":"Maigreur","normal":"Normal","over":"Surpoids","obese":"Obésité"},"hu":{"name":"Okosmérleg","weight":"Súly","fat":"Testzsír","fat_mass":"Zsírtömeg","muscle":"Izom","bone":"Csont","water":"Víz","visceral":"Zsigeri zsír","pulse":"Pulzus","goal":"Cél","battery":"Akkumulátor","bmi":"BMI","goal_reached":"Cél elérve","last":"Mérve","just_now":"épp most","min_ago":"{n} perce","h_ago":"{n} órája","d_ago":"{n} napja","unavailable":"Nem elérhető","trend":"{n} nap","under":"Alacsony","normal":"Normál","over":"Magas","obese":"Elhízott"},"it":{"name":"Bilancia smart","weight":"Peso","fat":"Massa grassa","fat_mass":"Grasso","muscle":"Muscoli","bone":"Ossa","water":"Acqua","visceral":"Grasso viscerale","pulse":"Battito","goal":"Obiettivo","battery":"Batteria","bmi":"IMC","goal_reached":"Obiettivo raggiunto","last":"Pesata","just_now":"adesso","min_ago":"{n} min fa","h_ago":"{n} h fa","d_ago":"{n} g fa","unavailable":"Non disponibile","trend":"{n} giorni","under":"Sotto","normal":"Normale","over":"Sovrappeso","obese":"Obeso"},"nb":{"name":"Smartvekt","weight":"Vekt","fat":"Kroppsfett","fat_mass":"Fettmasse","muscle":"Muskler","bone":"Bein","water":"Vann","visceral":"Visceralt fett","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"KMI","goal_reached":"Målet er nådd","last":"Veid","just_now":"akkurat nå","min_ago":"for {n} min siden","h_ago":"for {n} t siden","d_ago":"for {n} d siden","unavailable":"Utilgjengelig","trend":"{n} dager","under":"Under","normal":"Normal","over":"Over","obese":"Fedme"},"nl":{"name":"Slimme weegschaal","weight":"Gewicht","fat":"Vetpercentage","fat_mass":"Vetmassa","muscle":"Spieren","bone":"Botten","water":"Water","visceral":"Visceraal vet","pulse":"Hartslag","goal":"Doel","battery":"Accu","bmi":"BMI","goal_reached":"Doel bereikt","last":"Gewogen","just_now":"zojuist","min_ago":"{n} min geleden","h_ago":"{n} u geleden","d_ago":"{n} d geleden","unavailable":"Niet beschikbaar","trend":"{n} dagen","under":"Onder","normal":"Normaal","over":"Over","obese":"Obesitas"},"pl":{"name":"Inteligentna waga","weight":"Waga","fat":"Tkanka tłuszczowa","fat_mass":"Masa tłuszczu","muscle":"Mięśnie","bone":"Kości","water":"Woda","visceral":"Tłuszcz trzewny","pulse":"Tętno","goal":"Cel","battery":"Bateria","bmi":"BMI","goal_reached":"Cel osiągnięty","last":"Zważono","just_now":"przed chwilą","min_ago":"{n} min temu","h_ago":"{n} godz. temu","d_ago":"{n} d temu","unavailable":"Niedostępny","trend":"{n} dni","under":"Niedowaga","normal":"Norma","over":"Nadwaga","obese":"Otyłość"},"pt-BR":{"name":"Balança inteligente","weight":"Peso","fat":"Gordura corporal","fat_mass":"Massa gorda","muscle":"Músculo","bone":"Osso","water":"Água","visceral":"Gordura visceral","pulse":"Pulso","goal":"Meta","battery":"Bateria","bmi":"IMC","goal_reached":"Meta atingida","last":"Pesado","just_now":"agora mesmo","min_ago":"há {n} min","h_ago":"há {n} h","d_ago":"há {n} d","unavailable":"Indisponível","trend":"{n} dias","under":"Abaixo do peso","normal":"Normal","over":"Excesso de peso","obese":"Obesidade"},"pt-PT":{"name":"Balança inteligente","weight":"Peso","fat":"Gordura corporal","fat_mass":"Massa gorda","muscle":"Músculo","bone":"Osso","water":"Água","visceral":"Gordura visceral","pulse":"Pulso","goal":"Objetivo","battery":"Bateria","bmi":"IMC","goal_reached":"Objetivo atingido","last":"Pesado","just_now":"agora mesmo","min_ago":"há {n} min","h_ago":"há {n} h","d_ago":"há {n} d","unavailable":"Indisponível","trend":"{n} dias","under":"Abaixo do peso","normal":"Normal","over":"Excesso de peso","obese":"Obesidade"},"ro":{"name":"Cântar inteligent","weight":"Greutate","fat":"Grăsime","fat_mass":"Masă grasă","muscle":"Mușchi","bone":"Oase","water":"Apă","visceral":"Grăsime viscerală","pulse":"Puls","goal":"Obiectiv","battery":"Baterie","bmi":"IMC","goal_reached":"Obiectiv atins","last":"Cântărit","just_now":"chiar acum","min_ago":"acum {n} min","h_ago":"acum {n} h","d_ago":"acum {n} z","unavailable":"Indisponibil","trend":"{n} zile","under":"Sub","normal":"Normal","over":"Supra","obese":"Obezitate"},"ru":{"name":"Умные весы","weight":"Вес","fat":"Жир","fat_mass":"Жировая масса","muscle":"Мышцы","bone":"Кости","water":"Вода","visceral":"Висцеральный жир","pulse":"Пульс","goal":"Цель","battery":"Батарея","bmi":"ИМТ","goal_reached":"Цель достигнута","last":"Взвешивание","just_now":"только что","min_ago":"{n} мин назад","h_ago":"{n} ч назад","d_ago":"{n} д назад","unavailable":"Недоступно","trend":"{n} дней","under":"Дефицит","normal":"Норма","over":"Избыток","obese":"Ожирение"},"sr":{"name":"Паметна вага","weight":"Тежина","fat":"Телесна маст","fat_mass":"Маса масти","muscle":"Мишићи","bone":"Кости","water":"Вода","visceral":"Висцерална маст","pulse":"Пулс","goal":"Циљ","battery":"Батерија","bmi":"BMI","goal_reached":"Циљ достигнут","last":"Измерено","just_now":"управо сада","min_ago":"пре {n} мин","h_ago":"пре {n} h","d_ago":"пре {n} д","unavailable":"Недоступно","trend":"{n} дана","under":"Испод нормале","normal":"Нормално","over":"Изнад нормале","obese":"Гојазност"},"sr-Latn":{"name":"Pametna vaga","weight":"Težina","fat":"Telesna mast","fat_mass":"Masa masti","muscle":"Mišići","bone":"Kosti","water":"Voda","visceral":"Visceralna mast","pulse":"Puls","goal":"Cilj","battery":"Baterija","bmi":"BMI","goal_reached":"Cilj dostignut","last":"Izmereno","just_now":"upravo sada","min_ago":"pre {n} min","h_ago":"pre {n} h","d_ago":"pre {n} d","unavailable":"Nedostupno","trend":"{n} dana","under":"Ispod normale","normal":"Normalno","over":"Iznad normale","obese":"Gojaznost"},"sv":{"name":"Smart våg","weight":"Vikt","fat":"Kroppsfett","fat_mass":"Fettmassa","muscle":"Muskler","bone":"Ben","water":"Vatten","visceral":"Visceralt fett","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"BMI","goal_reached":"Målet nått","last":"Vägd","just_now":"nyss","min_ago":"för {n} min sedan","h_ago":"för {n} h sedan","d_ago":"för {n} d sedan","unavailable":"Otillgänglig","trend":"{n} dagar","under":"Under","normal":"Normal","over":"Över","obese":"Fetma"},"tr":{"name":"Akıllı tartı","weight":"Kilo","fat":"Vücut yağı","fat_mass":"Yağ kütlesi","muscle":"Kas","bone":"Kemik","water":"Su","visceral":"İç organ yağı","pulse":"Nabız","goal":"Hedef","battery":"Pil","bmi":"VKİ","goal_reached":"Hedefe ulaşıldı","last":"Tartım","just_now":"az önce","min_ago":"{n} dk önce","h_ago":"{n} sa önce","d_ago":"{n} g önce","unavailable":"Kullanılamıyor","trend":"{n} gün","under":"Zayıf","normal":"Normal","over":"Fazla kilolu","obese":"Obez"},"uk":{"name":"Розумні ваги","weight":"Вага","fat":"Жир у тілі","fat_mass":"Жирова маса","muscle":"М'язи","bone":"Кістки","water":"Вода","visceral":"Вісцеральний жир","pulse":"Пульс","goal":"Ціль","battery":"Батарея","bmi":"ІМТ","goal_reached":"Ціль досягнуто","last":"Зважування","just_now":"щойно","min_ago":"{n} хв тому","h_ago":"{n} год тому","d_ago":"{n} дн. тому","unavailable":"Недоступно","trend":"{n} дн.","under":"Недостатня","normal":"Норма","over":"Надмірна","obese":"Ожиріння"}};
+  const T = {"en":{"reported":"Reported","name":"Smart scale","weight":"Weight","fat":"Body fat","fat_mass":"Fat mass","muscle":"Muscle","bone":"Bone","water":"Water","visceral":"Visceral fat","pulse":"Pulse","goal":"Goal","battery":"Battery","bmi":"BMI","goal_reached":"Goal reached","last":"Weighed","just_now":"just now","min_ago":"{n} min ago","h_ago":"{n} h ago","d_ago":"{n} d ago","unavailable":"Unavailable","trend":"{n} days","under":"Under","normal":"Normal","over":"Over","obese":"Obese"},"cs":{"reported":"Nahlášeno","name":"Chytrá váha","weight":"Hmotnost","fat":"Tělesný tuk","fat_mass":"Tuková hmota","muscle":"Svaly","bone":"Kosti","water":"Voda","visceral":"Viscerální tuk","pulse":"Tep","goal":"Cíl","battery":"Baterie","bmi":"BMI","goal_reached":"Cíl splněn","last":"Váženo","just_now":"právě teď","min_ago":"před {n} min","h_ago":"před {n} h","d_ago":"před {n} d","unavailable":"Nedostupné","trend":"{n} dní","under":"Podváha","normal":"Norma","over":"Nadváha","obese":"Obezita"},"da":{"reported":"Rapporteret","name":"Smart vægt","weight":"Vægt","fat":"Fedtprocent","fat_mass":"Fedtmasse","muscle":"Muskler","bone":"Knogler","water":"Vand","visceral":"Visceralt fedt","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"BMI","goal_reached":"Mål nået","last":"Vejet","just_now":"lige nu","min_ago":"for {n} min siden","h_ago":"for {n} t siden","d_ago":"for {n} d siden","unavailable":"Utilgængelig","trend":"{n} dage","under":"Under","normal":"Normal","over":"Over","obese":"Svær overvægt"},"de":{"reported":"Gemeldet","name":"Smarte Waage","weight":"Gewicht","fat":"Körperfett","fat_mass":"Fettmasse","muscle":"Muskeln","bone":"Knochen","water":"Wasser","visceral":"Viszeralfett","pulse":"Puls","goal":"Ziel","battery":"Akku","bmi":"BMI","goal_reached":"Ziel erreicht","last":"Gewogen","just_now":"gerade eben","min_ago":"vor {n} Min.","h_ago":"vor {n} Std.","d_ago":"vor {n} T.","unavailable":"Nicht verfügbar","trend":"{n} Tage","under":"Unter","normal":"Normal","over":"Über","obese":"Adipös"},"es":{"reported":"Registrado","name":"Báscula inteligente","weight":"Peso","fat":"Grasa corporal","fat_mass":"Masa grasa","muscle":"Músculo","bone":"Hueso","water":"Agua","visceral":"Grasa visceral","pulse":"Pulso","goal":"Objetivo","battery":"Batería","bmi":"IMC","goal_reached":"Objetivo alcanzado","last":"Pesado","just_now":"ahora mismo","min_ago":"hace {n} min","h_ago":"hace {n} h","d_ago":"hace {n} d","unavailable":"No disponible","trend":"{n} días","under":"Bajo peso","normal":"Normal","over":"Sobrepeso","obese":"Obesidad"},"fr":{"reported":"Rapporté","name":"Balance connectée","weight":"Poids","fat":"Masse grasse","fat_mass":"Graisse","muscle":"Muscles","bone":"Os","water":"Eau","visceral":"Graisse viscérale","pulse":"Pouls","goal":"Objectif","battery":"Batterie","bmi":"IMC","goal_reached":"Objectif atteint","last":"Pesée","just_now":"à l'instant","min_ago":"il y a {n} min","h_ago":"il y a {n} h","d_ago":"il y a {n} j","unavailable":"Indisponible","trend":"{n} jours","under":"Maigreur","normal":"Normal","over":"Surpoids","obese":"Obésité"},"hu":{"reported":"Jelentett","name":"Okosmérleg","weight":"Súly","fat":"Testzsír","fat_mass":"Zsírtömeg","muscle":"Izom","bone":"Csont","water":"Víz","visceral":"Zsigeri zsír","pulse":"Pulzus","goal":"Cél","battery":"Akkumulátor","bmi":"BMI","goal_reached":"Cél elérve","last":"Mérve","just_now":"épp most","min_ago":"{n} perce","h_ago":"{n} órája","d_ago":"{n} napja","unavailable":"Nem elérhető","trend":"{n} nap","under":"Alacsony","normal":"Normál","over":"Magas","obese":"Elhízott"},"it":{"reported":"Registrato","name":"Bilancia smart","weight":"Peso","fat":"Massa grassa","fat_mass":"Grasso","muscle":"Muscoli","bone":"Ossa","water":"Acqua","visceral":"Grasso viscerale","pulse":"Battito","goal":"Obiettivo","battery":"Batteria","bmi":"IMC","goal_reached":"Obiettivo raggiunto","last":"Pesata","just_now":"adesso","min_ago":"{n} min fa","h_ago":"{n} h fa","d_ago":"{n} g fa","unavailable":"Non disponibile","trend":"{n} giorni","under":"Sotto","normal":"Normale","over":"Sovrappeso","obese":"Obeso"},"nb":{"reported":"Rapportert","name":"Smartvekt","weight":"Vekt","fat":"Kroppsfett","fat_mass":"Fettmasse","muscle":"Muskler","bone":"Bein","water":"Vann","visceral":"Visceralt fett","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"KMI","goal_reached":"Målet er nådd","last":"Veid","just_now":"akkurat nå","min_ago":"for {n} min siden","h_ago":"for {n} t siden","d_ago":"for {n} d siden","unavailable":"Utilgjengelig","trend":"{n} dager","under":"Under","normal":"Normal","over":"Over","obese":"Fedme"},"nl":{"reported":"Gerapporteerd","name":"Slimme weegschaal","weight":"Gewicht","fat":"Vetpercentage","fat_mass":"Vetmassa","muscle":"Spieren","bone":"Botten","water":"Water","visceral":"Visceraal vet","pulse":"Hartslag","goal":"Doel","battery":"Accu","bmi":"BMI","goal_reached":"Doel bereikt","last":"Gewogen","just_now":"zojuist","min_ago":"{n} min geleden","h_ago":"{n} u geleden","d_ago":"{n} d geleden","unavailable":"Niet beschikbaar","trend":"{n} dagen","under":"Onder","normal":"Normaal","over":"Over","obese":"Obesitas"},"pl":{"reported":"Zgłoszone","name":"Inteligentna waga","weight":"Waga","fat":"Tkanka tłuszczowa","fat_mass":"Masa tłuszczu","muscle":"Mięśnie","bone":"Kości","water":"Woda","visceral":"Tłuszcz trzewny","pulse":"Tętno","goal":"Cel","battery":"Bateria","bmi":"BMI","goal_reached":"Cel osiągnięty","last":"Zważono","just_now":"przed chwilą","min_ago":"{n} min temu","h_ago":"{n} godz. temu","d_ago":"{n} d temu","unavailable":"Niedostępny","trend":"{n} dni","under":"Niedowaga","normal":"Norma","over":"Nadwaga","obese":"Otyłość"},"pt-BR":{"reported":"Informado","name":"Balança inteligente","weight":"Peso","fat":"Gordura corporal","fat_mass":"Massa gorda","muscle":"Músculo","bone":"Osso","water":"Água","visceral":"Gordura visceral","pulse":"Pulso","goal":"Meta","battery":"Bateria","bmi":"IMC","goal_reached":"Meta atingida","last":"Pesado","just_now":"agora mesmo","min_ago":"há {n} min","h_ago":"há {n} h","d_ago":"há {n} d","unavailable":"Indisponível","trend":"{n} dias","under":"Abaixo do peso","normal":"Normal","over":"Excesso de peso","obese":"Obesidade"},"pt-PT":{"reported":"Reportado","name":"Balança inteligente","weight":"Peso","fat":"Gordura corporal","fat_mass":"Massa gorda","muscle":"Músculo","bone":"Osso","water":"Água","visceral":"Gordura visceral","pulse":"Pulso","goal":"Objetivo","battery":"Bateria","bmi":"IMC","goal_reached":"Objetivo atingido","last":"Pesado","just_now":"agora mesmo","min_ago":"há {n} min","h_ago":"há {n} h","d_ago":"há {n} d","unavailable":"Indisponível","trend":"{n} dias","under":"Abaixo do peso","normal":"Normal","over":"Excesso de peso","obese":"Obesidade"},"ro":{"reported":"Raportat","name":"Cântar inteligent","weight":"Greutate","fat":"Grăsime","fat_mass":"Masă grasă","muscle":"Mușchi","bone":"Oase","water":"Apă","visceral":"Grăsime viscerală","pulse":"Puls","goal":"Obiectiv","battery":"Baterie","bmi":"IMC","goal_reached":"Obiectiv atins","last":"Cântărit","just_now":"chiar acum","min_ago":"acum {n} min","h_ago":"acum {n} h","d_ago":"acum {n} z","unavailable":"Indisponibil","trend":"{n} zile","under":"Sub","normal":"Normal","over":"Supra","obese":"Obezitate"},"ru":{"reported":"Передано","name":"Умные весы","weight":"Вес","fat":"Жир","fat_mass":"Жировая масса","muscle":"Мышцы","bone":"Кости","water":"Вода","visceral":"Висцеральный жир","pulse":"Пульс","goal":"Цель","battery":"Батарея","bmi":"ИМТ","goal_reached":"Цель достигнута","last":"Взвешивание","just_now":"только что","min_ago":"{n} мин назад","h_ago":"{n} ч назад","d_ago":"{n} д назад","unavailable":"Недоступно","trend":"{n} дней","under":"Дефицит","normal":"Норма","over":"Избыток","obese":"Ожирение"},"sr":{"reported":"Пријављено","name":"Паметна вага","weight":"Тежина","fat":"Телесна маст","fat_mass":"Маса масти","muscle":"Мишићи","bone":"Кости","water":"Вода","visceral":"Висцерална маст","pulse":"Пулс","goal":"Циљ","battery":"Батерија","bmi":"BMI","goal_reached":"Циљ достигнут","last":"Измерено","just_now":"управо сада","min_ago":"пре {n} мин","h_ago":"пре {n} h","d_ago":"пре {n} д","unavailable":"Недоступно","trend":"{n} дана","under":"Испод нормале","normal":"Нормално","over":"Изнад нормале","obese":"Гојазност"},"sr-Latn":{"reported":"Prijavljeno","name":"Pametna vaga","weight":"Težina","fat":"Telesna mast","fat_mass":"Masa masti","muscle":"Mišići","bone":"Kosti","water":"Voda","visceral":"Visceralna mast","pulse":"Puls","goal":"Cilj","battery":"Baterija","bmi":"BMI","goal_reached":"Cilj dostignut","last":"Izmereno","just_now":"upravo sada","min_ago":"pre {n} min","h_ago":"pre {n} h","d_ago":"pre {n} d","unavailable":"Nedostupno","trend":"{n} dana","under":"Ispod normale","normal":"Normalno","over":"Iznad normale","obese":"Gojaznost"},"sv":{"reported":"Rapporterat","name":"Smart våg","weight":"Vikt","fat":"Kroppsfett","fat_mass":"Fettmassa","muscle":"Muskler","bone":"Ben","water":"Vatten","visceral":"Visceralt fett","pulse":"Puls","goal":"Mål","battery":"Batteri","bmi":"BMI","goal_reached":"Målet nått","last":"Vägd","just_now":"nyss","min_ago":"för {n} min sedan","h_ago":"för {n} h sedan","d_ago":"för {n} d sedan","unavailable":"Otillgänglig","trend":"{n} dagar","under":"Under","normal":"Normal","over":"Över","obese":"Fetma"},"tr":{"reported":"Bildirildi","name":"Akıllı tartı","weight":"Kilo","fat":"Vücut yağı","fat_mass":"Yağ kütlesi","muscle":"Kas","bone":"Kemik","water":"Su","visceral":"İç organ yağı","pulse":"Nabız","goal":"Hedef","battery":"Pil","bmi":"VKİ","goal_reached":"Hedefe ulaşıldı","last":"Tartım","just_now":"az önce","min_ago":"{n} dk önce","h_ago":"{n} sa önce","d_ago":"{n} g önce","unavailable":"Kullanılamıyor","trend":"{n} gün","under":"Zayıf","normal":"Normal","over":"Fazla kilolu","obese":"Obez"},"uk":{"reported":"Повідомлено","name":"Розумні ваги","weight":"Вага","fat":"Жир у тілі","fat_mass":"Жирова маса","muscle":"М'язи","bone":"Кістки","water":"Вода","visceral":"Вісцеральний жир","pulse":"Пульс","goal":"Ціль","battery":"Батарея","bmi":"ІМТ","goal_reached":"Ціль досягнуто","last":"Зважування","just_now":"щойно","min_ago":"{n} хв тому","h_ago":"{n} год тому","d_ago":"{n} дн. тому","unavailable":"Недоступно","trend":"{n} дн.","under":"Недостатня","normal":"Норма","over":"Надмірна","obese":"Ожиріння"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const IMG = window.__acImg("scale",0);
   const BMI_MIN = 15, BMI_MAX = 40;
@@ -167,9 +167,89 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['battery', 'mdi:battery', 'entity_battery', 'show_battery'],
   ];
 
+  // Cosmetic model choice is manual: Withings cloud measurements belong to a profile,
+  // whereas the physical device's battery is a separate enum entity.
+  const NATIVE = Object.freeze(Object.assign(Object.create(null),Object.fromEntries([
+    ['body_plus','Body+ (WBS05)','cross',['black','white']],
+    ['body_cardio','Body Cardio (WBS04)','cardio',['black','white']],
+    ['body_smart','Body Smart (WBS13)','smart',['black','white']],
+    ['body_comp','Body Comp (WBS12)','comp',['black','white']],
+    ['body_scan','Body Scan (WBS08)','scan',['black','white']],
+    ['body_scan_2','BodyScan 2 (WBS15)','scan2',['onyx_black']],
+    ['body_fit','BodyFit (WBS16)','fit',['carbon_black']],
+  ].flatMap(([key,label,shape,colours])=>colours.map(finish=>[
+    'withings_'+key+'_'+finish,{key,label:'Withings '+label+' · '+(finish==='white'?'White':finish==='onyx_black'?'Onyx Black':finish==='carbon_black'?'Carbon Black':'Black'),shape,finish}
+  ])))));
+  const NTILES = TILES.filter(([k])=>['weight','fat','fat_mass','muscle','bone','water','battery'].includes(k));
+  const NATIVE_CSS = `
+ha-card.sc-native{container-type:inline-size;--sc-report:#4795ba;padding:12px}
+.sc-native .title{font-size:13px;-webkit-line-clamp:3}
+.sc-native .badge{white-space:normal;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.sc-native .native-stage{display:grid;grid-template-columns:minmax(0,53%) minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+.sc-native .native-front{width:100%;height:auto;max-height:calc(210px * var(--illus-scale,1));display:block;overflow:visible}
+.sc-native .native-data{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sc-native .native-reading{border-radius:12px;padding:9px 8px;min-width:0;background:var(--ac-tile-bg,rgba(127,127,127,.09));cursor:pointer}
+.sc-native .native-reading[aria-disabled=true]{cursor:default}
+.sc-native .native-label{font-size:11px;color:var(--secondary-text-color);overflow-wrap:anywhere}
+.sc-native .native-value{font-size:24px;line-height:1.25;font-weight:650;color:var(--primary-text-color);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc-native .native-value small{font-size:12px;font-weight:500;color:var(--secondary-text-color);margin-left:4px}
+.sc-native .native-reading[data-k=battery] .native-value{font-size:17px}
+.sc-native .native-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin-top:8px}
+.sc-native .native-tiles .native-value{font-size:16px}
+.sc-native .native-tiles .native-reading{padding:6px 7px;border-radius:9px}
+.sc-native .report-halo{fill:none;stroke:var(--sc-report);stroke-width:2;opacity:0;pointer-events:none}
+.sc-native.report-changed .report-halo{animation:scNativeReport .9s ease-out 1}
+@keyframes scNativeReport{0%{opacity:.75;stroke-width:2.6}100%{opacity:0;stroke-width:.5}}
+.sc-native [hidden]{display:none!important}
+@container(max-width:170px){.sc-native .native-stage{grid-template-columns:1fr;gap:6px;margin-top:6px}.sc-native .native-front{max-height:calc(145px * var(--illus-scale,1))}.sc-native .native-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.sc-native .native-reading{padding:5px 4px}.sc-native .native-value{font-size:16px}.sc-native .native-value small{font-size:10px;margin-left:2px}.sc-native .native-reading[data-k=battery] .native-value{font-size:14px}.sc-native .native-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:4px}.sc-native .native-tiles .native-reading{padding:5px 4px}.sc-native .native-tiles .native-value{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.sc-native *{animation:none!important;transition:none!important}}
+`;
+  // Top/front face (the operating surface of a floor scale), with dormant displays.
+  // Model-specific electrodes, glass, center disc and handle are static hardware details.
+  const nativeArt = (key,m) => {
+    const white=m.finish==='white',scan=m.shape==='scan'||m.shape==='scan2',fit=m.shape==='fit',cardio=m.shape==='cardio',
+      double=m.shape==='comp'||fit,disc=['cross','smart','comp','fit'].includes(m.shape),
+      bodyTop=white?'#f6f7f6':scan?'#303b53':fit?'#353643':'#617b96',
+      bodyBase=white?'#cfd5d7':scan?'#121a28':fit?'#101018':'#182330',
+      line=white?'#b5bec1':fit?'#14131b':'#192739',stroke=white?'#aeb8c0':'#1b2735',bezel=white?'#a5b0b6':'#62768a',
+      stripe=white?'#d9dfe0':scan?'#536786':cardio?'#354254':line,
+      y=scan?29:fit?25:14,h=m.shape==='scan2'?198:scan?180:fit?172:180;
+    const handle=scan? `<rect x="23" y="${y+3}" width="174" height="13" rx="6" fill="url(#scn-handle)" stroke="${stroke}" stroke-width=".6"/>
+        <path d="M40 ${y+12}H94 M126 ${y+12}H180" stroke="${white?'#b1bcc5':'#5d6977'}" stroke-width="1.1" stroke-linecap="round"/>
+        ${m.shape==='scan2'?'<rect x="86" y="'+(y+5)+'" width="48" height="8" rx="3" fill="#11141b" stroke="#363945" stroke-width=".5"/>':''}` :
+      fit?`<rect x="20" y="16" width="180" height="12" rx="5.5" fill="url(#scn-handle)" stroke="#171720" stroke-width=".7"/><rect x="85" y="20" width="15" height="5" rx="2.5" fill="url(#scn-metal)"/><rect x="120" y="20" width="15" height="5" rx="2.5" fill="url(#scn-metal)"/>`:'';
+    const sensorBands=scan?Array.from({length:m.shape==='scan2'?8:9},(_,i)=>`<rect x="20" y="${y+47+i*(m.shape==='scan2'?17:12.4)}" width="88.8" height="8" fill="${stripe}" opacity="${white?.95:.78}"/><rect x="111.2" y="${y+47+i*(m.shape==='scan2'?17:12.4)}" width="88.8" height="8" fill="${stripe}" opacity="${white?.95:.78}"/>`).join(''):
+      cardio?Array.from({length:10},(_,i)=>`<rect x="20" y="${y+42+i*12.6}" width="180" height="5.4" fill="${stripe}" opacity=".75"/>`).join('')+`<rect x="108" y="${y+44}" width="4" height="120" rx="2" fill="url(#scn-metal)" stroke="${bezel}" stroke-width=".6"/>`:
+      disc?`<rect x="109.2" y="${y}" width="1.6" height="${h}" fill="${line}"/>
+        ${double?`<rect x="20" y="${y+h/2-11}" width="180" height="6" fill="${line}"/><rect x="20" y="${y+h/2+5}" width="180" height="6" fill="${line}"/>`:`<rect x="20" y="${y+h/2-5.5}" width="180" height="11" fill="${line}"/>`}
+        <circle cx="110" cy="${y+h/2}" r="12.3" fill="url(#scn-metal)" stroke="${white?'#a7b0b4':'#161d23'}" stroke-width=".6"/>
+        <path d="M110 ${y+h/2}l-6 -10a12 12 0 0 1 15 3Z" fill="#fff" opacity=".14"/>`:'';
+    const display=scan&&m.shape==='scan2'?'':scan?`<rect x="100" y="${y+24}" width="20" height="19" rx="3" fill="#171d25" stroke="${bezel}" stroke-width=".65"/>`:
+      `<rect x="${m.shape==='cross'||cardio?90:93}" y="${y+(12)}" width="${m.shape==='cross'||cardio?40:34}" height="${m.shape==='cross'||cardio?24:26}" rx="2" fill="#171b21" stroke="${white?'#9da6ae':'#3c4652'}" stroke-width=".5"/>`;
+    return `<svg data-model="${esc(key)}" data-finish="${esc(m.finish)}" data-view="front" class="native-front" viewBox="0 0 220 ${m.shape==='scan2'?242:220}" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="scn-glass" x1="0" y1="0" x2=".23" y2="1"><stop stop-color="${bodyTop}"/><stop offset=".53" stop-color="${white?'#eff1f0':bodyBase}"/><stop offset="1" stop-color="${bodyBase}"/></linearGradient>
+      <linearGradient id="scn-metal" x1="0" y1=".1" x2="1" y2=".9"><stop stop-color="${white?'#bcc4c8':'#394750'}"/><stop offset=".29" stop-color="${white?'#fdfefe':'#83939c'}"/><stop offset=".47" stop-color="${white?'#9ba7ad':'#29343f'}"/><stop offset=".71" stop-color="${white?'#e3e8ea':'#6b7984'}"/><stop offset="1" stop-color="${white?'#b3bec3':'#202832'}"/></linearGradient>
+      <linearGradient id="scn-handle" x2="0" y2="1"><stop stop-color="${white?'#f9faf9':'#29323a'}"/><stop offset=".44" stop-color="${white?'#dce1e1':'#12171e'}"/><stop offset="1" stop-color="${white?'#aeb9bd':'#252e37'}"/></linearGradient>
+      <radialGradient id="scn-shadow"><stop stop-color="#263341" stop-opacity=".32"/><stop offset="1" stop-color="#263341" stop-opacity="0"/></radialGradient>
+      <clipPath id="scn-outline"><rect x="20" y="${y}" width="180" height="${h}" rx="${scan?6:5}"/></clipPath></defs>
+      <ellipse cx="110" cy="${y+h+5}" rx="91" ry="6" fill="url(#scn-shadow)"/>
+      <rect x="20" y="${y+2}" width="180" height="${h}" rx="6" fill="${stroke}" opacity=".9"/>
+      <rect x="20" y="${y}" width="180" height="${h}" rx="5" fill="url(#scn-glass)" stroke="${stroke}" stroke-width=".8"/>
+      <g clip-path="url(#scn-outline)">${sensorBands}
+        <path d="M21 ${y+6}Q21 ${y+1} 27 ${y+1}H194" stroke="#fff" opacity=".44" stroke-width=".8" fill="none"/>
+        <path d="M28 ${y+3}L95 ${y+3} 21 ${y+88}V${y+23}Z" fill="#fff" opacity=".036"/>
+      </g>
+      ${display}${handle}
+      ${scan&&m.shape!=='scan2'? '<text x="110" y="'+(y+22)+'" font-size="4.6" fill="'+(white?'#667882':'#bac7d3')+'" text-anchor="middle">BODY SCAN</text>':''}
+      <text x="110" y="${y+h-7}" font-size="5.6" font-weight="600" fill="${white?'#89999f':'#b4c0ca'}" text-anchor="middle" letter-spacing=".7">WITHINGS</text>
+      <rect class="report-halo" x="15" y="${y-5}" width="190" height="${h+10}" rx="10" aria-hidden="true"/>
+    </svg>`;
+  };
+
   class ApplianceScaleCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if(NATIVE[c?.model])return {};
       return {
         _: 'battery', entity_weight: 'sensor@weight:weight|weight_kg!goal|real|mass;sensor@weight!goal|real|mass|fat|muscle|bone|bodymass+one', entity_fat_ratio: 'sensor:fat_ratio',
         entity_fat_mass: 'sensor:fat_mass', entity_muscle_mass: 'sensor:muscle_mass', entity_bone_mass: 'sensor:bone_mass', entity_hydration: 'sensor:hydration',
@@ -200,6 +280,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._stopDisplay();
       this._histRequest = null;
       this._c = { show_status: true, show_bmi: true, show_trend: true, show_composition: true, recent_minutes: 5, trend_days: 30, ...c };
+      if(NATIVE[this._c.model])this._c={...this._c,extra_controls:[],extra_tiles:[],tap_action:undefined,hold_action:undefined,double_tap_action:undefined};
+      this._nativeLast=null;
       this._built = false;
       if (this._hass) this._render();
     }
@@ -210,6 +292,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._histRequest = null;
       this._histAt = 0;
       this._stopDisplay();
+      this._nativeLast=null;
     }
     _stopDisplay() {
       cancelAnimationFrame(this._raf); clearInterval(this._cyc); clearTimeout(this._wt);
@@ -220,14 +303,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
       this._motionChanged = () => {
         this._stopDisplay();
-        this._seen = undefined;
+        this._seen = undefined; this._nativeLast=null;
         if (this._hass && this._c) this._render();
       };
       this._motion?.addEventListener('change', this._motionChanged);
       if (!this._built || !this._hass) return;
       this._render();
       // retour sur la page : réaffiche le poids (fixe ou alterné), une pesée interrompue n'ayant pas fini son animation
-      if (!this._weighing && Number.isFinite(this._num(this._c.entity_weight))) this._startCycle();
+      if (!NATIVE[this._c.model] && !this._weighing && Number.isFinite(this._num(this._c.entity_weight))) this._startCycle();
     }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -247,6 +330,67 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _fmt(v, d = 1) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: d }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     _anim() { return this._c.animations === true || (this._c.animations !== false && !this._motion?.matches); }
+
+    _nativeReading(tile) {
+      const [key,,ent]=tile,c=this._c,id=c[ent];
+      if (typeof id!=='string'||!id.startsWith('sensor.')) return null;
+      const s=this._st(id), a=s?.attributes||{}, raw=String(s?.state??'').trim(), unit=a.unit_of_measurement||'';
+      if (!raw || a.assumed_state===true || /^(unknown|unavailable)$/i.test(raw)) return null;
+      if (key==='battery' && a.device_class==='enum' && ['low','medium','high'].includes(raw)) {
+        let label='';
+        try { label=this._hass.formatEntityState?.(s)||''; } catch (_) { /* older HA */ }
+        return {value:label||raw.charAt(0).toUpperCase()+raw.slice(1),unit:'',signature:raw};
+      }
+      const n=this._reading(raw);
+      if (typeof unit!=='string'||!Number.isFinite(n)||n<0) return null;
+      if (['fat','battery'].includes(key)) {
+        if (unit!=='%'||n>100) return null;
+      } else if (!['kg','lb','g','oz','st'].includes(unit.toLowerCase())) return null;
+      return {value:this._fmt(n,key==='battery'?0:1),unit,signature:JSON.stringify([n,unit])};
+    }
+    _buildNative(m) {
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      const nativeTile=([k,ic,e])=>`<div class="native-reading" role="button" tabindex="0" data-k="${esc(k)}" data-e="${esc(e)}"><div class="native-label" id="scn-${esc(k)}-label"></div><div class="native-value" id="scn-${esc(k)}-value"></div></div>`;
+      const main=NTILES.filter(([k])=>k==='weight'||k==='battery'),composition=NTILES.filter(([k])=>!['weight','battery'].includes(k));
+      root.innerHTML=`<style>${CSS}${NATIVE_CSS}</style><ha-card class="sc-native">
+        <div class="head"><div id="sctitle" class="title"></div><div id="scbadge" class="badge"></div></div>
+        <div class="native-stage">${nativeArt(c.model,m)}<div class="native-data">${main.map(nativeTile).join('')}</div></div>
+        <div class="native-tiles">${composition.map(nativeTile).join('')}</div>
+      </ha-card>`;
+      root.querySelectorAll('.native-reading').forEach(el=>{
+        const more=()=>{const id=this._c[el.dataset.e];if(typeof id==='string'&&id.startsWith('sensor.'))this._more(id);};
+        el.addEventListener('click',more);
+        el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();more();}});
+      });
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;this._nativeLast=null;
+    }
+    _renderNative(m) {
+      const c=this._c;
+      if(!this._built)this._buildNative(m);
+      const r=this._root, card=this._card;
+      let reported=false, changed=false, next={};
+      for (const tile of NTILES) {
+        const [k,,ent,opt]=tile,el=r.querySelector(`.native-reading[data-k="${k}"]`), isComposition=!['weight','battery'].includes(k);
+        const defined=typeof c[ent]==='string'&&c[ent].startsWith('sensor.');
+        const visible=c[opt]!==false&&(!isComposition||c.show_composition!==false)&&(k==='weight'||defined);
+        const value=visible?this._nativeReading(tile):null;
+        const signature=value?.signature??null;
+        next[k]=signature;
+        if (signature!==null&&k!=='battery') reported=true;
+        if(k!=='battery'&&signature!==null&&this._nativeLast?.[k]!=null&&signature!==this._nativeLast[k])changed=true;
+        el.hidden=!visible;el.tabIndex=visible&&defined?0:-1;el.setAttribute('aria-disabled',defined?'false':'true');
+        r.getElementById(`scn-${k}-label`).textContent=this._l(k);
+        const data=r.getElementById(`scn-${k}-value`);
+        const small=document.createElement('small');small.textContent=value?.unit||'';
+        data.replaceChildren(value?.value??'--',small);
+      }
+      this._nativeLast=next;
+      card.className=`sc-native${c.animations===false||c.show_status===false?' noanim':''}${c.compact===true?' compact':''}`;
+      if(changed&&this.isConnected&&c.animations!==false&&c.show_status!==false&&!this._motion?.matches){ void card.offsetWidth;card.classList.add('report-changed');}
+      r.getElementById('sctitle').textContent=c.name||m.label;
+      const badge=r.getElementById('scbadge');badge.textContent=reported?this._t('reported'):this._t('unavailable');badge.hidden=c.show_status===false;
+      r.querySelector('.native-tiles').hidden=!Array.from(r.querySelectorAll('.native-tiles .native-reading')).some(el=>!el.hidden);
+    }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
@@ -391,6 +535,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
+      const native=NATIVE[this._c.model];
+      if(native)return this._renderNative(native);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity_weight);
       const w = this._num(c.entity_weight), unit = this._unit(c.entity_weight, 'kg');
@@ -471,7 +617,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const previous=this._c?.model;this._c=e.detail.value;
+          if(previous!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -482,8 +629,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.schema = [
-        { name: 'device', selector: { device: { multiple: true } } },
+      const native=NATIVE[this._c?.model],l=window.applianceLang(T,this._c,this._hass);
+      const modelSelect={name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:T[l]?.name??T.en.name},...Object.entries(NATIVE).map(([value,m])=>({value,label:m.label}))]}}};
+      this._form.schema = native?[
+        modelSelect,{name:'name',selector:{text:{}}},{name:'labels',selector:{object:{}}},
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},
+        ...NTILES.map(t=>ent(t[2])),
+        window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations'),...NTILES.map(t=>bool(t[3]))]},
+      ]:[
+        modelSelect,
+        { name: 'device' , selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

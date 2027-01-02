@@ -3087,6 +3087,7 @@
     "view": "Livevy"
   },
   "scale": {
+    "reported": "Rapporterat",
     "name": "Smart våg",
     "weight": "Vikt",
     "fat": "Kroppsfett",
@@ -5194,6 +5195,8 @@
     "f_entity_tire_warning_rr": "Däckvarning, höger bak"
   },
   "toothbrush": {
+    "mode_unavailable": "Otillgänglig",
+    "mode_unknown": "Okänd",
     "name": "Eltandborste",
     "brushing": "Borstar",
     "charging": "Laddar",
