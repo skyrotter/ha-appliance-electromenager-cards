@@ -1,15 +1,38 @@
-/* Levoit Core, white UK product fronts. Monitor only, one manually mapped VeSync fan. */
+/* Levoit Core and Vital, white UK/EU product fronts. Monitor only, one manually mapped VeSync fan. */
 const levoitNative = (() => {
   const models = {
+    levoit_vital_100s_white: {code:'100S',vital:true,types:['LAP-V102S-WEU','LAP-V102S-AEUR']},
+    levoit_vital_200s_white: {code:'200S',vital:true,types:['LAP-V201S-WEU','LAP-V201S-AEUR']},
     levoit_core_200s_white: {code:'200S',width:115,seam:84,types:['Core200S','LAP-C201S-AUSR','LAP-C202S-WUSR']},
     levoit_core_300s_white: {code:'300S',width:106,seam:91,types:['Core300S','LAP-C301S-WJP','LAP-C302S-WUSB','LAP-C301S-WAAA','LAP-C302S-WGC']},
     levoit_core_400s_white: {code:'400S',width:84,seam:92,types:['Core400S','LAP-C401S-WJP','LAP-C401S-WUSR','LAP-C401S-WAAA']},
     levoit_core_600s_white: {code:'600S',width:90,seam:89,types:['Core600S','LAP-C601S-WUS','LAP-C601S-WUSR','LAP-C601S-WEU']}
   };
   const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
-  const name=m=>'Levoit Core '+m.code;
+  const name=m=>'Levoit '+(m.vital?'Vital ':'Core ')+m.code;
   const options=()=>Object.entries(models).map(([value,m])=>({value,label:name(m)+' · White'}));
+  function vitalFront(m){
+    const small=m.code==='100S',w=small?112:122,x=(220-w)/2;
+    const vent=small?'<rect x="1" y="1" width="1.6" height="4" rx=".8"/><rect x="4" y="4" width="1.6" height="4" rx=".8"/>':
+      '<circle cx="1" cy="1" r=".84"/><circle cx="3" cy="3" r=".84"/>';
+    const pitch=small?6:4;
+    return `<svg class="lv-front lv-vital" viewBox="0 0 220 180" role="img" aria-label="${name(m)}" data-view="front" data-model="${m.code}">
+      <defs>
+        <linearGradient id="lv-white"><stop stop-color="#b4b7bf"/><stop offset=".08" stop-color="#eff0f4"/><stop offset=".5" stop-color="#fff"/><stop offset=".94" stop-color="#e8e9ec"/><stop offset="1" stop-color="#bec0c7"/></linearGradient>
+        <pattern id="lv-air" width="${pitch}" height="${small?9:4}" patternUnits="userSpaceOnUse" fill="#32353d">${vent}</pattern>
+      </defs>
+      <ellipse cx="110" cy="168" rx="${w*.52}" ry="5" fill="#111" opacity=".2"/>
+      <g transform="translate(${x} 0)">
+        <rect y="11" width="${w}" height="155" rx="10" fill="url(#lv-white)" stroke="#b2b5bc"/>
+        <rect x="4" y="10" width="${w-8}" height="5" rx="2.5" fill="#22252c"/>
+        <path d="M2 30 V145 Q2 158 14 158 H${w-14} Q${w-2} 158 ${w-2} 145 V30" stroke="#171820" stroke-width="6" fill="none"/>
+        <rect x="5" y="17" width="${w-10}" height="138" rx="8" fill="url(#lv-white)"/>
+        <text x="${w/2}" y="31" text-anchor="middle" font-size="6.5" fill="#737782">levoit</text>
+        <rect x="18" y="40" width="${w-36}" height="98" rx="2" fill="url(#lv-air)"/>
+      </g></svg>`;
+  }
   function front(m){
+    if(m.vital)return vitalFront(m);
     const x=(220-m.width)/2,w=m.width,y=m.seam,small=m.code==='200S',square=m.code==='600S',foot=m.code==='400S';
     const edge=square?4:12,top=small?10:square?5:7;
     const body=`M0 22 Q0 11 ${edge} 10 H${w-edge} Q${w} 11 ${w} 22 V151 Q${w} 164 ${w-edge} 165 H${edge} Q0 164 0 151Z`;
@@ -44,6 +67,8 @@ const levoitNative = (() => {
     .lv-compact{padding:6px;font-size:12px}.lv-compact svg{max-height:130px}
     div{flex:1 1 80px;box-sizing:border-box;text-align:center;background:#8088971c;padding:5px;border-radius:8px}
     small,b{display:block}small{font-size:10px;color:var(--secondary-text-color)}[hidden]{display:none}
+    @keyframes lv-status{50%{box-shadow:0 0 0 3px #13968538}}
+    @media(prefers-reduced-motion:no-preference){.lv-vital-state.lv-on.lv-motion span{animation:lv-status 2.8s ease-in-out infinite}}
     @media(prefers-reduced-motion:no-preference){.lv-motion span{transition:background-color .3s ease}}
   `;
   function build(card,c){
@@ -56,14 +81,14 @@ const levoitNative = (() => {
     const root=card.shadowRoot,m=profile(c),id=c.entity,reg=h.entities?.[id],model=h.devices?.[reg?.device_id]?.model;
     const valid=typeof id==='string'&&/^fan\.[a-z0-9_]+$/.test(id)&&(!reg?.platform||reg.platform==='vesync')&&(!model||m.types.includes(model));
     const s=valid&&h.states[id]?.entity_id===id?h.states[id]:null,a=s?.attributes||{};
-    const state=['on','off','unknown'].includes(s?.state)?s.state:'unavailable',on=state==='on';
+    const state=m.vital&&a.assumed_state?'unknown':['on','off','unknown'].includes(s?.state)?s.state:'unavailable',on=state==='on';
     const lang=window.applianceLang(STRINGS,c,h),t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
-    root.querySelector('ha-card').className='lv-'+state+(c.compact||c.layout==='compact'?' lv-compact':'')+(c.animations===false?'':' lv-motion');
+    root.querySelector('ha-card').className='lv-'+state+(m.vital?' lv-vital-state':'')+(c.compact||c.layout==='compact'?' lv-compact':'')+(c.animations===false?'':' lv-motion');
     root.querySelector('header').hidden=c.illustration_only===true;
     root.querySelector('strong').textContent=c.name||name(m);
     const badge=root.querySelector('span');
     badge.textContent=t(on?'powered':state);badge.hidden=c.show_status===false;
-    const preset=a.preset_mode,allowed=preset==='sleep'||(m.code!=='200S'&&preset==='auto');
+    const preset=a.preset_mode,allowed=preset==='sleep'||((m.vital||m.code!=='200S')&&preset==='auto')||(m.vital&&preset==='pet');
     const hasPreset=on&&allowed&&(!Array.isArray(a.preset_modes)||a.preset_modes.includes(preset));
     const n=a.percentage,hasSpeed=on&&Number.isFinite(n)&&n>=0&&n<=100;
     function tile(k,v){

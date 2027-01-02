@@ -7658,6 +7658,34 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   c.el.remove();
  }
 }
+// Levoit Vital air-purifier EU fronts and VeSync reports.
+{
+ const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
+ for(const [code,type] of [['100S','LAP-V102S'],['200S','LAP-V201S']]){
+  const model='levoit_vital_'+code.toLowerCase()+'_white',id='fan.vital';
+  const c=card('air-purifier',{model,entity:id,show_controls:true},[mk(id,'on',{preset_mode:'pet'})],'en');
+  const q=k=>c.sr.querySelector(k),feed=(state,attrs={},name=type+'-WEU',platform='vesync')=>{
+   const h=hassOf([mk(id,state,attrs)],'en');
+   h.entities={[id]:{device_id:'test',platform}};h.devices={test:{model:name}};c.el.hass=h;return h;
+  };
+  ok(model+' picker and front',form.includes(model)&&q('.lv-vital').dataset.model===code&&q('.lv-preset b').textContent==='pet'&&q('.lv-speed').hidden);
+  feed('on',{percentage:25,preset_mode:'auto'},type+'-AEUR');
+  ok(model+' exact reports',q('.lv-speed b').textContent==='25 %'&&q('.lv-preset b').textContent==='auto');
+  feed('on',{percentage:255,preset_mode:'pet',preset_modes:['auto']});
+  ok(model+' no inferred tiles',q('section').hidden);
+  for(const state of ['unknown','unavailable','off']){
+   const h=feed(state,{percentage:75,preset_mode:'sleep'});
+   ok(model+' '+state,q('span').textContent.toLowerCase()===state&&q('section').hidden&&!q('.lv-on,button,input,animate')&&!h.calls.length);
+  }
+  feed('on',{assumed_state:true,percentage:50});
+  ok(model+' assumed',q('.lv-unknown')&&q('section').hidden);
+  feed('on',{percentage:75},'Core200S');
+  ok(model+' unrelated model',q('.lv-unavailable')&&q('section').hidden);
+  feed('on',{percentage:75},type+'-WEU','other');
+  ok(model+' unrelated platform',q('.lv-unavailable')&&q('section').hidden);
+  c.el.remove();
+ }
+}
 // Rabbit Air native read-only exact A2 and A3 fronts
 {
  const opts=window.applianceRabbitAir.options(),form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);

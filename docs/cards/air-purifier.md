@@ -2,7 +2,7 @@
 
 For read-only Philips CoAP fan reports, see [PureProtect 3200 and Pro 4200](philips-pureprotect.md).
 
-For read-only VeSync fan reports, see [Levoit Core smart air purifiers](levoit-core.md).
+For read-only VeSync fan reports, see [Levoit Core smart air purifiers](levoit-core.md) and [Levoit Vital](levoit-vital.md).
 
 `custom:appliance-air-purifier-card`: a slim column air purifier (IKEA FÖRNUFTIG style) with its fabric front, top outlet grille and 0-1-2-3 rotary knob. While running, dust is drawn into the front, air flows up through the filter and clean air blows out of the top; the knob turns to the current speed and everything moves faster at higher speeds.
 
