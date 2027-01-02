@@ -1,6 +1,6 @@
 # Blueair Blue Max UK
 
-Choose the model printed on the appliance and the textile fitted to it. These three Wi-Fi purifiers have 12 combinations in the editor. The purifier picker now has 54 native and 12 legacy choices across brands.
+Choose the model printed on the appliance and the textile fitted to it. These three Wi-Fi purifiers have 12 combinations in the editor. The purifier picker now has 55 native and 12 legacy choices across brands.
 
 | UK model and standard grey unit SKU | Optional pre-filter range | Limestone Beige | Moss Green | Seabed Blue |
 | --- | --- | --- | --- | --- |

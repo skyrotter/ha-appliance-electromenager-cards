@@ -8131,17 +8131,17 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   }
  }}
 
-// Classic Pro UK Blueair fan reports
+// Classic Pro UK Blueair fan reports and DustMagnet UK
 {const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
- for(const [code,sku] of [['CP7i','111762'],['CP9i','111763']]){
-   const finish='White',model='blueair_classic_pro_'+code.toLowerCase()+'_white',id='fan.study',cfg={model,entity:id,device:'one',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+ for(const [code,sku] of [['CP7i','111762'],['CP9i','111763'],['5240i','105924']]){
+   const dust=code==='5240i',finish=dust?'Grey fabric / White':'White',model=dust?'blueair_dustmagnet_5240i_grey':'blueair_classic_pro_'+code.toLowerCase()+'_white',id='fan.study',cfg={model,entity:id,device:'one',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
    const c=card('air-purifier',cfg,[],'en'),q=k=>c.sr.querySelector(k),check=(k,v)=>ok(model+' '+k,v);
-   const registry='Blueair Classic Pro '+code;
+   const registry=(dust?'Blueair DustMagnet ':'Blueair Classic Pro ')+code;
    const feed=(state,attrs={},device=registry,platform='ha_blueair',manufacturer='BlueAir')=>{
     const h=hassOf([mk(id,state,{supported_features:57,preset_modes:['auto','night'],...attrs})],'en');
     h.entities={[id]:{device_id:'one',platform}};h.devices={one:{model:device,manufacturer}};c.el.hass=h;return h;
    };
-   feed('on');check('manual selector and front',form.includes(model)&&q('.classic-pro').dataset.model===code&&q('svg').dataset.finish===finish&&q('svg').dataset.view==='front'&&q('section').hidden);
+   feed('on');check('manual selector and front',form.includes(model)&&q(dust?'.dustmagnet':'.classic-pro').dataset.model===code&&q('svg').dataset.finish===finish&&q('svg').dataset.view==='front'&&q('section').hidden);
    for(const preset_mode of ['auto','night']){
     feed('on',{preset_mode,percentage:70});check('preset only '+preset_mode,q('.pp-preset b').textContent===preset_mode&&q('.pp-speed').hidden);
    }
@@ -8157,6 +8157,10 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
    }
    for(const k of ['assumed_state','restored']){
     feed('on',{[k]:true,percentage:70});check(k,q('ha-card').dataset.state==='unknown'&&q('section').hidden);
+   }
+   if(dust){
+    feed('on',{},'Blueair DustMagnet 5440i');check('sibling rejected',q('ha-card').dataset.state==='unavailable');
+    feed('on',{preset_mode:'eco',preset_modes:['eco'],percentage:70});check('no Signature preset',q('section').hidden);
    }
    feed('on',{},registry,'other');check('platform mismatch',q('ha-card').dataset.state==='unavailable');
    feed('on',{},'Blueair Blue Pure 411i Max');check('model mismatch',q('ha-card').dataset.state==='unavailable');
