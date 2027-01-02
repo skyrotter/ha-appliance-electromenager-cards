@@ -33,7 +33,30 @@
     else if(hasTop)top=group(`<rect x="${tx}" y="${ty}" width="${topW}" height="${topH}" rx=".5" fill="#262a2e" stroke="#515b62" stroke-width=".5"/><path d="M${tx} ${ty}H${tx+topW}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW*.23} ${ty+topH*.27}Z" fill="#101316"/><path d="M${tx} ${ty+topH}L${tx+topW*.23} ${ty+topH*.27}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW*.56} ${ty+topH}Z" fill="#30363a"/><path d="M${tx+topW*.23} ${ty+topH*.27}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW} ${ty}" fill="none" stroke="#3b452b" stroke-width=".75"/><path d="M${tx+topW*.56} ${ty+topH}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW} ${ty+topH}" fill="#171b1e"/><text x="${tx+topW*.85}" y="${ty+topH*.89}" font-size="4.5" fill="#666d72" text-anchor="middle">NVIDIA</text>`,'top');
     return {label,stream:platform,box:[x,y,bw,bh],wave:[x,y+bh/2],accent:apple?'#8d9eaf':'#76b900',led:'',art:base+group(face,'front'),...(top?{topArt:top,topBox:[tx,ty,topW,topH]}:{})};
   };
+  // Model-specific Roku broad faces. The apertures are inert and never imply a physical LED.
+  const rokuPlayerFront=(number,label)=>{
+    const stick=number==='3840'||number==='3830';
+    const cabinet=stick?`
+      <rect x="190" y="95" width="14" height="14" rx="1" fill="#c2c4c7" stroke="#888c92"/>
+      <path d="M191 97h11m-11 10h11" stroke="#e4e4e4" stroke-width=".8"/>
+      <rect x="201" y="91" width="92" height="22" rx="1.4" fill="url(#rk-shell)" stroke="#44464a"/>
+      <text x="235" y="106.6" font-size="14" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="-.7" text-anchor="middle" fill="${number==='3840'?'#8869b5':'#77777a'}">Roku</text>
+      <rect x="268" y="92" width="19" height="20" rx="5" fill="#141416" opacity=".8"/>
+      <circle cx="277.5" cy="102" r="2.2" fill="#38383b"/>`:`
+      <path d="M192 108 Q193 93 205 92 H279 Q291 93 292 108 Q292 114 286 114 H198 Q192 114 192 108Z" fill="url(#rk-shell)" stroke="#4b4b4e"/>
+      <path d="M193 108 Q195 96 203 96 H281 Q289 96 291 108 Q291 112 285 112 H199 Q193 112 193 108Z" fill="#171719"/>
+      <path d="M196 102 Q198 97 204 97 H280 Q287 98 288 102" fill="none" stroke="#37373b" stroke-width=".8"/>
+      <circle cx="203" cy="106" r="1.3" fill="#404044"/>`;
+    return {label,roku:true,rokuNumber:number,box:[190,91,103,23],accent:'#8d5fc6',wave:[190,102],led:'',
+      art:`<g class="photo roku-front" data-roku-front="${number}">
+        <defs><linearGradient id="rk-shell" x2="0" y2="1"><stop stop-color="#46464a"/><stop offset=".46" stop-color="#27272b"/><stop offset="1" stop-color="#111114"/></linearGradient></defs>
+        ${cabinet}</g>`};
+  };
   const MODELS = {
+    roku_stick_3840: rokuPlayerFront('3840','Roku Streaming Stick HD (3840)'),
+    roku_stick_plus_3830: rokuPlayerFront('3830','Roku Streaming Stick Plus (3830)'),
+    roku_express_4k_3940: rokuPlayerFront('3940','Roku Express 4K (3940)'),
+    roku_express_4k_plus_3941: rokuPlayerFront('3941','Roku Express 4K+ (3941)'),
     // Roku OEM front-face references; no physical status-lamp telemetry is inferred.
     roku_express_3960: {label:'Roku Express (3960)',roku:true,box:[192,94,100,26],accent:'#8d5fc6',wave:[192,107],led:'',art:`<g class="photo roku-front" data-roku-front="express"><path d="M193 101 Q196 94 205 94 H282 Q290 94 291 101 V114 Q291 120 283 120 H201 Q193 120 193 113Z" fill="#26282c" stroke="#45484b"/><path d="M197 103 Q243 99 287 103 V114 Q287 117 283 117H201Q197 117 197 113Z" fill="#141619"/><circle cx="206" cy="111" r="1.1" fill="#45515a"/></g>`},
     roku_premiere_3920_black: {label:'Roku Premiere (3920) • Black',roku:true,box:[192,95,100,25],accent:'#8d5fc6',wave:[192,107],led:'',art:`<g class="photo roku-front" data-roku-front="premiere-black"><rect x="193" y="95" width="98" height="25" rx="4" fill="#25272a" stroke="#45484b"/><rect x="195" y="101" width="94" height="17" rx="2.5" fill="#151719"/><circle cx="280" cy="110" r="1.1" fill="#47515b"/></g>`},
@@ -408,7 +431,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
-    _st(id) { return id && this._hass && this._hass.states[id]; }
+    _st(id) {
+      const h=this._hass,s=id&&h?.states[id],number=this._model?.rokuNumber;
+      if(number&&id===this._c.entity){
+        const reg=h?.entities?.[id],hw=h?.devices?.[reg?.device_id]?.hw_version;
+        if(!/^media_player\.[a-z0-9_]+$/.test(id)||s?.entity_id!==id||(reg?.platform&&reg.platform!=='roku')||
+          (hw&&String(hw).slice(0,4)!==number))return undefined;
+      }
+      return s;
+    }
     _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
@@ -524,7 +555,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), a = (s && s.attributes) || {};
       const st = this._state(), m = this._model, native=!!(m.stream||m.roku);
       const live = !['off', 'standby', 'unavailable', 'unknown'].includes(st);
-      const genuine=!native||streamActualPlayback(s,this._hass,c), image=a.entity_picture_local||a.entity_picture||'';
+      const genuine=!native||(streamActualPlayback(s,this._hass,c)&&(!m.rokuNumber||['playing','paused'].includes(st))), image=a.entity_picture_local||a.entity_picture||'';
       const pic = c.show_artwork !== false && live && genuine && (!native||typeof image==='string'&&/^(https?:\/\/|\/)/.test(image)) ? image : '';
       const art = r.getElementById('tvart');
       if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); if(!native)this._ambient(pic); }
@@ -534,7 +565,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // Viewport: name of the live view and its place in the list of the select
       const views = m.view && Array.isArray(a.options) ? a.options : [], at = m.view && live ? views.indexOf(s.state) : -1;
       const app = m.view || (native && !live) ? '' : native ? [a.app_name,a.source].find(x=>typeof x==='string'&&x.trim())||'' : a.app_name || a.source || '';
-      const title = m.view ? (live ? s.state : '') : (native && !live ? '' : (native?genuine&&typeof a.media_title==='string'?a.media_title:'':a.media_title) || (live ? app || m.label : ''));
+      const title = m.view ? (live ? s.state : '') : (native && !live ? '' : (native?genuine&&typeof a.media_title==='string'?a.media_title:'':a.media_title) || (live ? app || (m.rokuNumber?'':m.label) : ''));
       const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : native && (!live||!genuine) ? '' : [a.media_series_title,a.media_artist,a.media_album_name].filter(v=>native?typeof v==='string'&&v.trim():!!v).join(' · ');
       if (m.view) {
         const n = views.length, w = Math.min(12, 120 / (n || 1));

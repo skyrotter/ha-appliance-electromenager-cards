@@ -7297,7 +7297,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 // Exact Roku streaming hardware: straight front, native reported state and feature guards.
 {
- const models=['roku_express_3960','roku_premiere_3920_black','roku_premiere_3920_white','roku_stick_4k_3820','roku_ultra_4850','roku_ultra_lt_4801','roku_streambar_9102','roku_streambar_se_9104','roku_streambar_pro_9101'];
+ const models=['roku_stick_3840','roku_stick_plus_3830','roku_express_4k_3940','roku_express_4k_plus_3941','roku_express_3960','roku_premiere_3920_black','roku_premiere_3920_white','roku_stick_4k_3820','roku_ultra_4850','roku_ultra_lt_4801','roku_streambar_9102','roku_streambar_se_9104','roku_streambar_pro_9101'];
  const id='media_player.roku', remote='remote.roku', attrs={supported_features:128|256|1|16384|4|8|2048,volume_level:.4,is_volume_muted:false,source:'Netflix',source_list:['Netflix','YouTube'],media_title:'Actual film',media_duration:120,media_position:12};
  for (const model of models) for(const compact of [false,true]) {
   const c=card('tv-box',{model,entity:id,entity_remote:remote,compact},[mk(id,'playing',attrs),mk(remote,'on')],'en');
@@ -7311,6 +7311,21 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   set('unknown',attrs);ok(`Roku ${model} unavailable`,!!q('ha-card.unavailable')&&!button('power')&&!button('home')&&q('#tvmt').textContent==='');c.el.remove();
  }
 }
+// Roku Stick and Express exact model checks.
+{
+ for(const model of ['roku_stick_3840','roku_stick_plus_3830','roku_express_4k_3940','roku_express_4k_plus_3941']){
+  const id='media_player.room',number=model.slice(-4),attrs={media_title:'Stale',media_duration:100,media_position:3,supported_features:1};
+  const c=card('tv-box',{entity:id,model},[mk(id,'idle',attrs)],'en'),q=k=>c.sr.querySelector(k);
+  ok(model+' exact neutral front',q('[data-roku-front]').dataset.rokuFront===number&&!q('#tvmt').textContent&&!q('.ledon,.hasdur'));
+  for(const [platform,hw,assumed,st] of [['roku',number+'X',true,'on'],['cast',number,false,'unavailable'],['roku','9999X',false,'unavailable'],['roku',number+'EU',false,'playing']]){
+   const h=hassOf([mk(id,'playing',{...attrs,assumed_state:assumed})],'en');
+   h.entities={[id]:{platform,device_id:'test'}};h.devices={test:{hw_version:hw}};c.el.hass=h;
+   if(st!=='playing')c.el._cmd('play_pause');
+   ok(model+' '+platform+hw,!!q('ha-card.'+st)&&!!q('ha-card.hasdur')===(st==='playing')&&!!q('#tvmt').textContent===(st==='playing')&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+}
 // Consolidated TV-box categories preserve all native selectors and reject misleading playback and remote mappings.
 {
  const id='media_player.box',rem='remote.box',config={model:'roku_ultra_4850',entity:id,entity_remote:rem},a=card('tv-box',config,[mk(id,'on')],'en');
@@ -7321,7 +7336,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  h=feed('roku','androidtv_remote');a.el._cmd('home');ok('Roku wrong integration remote rejected',!btn('home')&&!h.calls.length);
  h=feed('roku','roku');a.el._cmd('home');ok('Roku same-device remote and actual media preserved',!!btn('home')&&q('ha-card.playing.hasdur')&&h.calls.some(x=>x[0]==='remote'&&x[2].command==='home'));ok('Native hidden wave animation disabled',getComputedStyle(q('.waves path')).animationName==='none');a.el.remove();
  const ed=document.createElement('appliance-tv-box-card').constructor.getConfigElement();ed.hass=hassOf([],'en');ed.setConfig({model:'roku_express_3960'});const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
- ok('Combined exact 19 native TV-box selectors, unique plus legacy',new Set(opts).size===opts.length&&opts.filter(x=>/^roku_/.test(x)).length===9&&opts.filter(x=>/^apple_tv_(hd_a|4k_a)|^shield_tv_(201[579]|pro_201[79])/.test(x)).length===10&&opts.includes('shield_tv_pro')&&opts.includes('unifi_viewport'));
+ ok('Combined exact 23 native TV-box selectors, unique plus legacy',new Set(opts).size===opts.length&&opts.filter(x=>/^roku_/.test(x)).length===13&&['roku_stick_3840','roku_stick_plus_3830','roku_express_4k_3940','roku_express_4k_plus_3941'].every(x=>opts.includes(x))&&opts.filter(x=>/^apple_tv_(hd_a|4k_a)|^shield_tv_(201[579]|pro_201[79])/.test(x)).length===10&&opts.includes('shield_tv_pro')&&opts.includes('unifi_viewport'));
 }
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;

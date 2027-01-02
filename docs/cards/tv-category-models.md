@@ -27,7 +27,7 @@ Total: 197 new selectable front models plus 23 compatible Samsung historical mod
 
 ## Category release scope
 
-The category contains 197 television and projector models plus [19 standalone streaming players](tv-box-consolidated.md) on the existing TV-box card, for 216 profiles across both cards. The original television and projector contributions came from #1173, #1177, #1186, #1192 and regional TCL/Roku and Hisense branches. The eight exact LG webOS models complement the legacy LG family drawings. Standalone Roku players remain separate from Roku televisions.
+The category contains 197 television and projector models plus [23 standalone streaming players](tv-box-consolidated.md) on the existing TV-box card, for 220 profiles across both cards. The original television and projector contributions came from #1173, #1177, #1186, #1192 and regional TCL/Roku and Hisense branches. The eight exact LG webOS models complement the legacy LG family drawings. Standalone Roku players remain separate from Roku televisions.
 
 ### Native Epson projector behavior
 The physical model is distinct from the reported projector power: no inferred playback or channel navigation, separate explicit blanking, and only actual advertised power/source/volume/mute controls on the mapped projector. A known casting-player or explicitly assumed state cannot itself establish native projector power; independent real measured power can drive a read-only symbolic glow. No fake measured lamp intensity, duration or warm-up. The optical cue has a short normal-state opacity transition, with a corrected reduced-motion specificity override that removes it entirely when motion is disabled. The corrected TV stage is the exact prerequisite; its halted door-open animation fix remains unchanged.

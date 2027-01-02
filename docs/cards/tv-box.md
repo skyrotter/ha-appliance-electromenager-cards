@@ -86,7 +86,7 @@ Uses the [native Roku integration](https://www.home-assistant.io/integrations/ro
 | `roku_streambar_se_9104` | [Streambar SE](https://www.roku.com/products/players/roku-streambar-se), [direct front](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt76f4f5a79eb6689d/6981a35a5b4ae7d10cf1d9ff/RokuStreambarSEFront-1491x382.jpg), 9.6×2.4 inch face |
 | `roku_streambar_pro_9101` | [Streambar Pro](https://support.roku.com/article/learn-about-streambar-pro), [actual 9101R2 OEM panel](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt12e759d334eba8ec/6981a5174eff842b3cf6bc77/Streambar-Pro-Hero-US-800.jpg), long black grille |
 
-The selectors cover these exact referenced player bodies, not every historical Roku generation. Older distinct Express/Premiere/Ultra generations and new non-4K named stick variants remain outside this tranche pending exact front evidence. The [HA native implementation](https://github.com/home-assistant/core/blob/dev/homeassistant/components/roku/media_player.py) determines available commands; a Roku support list is not an assurance that a particular physical device reports every attribute.
+The selectors cover these exact referenced player bodies, not every historical Roku generation. See [four additional Roku players](roku-streaming-fronts.md) for the 3840, 3830, 3940 and 3941. Other generations require separate front evidence. The [HA native implementation](https://github.com/home-assistant/core/blob/dev/homeassistant/components/roku/media_player.py) determines available commands; a Roku support list is not an assurance that a particular physical device reports every attribute.
 
 ```yaml
 type: custom:appliance-tv-box-card
