@@ -7307,16 +7307,18 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
-// Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB and Galaxy Tab S9 UK Wi-Fi 256 GB, Companion only.
+// Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB and Galaxy Tab S9 UK Wi-Fi 256 GB and Galaxy Tab S9 FE Wi-Fi 128 GB, Companion only.
 {
  const entity='sensor.tab_state',battery_level='sensor.tab_level';
  const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
  const opts=flat(customElements.get('appliance-phone-charger-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
- ok('Tab A9 and S9 picker preserves all choices',opts.length===909&&new Set(opts.map(x=>x.value)).size===909);
+ ok('Tab A9, S9 and S9 FE picker preserves all choices',opts.length===915&&new Set(opts.map(x=>x.value)).size===915);
+ const fe=[['Grey','ZA'],['Silver','ZS'],['Mint','LG']];
  const a9=[['Graphite','ZA'],['Mystic Silver','ZS'],['Mystic Navy','DB']],s9=[['Graphite','ZA'],['Beige','ZE']];
  for(const [key,code,ratio,colours,end] of [
   ['tab_a9','X110',124.7/211,a9,'AEUA'],['tab_a9_plus','X210',257.1/168.7,a9,'AEUA'],
-  ['tab_s9','X710',254.3/165.8,s9,'EEUB'],['tab_s9_plus','X810',285.4/185.4,s9,'AEUB'],['tab_s9_ultra','X910',326.4/208.6,s9,'AEUB']
+  ['tab_s9','X710',254.3/165.8,s9,'EEUB'],['tab_s9_plus','X810',285.4/185.4,s9,'AEUB'],['tab_s9_ultra','X910',326.4/208.6,s9,'AEUB'],
+  ['tab_s9_fe','X510',254.3/165.8,fe,'AEUB'],['tab_s9_fe_plus','X610',285.4/185.4,fe,'AEUB']
  ]){
   for(const [finish,suffix] of colours){
    const model='galaxy_'+key+'_'+finish.toLowerCase().replaceAll(' ','_'),sku='SM-'+code+'N'+suffix+end;
@@ -7327,6 +7329,11 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
    ok(sku+' exact front',front.dataset.sku===sku&&front.dataset.view==='front'&&front.dataset.finish===finish&&Math.abs(shell.width.baseVal.value/shell.height.baseVal.value-ratio)<.001);
    ok(sku+' front camera and frame',(colours!==s9||q('svg').getAttribute('viewBox')==='0 27 120 86')&&!!q('.tab-notch')===(code==='X910')&&front.dataset.camera===(code==='X910'?'dual_notch':'bezel')&&
       (colours!==s9||shell.getAttribute('fill')===(finish==='Beige'?'#dad6ca':'#545356')));
+   if(colours===fe){
+    const expected={Grey:'#808080',Silver:'#c0c0c0',Mint:code==='X510'?'#c4ded7':'#c1d1a6'};
+    ok(sku+' UK FE frame and landscape',shell.getAttribute('fill')===expected[finish]&&q('svg').getAttribute('viewBox')==='0 27 120 86');
+    ok(sku+' FE bezel',Math.abs((q('.galaxy-display').x.baseVal.value-shell.x.baseVal.value)/shell.width.baseVal.value-(code==='X510' ? .037 : .033))<.001);
+   }
    ok(sku+' unique option',opts.filter(o=>o.value===model&&o.label.endsWith(' — '+finish)).length===1);
    for(const [raw,status] of [['charging','charging'],['full','charged'],['discharging','standby'],['not_charging','standby'],['unknown','unavailable'],['powered','unavailable'],['unavailable','unavailable']]){
     a.el.hass=hassOf(inputs(raw,'100'),'en');

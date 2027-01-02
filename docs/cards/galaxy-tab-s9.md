@@ -1,6 +1,6 @@
 # Samsung Galaxy Tab S9 series · UK Wi-Fi 256 GB
 
-Six new model and finish choices in the existing phone charger card bring the [catalogue](phone-tablet-consolidated.md) to **906 exact choices plus 3 legacy entries**. All six use the same two Android Companion sensors. Select the illustration manually.
+The [phone charger catalogue](phone-tablet-consolidated.md) includes six Wi-Fi 256 GB choices for this series. All six use the same two Android Companion sensors. Select the illustration manually.
 
 ![Actual compiled cards showing synthetic charging, full, discharging and unavailable reports](../galaxy-tab-s9.gif)
 
@@ -19,7 +19,7 @@ Select the SKU for Samsung UK specifications, the finish for the matching colour
 
 The landscape drawings use the same scale across the three chassis sizes. The 11-inch S9 (254.3 × 165.8 mm) and 12.4-inch S9+ (285.4 × 185.4 mm) have a centred camera in the top border. The 14.6-inch Ultra (326.4 × 208.6 mm) has a narrower border and a dual-camera notch. Samsung's Graphite and Beige swatches colour the frame and top keys. The screen shows a symbolic battery readout.
 
-This set covers the listed UK Wi-Fi 256 GB models only. FE, cellular, other storage and regional variants are excluded. No pen, keyboard, lock state, screen content, location or physical charging source is inferred.
+This set covers the listed UK Wi-Fi 256 GB models only. See the [FE and FE+ guide](galaxy-tab-s9-fe.md) for Wi-Fi 128 GB options. Cellular, other storage and regional variants are excluded. No pen, keyboard, lock state, screen content, location or physical charging source is inferred.
 
 ## Companion sensors
 

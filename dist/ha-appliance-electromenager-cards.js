@@ -8226,7 +8226,7 @@ const TAB_A9 = [
 ].flatMap(([key,name,w,h,code]) => [["Graphite","ZA","#545356"],["Mystic Silver","ZS","#c9c9c8"],["Mystic Navy","DB","#2a3244"]].map(([finish,suffix,frame]) => [
   "galaxy_"+key+"_"+finish.toLowerCase().replaceAll(" ","_"), {
     key,name,w,h,finish,frame,sku:"SM-"+code+"N"+suffix+"AEUA",
-    ukTab:true,cam:"bezel",r:w>h?4:5,b:w>h?4.15:3.2
+    ukTab:true,a9:true,cam:"bezel",r:w>h?4:5,b:w>h?4.15:3.2
   }
 ]));
 // UK 256 GB Wi-Fi. The finish suffix precedes the model-specific storage code.
@@ -8241,10 +8241,23 @@ const TAB_S9 = [
     ukTab:true,cam:code==="X910"?"dual_notch":"bezel",keyScale:254.3/w
   }
 ]));
-const UK_GALAXY_TABS = new Map([...TAB_A9,...TAB_S9]);
-const tabUKKeys = (x,y,w,h,frame) => w>h
-  ? `<g fill="${frame}"><rect x="${x+w*.172}" y="${y-.55}" width="${w*.041}" height="1" rx=".4"/>
-     <rect x="${x+w*.252}" y="${y-.55}" width="${w*.085}" height="1" rx=".4"/></g>`
+// UK Wi-Fi 128 GB. The two sizes have different Mint swatches in Samsung's picker.
+// Bezel and top keys measured as fractions of chassis width on the front photos.
+const TAB_S9_FE = [
+  ["tab_s9_fe", "Tab S9 FE", 254.3,165.8,"X510","#c4ded7",.037,.166,.059,.255,.088],
+  ["tab_s9_fe_plus", "Tab S9 FE+", 285.4,185.4,"X610","#c1d1a6",.033,.148,.052,.228,.078]
+].flatMap(([key,name,w,h,code,mint,bezel,...keys]) => [
+  ["Grey","ZA","#808080"],["Silver","ZS","#c0c0c0"],["Mint","LG",mint]
+].map(([finish,suffix,frame]) => [
+  "galaxy_"+key+"_"+finish.toLowerCase(), {
+    key,name,w,h,finish,frame,b:bezel*110*w/326.4,r:3.25,sku:"SM-"+code+"N"+suffix+"AEUB",
+    ukTab:true,cam:"bezel",keys
+  }
+]));
+const UK_GALAXY_TABS = new Map([...TAB_A9,...TAB_S9,...TAB_S9_FE]);
+const tabUKKeys = (x,y,w,h,frame,[power,powerWidth,volume,volumeWidth]=[.172,.041,.252,.085]) => w>h
+  ? `<g fill="${frame}"><rect x="${x+w*power}" y="${y-.55}" width="${w*powerWidth}" height="1" rx=".4"/>
+     <rect x="${x+w*volume}" y="${y-.55}" width="${w*volumeWidth}" height="1" rx=".4"/></g>`
   : `<g fill="${frame}"><rect x="${x+w-.25}" y="${y+h*.21}" width="1" height="${h*.05}" rx=".4"/>
      <rect x="${x+w-.25}" y="${y+h*.31}" width="1" height="${h*.10}" rx=".4"/></g>`;
 const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : UK_GALAXY_TABS.get(c?.model) || null;
@@ -8262,7 +8275,7 @@ const galaxyGenericPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=galaxyModel(c); if(!f) return galaxyGenericPhone(c);
   if(f.foldable) return galaxyFoldableFront(f);
-  const tablet=f.w>f.h, scale=f.ukTab&&!f.keyScale?(tablet?110/f.w:120/f.h):tablet?110/326.4:122/163.6;
+  const tablet=f.w>f.h, scale=f.a9?(tablet?110/f.w:120/f.h):tablet?110/326.4:122/163.6;
   const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=f.rugged?2.8:.7;
   const by=f.ukTab&&!tablet?5.85:b;
   const sx=x+b,sy=y+by,sw=w-2*b,sh=h-2*by-(f.chin||0),sr=Math.max(1,f.r-b*.6);
@@ -8277,7 +8290,7 @@ SVG.phone_charger = c => {
     </defs>
     <g class="galaxy-front" data-model="${f.name}" data-finish="${f.finish}" data-view="front" data-sku="${f.sku||''}" data-camera="${f.cam}">
     <ellipse cx="60" cy="${Math.min(137,y+h+4)}" rx="${w*.52}" ry="3" fill="url(#ID-shadow)"/>
-    ${f.ukTab?tabUKKeys(x,y,w*(f.keyScale||1),h,f.frame):tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
+    ${f.ukTab?tabUKKeys(x,y,w*(f.keyScale||1),h,f.frame,f.keys):tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
     ${f.keyIsland?`<path class="galaxy-key-island" d="M${x+w-1} ${y+h*.19} q2 0 2 2v${h*.30}q0 2 -2 2z" fill="${f.frame}" stroke="#181b20" stroke-opacity=".35" stroke-width=".35"/>`:""}
     ${f.rugged?`<rect x="${x-.65}" y="${y+h*.21}" width="1.5" height="${h*.11}" rx=".5" fill="#d04b32"/>${f.key==="xcover7"?"":`<rect x="${x+w*.60}" y="${y-.6}" width="${w*.12}" height="1.3" rx=".45" fill="#d04b32"/>`}`:""}
     <rect class="galaxy-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r}" fill="${f.frame}" stroke="#141920" stroke-width=".5"/>
@@ -8287,7 +8300,7 @@ SVG.phone_charger = c => {
     <rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-glass)" stroke="#39485a" stroke-opacity=".65" stroke-width=".3"/>
     ${f.curve?`<rect x="${sx+.3}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".16"/><rect x="${sx+sw-1}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".13"/>`:""}
     ${dual&&f.ukTab?`<path class="tab-notch" d="M56.35 ${sy-.2}q.5 0 1 .7t1 .65h3.3q.5 0 1-.65t1-.7" fill="#05070a"/>`:notch&&f.series?`<path d="M56.2 ${sy-.3}H63.8Q62.6 ${sy+.35} 62.2 ${sy+1.75}Q61.7 ${sy+3.6} 60 ${sy+3.75}Q58.3 ${sy+3.6} 57.8 ${sy+1.75}Q57.4 ${sy+.35} 56.2 ${sy-.3}Z" fill="#05070a"/>`:notch?`<path d="M${60-(dual?6:3.8)} ${sy-.3} h${dual?12:7.6} v1.3 q0 1.5 -2 1.5 h-${dual?8:3.6} q-2 0 -2 -1.5z" fill="#05070a"/>`:""}
-    ${dual&&f.ukTab?camera(58.8,sy+.1,.65)+camera(61.2,sy+.1,.65):dual?camera(57.6,cy,.9)+camera(62.4,cy,.9):camera(60,cy,f.keyScale ? .72 : hole?1.5:1.05)}
+    ${dual&&f.ukTab?camera(58.8,sy+.1,.65)+camera(61.2,sy+.1,.65):dual?camera(57.6,cy,.9)+camera(62.4,cy,.9):camera(60,cy,f.keyScale||f.keys ? .72 : hole?1.5:1.05)}
     <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-reflect)" pointer-events="none"/>
     <g class="galaxy-ui" transform="${tablet?'translate(15 16) scale(.75)':''}" text-anchor="middle" font-family="system-ui,sans-serif">
     <text class="galaxy-pct" x="60" y="67" fill="#f5f8fb" font-size="${tablet?16:14}" font-weight="600">— %</text>
