@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Door sensor",
+    "tilted": "Tilted",
     "name_service_door": "Service door sensor",
     "name_window": "Window sensor",
     "name_roof_window": "Roof window sensor",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "No cartridge",
     "low": "Perfume almost empty",
     "f_low": "Low perfume alert below (%)",
+    "f_model": "Housing colour",
+    "black": "Black",
+    "gold": "Gold",
+    "pos_left": "Left",
+    "pos_right": "Right",
     "f_batt": "Low battery below (%)",
     "f_show": "Show: {v}"
   },

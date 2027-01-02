@@ -2897,6 +2897,7 @@
   },
   "door_sensor": {
     "name": "Sensor de porta",
+    "tilted": "Basculada",
     "name_service_door": "Sensor de porta de serviço",
     "name_window": "Sensor de janela",
     "name_roof_window": "Sensor de janela de telhado",
@@ -3374,6 +3375,11 @@
     "no_cartridge": "Sem cartucho",
     "low": "Perfume quase no fim",
     "f_low": "Alerta de pouco perfume abaixo de (%)",
+    "f_model": "Cor do corpo",
+    "black": "Preto",
+    "gold": "Dourado",
+    "pos_left": "À esquerda",
+    "pos_right": "À direita",
     "f_batt": "Bateria fraca abaixo de (%)",
     "f_show": "Mostrar: {v}"
   },

@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Détecteur d'ouverture",
+    "tilted": "Basculée",
     "name_service_door": "Détecteur de porte de service",
     "name_window": "Détecteur de fenêtre",
     "name_roof_window": "Détecteur de fenêtre de toit",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "Cartouche absente",
     "low": "Parfum presque vide",
     "f_low": "Alerte parfum bas sous (%)",
+    "f_model": "Couleur du boîtier",
+    "black": "Noir",
+    "gold": "Doré",
+    "pos_left": "À gauche",
+    "pos_right": "À droite",
     "f_batt": "Batterie faible sous (%)",
     "f_show": "Afficher : {v}"
   },

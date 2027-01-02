@@ -4172,6 +4172,7 @@
   },
   "door_sensor": {
     "name": "Deursensor",
+    "tilted": "Gekanteld",
     "name_service_door": "Sensor dienstdeur",
     "name_window": "Raamsensor",
     "name_roof_window": "Dakraamsensor",
@@ -4356,6 +4357,11 @@
     "no_cartridge": "Geen patroon",
     "low": "Geur bijna leeg",
     "f_low": "Waarschuwing weinig geur onder (%)",
+    "f_model": "Kleur van de behuizing",
+    "black": "Zwart",
+    "gold": "Goud",
+    "pos_left": "Links",
+    "pos_right": "Rechts",
     "f_batt": "Batterij bijna leeg onder (%)",
     "f_show": "Tonen: {v}"
   },

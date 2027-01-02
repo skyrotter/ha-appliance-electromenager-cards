@@ -4090,6 +4090,7 @@
   },
   "door_sensor": {
     "name": "Dørsensor",
+    "tilted": "På klem",
     "name_service_door": "Sensor for bakdør",
     "name_window": "Vindussensor",
     "name_roof_window": "Takvindusensor",
@@ -4274,6 +4275,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Duft nesten tom",
     "f_low": "Varsel om lite duft under (%)",
+    "f_model": "Farge på kabinettet",
+    "black": "Svart",
+    "gold": "Gull",
+    "pos_left": "Til venstre",
+    "pos_right": "Til høyre",
     "f_batt": "Lavt batteri under (%)",
     "f_show": "Vis: {v}"
   },

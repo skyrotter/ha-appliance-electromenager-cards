@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Sensor de puerta",
+    "tilted": "Abatida",
     "name_service_door": "Sensor de puerta de servicio",
     "name_window": "Sensor de ventana",
     "name_roof_window": "Sensor de ventana de tejado",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "Sin cartucho",
     "low": "Perfume casi agotado",
     "f_low": "Aviso de poco perfume por debajo de (%)",
+    "f_model": "Color de la carcasa",
+    "black": "Negro",
+    "gold": "Dorado",
+    "pos_left": "Izquierda",
+    "pos_right": "Derecha",
     "f_batt": "Batería baja por debajo de (%)",
     "f_show": "Mostrar: {v}"
   },

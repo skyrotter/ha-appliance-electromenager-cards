@@ -3809,6 +3809,7 @@
   },
   "door_sensor": {
     "name": "Dveřní senzor",
+    "tilted": "Vyklopeno",
     "name_service_door": "Senzor servisních dveří",
     "name_window": "Senzor okna",
     "name_roof_window": "Senzor střešního okna",
@@ -4125,6 +4126,11 @@
     "no_cartridge": "Chybí náplň",
     "low": "Parfém téměř došel",
     "f_low": "Upozornit na málo parfému pod (%)",
+    "f_model": "Barva těla",
+    "black": "Černá",
+    "gold": "Zlatá",
+    "pos_left": "Vlevo",
+    "pos_right": "Vpravo",
     "f_batt": "Slabá baterie pod (%)",
     "f_show": "Zobrazit: {v}"
   },

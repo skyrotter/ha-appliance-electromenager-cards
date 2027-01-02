@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Dörrsensor",
+    "tilted": "På glänt",
     "name_service_door": "Sensor för sidodörr",
     "name_window": "Fönstersensor",
     "name_roof_window": "Takfönstersensor",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Doften nästan slut",
     "f_low": "Varning för lite doft under (%)",
+    "f_model": "Höljets färg",
+    "black": "Svart",
+    "gold": "Guld",
+    "pos_left": "Till vänster",
+    "pos_right": "Till höger",
     "f_batt": "Lågt batteri under (%)",
     "f_show": "Visa: {v}"
   },

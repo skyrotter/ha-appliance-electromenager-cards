@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Senzor vrata",
+    "tilted": "Na kip",
     "name_service_door": "Senzor servisnih vrata",
     "name_window": "Senzor prozora",
     "name_roof_window": "Senzor krovnog prozora",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "Nema kertridža",
     "low": "Parfem je skoro potrošen",
     "f_low": "Upozorenje na malo parfema ispod (%)",
+    "f_model": "Boja kućišta",
+    "black": "Crna",
+    "gold": "Zlatna",
+    "pos_left": "Levo",
+    "pos_right": "Desno",
     "f_batt": "Slaba baterija ispod (%)",
     "f_show": "Prikaži: {v}"
   },

@@ -4003,6 +4003,7 @@
   },
   "door_sensor": {
     "name": "Ajtóérzékelő",
+    "tilted": "Bukóra nyitva",
     "name_service_door": "Szolgálati ajtó érzékelő",
     "name_window": "Ablakérzékelő",
     "name_roof_window": "Tetőablak-érzékelő",
@@ -4163,6 +4164,11 @@
     "no_cartridge": "Nincs patron",
     "low": "Az illat hamarosan elfogy",
     "f_low": "Kevés illat figyelmeztetés ez alatt (%)",
+    "f_model": "Ház színe",
+    "black": "Fekete",
+    "gold": "Arany",
+    "pos_left": "Balra",
+    "pos_right": "Jobbra",
     "f_batt": "Alacsony akkuszint alatt (%)",
     "f_show": "Megjelenítés: {v}"
   },

@@ -2925,6 +2925,7 @@
   },
   "door_sensor": {
     "name": "Kapı sensörü",
+    "tilted": "Vasistas",
     "name_service_door": "Servis kapısı sensörü",
     "name_window": "Pencere sensörü",
     "name_roof_window": "Çatı penceresi sensörü",
@@ -3402,6 +3403,11 @@
     "no_cartridge": "Kartuş yok",
     "low": "Koku bitmek üzere",
     "f_low": "Düşük koku uyarısı altında (%)",
+    "f_model": "Gövde rengi",
+    "black": "Siyah",
+    "gold": "Altın",
+    "pos_left": "Solda",
+    "pos_right": "Sağda",
     "f_batt": "Düşük pil eşiği (%)",
     "f_show": "Göster: {v}"
   },
