@@ -7299,6 +7299,18 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
 }
 
+// Hypervolt Home 3 Pro
+{const el=document.createElement('appliance-ev-charger-card');
+ for(const finish of ['ultra_white','ultra_black','space_grey']){
+  el.setConfig({charger_model:'hypervolt_home_3_pro_'+finish,entity_hv_charging:'switch.charging',entity_power:'sensor.ev',entity_session_energy:'sensor.session'});
+  document.getElementById('g').appendChild(el);
+  for(const [state,w,active] of [['on','3200',true],['off','3200',false],['on','0',false],['on','-1',false],['unavailable','3200',false]]){
+   const h=hassOf([mk('switch.charging',state),mk('sensor.ev',w,{unit_of_measurement:'W'}),mk('sensor.session','1250',{unit_of_measurement:'Wh'})],'en');
+   el.hass=h;const r=el.shadowRoot;
+   ok('Hypervolt Home 3 Pro '+finish+' '+state+' '+w,r.querySelector('.hv-indicator')?.dataset.active===String(active)&&r.querySelector('#stats').textContent.includes(state==='unavailable'?'—':'1.250 kWh')&&!r.querySelector('button,.flow')&&!h.calls.length);
+  }
+  el.remove();
+ }}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

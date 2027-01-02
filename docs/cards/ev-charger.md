@@ -259,3 +259,30 @@ The standalone front selects one exact physical model; it does not draw or anima
 - [Anker SOLIX V1 socket and cable](../anker-v1-ev-scope.md)
 
 ![Combined native charger cards in actual rendered states](../ev-native-combined.gif)
+
+### Hypervolt Home 3 Pro
+
+Choose a finish from the charger model list. The default view faces forward. Set `view: side` in YAML for a three-quarter view.
+
+| Finish | `charger_model` |
+|---|---|
+| Ultra White | `hypervolt_home_3_pro_ultra_white` |
+| Ultra Black | `hypervolt_home_3_pro_ultra_black` |
+| Space Grey | `hypervolt_home_3_pro_space_grey` |
+
+```yaml
+type: custom:appliance-ev-charger-card
+charger_model: hypervolt_home_3_pro_ultra_black
+view: side
+entity_hv_charging: switch.example_charging
+entity_power: sensor.example_ev_power
+entity_session_energy: sensor.example_session_energy
+```
+
+Replace the examples with entities from one charger in the [community Hypervolt integration](https://github.com/gndean/home-assistant-hypervolt-charger/tree/d654dd522b7ca5dcdda5b97d663a00044e27acf8). The card reads **Hypervolt Charging** (on or off) without toggling it. The integration flags this switch for future replacement. If it is missing or unknown, status is unknown. An unavailable switch shows unavailable. Both cases suppress measurements.
+
+Map **EV Power** (W or kW) and **Session Energy** (Wh or kWh) manually. Session energy can describe the most recent session. Avoid house, grid, CT, readiness and cumulative entities. Registry metadata can help reject mismatches when present. Verify the mapping yourself when Home Assistant omits that metadata. A separate badge pulses only with charging on and positive EV power. Reduced motion or `animations: false` keeps the badge still. No vehicle, physical LED, current or safety state is inferred.
+
+[Manufacturer dimensions and finishes](https://support.hypervolt.co.uk/en/knowledge-base/home-3-pro-technical-specification) · [Product reference](https://hypervolt.co.uk/assets/images/home-3-pro/product.webp) · [Home 3 Pro owner report](https://github.com/gndean/home-assistant-hypervolt-charger/issues/136) · [Switch state](https://github.com/gndean/home-assistant-hypervolt-charger/blob/d654dd522b7ca5dcdda5b97d663a00044e27acf8/custom_components/hypervolt_charger/switch.py#L31-L35) · [Sensors](https://github.com/gndean/home-assistant-hypervolt-charger/blob/d654dd522b7ca5dcdda5b97d663a00044e27acf8/custom_components/hypervolt_charger/sensor.py#L39-L110)
+
+![Synthetic Home 3 Pro readings in the actual card, including unavailable state](../hypervolt-native.gif)

@@ -267,6 +267,40 @@ const ankerFront=m=>{
  const art=ankerV1Artwork(m.tethered);
  return `<svg id="svg" class="anker-portrait" viewBox="0 0 285 390" role="img" aria-label="${esc(m.label)}"><defs>${art.defs}</defs><g transform="translate(20 10)" class="body">${art.body}${m.tethered?'<rect x="143" y="350" width="20" height="18" rx="4" fill="#272a2c"/><path d="M153 360v18" stroke="#24282a" stroke-width="12"/>':''}</g><g class="anker-indicator" transform="translate(260 28)"><circle r="12" fill="#68757d" opacity=".18"/><circle class="anker-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.8" fill="currentColor"/></g></svg>`;
 };
+const HV_MODELS={
+ hypervolt_home_3_pro_ultra_white:{label:'Hypervolt Home 3 Pro · Ultra White',light:'#ffffff',dark:'#d8dfe7',mark:'#424950'},
+ hypervolt_home_3_pro_ultra_black:{label:'Hypervolt Home 3 Pro · Ultra Black',light:'#303239',dark:'#06070a',mark:'#aab5bc'},
+ hypervolt_home_3_pro_space_grey:{label:'Hypervolt Home 3 Pro · Space Grey',light:'#848890',dark:'#41464f',mark:'#dce1e6'},
+};
+// The separate status badge is a dashboard cue. The physical light strip stays neutral.
+const hvFront=(m,view)=>{
+ const angle=view==='side';
+ return `<svg id="svg" viewBox="0 0 320 414" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="hv-face" x2=".6" y2="1"><stop stop-color="${m.light}"/><stop offset=".68" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="hv-edge"><stop stop-color="#11141a"/><stop offset=".55" stop-color="#50565d"/><stop offset="1" stop-color="#191b20"/></linearGradient>
+ </defs>
+ <ellipse cx="155" cy="389" rx="113" ry="7" opacity=".09"/>
+ <g transform="${angle?'matrix(.86 -.055 0 1 55 10)':'translate(38 12)'}">
+  <g fill="none" stroke-linecap="round">
+   <path d="M85 315C85 413 222 374 243 301Q270 146 240 62C219 -7 29 -9 5 62Q-19 173 4 289Q15 338 70 344" stroke="#16181d" stroke-width="16"/>
+   <path d="M81 316C81 407 218 371 239 300Q266 146 236 62C219 -3 29 -5 9 62Q-15 173 8 289Q19 338 70 340" stroke="#43474f" stroke-width="3"/>
+  </g>
+  <rect x="72" y="307" width="26" height="37" rx="6" fill="url(#hv-edge)"/>
+  ${angle?'<rect x="-34" y="-3" width="250" height="328" rx="56" fill="url(#hv-edge)"/><rect x="-12" y="-1" width="244" height="328" rx="52" fill="#101318" stroke="#888f97" stroke-width="4"/>':''}
+  <rect width="243" height="328" rx="53" fill="#20232a" stroke="#494d55" stroke-width="2"/>
+  <rect x="5" y="5" width="233" height="318" rx="49" fill="url(#hv-face)" stroke="#abb3bf" stroke-width="2"/>
+  <path d="M162 101L88 176H115L86 224L155 151H129Z" fill="${m.mark}"/>
+ </g>
+ <g class="hv-indicator" transform="translate(279 364)"><circle r="24" fill="#22313e" stroke="#eef2f5" stroke-width="3"/><circle class="hv-pulse" r="12" fill="currentColor"/></g>
+ </svg>`;
+};
+const hvValid=(h,id,anchor,suffix,deviceClass)=>{
+ const entry=h.entities?.[id],device=h.entities?.[anchor]?.device_id,a=h.states?.[id]?.attributes;
+ return !!a&&!a.restored&&!a.assumed_state&&(!entry?.platform||entry.platform==='hypervolt_charger')&&
+  (!entry?.unique_id||entry.unique_id.endsWith(suffix))&&(!device||!entry?.device_id||device===entry.device_id)&&
+  (!deviceClass||!a.device_class||a.device_class===deviceClass);
+};
 const NATIVE_CHARGER_GROUPS=[
  {id:'easee',models:EASEE_MODELS,front:easeeFront},
  {id:'goe',models:GOE_MODELS,front:goeFront},
@@ -274,6 +308,7 @@ const NATIVE_CHARGER_GROUPS=[
  {id:'oe',models:OPENEVSE_MODELS,front:openEvseFront},
  {id:'nr',models:NRGKICK_MODELS,front:nrgkickFront},
  {id:'anker',models:ANKER_V1_MODELS,front:ankerFront},
+ {id:'hv',models:HV_MODELS,front:hvFront},
 ];
 const nativeChargerModel=c=>{
  if(!c || c.charger_image)return null;
@@ -553,6 +588,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
         ...['entity_current_l1','entity_current_l2','entity_current_l3'].map(name=>({name,selector:{entity:{domain:'sensor',device_class:'current'}}})),
+        { name: 'entity_hv_charging', selector: { entity: { domain: 'switch', integration: 'hypervolt_charger' } } },
         { name: 'entity_v2c_charging', selector: { entity: { domain: 'binary_sensor', device_class: 'battery_charging' } } },
         { name: 'entity_v2c_connected', selector: { entity: { domain: 'binary_sensor', device_class: 'plug' } } },
         { name: 'entity_v2c_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
@@ -604,7 +640,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         window.applianceLanguageField(I18N_EV),
       ],
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
-      computeLabel: (s) => window.applianceEditorLabel(s.name === 'entity_duration' ? 'ev_entity_duration' : s.name),
+      computeLabel: (s) => s.name==='entity_hv_charging'?'Hypervolt Charging (switch)':window.applianceEditorLabel(s.name === 'entity_duration' ? 'ev_entity_duration' : s.name),
     };
   }
 
@@ -783,15 +819,15 @@ class ApplianceEvChargerCard extends HTMLElement {
       .native-charger .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
       .native-charger .native-tile b{display:block;font-size:.9rem}.native-charger .native-tile span{font-size:.72rem;opacity:.75}
       .native-charger [hidden]{display:none!important}
-      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator{color:#889399}
+      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator{color:#889399}
       .native-charger [data-state=charging]{color:#20a5d9}.native-charger [data-state=plugged],.native-charger [data-state=nr_connected],.native-charger [data-state=done]{color:#35b783}
       .native-charger [data-state=conflict]{color:#db9241}.native-charger [data-state=fault],.native-charger [data-state=nr_error],.native-charger [data-state=error]{color:#e16b45}
-      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
       @keyframes native-ev-pulse{50%{opacity:.3;transform:scale(1.24)}}
       :host([offscreen]) .native-charger svg *,:host([no-animation]) .native-charger svg *,.native-charger[data-motion=off] svg *{animation:none!important}
       @media(prefers-reduced-motion:reduce){.native-charger svg *{animation:none!important}}
       @container(max-width:180px){.native-charger{padding:5px}.native-charger .title{font-size:.82rem}.native-charger [role=status]{font-size:.75rem}.native-charger .native-tile b{font-size:.8rem}}
-    </style><ha-card class="native-charger ${p}-card" data-state="unavailable" data-motion="${c.animations===false?'off':'on'}"><div class="title">${esc(c.name||m.label)}</div>${m.front(m)}<div class="${p}-status" id="${p}-status" role="status" hidden></div><div class="native-stats ${p}-stats ${old?'stats':''}" id="stats"></div></ha-card>`;
+    </style><ha-card class="native-charger ${p}-card" data-state="unavailable" data-motion="${c.animations===false?'off':'on'}"><div class="title">${esc(c.name||m.label)}</div>${p==='hv'?m.front(m,c.view):m.front(m)}<div class="${p}-status" id="${p}-status" role="status" hidden></div><div class="native-stats ${p}-stats ${old?'stats':''}" id="stats"></div></ha-card>`;
     this._built=true;this._updateNativeCharger();
   }
   _updateNativeCharger() {
@@ -808,7 +844,17 @@ class ApplianceEvChargerCard extends HTMLElement {
     const label=k=>this._l(k),add=(flag,k,id,v)=>{if(flag!==false&&id)data.push([label(k),v,id]);};
     const fixed=(n,d,u)=>n===null?'—':n.toFixed(d)+' '+u;
     const powerLabel=power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W';
-    if(p==='easee'||p==='goe'){
+    if(p==='hv'){
+      const id=c.entity_hv_charging;
+      const reported=hvValid(h,id,id,'_charging')?nativeRead(h,id,['switch'])?.state:null;
+      const known=reported==='on'||reported==='off';
+      state=reported==='on'?'charging':reported==='off'?'v2c_not_charging':reported==='unavailable'?'v2c_unavailable':'v2c_unknown';
+      status=this._t(state);
+      const validPower=known&&hvValid(h,c.entity_power,id,'_EV_Power','power');
+      active=reported==='on'&&validPower&&power>0;
+      add(c.show_power,'power',c.entity_power,validPower?powerLabel:'—');
+      add(c.show_energy,'energy',c.entity_session_energy,known&&hvValid(h,c.entity_session_energy,id,'_Session_Energy','energy')?fixed(energy,3,'kWh'):'—');
+    }else if(p==='easee'||p==='goe'){
       const e=p==='goe'?goeState(h,c.entity_status):easeeState(h,c.entity_status);
       state=p==='goe'?goeMode(e):easeeMode(e);active=state==='charging';
       status=e?(p==='goe'?goeStatusLabel(e):typeof h.formatEntityState==='function'?h.formatEntityState(e):e.state.replaceAll('_',' ')):'—';

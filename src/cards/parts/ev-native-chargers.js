@@ -127,6 +127,40 @@ const ankerFront=m=>{
  const art=ankerV1Artwork(m.tethered);
  return `<svg id="svg" class="anker-portrait" viewBox="0 0 285 390" role="img" aria-label="${esc(m.label)}"><defs>${art.defs}</defs><g transform="translate(20 10)" class="body">${art.body}${m.tethered?'<rect x="143" y="350" width="20" height="18" rx="4" fill="#272a2c"/><path d="M153 360v18" stroke="#24282a" stroke-width="12"/>':''}</g><g class="anker-indicator" transform="translate(260 28)"><circle r="12" fill="#68757d" opacity=".18"/><circle class="anker-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.8" fill="currentColor"/></g></svg>`;
 };
+const HV_MODELS={
+ hypervolt_home_3_pro_ultra_white:{label:'Hypervolt Home 3 Pro · Ultra White',light:'#ffffff',dark:'#d8dfe7',mark:'#424950'},
+ hypervolt_home_3_pro_ultra_black:{label:'Hypervolt Home 3 Pro · Ultra Black',light:'#303239',dark:'#06070a',mark:'#aab5bc'},
+ hypervolt_home_3_pro_space_grey:{label:'Hypervolt Home 3 Pro · Space Grey',light:'#848890',dark:'#41464f',mark:'#dce1e6'},
+};
+// The separate status badge is a dashboard cue. The physical light strip stays neutral.
+const hvFront=(m,view)=>{
+ const angle=view==='side';
+ return `<svg id="svg" viewBox="0 0 320 414" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="hv-face" x2=".6" y2="1"><stop stop-color="${m.light}"/><stop offset=".68" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="hv-edge"><stop stop-color="#11141a"/><stop offset=".55" stop-color="#50565d"/><stop offset="1" stop-color="#191b20"/></linearGradient>
+ </defs>
+ <ellipse cx="155" cy="389" rx="113" ry="7" opacity=".09"/>
+ <g transform="${angle?'matrix(.86 -.055 0 1 55 10)':'translate(38 12)'}">
+  <g fill="none" stroke-linecap="round">
+   <path d="M85 315C85 413 222 374 243 301Q270 146 240 62C219 -7 29 -9 5 62Q-19 173 4 289Q15 338 70 344" stroke="#16181d" stroke-width="16"/>
+   <path d="M81 316C81 407 218 371 239 300Q266 146 236 62C219 -3 29 -5 9 62Q-15 173 8 289Q19 338 70 340" stroke="#43474f" stroke-width="3"/>
+  </g>
+  <rect x="72" y="307" width="26" height="37" rx="6" fill="url(#hv-edge)"/>
+  ${angle?'<rect x="-34" y="-3" width="250" height="328" rx="56" fill="url(#hv-edge)"/><rect x="-12" y="-1" width="244" height="328" rx="52" fill="#101318" stroke="#888f97" stroke-width="4"/>':''}
+  <rect width="243" height="328" rx="53" fill="#20232a" stroke="#494d55" stroke-width="2"/>
+  <rect x="5" y="5" width="233" height="318" rx="49" fill="url(#hv-face)" stroke="#abb3bf" stroke-width="2"/>
+  <path d="M162 101L88 176H115L86 224L155 151H129Z" fill="${m.mark}"/>
+ </g>
+ <g class="hv-indicator" transform="translate(279 364)"><circle r="24" fill="#22313e" stroke="#eef2f5" stroke-width="3"/><circle class="hv-pulse" r="12" fill="currentColor"/></g>
+ </svg>`;
+};
+const hvValid=(h,id,anchor,suffix,deviceClass)=>{
+ const entry=h.entities?.[id],device=h.entities?.[anchor]?.device_id,a=h.states?.[id]?.attributes;
+ return !!a&&!a.restored&&!a.assumed_state&&(!entry?.platform||entry.platform==='hypervolt_charger')&&
+  (!entry?.unique_id||entry.unique_id.endsWith(suffix))&&(!device||!entry?.device_id||device===entry.device_id)&&
+  (!deviceClass||!a.device_class||a.device_class===deviceClass);
+};
 const NATIVE_CHARGER_GROUPS=[
  {id:'easee',models:EASEE_MODELS,front:easeeFront},
  {id:'goe',models:GOE_MODELS,front:goeFront},
@@ -134,6 +168,7 @@ const NATIVE_CHARGER_GROUPS=[
  {id:'oe',models:OPENEVSE_MODELS,front:openEvseFront},
  {id:'nr',models:NRGKICK_MODELS,front:nrgkickFront},
  {id:'anker',models:ANKER_V1_MODELS,front:ankerFront},
+ {id:'hv',models:HV_MODELS,front:hvFront},
 ];
 const nativeChargerModel=c=>{
  if(!c || c.charger_image)return null;
