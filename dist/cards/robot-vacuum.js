@@ -921,8 +921,51 @@ function qrevoPortrait(model, white, edge) {
   </g>`;
 }
 
+// Fixed German retail packages. The dock and robot use separate portrait scales.
+const RR_DE = new Map([
+  ['roborock_q7_max_plus_black','Roborock Q7 Max+ Black'],
+  ['roborock_q7_max_plus_white','Roborock Q7 Max+ White'],
+  ['roborock_s8_pro_ultra_white','Roborock S8 Pro Ultra White'],
+]);
+const appendedPackages = new Map([...QREVO_PACKAGES, ...RR_DE]);
+function germanPackagePortrait(model, white, edge) {
+  const pro=model==='roborock_s8_pro_ultra_white';
+  return `<g class="rrp-station">
+    ${pro?`
+      <rect x="5" y="26" width="106" height="98" rx="5" fill="#303137"/>
+      <path d="M5 83H111V122H104V103Q104 91 90 91H26Q12 91 12 103V122H5Z" fill="url(#rrp-smoke)"/>
+      <rect x="22" y="98" width="72" height="24" rx="4" fill="#17181b"/>
+      <rect x="5" y="24" width="106" height="60" rx="5" fill="url(#rrp-shell)" stroke="${edge}"/>
+      <path d="M8 26h100M39 24v4M74 24v4" stroke="#a3a5ad"/>
+      <path d="M5 120h106l4 11H67l-2-4H51l-2 4H1Z" fill="#222329"/>
+      <path d="M17 122h19l-3 6H13ZM80 122h19l4 6H83Z" fill="#44454a"/>`:`
+      <rect x="26" y="64" width="64" height="64" rx="4" fill="#222329"/>
+      <rect x="31" y="101" width="54" height="16" rx="3" fill="#101116"/>
+      <rect x="23" y="14" width="70" height="82" rx="4" fill="url(#rrp-shell)" stroke="${edge}"/>
+      <rect x="23" y="14" width="70" height="42" rx="4" fill="url(#rrp-smoke)"/>
+      <path d="M25 16H91M48 15h20" stroke="#17181c" stroke-width="2"/>
+      <path d="M24 45H92V55H24Z" fill="#131418" opacity=".45"/>
+      <path d="M22 124h72l6 7H16Z" fill="#17191d"/>
+      <path d="M22 127h72m-74 2h76" stroke="#43464b"/>`}
+    <text x="58" y="${pro?40:75}" font-size="4" text-anchor="middle" fill="${white?'#777b80':'#dedfe1'}">roborock</text>
+  </g>
+  <g class="rr-de-robot">
+    <ellipse cx="177" cy="130" rx="58" ry="3" opacity=".17"/>
+    <path d="M132 122h16v8h-16zM206 122h16v8h-16z" fill="#1e1e22"/>
+    <rect x="164" y="94" width="26" height="13" rx="5" fill="url(#rrp-shell)" stroke="${edge}"/>
+    <path d="M164 102h26" stroke="#15161c" stroke-width="2"/>
+    <rect x="119" y="104" width="116" height="23" rx="6" fill="url(#rrp-shell)" stroke="${edge}"/>
+    ${pro?`<rect x="153" y="106" width="48" height="21" rx="5" fill="#17191e"/>
+      <rect x="164" y="109" width="26" height="14" rx="3" fill="#303137" stroke="#08090b"/>
+      <path d="M157 110v11m40-11v11" stroke="#702f30" stroke-width="2"/>
+      <rect x="208" y="110" width="10" height="5" rx="2" fill="url(#rrp-tray)"/>`:
+      `<path d="M121 109H233M121 112H233M121 115H233M121 118H233M122 121H232" stroke="${edge}" opacity=".47"/>
+      <path d="M122 106H232" stroke="${white?'#ddd':'#777'}"/>`}
+  </g>`;
+}
+
 const RR_PACKAGES = new Map([
-  ...QREVO_PACKAGES,
+  ...appendedPackages,
   ['roborock_q5_max_plus_black', 'Roborock Q5 Max+ Black'],
   ['roborock_q8_max_plus_black', 'Roborock Q8 Max+ Black'],
   ['roborock_q8_max_plus_white', 'Roborock Q8 Max+ White'],
@@ -934,7 +977,7 @@ function rrPackageArt(model) {
   const shell=white?'#f9fafc':'#38393e', edge=white?'#abb1ba':'#15161a', trim=white?'#d7dae1':'#25262a';
   // Separate, fixed scale portraits. No position or indicator follows telemetry.
   const qrevo=QREVO_PACKAGES.has(model);
-  const station=qrevo?'':ultra?`
+  const station=qrevo||RR_DE.has(model)?'':ultra?`
     <rect x="8" y="17" width="101" height="111" rx="6" fill="#15161a"/>
     <rect x="8" y="15" width="101" height="72" rx="6" fill="url(#rrp-shell)" stroke="${edge}"/>
     <path d="M9 20H108 M59 15v5" stroke="${edge}"/>
@@ -976,7 +1019,7 @@ function rrPackageArt(model) {
     </g>
     <g class="rrp-front" data-model="${model}">
       <ellipse cx="58" cy="131" rx="55" ry="3" fill="#000" opacity=".15"/>
-      ${qrevo?qrevoPortrait(model,white,edge):`<g class="rrp-station">${station}</g>
+      ${RR_DE.has(model)?germanPackagePortrait(model,white,edge):qrevo?qrevoPortrait(model,white,edge):`<g class="rrp-station">${station}</g>
       <ellipse cx="177" cy="130" rx="57" ry="3" fill="#000" opacity=".18"/>
       <path d="M132 124h14v6h-14zM208 124h14v6h-14z" fill="#1b1c21"/>
       <rect x="164" y="94" width="26" height="12" rx="5" fill="url(#rrp-shell)" stroke="${edge}"/>
@@ -1135,12 +1178,12 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
-          ...Array.from(directModels, ([value, label]) => ({ value, label })).filter(({value})=>!QREVO_PACKAGES.has(value)),
+          ...Array.from(directModels, ([value, label]) => ({ value, label })).filter(({value})=>!appendedPackages.has(value)),
           ...Array.from(CLEANING_MODELS, ([value, [label]]) => ({ value, label })),
           ...Array.from(SWITCHBOT_VACUUMS, ([value,label])=>({value,label})),
           ...Array.from(EUFY_CLEAN, ([value,m])=>({value,label:m.label})),
           ...lgModels.filter(({value}) => value),
-          ...Array.from(QREVO_PACKAGES, ([value,label])=>({value,label})),
+          ...Array.from(appendedPackages, ([value,label])=>({value,label})),
         ] } } },
         { name: 'view', selector: { select: {mode:'dropdown',options:[{value:'front',label:(I18N_VAC[lang()]||I18N_VAC.en).front_view},{value:'overhead',label:(I18N_VAC[lang()]||I18N_VAC.en).angle_view}] } }, default:'front' },
         { name: 'shark_dock', selector: { select: { mode: 'dropdown', options: Array.from(SHARK_DOCKS, ([value, key]) => ({ value, label: (I18N_VAC[lang()] || I18N_VAC.en)[key] })) } } },
@@ -1237,7 +1280,14 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if(svc)this._hass.callService('vacuum', svc, { entity_id: this._config.entity });
   }
 
-  _st(id) { return id && this._hass && this._hass.states[id]; }
+  _st(id) {
+    const e=id && this._hass && this._hass.states[id];
+    if (!RR_DE.has(this._config?.model)) return e;
+    const domain=id===this._config.entity?'vacuum':'sensor';
+    if (typeof id!=='string'||!id.startsWith(domain+'.')||!/^[a-z_]+\.[a-z0-9_]+$/.test(id)||
+        e?.entity_id!==id||e.attributes?.restored||e.attributes?.assumed_state) return null;
+    return e;
+  }
   // valeur traduite par Home Assistant quand c'est possible, sinon état brut et unité
   _txt(id) {
     const s = this._st(id); if (!s || ['unavailable', 'unknown', ''].includes(s.state)) return '—';
@@ -1430,7 +1480,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     this.removeAttribute('offscreen');
   }
   _observeQrevo() {
-    if (!this.isConnected || !QREVO_PACKAGES.has(this._config?.model) || typeof IntersectionObserver==='undefined') return;
+    if (!this.isConnected || !appendedPackages.has(this._config?.model) || typeof IntersectionObserver==='undefined') return;
     if (this._qrvObserver) return;
     this._qrvObserver = new IntersectionObserver(([entry],observer)=>{
       if (observer===this._qrvObserver && entry.boundingClientRect.width>0) this.toggleAttribute('offscreen',!entry.isIntersecting);
@@ -1439,7 +1489,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
   }
   setConfig(config) {
     super.setConfig(config);
-    if (QREVO_PACKAGES.has(config.model)) this._observeQrevo();
+    if (appendedPackages.has(config.model)) this._observeQrevo();
     else if (this._qrvObserver) this._stopQrevoObserver();
   }
   _build() {

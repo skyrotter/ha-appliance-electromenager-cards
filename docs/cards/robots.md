@@ -37,6 +37,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 ### Roborock
 
 See [Qrevo US packages](qrevo-packages.md) for the Qrevo S, Edge, Slim and MaxV front views.
+See [Roborock German packages](roborock-de.md) for the Q7 Max+ in black and white and S8 Pro Ultra in white.
 
 For front views of Q5 Max+, Q8 Max+ and S8 MaxV Ultra with their factory docks, see [Roborock US packages](roborock-packages.md).
 

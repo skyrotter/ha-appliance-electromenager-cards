@@ -1,6 +1,6 @@
 # Consolidated robot vacuum and mop range
 
-One existing `custom:appliance-robot-vacuum-solo-card` model picker combines 88 added model, finish and station choices from iRobot, SwitchBot, eufy Clean, Shark and Roborock. All original Roborock, DEEBOT, LG and generic models remain available, as does the user-supplied image override.
+One existing `custom:appliance-robot-vacuum-solo-card` model picker combines 91 added model, finish and station choices from iRobot, SwitchBot, eufy Clean, Shark and Roborock. All original Roborock, DEEBOT, LG and generic models remain available, as does the user-supplied image override.
 
 | Existing contribution | Verified selectable model/finish/station choices |
 |---|---:|
@@ -10,9 +10,10 @@ One existing `custom:appliance-robot-vacuum-solo-card` model picker combines 88 
 | Shark Matrix Plus UK | 1 |
 | [Roborock US packages](roborock-packages.md) | 5 |
 | [Roborock Qrevo US packages](qrevo-packages.md) | 5 |
-| **New native range** | **88** |
+| [Roborock German packages](roborock-de.md) | 3 |
+| **New native range** | **91** |
 
-Together with 17 earlier entries the picker has 105 distinct options.
+Together with 17 earlier entries the picker has 108 distinct options.
 
 ![Actual combined robot vacuum card runtime, simulated Home Assistant entities](../robot-vacuum-consolidated.gif)
 
