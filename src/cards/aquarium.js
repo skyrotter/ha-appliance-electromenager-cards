@@ -9,6 +9,7 @@ window.customCards = window.customCards || [];
 /* appliance-aquarium-card — carte Lovelace aquarium animé (puissance, kWh, température, coût)
  * type: custom:appliance-aquarium-card
  */
+/*@part eheim-aquarium*/
 const I18N_AQUARIUM = /*@i18n aquarium*/{};
 // Home Assistant language, used when `language` option is not explicitly set
 const lang = (h, cfg) => window.applianceLang(I18N_AQUARIUM, cfg, h);
@@ -42,6 +43,10 @@ class ApplianceAquariumCard extends HTMLElement {
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
         { name: 'extra_tiles', selector: { object: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{value:'',label:window.applianceEditorLabel('bulb_model_drawing')},...Object.entries(EHEIM_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        { name: 'entity_eheim_pump', selector: { entity: {domain:'switch'} } },
+        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor'} } },
+        { name: 'entity_eheim_service', selector: { entity: {domain:'sensor',device_class:'duration'} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
@@ -58,6 +63,7 @@ class ApplianceAquariumCard extends HTMLElement {
           { name: 'show_energy', selector: { boolean: {} }, default: true },
           { name: 'show_temperature', selector: { boolean: {} }, default: true },
           { name: 'show_cost', selector: { boolean: {} }, default: true },
+          { name: 'animations', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
         ...(window.applianceControlFields || []), // extra_controls (#1027)
@@ -75,6 +81,11 @@ class ApplianceAquariumCard extends HTMLElement {
       price_per_kwh: 0.2, max_power: 200,
       ...config,
     };
+    if(eheimModel(this._config)){
+      this._config.extra_controls=[];
+      this._config.extra_tiles=[];
+      for(const key of Object.keys(this._config))if(key.endsWith('_action'))delete this._config[key];
+    }
     this._built = false;
     this._build();
   }
@@ -96,6 +107,7 @@ class ApplianceAquariumCard extends HTMLElement {
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   _build() {
+    if(eheimModel(this._config))return this._buildEheim();
     const c = this._config;
     // Poisson tourné vers la droite (tête à x=34), flip automatique au retour
     const fish = (top, dur, delay, body, fin, scale, stripes) => `
@@ -231,8 +243,23 @@ class ApplianceAquariumCard extends HTMLElement {
 
   _cur() { return window.applianceCurrency(this._config, this._hass); }
 
+  _buildEheim(){
+    const c=this._config,m=eheimModel(c);
+    if(!this.shadowRoot)this.attachShadow({mode:'open'});
+    this.shadowRoot.innerHTML=`<style>${eheimCSS}</style><ha-card class="eheim-card" data-state="unavailable" data-motion="${c.animations===false?'off':'on'}"><div class="title">${esc(c.name||m.label)}</div>${eheimFront(m)}<div class="eheim-label" id="eheim-state"></div><div class="stats" id="stats"></div></ha-card>`;
+    this._built=true;this._updateEheim();
+  }
+  _updateEheim(){
+    const c=this._config,h=this._hass,m=eheimModel(c),root=this.shadowRoot,r=eheimRead(m,c,h),card=root.querySelector('.eheim-card');
+    card.dataset.state=r.state;
+    root.getElementById('eheim-state').textContent=this._l(r.state);
+    const data=[],add=(k,v)=>data.push([this._l(k),v?`${v.n.toLocaleString(window.applianceLocale(c,h),{maximumFractionDigits:2})} ${v.u}`:'—']);
+    if(m.type==='filter'){if(c.entity_eheim_speed)add('eheim_speed',r.speed);if(c.entity_eheim_service)add('eheim_service',r.service);}
+    root.getElementById('stats').innerHTML=data.map(([l,v])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+  }
   _update() {
     if (!this._built || !this._hass) return;
+    if(eheimModel(this._config))return this._updateEheim();
     const c = this._config, root = this.shadowRoot;
     const power = this._w(c.entity_power), energy = this._kwh(c.entity_energy);
     // température dans l'unité d'affichage (°C / °F) ; seuils par défaut 24-27 °C convertis

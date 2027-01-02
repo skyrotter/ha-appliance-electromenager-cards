@@ -732,6 +732,10 @@
     "dv_off": "Vacío a propósito"
   },
   "aquarium": {
+    "on": "Marcha",
+    "off": "Apagado",
+    "eheim_speed": "Velocidad real de la bomba",
+    "eheim_service": "Tiempo hasta mantenimiento",
     "power": "Potencia",
     "energy": "Energía",
     "temp": "Agua",
@@ -1148,6 +1152,9 @@
     "water_hot": "Agua demasiado caliente"
   },
   "editor": {
+    "entity_eheim_pump": "Estado de la bomba",
+    "entity_eheim_speed": "Velocidad real de la bomba",
+    "entity_eheim_service": "Tiempo hasta mantenimiento",
     "show_tiles": "Mostrar los mosaicos",
     "unload_entity": "Interruptor «para vaciar» (encendido al final del ciclo)",
     "unload_label": "Texto de la insignia «para vaciar» (por defecto: Ropa para tender…)",

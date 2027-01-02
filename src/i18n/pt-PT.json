@@ -732,6 +732,10 @@
     "dv_off": "Deixado vazio de propósito"
   },
   "aquarium": {
+    "on": "Ligado",
+    "off": "Desligado",
+    "eheim_speed": "Velocidade real da bomba",
+    "eheim_service": "Tempo até manutenção",
     "power": "Potência",
     "energy": "Energia",
     "temp": "Água",
@@ -1148,6 +1152,9 @@
     "water_hot": "Água demasiado quente"
   },
   "editor": {
+    "entity_eheim_pump": "Estado da bomba",
+    "entity_eheim_speed": "Velocidade real da bomba",
+    "entity_eheim_service": "Tempo até manutenção",
     "show_tiles": "Mostrar os mosaicos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do distintivo \"para esvaziar\" (predefinição: Roupa para estender…)",

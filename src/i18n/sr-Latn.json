@@ -732,6 +732,10 @@
     "dv_off": "Namerno ostavljeno prazno"
   },
   "aquarium": {
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "eheim_speed": "Stvarna brzina pumpe",
+    "eheim_service": "Vreme do servisa",
     "power": "Snaga",
     "energy": "Energija",
     "temp": "Voda",
@@ -1148,6 +1152,9 @@
     "water_hot": "Voda prevruća"
   },
   "editor": {
+    "entity_eheim_pump": "Stanje pumpe",
+    "entity_eheim_speed": "Stvarna brzina pumpe",
+    "entity_eheim_service": "Vreme do servisa",
     "show_tiles": "Prikaži pločice",
     "unload_entity": "Prekidač „Za pražnjenje” (uključuje se na kraju ciklusa)",
     "unload_label": "Tekst značke „Za pražnjenje” (podrazumevano: Veš za prostiranje…)",

@@ -732,6 +732,10 @@
     "dv_off": "Bewust leeg gelaten"
   },
   "aquarium": {
+    "on": "Aan",
+    "off": "Uit",
+    "eheim_speed": "Werkelijke pompsnelheid",
+    "eheim_service": "Tijd tot onderhoud",
     "power": "Vermogen",
     "energy": "Energie",
     "temp": "Water",
@@ -1148,6 +1152,9 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "entity_eheim_pump": "Pompstatus",
+    "entity_eheim_speed": "Werkelijke pompsnelheid",
+    "entity_eheim_service": "Tijd tot onderhoud",
     "show_tiles": "Tegels tonen",
     "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
     "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",

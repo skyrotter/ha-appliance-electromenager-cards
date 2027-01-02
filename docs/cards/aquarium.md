@@ -25,3 +25,6 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_cost`
 
 [← All cards](../../README.md#the-cards)
+
+### EHEIM standalone native equipment
+Exact professionel 5e and classicVARIO+e 250 filter fronts with native HA telemetry. The standalone equipment mode never infers water flow, heating, feeding or animal health and never renders remote controls. [Model inventory, native mapping and source evidence](../eheim-aquarium-scope.md).

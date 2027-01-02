@@ -732,6 +732,10 @@
     "dv_off": "Tomt med vilje"
   },
   "aquarium": {
+    "on": "On",
+    "off": "Av",
+    "eheim_speed": "Faktisk pumpehastighet",
+    "eheim_service": "Tid til service",
     "power": "Effekt",
     "energy": "Energi",
     "temp": "Vann",
@@ -1148,6 +1152,9 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "entity_eheim_pump": "Pumpestatus",
+    "entity_eheim_speed": "Faktisk pumpehastighet",
+    "entity_eheim_service": "Tid til service",
     "show_tiles": "Vis flisene",
     "unload_entity": "Bryter «skal tømmes» (slås på ved programslutt)",
     "unload_label": "Tekst på merket «skal tømmes» (standard: Klesvask skal henges opp…)",

@@ -732,6 +732,10 @@
     "dv_off": "Bilerek boş bırakıldı"
   },
   "aquarium": {
+    "on": "Açık",
+    "off": "Kapalı",
+    "eheim_speed": "Gerçek pompa hızı",
+    "eheim_service": "Bakıma kalan süre",
     "power": "Güç",
     "energy": "Enerji",
     "temp": "Su",
@@ -1148,6 +1152,9 @@
     "water_hot": "Su çok sıcak"
   },
   "editor": {
+    "entity_eheim_pump": "Pompa durumu",
+    "entity_eheim_speed": "Gerçek pompa hızı",
+    "entity_eheim_service": "Bakıma kalan süre",
     "show_tiles": "Kutucukları göster",
     "unload_entity": "\"Boşaltılacak\" anahtarı (döngü sonunda açılır)",
     "unload_label": "\"Boşaltılacak\" rozet metni (varsayılan: Asılacak çamaşır var…)",

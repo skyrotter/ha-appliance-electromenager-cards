@@ -732,6 +732,10 @@
     "dv_off": "Tomt med avsikt"
   },
   "aquarium": {
+    "on": "På",
+    "off": "Av",
+    "eheim_speed": "Faktisk pumphastighet",
+    "eheim_service": "Tid till service",
     "power": "Effekt",
     "energy": "Energi",
     "temp": "Vatten",
@@ -1148,6 +1152,9 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "entity_eheim_pump": "Pumpstatus",
+    "entity_eheim_speed": "Faktisk pumphastighet",
+    "entity_eheim_service": "Tid till service",
     "show_tiles": "Visa rutorna",
     "unload_entity": "Brytare \"att tömma\" (slås på när programmet är klart)",
     "unload_label": "Text på märket \"att tömma\" (standard: Tvätt att hänga…)",
