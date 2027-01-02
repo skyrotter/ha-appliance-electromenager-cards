@@ -2,6 +2,8 @@
 
 See [IKEA STARKVIND floor and table models](ikea-starkvind.md) for read-only ZHA fan reports.
 
+For the community WINIX integration, see [T500 and T800 WiFi](winix-towers.md).
+
 For Xiaomi Miio fans, see [Xiaomi Smart Air Purifier 4 and 4 Lite](xiaomi-air-4.md).
 
 For read-only Philips CoAP fan reports, see [2000i](philips-2000i.md), [3000i](philips-3000i.md), [PureProtect Mini 900 and Quiet 2200](philips-mini-quiet.md) and [PureProtect 3200 and Pro 4200](philips-pureprotect.md).

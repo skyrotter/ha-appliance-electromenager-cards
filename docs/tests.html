@@ -7959,6 +7959,46 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   let calls=0;c.el.addEventListener('hass-action',()=>calls++);q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._action1({action:'toggle'});
   check('read only',!calls&&!h.calls.length&&!q('button,input,animate,.toggle'));c.el.remove();
  }}
+// WINIX T500 and T800 European fan reports
+{const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
+ for(const [model,code,registry] of [['winix_at5u207_nwe','AT5U207-NWE','T500_EU'],['winix_at8u457_nwe','AT8U457-NWE','T800_EU']]){
+  const id='fan.study',cfg={model,entity:id,device:'one',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+  const c=card('air-purifier',cfg,[],'en'),q=k=>c.sr.querySelector(k),check=(k,v)=>ok(registry+' '+k,v);
+  const feed=(state,attrs={},device=code,platform='winix',mid=registry,manufacturer='Winix')=>{
+   const h=hassOf([mk(id,state,{supported_features:57,speed_count:4,...attrs})],'en');
+   h.entities={[id]:{device_id:'one',platform}};h.devices={one:{model:device,model_id:mid,manufacturer}};c.el.hass=h;return h;
+  };
+  feed('on');check('manual selector and front',form.includes(model)&&q('.winix-front').dataset.model===code&&q('svg').dataset.view==='front'&&q('section').hidden);
+  for(const preset_mode of ['Auto','Auto (PlasmaWave off)','Sleep','Manual','Manual (PlasmaWave off)']){
+   feed('on',{preset_mode,percentage:75,preset_modes:[preset_mode]});
+   check('preset '+preset_mode,q('.pp-preset b').textContent===preset_mode);
+   check('manual only '+preset_mode,q('.pp-speed b').textContent===(preset_mode.startsWith('Manual')?'75 %':''));
+  }
+  for(const percentage of [25,50,75,100]){
+   feed('on',{percentage});check('level only '+percentage,q('.pp-speed b').textContent===percentage+' %'&&q('.pp-preset').hidden);
+  }
+  for(const a of [{percentage:33},{percentage:'50'},{percentage:50,speed_count:5},{percentage:75,supported_features:8},{preset_mode:'Auto',supported_features:1},
+    {preset_mode:'Auto',preset_modes:['Sleep']},{preset_mode:'sleep'},{preset_mode:'Manual',percentage:25,preset_modes:['Auto']}]){
+   feed('on',a);check('reject '+JSON.stringify(a),q('section').hidden);
+  }
+  for(const state of ['unknown','unavailable','off']){
+   feed('on',{preset_mode:'Auto'});feed(state,{preset_mode:'Auto'});check('clear '+state,q('ha-card').dataset.state===state&&q('section').hidden&&!q('.pp-preset b').textContent);
+  }
+  for(const key of ['assumed_state','restored']){
+   feed('on',{[key]:true,preset_mode:'Auto'});check(key,q('ha-card').dataset.state==='unknown'&&q('section').hidden);
+  }
+  feed('on',{},registry,'other');check('platform mismatch',q('ha-card').dataset.state==='unavailable');
+  feed('on',{},'other');check('model mismatch',q('ha-card').dataset.state==='unavailable');
+  feed('on',{},code,'winix','T800_US');check('model id mismatch',q('ha-card').dataset.state==='unavailable');
+  feed('on',{},code,'winix',registry,'Other');check('manufacturer mismatch',q('ha-card').dataset.state==='unavailable');
+  feed('on',{model_id:'other'});check('attribute mismatch',q('ha-card').dataset.state==='unavailable');
+  c.el.setConfig({...cfg,device:'other'});feed('on');check('different device',q('ha-card').dataset.state==='unavailable');
+  c.el.setConfig({...cfg,entity:'switch.test'});feed('on');check('wrong domain',q('ha-card').dataset.state==='unavailable');
+  c.el.setConfig({...cfg,layout:'compact',view:'angled'});const h=feed('on',{preset_mode:'Auto'});
+  check('compact raised view',q('svg').dataset.view==='angled'&&q('ha-card').classList.contains('compact')&&q('.pp-preset b').textContent==='Auto');
+  let calls=0;c.el.addEventListener('hass-action',()=>calls++);q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._action1({action:'toggle'});
+  check('read only',!calls&&!h.calls.length&&!q('button,input,animate,.toggle'));c.el.remove();
+ }}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

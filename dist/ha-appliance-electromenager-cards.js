@@ -5814,7 +5814,7 @@ SVG.ps5 = (c = {}) => {
 </g></g>`;
 };
 
-function purifierReportPanel({profile,title,art,readings,platform,matches,checkDevice=()=>true}){
+function purifierReportPanel({profile,title,art,readings,platform,matches,checkDevice=()=>true,matchRegistry=()=>true}){
   const css=`
     :host{display:block;height:100%}
     ha-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;gap:8px;padding:12px;color:var(--primary-text-color);font:14px/1.4 system-ui}
@@ -5841,7 +5841,7 @@ function purifierReportPanel({profile,title,art,readings,platform,matches,checkD
     const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
     const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
     const valid=(!checkDevice(m)||!devices.length||(devices.length===1&&devices[0]===reg?.device_id))&&typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
-      (!reg?.platform||reg.platform===platform)&&matches(m,h.devices?.[reg?.device_id]?.model)&&matches(m,a.model_id);
+      (!reg?.platform||reg.platform===platform)&&matches(m,h.devices?.[reg?.device_id]?.model)&&matches(m,a.model_id)&&matchRegistry(m,h.devices?.[reg?.device_id]);
     const state=!valid||s.state==="unavailable"?"unavailable":s.assumed_state||s.restored||a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
     const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
     const panel=q("ha-card");
@@ -7677,6 +7677,57 @@ SVG.wine_cooler = (c) => {
   return d + sideFromFront(s.replace(d, ""), [22, 6, 98, 128], { sw: .45, sideFill: "#20252b", sideEdge: "#05070a", body: /<rect[^>]*fill="url\(#ID-wncab\)"[^>]*\/>/ });
 };
 
+// European WINIX WiFi towers. The housing and display are independent of fan reports.
+const winixPurifier = (() => {
+  const models={
+    winix_at5u207_nwe:{name:"T500",code:"AT5U207-NWE",id:"T500_EU",short:true},
+    winix_at8u457_nwe:{name:"T800",code:"AT8U457-NWE",id:"T800_EU",short:false}
+  };
+  const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
+  const title=m=>"WINIX "+m.name+" WiFi";
+  const options=()=>Object.entries(models).map(([value,m])=>({value,label:title(m)+" · "+m.code+" · White / Grey"}));
+  function art(m,angled){
+    const r=angled?10:1, top=10+r, base=165-r, h=base-top;
+    const bottomRadius=m.short?50:43, topRadius=m.short?44:41;
+    const seam=top+h*(m.short ? .48 : .115), foot=base-(m.short?11:7);
+    const widthAt=y=>topRadius+(bottomRadius-topRadius)*(y-top)/h;
+    const band=(a,b)=>`M${110-widthAt(a)} ${a}q${widthAt(a)} ${2*r} ${2*widthAt(a)} 0L${110+widthAt(b)} ${b}q-${widthAt(b)} ${2*r} -${2*widthAt(b)} 0Z`;
+    const ribs=Array.from({length:m.short?44:52},(_,i)=>{
+      const theta=(i+.5)*Math.PI/(m.short?44:52), k=Math.sin(theta);
+      const pt=y=>`${110-widthAt(y)*Math.cos(theta)} ${y+r*k}`;
+      return `<path d="M${pt(seam)}L${pt(foot)}" stroke="#d3d4d5" stroke-width="${k*(m.short?1.55:1.26)}"/>`;
+    }).join("");
+    const grille=angled?Array.from({length:64},(_,i)=>{
+      const t=i*Math.PI/32;
+      return `<path d="M110 ${top}l${(topRadius-2)*Math.cos(t)} ${(r-1)*Math.sin(t)}"/>`;
+    }).join(""):"";
+    return `<svg class="winix-front" data-view="${angled?"angled":"front"}" data-model="${m.code}" role="img" aria-label="${title(m)}" viewBox="0 0 220 176">
+      <defs><linearGradient id="wx-shell"><stop stop-opacity=".33"/><stop offset=".23" stop-color="#fff" stop-opacity=".18"/><stop offset=".68" stop-opacity=".04"/><stop offset="1" stop-opacity=".28"/></linearGradient></defs>
+      <ellipse cx="110" cy="166" rx="${bottomRadius}" ry="4" opacity=".15"/>
+      <path d="${band(top,base)}" fill="#f4f5f5" stroke="#a3a6aa" stroke-width=".4"/>
+      <path d="${band(seam,foot)}" fill="#25262a"/>${ribs}
+      <path d="${band(top,base)}" fill="url(#wx-shell)"/>
+      <ellipse cx="110" cy="${top}" rx="${topRadius}" ry="${r}" fill="#17191c" stroke="#cdcfd1" stroke-width=".7"/>
+      ${angled?`<g stroke="#64676a" stroke-width=".5">${grille}</g>
+        <ellipse cx="110" cy="${top}" rx="${m.short?13:17}" ry="3.8" fill="${m.short?'#17181c':'#66696b'}" stroke="#898b8c" stroke-width=".5"/>`:""}
+      <text x="110" y="${top+r+(seam-top)*.56}" text-anchor="middle" font-size="4.3" font-weight="bold" fill="#44484a">WINIX</text>
+    </svg>`;
+  }
+  const manual=["Manual","Manual (PlasmaWave off)"];
+  const presets=[...manual,"Auto","Auto (PlasmaWave off)","Sleep"];
+  function readings(m,a,feature){
+    const preset=a.preset_mode;
+    const showPreset=feature(8)&&presets.includes(preset)&&
+      (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
+    const showSpeed=feature(1)&&[25,50,75,100].includes(a.percentage)&&
+      (a.speed_count==null||a.speed_count===4)&&(preset==null||showPreset&&manual.includes(preset));
+    return {showSpeed,showPreset};
+  }
+  return {options,profile,...purifierReportPanel({profile,title,art,readings,platform:"winix",
+    matches:(m,v)=>!v||v===m.code||v===m.id||v===m.name,
+    matchRegistry:(m,d)=>(!d?.model_id||d.model_id===m.id)&&(!d?.manufacturer||String(d.manufacturer).toLowerCase()==="winix")})};
+})();
+
 /* Xbox One (One S blanche) : console posée à plat vue de face, un peu plongeante (dessus ajouré à droite, fente du disque,
    façade perforée, socle noir), et manette posée devant. Silhouette seulement : aucun logo. */
 const xbDots = (x0, x1, y0, y1, step, r) => {
@@ -8732,7 +8783,7 @@ const deviceEditor = (P) => {
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
-const purifierMonitor = c => miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
+const purifierMonitor = c => winixPurifier.profile(c) ? winixPurifier : miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -8837,7 +8888,7 @@ class ApplianceCardBase extends HTMLElement {
     this._clearConfirmation();
     this._cfgIn = { ...config };
     if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
-      // Exact Rabbit Air, Levoit, IKEA, Xiaomi and Philips profiles are monitor-only and never discover or operate actuators.
+      // Exact Rabbit Air, Levoit, IKEA, Xiaomi, WINIX and Philips profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
@@ -9105,7 +9156,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
-    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config))) return;
+    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config)||winixPurifier.profile(this._config))) return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -12817,7 +12868,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options(), ...winixPurifier.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
     ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),

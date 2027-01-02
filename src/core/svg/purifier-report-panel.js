@@ -1,4 +1,4 @@
-function purifierReportPanel({profile,title,art,readings,platform,matches,checkDevice=()=>true}){
+function purifierReportPanel({profile,title,art,readings,platform,matches,checkDevice=()=>true,matchRegistry=()=>true}){
   const css=`
     :host{display:block;height:100%}
     ha-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;gap:8px;padding:12px;color:var(--primary-text-color);font:14px/1.4 system-ui}
@@ -25,7 +25,7 @@ function purifierReportPanel({profile,title,art,readings,platform,matches,checkD
     const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
     const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
     const valid=(!checkDevice(m)||!devices.length||(devices.length===1&&devices[0]===reg?.device_id))&&typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
-      (!reg?.platform||reg.platform===platform)&&matches(m,h.devices?.[reg?.device_id]?.model)&&matches(m,a.model_id);
+      (!reg?.platform||reg.platform===platform)&&matches(m,h.devices?.[reg?.device_id]?.model)&&matches(m,a.model_id)&&matchRegistry(m,h.devices?.[reg?.device_id]);
     const state=!valid||s.state==="unavailable"?"unavailable":s.assumed_state||s.restored||a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
     const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
     const panel=q("ha-card");

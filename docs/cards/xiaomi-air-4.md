@@ -1,6 +1,6 @@
 # Xiaomi Smart Air Purifier 4 and 4 Lite
 
-Choose the printed product code and finish manually. The [air-care catalogue](air-care-verified-category.md) now includes 42 native configurations, of which 32 are purifiers.
+Choose the printed product code and finish manually. See the [air-care catalogue](air-care-verified-category.md) for all native configurations.
 
 | Product and Xiaomi specifications | Finish and front reference | Model key | Xiaomi Miio registry model |
 |---|---|---|---|

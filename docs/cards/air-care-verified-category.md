@@ -1,6 +1,6 @@
 # Verified air-care category
 
-42 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four Rabbit Air, four Levoit Core, two Levoit Vital, eight Philips PureProtect, two Philips 2000i, two Philips 3000i, two Xiaomi and four IKEA STARKVIND options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
+44 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four Rabbit Air, four Levoit Core, two Levoit Vital, eight Philips PureProtect, two Philips 2000i, two Philips 3000i, two Xiaomi, two WINIX and four IKEA STARKVIND options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
 
 | Card | New native choices | Default and optional view |
 | --- | ---: | --- |
@@ -14,6 +14,7 @@
 | [Philips 2000i](philips-2000i.md) | 2 Philips | Front and angled, read-only CoAP fan reports |
 | [Philips 3000i](philips-3000i.md) | 2 Philips | Front and angled, four reported CoAP speed steps |
 | [Xiaomi Smart Air Purifier 4 and 4 Lite](xiaomi-air-4.md) | 2 Xiaomi | Front and raised views, read-only Xiaomi Miio reports |
+| [WINIX T500 and T800 WiFi](winix-towers.md) | 2 WINIX | European fronts and raised views, read-only fan reports |
 | [IKEA STARKVIND](ikea-starkvind.md) | 4 IKEA | Floor and table fronts, manually mapped ZHA fan |
 | [Humidifier](switchbot-humidifier-models.md) | 3 SwitchBot | Actual front; optional retained perspective |
 
