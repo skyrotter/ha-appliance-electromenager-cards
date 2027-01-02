@@ -13,7 +13,7 @@ const LG_WEBOS_TV = Object.freeze({
 function lgExactTvModel(c) {
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
-function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c); }
+function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || dx650Model(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);

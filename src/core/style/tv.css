@@ -206,3 +206,12 @@
   .k-tv.st-screen_on:not(.no-anim) .x90-halo { animation:x90-power 2.6s ease-in-out infinite alternate }
 }
 @keyframes x90-power { from{opacity:.15} to{opacity:.88} }
+
+.dx650-power { opacity:0 }
+.k-tv.st-screen_on .dx650-power { opacity:1 }
+@media (prefers-reduced-motion:no-preference) {
+  :host(:not([offscreen]):not([no-animation])) .k-tv.st-screen_on:not(.no-anim) .dx650-ring {
+    animation:dx650-power 2s ease-in-out infinite alternate;
+  }
+}
+@keyframes dx650-power { from {opacity:.16} to {opacity:.96} }
