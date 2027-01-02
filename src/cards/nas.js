@@ -560,7 +560,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
   for(const [key,[code,width,height,count]] of Object.entries(DSM_FRONTS)){
     MODELS[key]={label:'Synology '+code,dsmFront:true,code,width,height,count,bays:[]};
   }
-  function dsmConfig(c){
+  function dsmRuntimeConfig(c){
     const out={};
     for(const k of ['model','name','labels','entity_cpu','entity_ram','show_cpu','show_ram','language','compact','animations','illustration_size','transparent']){
       if(Object.hasOwn(c,k))out[k]=c[k];
@@ -826,7 +826,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'synology_ds423', show_status: true, show_volume: true, show_cpu: true, show_ram: true, show_temp: true, show_disks: true, show_network: true, show_power: true,
         cpu_busy: 60, volume_max: 85, ...c };
-      if(modelOf(c).dsmFront)this._c=dsmConfig(this._dvIn||c);
+      if(modelOf(c).dsmFront)this._c=dsmRuntimeConfig(this._dvIn||c);
       this._built = false;
       if (this._hass) this._render();
     }
@@ -1146,14 +1146,26 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
 
   /* ---- éditeur visuel ---- */
   class ApplianceNasCardEditor extends HTMLElement {
-    setConfig(c) { this._c = modelOf(c).dsmFront?dsmConfig(c):c; this._draw(); }
+    setConfig(c) { this._c = { ...c }; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas, ds = modelOf(this._c).ds; this._c = modelOf(e.detail.value).dsmFront?dsmConfig(e.detail.value):e.detail.value;
-          if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un || modelOf(this._c).ds !== ds) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
+          const value = e.detail.value;
+          const switching = value.model !== this._c.model;
+          // Only the renderer filters unsupported settings. Keep Lovelace metadata and
+          // inactive profile fields even when ha-form returns just its visible fields.
+          const retained = { ...this._c };
+          if (!switching) {
+            for (const field of this._form.schema) {
+              for (const item of field.schema || [field]) if (item.name) delete retained[item.name];
+            }
+          }
+          this._c = { ...retained, ...value };
+          // Every model change refreshes the form, including equal bay counts.
+          if (switching) this._draw();
+          else this._form.data = { ...this._c };
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1166,7 +1178,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       const tnum = (name, min, max, step, def) => ({ name, default: Math.round(tc.c(def)), selector: { number: { ...tc.range(min, max), step, mode: 'box', unit_of_measurement: tc.unit } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },

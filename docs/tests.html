@@ -7125,6 +7125,38 @@ for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
  const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
  ok('DiskStation editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_ram')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
  ok('DiskStation retains earlier ranges',options.includes('synology_ds923_plus')&&options.includes('qnap_ts433')&&options.includes('synology_ds423'));
+ {
+  const editor=document.createElement('appliance-nas-card-editor');
+  const original={type:'custom:appliance-nas-card',model:'synology_ds220_plus',view:'side',name:'Study',language:'en',grid_options:{columns:6,rows:3},visibility:[{condition:'screen',media_query:'(min-width: 600px)'}],layout_options:{grid_columns:2},entity_cpu:'sensor.cpu',entity_ram:'sensor.mem',entity_drive_1:'sensor.disk',entity_power:'sensor.power',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'},compact:true,animations:false,show_ram:false};
+  editor.hass=hassOf([],'en');editor.setConfig(original);
+  let saved;
+  editor.addEventListener('config-changed',e=>{saved=e.detail.config;});
+  const change=value=>editor._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
+  const field=name=>editor._form.schema.some(f=>f.name===name);
+  const layout=c=>c.type===original.type&&c.grid_options?.columns===6&&c.grid_options?.rows===3&&c.layout_options?.grid_columns===2&&c.visibility?.[0]?.condition==='screen';
+  change({...editor._form.data,model:'synology_ds225_plus'});
+  ok('DiskStation legacy to DSM keeps layout and mappings',layout(saved)&&saved.entity_cpu==='sensor.cpu'&&saved.entity_ram==='sensor.mem'&&saved.show_ram===false&&field('entity_cpu')&&!field('view')&&!field('extra_controls'));
+  editor.setConfig(saved);
+  ok('DiskStation reopening form preserves Lovelace metadata',layout(editor._form.data));
+  change({model:'synology_ds725_plus'});
+  ok('DiskStation zero-bay editor switch refreshes form and keeps settings',editor._form.data.model==='synology_ds725_plus'&&layout(saved)&&saved.compact&&saved.animations===false&&saved.entity_ram==='sensor.mem'&&!field('device'));
+  editor.setConfig(saved);
+  change({model:saved.model,entity_cpu:'sensor.new_cpu',entity_ram:'sensor.mem',name:'Office',show_ram:true});
+  ok('DiskStation schema-only update preserves hidden metadata',layout(saved)&&saved.entity_cpu==='sensor.new_cpu'&&saved.name==='Office');
+  const readings=[mk('sensor.new_cpu','23',{unit_of_measurement:'%'}),mk('sensor.mem','48',{unit_of_measurement:'%'}),mk('sensor.disk','fault'),mk('sensor.power','100',{unit_of_measurement:'W'}),mk('switch.test','on')];
+  const c=card('nas',saved,readings,'en');
+  await Promise.resolve();
+  const root=c.sr;
+  ok('DiskStation saved config restricts front to two actual readings',root.querySelector('.dsm-front')?.dataset.code==='DS725+'&&root.querySelector('.tile[data-k="cpu"] .v')?.textContent==='23 %'&&root.querySelector('.tile[data-k="ram"] .v')?.textContent==='48 %'&&!root.querySelector('button,.led,.badge,.bayhit,.ac-xc,.photo')&&!c.h.calls.length);
+  c.el.remove();
+  editor.setConfig(saved);
+  const cleared={...editor._form.data};delete cleared.entity_cpu;
+  change(cleared);
+  ok('DiskStation can clear an exposed mapping',!saved.entity_cpu&&saved.entity_ram==='sensor.mem'&&layout(saved));
+  change({model:original.model});
+  ok('DiskStation back to legacy restores previous mappings and view',layout(saved)&&field('device')&&field('view')&&field('extra_controls')&&saved.view==='side'&&saved.entity_drive_1==='sensor.disk'&&saved.entity_power==='sensor.power'&&saved.entity_ram==='sensor.mem'&&!saved.entity_cpu&&saved.extra_controls?.[0]?.entity==='switch.test');
+  editor.remove();
+ }
  for(const [key,code] of models){
   ok(key+' unique selector',options.filter(v=>v===key).length===1);
   for(const compact of [false,true]){
