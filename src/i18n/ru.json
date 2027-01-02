@@ -4814,7 +4814,18 @@
     "f_show_signal": "Показывать сигнал",
     "f_target_controls": "Кнопки и ползунок цели (цель number / input_number)",
     "target_minus": "Снизить цель",
-    "target_plus": "Повысить цель"
+    "target_plus": "Повысить цель",
+    "ninja_grill_state": "Состояние гриля",
+    "ninja_cook_state": "Состояние приготовления",
+    "ninja_mode": "Режим",
+    "ninja_grill_temp": "Температура гриля / окружающая",
+    "ninja_probe_1": "Щуп 1",
+    "ninja_probe_2": "Щуп 2",
+    "ninja_remaining": "Осталось",
+    "ninja_progress": "Прогресс",
+    "ninja_lid": "Крышка",
+    "ninja_open": "Открыто",
+    "ninja_closed": "Закрыто"
   },
   "gas_cylinder": {
     "name": "Газовый баллон (СУГ)",

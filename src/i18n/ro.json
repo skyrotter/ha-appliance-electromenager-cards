@@ -3719,7 +3719,18 @@
     "f_show_signal": "Afișează semnalul",
     "f_target_controls": "Butoane și glisor pentru țintă (țintă number / input_number)",
     "target_minus": "Scade ținta",
-    "target_plus": "Crește ținta"
+    "target_plus": "Crește ținta",
+    "ninja_grill_state": "Starea grătarului",
+    "ninja_cook_state": "Starea gătirii",
+    "ninja_mode": "Mod",
+    "ninja_grill_temp": "Temperatura grătarului / ambientală",
+    "ninja_probe_1": "Sondă 1",
+    "ninja_probe_2": "Sondă 2",
+    "ninja_remaining": "Timp rămas",
+    "ninja_progress": "Progres",
+    "ninja_lid": "Capac",
+    "ninja_open": "Deschis",
+    "ninja_closed": "Închis"
   },
   "gas_cylinder": {
     "name": "Butelie de gaz (GPL)",

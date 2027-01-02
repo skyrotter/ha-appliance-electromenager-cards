@@ -2725,7 +2725,18 @@
     "f_show_signal": "Sinyali göster",
     "f_target_controls": "Hedef düğmeleri ve kaydırıcı (number / input_number hedefi)",
     "target_minus": "Hedefi düşür",
-    "target_plus": "Hedefi yükselt"
+    "target_plus": "Hedefi yükselt",
+    "ninja_grill_state": "Izgara durumu",
+    "ninja_cook_state": "Pişirme durumu",
+    "ninja_mode": "Mod",
+    "ninja_grill_temp": "Izgara / ortam sıcaklığı",
+    "ninja_probe_1": "Prob 1",
+    "ninja_probe_2": "Prob 2",
+    "ninja_remaining": "Kalan süre",
+    "ninja_progress": "İlerleme",
+    "ninja_lid": "Kapak",
+    "ninja_open": "Açık",
+    "ninja_closed": "Kapalı"
   },
   "gas_cylinder": {
     "name": "Gaz tüpü (LPG)",

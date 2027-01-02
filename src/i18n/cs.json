@@ -3608,7 +3608,18 @@
     "f_show_signal": "Zobrazit signál",
     "f_target_controls": "Tlačítka a posuvník cíle (cíl number / input_number)",
     "target_minus": "Snížit cíl",
-    "target_plus": "Zvýšit cíl"
+    "target_plus": "Zvýšit cíl",
+    "ninja_grill_state": "Stav grilu",
+    "ninja_cook_state": "Stav vaření",
+    "ninja_mode": "Režim",
+    "ninja_grill_temp": "Teplota grilu / okolí",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Zbývá",
+    "ninja_progress": "Průběh",
+    "ninja_lid": "Víko",
+    "ninja_open": "Otevřeno",
+    "ninja_closed": "Zavřeno"
   },
   "gas_cylinder": {
     "name": "Plynová láhev (LPG)",

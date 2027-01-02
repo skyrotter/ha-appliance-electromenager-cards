@@ -2725,7 +2725,18 @@
     "f_show_signal": "Mostrar o sinal",
     "f_target_controls": "Botões e cursor do objetivo (objetivo number / input_number)",
     "target_minus": "Diminuir o objetivo",
-    "target_plus": "Aumentar o objetivo"
+    "target_plus": "Aumentar o objetivo",
+    "ninja_grill_state": "Estado do grelhador",
+    "ninja_cook_state": "Estado da cozedura",
+    "ninja_mode": "Modo",
+    "ninja_grill_temp": "Temperatura do grelhador / ambiente",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Tempo restante",
+    "ninja_progress": "Progresso",
+    "ninja_lid": "Tampa",
+    "ninja_open": "Aberta",
+    "ninja_closed": "Fechada"
   },
   "gas_cylinder": {
     "name": "Botija de gás (GPL)",

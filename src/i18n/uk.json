@@ -4749,7 +4749,18 @@
     "f_show_signal": "Показувати сигнал",
     "f_target_controls": "Кнопки та повзунок цілі (ціль number / input_number)",
     "target_minus": "Знизити ціль",
-    "target_plus": "Підвищити ціль"
+    "target_plus": "Підвищити ціль",
+    "ninja_grill_state": "Стан гриля",
+    "ninja_cook_state": "Стан приготування",
+    "ninja_mode": "Режим",
+    "ninja_grill_temp": "Температура гриля / навколишня",
+    "ninja_probe_1": "Щуп 1",
+    "ninja_probe_2": "Щуп 2",
+    "ninja_remaining": "Залишилось",
+    "ninja_progress": "Прогрес",
+    "ninja_lid": "Кришка",
+    "ninja_open": "Відчинено",
+    "ninja_closed": "Зачинено"
   },
   "gas_cylinder": {
     "name": "Газовий балон (ЗВГ)",

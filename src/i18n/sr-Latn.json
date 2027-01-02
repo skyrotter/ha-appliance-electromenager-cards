@@ -2725,7 +2725,18 @@
     "f_show_signal": "Prikaži signal",
     "f_target_controls": "Dugmad i klizač za zadatu vrednost (number / input_number)",
     "target_minus": "Smanji zadatu vrednost",
-    "target_plus": "Povećaj zadatu vrednost"
+    "target_plus": "Povećaj zadatu vrednost",
+    "ninja_grill_state": "Stanje roštilja",
+    "ninja_cook_state": "Stanje pečenja",
+    "ninja_mode": "Režim",
+    "ninja_grill_temp": "Temperatura roštilja / okoline",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Preostalo vreme",
+    "ninja_progress": "Napredak",
+    "ninja_lid": "Poklopac",
+    "ninja_open": "Otvoreno",
+    "ninja_closed": "Zatvoreno"
   },
   "gas_cylinder": {
     "name": "Plinska boca (TNG)",

@@ -2725,7 +2725,18 @@
     "f_show_signal": "Mostrar la señal",
     "f_target_controls": "Botones y control deslizante de objetivo (objetivo number / input_number)",
     "target_minus": "Bajar el objetivo",
-    "target_plus": "Subir el objetivo"
+    "target_plus": "Subir el objetivo",
+    "ninja_grill_state": "Estado de la parrilla",
+    "ninja_cook_state": "Estado de cocción",
+    "ninja_mode": "Modo",
+    "ninja_grill_temp": "Temperatura de la parrilla / ambiente",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Tiempo restante",
+    "ninja_progress": "Progreso",
+    "ninja_lid": "Tapa",
+    "ninja_open": "Abierta",
+    "ninja_closed": "Cerrada"
   },
   "gas_cylinder": {
     "name": "Bombona de gas (GLP)",

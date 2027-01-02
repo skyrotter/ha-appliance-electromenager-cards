@@ -2725,7 +2725,18 @@
     "f_show_signal": "Show the signal",
     "f_target_controls": "Target buttons and slider (number / input_number target)",
     "target_minus": "Lower the target",
-    "target_plus": "Raise the target"
+    "target_plus": "Raise the target",
+    "ninja_grill_state": "Grill state",
+    "ninja_cook_state": "Cook state",
+    "ninja_mode": "Mode",
+    "ninja_grill_temp": "Grill / ambient temperature",
+    "ninja_probe_1": "Probe 1",
+    "ninja_probe_2": "Probe 2",
+    "ninja_remaining": "Time left",
+    "ninja_progress": "Progress",
+    "ninja_lid": "Lid",
+    "ninja_open": "Open",
+    "ninja_closed": "Closed"
   },
   "gas_cylinder": {
     "name": "Gas cylinder (LPG)",

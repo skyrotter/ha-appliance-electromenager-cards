@@ -4017,7 +4017,18 @@
     "f_show_signal": "Mostra il segnale",
     "f_target_controls": "Pulsanti e cursore dell'obiettivo (obiettivo number / input_number)",
     "target_minus": "Abbassa l'obiettivo",
-    "target_plus": "Alza l'obiettivo"
+    "target_plus": "Alza l'obiettivo",
+    "ninja_grill_state": "Stato della griglia",
+    "ninja_cook_state": "Stato di cottura",
+    "ninja_mode": "Modalità",
+    "ninja_grill_temp": "Temperatura griglia / ambiente",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Tempo rimasto",
+    "ninja_progress": "Avanzamento",
+    "ninja_lid": "Coperchio",
+    "ninja_open": "Aperta",
+    "ninja_closed": "Chiusa"
   },
   "gas_cylinder": {
     "name": "Bombola del gas (GPL)",

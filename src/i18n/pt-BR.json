@@ -2725,7 +2725,18 @@
     "f_show_signal": "Mostrar o sinal",
     "f_target_controls": "Botões e controle deslizante da meta (meta number / input_number)",
     "target_minus": "Diminuir a meta",
-    "target_plus": "Aumentar a meta"
+    "target_plus": "Aumentar a meta",
+    "ninja_grill_state": "Estado da churrasqueira",
+    "ninja_cook_state": "Estado do cozimento",
+    "ninja_mode": "Modo",
+    "ninja_grill_temp": "Temperatura da grelha / ambiente",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Tempo restante",
+    "ninja_progress": "Progresso",
+    "ninja_lid": "Tampa",
+    "ninja_open": "Aberta",
+    "ninja_closed": "Fechada"
   },
   "gas_cylinder": {
     "name": "Botijão de gás (GLP)",

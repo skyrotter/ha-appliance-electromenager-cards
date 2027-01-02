@@ -3940,7 +3940,7 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  editor.hass=hassOf([],'en');
  editor.setConfig({});
  const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
- ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus,inkbird_ibt_2x,inkbird_ibt_4xs,inkbird_ibt_6xs_black,inkbird_ibt_6xs_red,sonoff_bmt01');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus,ninja_woodfire_og901uk,inkbird_ibt_2x,inkbird_ibt_4xs,inkbird_ibt_6xs_black,inkbird_ibt_6xs_red,sonoff_bmt01');
  ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
 }
 // Wireless thermometers share the original probe state machine and units.
@@ -3963,6 +3963,49 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   ok(model+' fallback',sr.querySelector('.dev .food')&&!sr.querySelector('.wireless'));
   el.remove();
  }
+}
+// Ninja Woodfire OG901UK — read-only actual sensor mapping and front state indication
+{
+ const model='ninja_woodfire_og901uk';
+ const keys=['grill_state','cook_state','mode','grill_temp','probe_1','probe_2','remaining','progress','lid'];
+ const fields=Object.fromEntries(keys.map(k=>['entity_ninja_'+k,(k==='lid'?'binary_sensor.':'sensor.')+k]));
+ const reported=(state,cook,lid='off',phase='cooking')=>[
+  mk('sensor.grill_state',state),mk('sensor.cook_state',cook),mk('sensor.mode','grill'),
+  mk('sensor.grill_temp',205,T),mk('sensor.probe_1',53.4,T),mk('sensor.probe_2','unavailable',T),
+  mk('sensor.remaining',15,{unit_of_measurement:'s'}),mk('sensor.progress',44,{unit_of_measurement:'%',phase}),
+  mk('binary_sensor.lid',lid),mk('number.t',70,{min:40,max:90,step:1}),mk('switch.heater','on')
+ ];
+ const cfg={model,...fields,entity:'sensor.probe_1',target:'number.t',tap_action:{action:'toggle',entity:'switch.heater'},extra_controls:['switch.heater']};
+ const k=card('bbq-thermometer',cfg,reported('preheating','preheat','off','preheat'),'en');
+ const status=()=>k.sr.querySelector('ha-card').className,v=id=>k.sr.querySelector('.tile[data-k="'+id+'"] .v').textContent;
+ const anim=()=>getComputedStyle(k.sr.querySelector('.ninja-phase')).animationName;
+ const update=(state,cook,lid,phase)=>{k.h=hassOf(reported(state,cook,lid,phase),'en');k.el.hass=k.h;};
+ ok('Ninja Woodfire front, blank physical display, no generic drawing',k.sr.querySelector('.ninja-front[viewBox="0 0 320 232"]')&&!k.sr.querySelector('.food,.wireless,.tb'));
+ ok('Ninja Woodfire actual preheat phase',status().includes('n-preheat')&&v('progress')==='44% · preheat'&&k.sr.getElementById('bqbadge').textContent==='preheating');
+ ok('Ninja Woodfire exact readouts',v('grill_temp')==='205 °C'&&v('probe_1')==='53.4 °C'&&v('probe_2')==='--'&&v('remaining')==='15 s'&&v('mode')==='grill'&&v('lid')==='Closed');
+ update('cooking','cook','off','cooking');ok('Ninja Woodfire actual cooking',status().includes('n-cook')&&v('progress')==='44% · cooking');
+ for(const [state,cook,lid,cls] of [['cooking','cook','on','n-pause'],['flip','flip','off','n-pause'],['rest','rest','off','n-rest'],['done','done','off','n-done'],['idle','idle','off','n-neutral'],['cooking','preheat','off','n-neutral'],['something else','cooking','off','n-neutral'],['unavailable','cook','off','unavailable']]){
+  update(state,cook,lid,'none');
+  ok('Ninja Woodfire '+state+' / '+cook+' / '+lid,status().includes(cls)&&anim()==='none'&&v('progress')==='--',status()+' '+anim());
+  if(lid==='on')ok('Ninja Woodfire explicit open lid',v('lid')==='Open');
+ }
+ k.el.setConfig({...cfg,compact:true,animations:false});
+ update('cooking','cook','off','cooking');ok('Ninja Woodfire compact / animation disabled',status().includes('compact')&&anim()==='none');
+ let action=false;k.el.addEventListener('hass-action',()=>action=true);
+ k.sr.querySelector('.ninja-front').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+ await Promise.resolve();
+ ok('Ninja Woodfire never inherits heating controls or actions',!k.h.calls.length&&!action&&!k.sr.querySelector('button,input,.ac-xc'));
+ k.el.setConfig({model,entity_ninja_grill_state:'switch.heater',entity_ninja_grill_temp:'sensor.bad',entity_ninja_remaining:'sensor.remaining',entity_ninja_lid:'sensor.lid'});
+ k.el.hass=hassOf([mk('switch.heater','cooking'),mk('sensor.bad','205bad',T),mk('sensor.remaining',15,{unit_of_measurement:'min'}),mk('sensor.lid','on')],'en');
+ ok('Ninja Woodfire invalid domains/units/malformed numbers rejected',status().includes('unavailable')&&v('grill_temp')==='--'&&v('remaining')==='--'&&v('lid')==='--');
+ ok('Ninja Woodfire no implicit probe mapping',k.sr.querySelector('.tile[data-k="probe_1"]').classList.contains('hide'));
+ const ed=document.createElement('appliance-bbq-thermometer-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});
+ const f=ed.querySelector('ha-form'),flat=f.schema.map(s=>s.name);
+ ok('Ninja Woodfire editor manually maps sensor fields',keys.every(x=>flat.includes('entity_ninja_'+x))&&f.schema.find(x=>x.name==='entity_ninja_lid').selector.entity.domain==='binary_sensor');
+ ok('Ninja Woodfire editor hides heat control settings',!['target','probes','target_controls','extra_controls','tap_action','hold_action'].some(x=>flat.includes(x)));
+ k.el.setConfig({model:'meater_plus',entity:'sensor.tip'});k.el.hass=hassOf([mk('sensor.tip',35,T)],'en');
+ ok('Ninja Woodfire model switch preserves MEATER',!!k.sr.querySelector('.wireless'));
+ k.el.remove();
 }
 // Xbox One : prise et intégration Xbox (jeu = media_content_type game) ; première Switch = modèle de la carte switch2
 {const xb=(w,ms,a={},extra={})=>card('xbox-one',{entity:'media_player.x',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.x',ms,{media_title:'Forza',...a})]), G={media_content_type:'game'}, A={media_content_type:'app'};

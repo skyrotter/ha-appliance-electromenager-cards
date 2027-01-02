@@ -3876,7 +3876,18 @@
     "f_show_signal": "Jel megjelenítése",
     "f_target_controls": "Cél gombok és csúszka (number / input_number cél)",
     "target_minus": "Cél csökkentése",
-    "target_plus": "Cél növelése"
+    "target_plus": "Cél növelése",
+    "ninja_grill_state": "Grill állapota",
+    "ninja_cook_state": "Sütés állapota",
+    "ninja_mode": "Mód",
+    "ninja_grill_temp": "Grill / környezeti hőmérséklet",
+    "ninja_probe_1": "Szonda 1",
+    "ninja_probe_2": "Szonda 2",
+    "ninja_remaining": "Hátralévő idő",
+    "ninja_progress": "Haladás",
+    "ninja_lid": "Fedél",
+    "ninja_open": "Nyitva",
+    "ninja_closed": "Zárva"
   },
   "gas_cylinder": {
     "name": "Gázpalack (PB)",

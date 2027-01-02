@@ -4045,7 +4045,18 @@
     "f_show_signal": "Signaal tonen",
     "f_target_controls": "Doelknoppen en schuif (number / input_number-doel)",
     "target_minus": "Doel verlagen",
-    "target_plus": "Doel verhogen"
+    "target_plus": "Doel verhogen",
+    "ninja_grill_state": "Grillstatus",
+    "ninja_cook_state": "Bereidingsstatus",
+    "ninja_mode": "Modus",
+    "ninja_grill_temp": "Grill- / omgevingstemperatuur",
+    "ninja_probe_1": "Sonde 1",
+    "ninja_probe_2": "Sonde 2",
+    "ninja_remaining": "Resterende tijd",
+    "ninja_progress": "Voortgang",
+    "ninja_lid": "Deksel",
+    "ninja_open": "Open",
+    "ninja_closed": "Dicht"
   },
   "gas_cylinder": {
     "name": "Gasfles (LPG)",

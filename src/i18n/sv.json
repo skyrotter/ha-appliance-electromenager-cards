@@ -2725,7 +2725,18 @@
     "f_show_signal": "Visa signalen",
     "f_target_controls": "Målknappar och reglage (nummer / input_number för mål)",
     "target_minus": "Sänk målet",
-    "target_plus": "Höj målet"
+    "target_plus": "Höj målet",
+    "ninja_grill_state": "Grillstatus",
+    "ninja_cook_state": "Tillagningsstatus",
+    "ninja_mode": "Läge",
+    "ninja_grill_temp": "Grill-/omgivningstemperatur",
+    "ninja_probe_1": "Givare 1",
+    "ninja_probe_2": "Givare 2",
+    "ninja_remaining": "Tid kvar",
+    "ninja_progress": "Förlopp",
+    "ninja_lid": "Lock",
+    "ninja_open": "Öppen",
+    "ninja_closed": "Stängd"
   },
   "gas_cylinder": {
     "name": "Gasflaska (LPG)",

@@ -3696,7 +3696,18 @@
     "f_show_signal": "Pokaż sygnał",
     "f_target_controls": "Przyciski i suwak celu (cel number / input_number)",
     "target_minus": "Zmniejsz cel",
-    "target_plus": "Zwiększ cel"
+    "target_plus": "Zwiększ cel",
+    "ninja_grill_state": "Stan grilla",
+    "ninja_cook_state": "Stan pieczenia",
+    "ninja_mode": "Tryb",
+    "ninja_grill_temp": "Temperatura grilla / otoczenia",
+    "ninja_probe_1": "Sonda 1",
+    "ninja_probe_2": "Sonda 2",
+    "ninja_remaining": "Pozostały czas",
+    "ninja_progress": "Postęp",
+    "ninja_lid": "Pokrywa",
+    "ninja_open": "Otwarte",
+    "ninja_closed": "Zamknięte"
   },
   "gas_cylinder": {
     "name": "Butla gazowa (LPG)",

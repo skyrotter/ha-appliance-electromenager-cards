@@ -2725,7 +2725,18 @@
     "f_show_signal": "Прикажи сигнал",
     "f_target_controls": "Дугмад и клизач за задату вредност (number / input_number)",
     "target_minus": "Смањи задату вредност",
-    "target_plus": "Повећај задату вредност"
+    "target_plus": "Повећај задату вредност",
+    "ninja_grill_state": "Стање роштиља",
+    "ninja_cook_state": "Стање печења",
+    "ninja_mode": "Режим",
+    "ninja_grill_temp": "Температура роштиља / околине",
+    "ninja_probe_1": "Сонда 1",
+    "ninja_probe_2": "Сонда 2",
+    "ninja_remaining": "Преостало време",
+    "ninja_progress": "Напредак",
+    "ninja_lid": "Поклопац",
+    "ninja_open": "Отворено",
+    "ninja_closed": "Затворено"
   },
   "gas_cylinder": {
     "name": "Плинска боца (ТНГ)",

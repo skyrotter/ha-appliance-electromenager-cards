@@ -79,3 +79,39 @@ Five exact native choices: four INKBIRD probe devices/finishes (IBT-2X, IBT-4XS,
 ![Actual consolidated thermometer fixtures: measurements, disconnected probes, unavailable, recovery](../bbq-consolidated.gif)
 
 Source provenance exact INKBIRD 3000c2cc5ff92cd2a45f2b1c44caa3b904349013 (BBQ slice), #1182 SONOFF 9d6b3c7dfdd44cef079c22e00fbee525265a5dec (BMT01 slice); original shared [guide](inkbird.md) and [GIF](../inkbird-sensors.gif) preserved. Actual gallery fixture: five native options, 90 observations in normal 329 and 160px auto-height/reduced motion, 19 distinct GIF frames. No physical device verification.
+
+## Ninja Woodfire Pro Connect XL (OG901UK)
+
+Select `ninja_woodfire_og901uk` for the [UK OG901UK electric grill](https://www.sharkninja.co.uk/ninja-woodfire-pro-connect-xl-electric-bbq-grill-smoker/OG901UK.html). This is a front-on vector illustration of the manufacturer's OG901UK/EU product photo (blue-grey lid, black base, metallic handle and dial). The [community Ninja Woodfire integration](https://github.com/coxtor/ninja-woodfire-integration) documents an OG901UK owner report (device identifies as OG900-EU); this is not a built-in Home Assistant integration or hands-on testing of the appliance. Other regional SKUs, bundles and colour variants are not asserted to be supported.
+
+This model is **telemetry only**. The coloured moving line below the front is a card-level phase indication, not a physical LED, smoke, actual heater activity or a simulated appliance display. It moves only with explicit preheat/cook status and stops for an open lid during cooking, a paused/resting/done/idle/unknown status or unavailable state. These are independent reports, not a food-safety indicator. The physical LCD stays blank; lid state is reported in its own tile. No remote-start, power, setpoint, extra control or generic probe target action is exposed.
+
+Map the following **actual** sensor entities from your own Woodfire integration manually (diagnostic sensors may need enabling; example IDs are placeholders). Only mapped tiles appear; unknown/unavailable/non-numeric readings show two dashes. Raw mode/status/phase strings reflect HA reports, and are not guessed from temperatures, active-mode selection or elapsed time. Temperature requires °C or °F, time requires seconds, progress requires a 0–100% value and a reported `phase` of `preheat`, `cooking` or `rest`. Progress is not estimated.
+
+| Option | Actual integration sensor |
+|---|---|
+| `entity_ninja_grill_state` | `grill_state` (required for phase animation) |
+| `entity_ninja_cook_state` | `cook_state` (independent reported state) |
+| `entity_ninja_mode` | `active_mode` (not the writable cook-mode selector) |
+| `entity_ninja_grill_temp` | `grill_temp` measured grill temperature |
+| `entity_ninja_probe_1` / `entity_ninja_probe_2` | `probe0_temp` / `probe1_temp` measured probes |
+| `entity_ninja_remaining` | `seconds_left` reported duration in seconds |
+| `entity_ninja_progress` | `cook_progress` with its `phase` attribute |
+| `entity_ninja_lid` | `lid_open` binary sensor |
+| `compact`, `animations`, `show_status`, `labels`, `language`, `illustration_size`, `transparent`, `tile_background`, `tile_order`, `tile_sort` | Standard display options; reduced-motion preference also stops motion. |
+
+```yaml
+type: custom:appliance-bbq-thermometer-card
+model: ninja_woodfire_og901uk
+entity_ninja_grill_state: sensor.woodfire_grill_state
+entity_ninja_cook_state: sensor.woodfire_cook_state
+entity_ninja_mode: sensor.woodfire_active_cook_mode
+entity_ninja_grill_temp: sensor.woodfire_grill_temperature
+entity_ninja_probe_1: sensor.woodfire_probe_1_temperature
+entity_ninja_probe_2: sensor.woodfire_probe_2_temperature
+entity_ninja_remaining: sensor.woodfire_time_remaining
+entity_ninja_progress: sensor.woodfire_cook_progress
+entity_ninja_lid: binary_sensor.woodfire_lid
+```
+
+<p align="center"><img src="../ninja-woodfire-og901uk.gif" width="340" alt="OG901UK front with simulated reported preheat, cooking, lid-open pause, resting and unavailable example telemetry."></p>

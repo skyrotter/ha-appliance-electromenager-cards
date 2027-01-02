@@ -3991,7 +3991,18 @@
     "f_show_signal": "Vis signalet",
     "f_target_controls": "Målknapper og skyder (number / input_number som mål)",
     "target_minus": "Sænk målet",
-    "target_plus": "Hæv målet"
+    "target_plus": "Hæv målet",
+    "ninja_grill_state": "Grillstatus",
+    "ninja_cook_state": "Tilberedningsstatus",
+    "ninja_mode": "Tilstand",
+    "ninja_grill_temp": "Grill- / omgivelsestemperatur",
+    "ninja_probe_1": "Probe 1",
+    "ninja_probe_2": "Probe 2",
+    "ninja_remaining": "Tid tilbage",
+    "ninja_progress": "Fremskridt",
+    "ninja_lid": "Låg",
+    "ninja_open": "Åben",
+    "ninja_closed": "Lukket"
   },
   "gas_cylinder": {
     "name": "Gasflaske (LPG)",

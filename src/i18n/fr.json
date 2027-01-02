@@ -2725,7 +2725,18 @@
     "f_show_signal": "Afficher le signal",
     "f_target_controls": "Boutons et curseur de consigne (consigne number / input_number)",
     "target_minus": "Baisser la consigne",
-    "target_plus": "Augmenter la consigne"
+    "target_plus": "Augmenter la consigne",
+    "ninja_grill_state": "État du gril",
+    "ninja_cook_state": "État de cuisson",
+    "ninja_mode": "Mode",
+    "ninja_grill_temp": "Température du gril / ambiante",
+    "ninja_probe_1": "Sonde 1",
+    "ninja_probe_2": "Sonde 2",
+    "ninja_remaining": "Temps restant",
+    "ninja_progress": "Progression",
+    "ninja_lid": "Couvercle",
+    "ninja_open": "Ouverte",
+    "ninja_closed": "Fermée"
   },
   "gas_cylinder": {
     "name": "Bouteille de gaz GPL",

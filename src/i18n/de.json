@@ -2725,7 +2725,18 @@
     "f_show_signal": "Signal anzeigen",
     "f_target_controls": "Zieltasten und Regler (Number- / input_number-Ziel)",
     "target_minus": "Ziel senken",
-    "target_plus": "Ziel erhöhen"
+    "target_plus": "Ziel erhöhen",
+    "ninja_grill_state": "Grillzustand",
+    "ninja_cook_state": "Garzustand",
+    "ninja_mode": "Modus",
+    "ninja_grill_temp": "Grill- / Umgebungstemperatur",
+    "ninja_probe_1": "Sonde 1",
+    "ninja_probe_2": "Sonde 2",
+    "ninja_remaining": "Restzeit",
+    "ninja_progress": "Fortschritt",
+    "ninja_lid": "Deckel",
+    "ninja_open": "Offen",
+    "ninja_closed": "Geschlossen"
   },
   "gas_cylinder": {
     "name": "Gasflasche (Flüssiggas)",
