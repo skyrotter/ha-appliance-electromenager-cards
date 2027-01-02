@@ -7181,7 +7181,15 @@ for(const sku of ['7820130P7','7820131P7']){
  const options=['h6046_white','h6046_black','h6047_standard','h6056_silver','h6056_black'];
  const ed=document.createElement('appliance-led-strip-card-editor');ed.setConfig({model:'govee_h6046_white'});ed.hass=hassOf([],'en');
  const picker=ed._form.schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
- ok('Govee and retained LED choices',picker.length===25&&new Set(picker).size===25&&picker.includes('sonoff_l3_5m_p')&&options.every(v=>picker.includes('govee_'+v)));
+ const retained=['',
+  'shelly_nolu_neonix','shelly_nolu_ropix','shelly_nolu_floor','shelly_nolu_trigon',
+  'shelly_nolu_hexo','shelly_nolu_mosaic','shelly_nolu_bars','sonoff_l1_2m',
+  'sonoff_l1_5m','sonoff_l1_lite_5m_eu','sonoff_l1_lite_5m_us','sonoff_l2_2m',
+  'sonoff_l2_5m','sonoff_l2_lite_5m_eu','sonoff_l2_lite_5m_us','sonoff_l3_5m',
+  'sonoff_l3_5m_p','hue_play_7820130p7','hue_play_7820131p7',
+  ...options.map(v=>'govee_'+v)];
+ const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===27&&new Set(picker).size===27&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
