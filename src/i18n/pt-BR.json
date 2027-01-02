@@ -2091,6 +2091,7 @@
     "distance_empty": "Distância com o reservatório vazio (unidade do sensor)",
     "distance_full": "Distância com o reservatório cheio (unidade do sensor)",
     "tile_size": "Tamanho do texto dos blocos (px, padrão 14)",
+    "controls_size": "Tamanho dos blocos e botões (%, padrão 100)",
     "emitter_dhw": "Reservatório de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
     "bulb_shape_a60": "Lâmpada pera (E27, padrão)",

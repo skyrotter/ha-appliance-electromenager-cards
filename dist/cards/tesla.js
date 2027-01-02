@@ -126,7 +126,7 @@ ha-card.dark{background:#000;--ts-tx:#fff;--ts-tx2:#b9bec4;--ts-line:#8a8f95;--t
 .tire.bad{color:var(--ts-red)}
 .door,.lid{transition:transform .7s ease,fill .4s}
 .open-d{fill:var(--ts-red)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
 .step{display:flex;align-items:center;justify-content:space-between;background:var(--ts-btn);border-radius:10px;padding:4px}
 .step div{text-align:center;min-width:0;font-size:11px;color:var(--ts-tx2)}.step b{display:block;font-size:15px;font-weight:600;color:var(--ts-tx)}
 button{border:0;cursor:pointer;color:var(--ts-tx);background:var(--ts-btn);font:inherit}

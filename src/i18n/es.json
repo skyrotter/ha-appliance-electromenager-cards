@@ -2091,6 +2091,7 @@
     "distance_empty": "Distancia con el depósito vacío (unidad del sensor)",
     "distance_full": "Distancia con el depósito lleno (unidad del sensor)",
     "tile_size": "Tamaño del texto de las casillas (px, 14 por defecto)",
+    "controls_size": "Tamaño de las casillas y los botones (%, 100 por defecto)",
     "emitter_dhw": "Depósito de agua caliente",
     "entity_dhw_target": "Consigna de agua caliente (opcional)",
     "bulb_shape_a60": "Bombilla de pera (E27, por defecto)",
