@@ -234,11 +234,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     hue_tube_915005988101:{sku:'915005988101',finish:'White',tube:'Large'},
     hue_tube_915005988201:{sku:'915005988201',finish:'Black',tube:'Large'},
     hue_play_strip_929002422801:{sku:'929002422801',finish:'Black',tv:65,bridge:'LCX002'},
-    hue_play_strip_929002422901:{sku:'929002422901',finish:'Black',tv:75,bridge:'LCX003'}
+    hue_play_strip_929002422901:{sku:'929002422901',finish:'Black',tv:75,bridge:'LCX003'},
+    hue_play_pc_929003498501:{sku:'929003498501',finish:'Black',pc:1,bridge:'LCX005'},
+    hue_play_pc_929003498701:{sku:'929003498701',finish:'Black',pc:3,bridge:'LCX007'}
   };
   const huePlay=c=>Object.hasOwn(HUE_PLAY,c?.model)?HUE_PLAY[c.model]:null;
-  const pointFixture=m=>!!(m?.tube||m?.tv);
-  const playName=m=>'Hue Play · '+(m.tv?'Gradient strip · '+m.tv+'″ · ':m.tube?'Gradient tube · '+m.tube+' · ':'')+m.finish;
+  const playStrip=m=>!!(m?.tv||m?.pc);
+  const pointFixture=m=>!!m?.tube||playStrip(m);
+  const playName=m=>'Hue Play · '+(m.pc?'PC · '+m.pc+' × 24–27″ · ':m.tv?'Gradient strip · '+m.tv+'″ · ':m.tube?'Gradient tube · '+m.tube+' · ':'')+m.finish;
   // Diffuser facing forwards between the two fixed end supports.
   function tubeFront(m){
     const large=m.tube==='Large',width=large?254:212,x=(270-width)/2,cap=large?11:15;
@@ -253,11 +256,23 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       </g>`).join('')}
     </g>`;
   }
-  // Face of the diffuser, illustrated in a three-sided mounting layout. No TV state.
-  function tvStripFront(m){
-    const path=m.tv===65?'M44 107V34Q44 15 63 15H207Q226 15 226 34V107':
+  // Straight-on view of the diffuser, with an illustrative layout of the supplied mounts.
+  function pcMounts(triple){
+    const x=triple?16:58,y=triple?47:23,r=17;
+    const corners=[x,270-x].map((cx,i)=>`<path transform="translate(${cx} ${y}) scale(${i?-1:1} 1)"
+      d="M0 19V${r}Q0 0 ${r} 0H19" stroke="#242732" stroke-width="19"/>`);
+    const clips=[[x,triple?87:94,90],[270-x,triple?87:94,90]];
+    if(triple)for(const cx of [66,105,165,204])clips.push([cx,y,0]);
+    return `<g class="pc-mounts">${corners.join('')}${clips.map(([cx,cy,angle])=>
+      `<rect transform="translate(${cx} ${cy}) rotate(${angle})" x="-7" y="-9" width="14" height="18" rx="2" stroke="#52545d" fill="#21242b"/>`).join('')}</g>`;
+  }
+  function playStripFront(m){
+    const path=m.pc===1?'M58 112V40Q58 23 75 23H195Q212 23 212 40V112':
+      m.pc===3?'M16 98V64Q16 47 33 47H237Q254 47 254 64V98':
+      m.tv===65?'M44 107V34Q44 15 63 15H207Q226 15 226 34V107':
       'M26 125V34Q26 15 45 15H225Q244 15 244 34V125';
-    return `<g class="tv-strip" data-size="${m.tv}" fill="none" stroke-linejoin="round">
+    return `<g class="${m.pc?'pc':'tv'}-strip" data-size="${m.pc||m.tv}" fill="none" stroke-linejoin="round">
+      ${m.pc?pcMounts(m.pc===3):''}
       <path d="${path}" stroke="#50545b" stroke-width="13" stroke-linecap="round"/>
       <path d="${path}" stroke="#111318" stroke-width="11" stroke-linecap="round"/>
       <path d="${path}" stroke="#c9cbd0" stroke-width="7" pathLength="1"/>
@@ -288,12 +303,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       @media(prefers-reduced-motion:no-preference){.play.on:not(.noanim) .badge{animation:play-report 2.4s ease-in-out infinite}}
       </style><ha-card>
       <div class="head"><div class="title"></div><div class="badge"></div></div>
-      <svg class="play-front" viewBox="0 0 270 ${m.tv?142:108}" data-view="front" data-sku="${m.sku}" role="img" aria-label="${playName(m)}">
+      <svg class="play-front" viewBox="0 0 270 ${playStrip(m)?142:108}" data-view="front" data-sku="${m.sku}" role="img" aria-label="${playName(m)}">
         <defs><linearGradient id="play-shell" x2="0" y2="1">
           <stop stop-color="${white?'#fff':'#51525b'}"/><stop offset=".44" stop-color="${white?'#eceef2':'#1e2026'}"/>
           <stop offset="1" stop-color="${white?'#b6bcc5':'#090a0c'}"/>
         </linearGradient></defs>
-        ${m.tv?tvStripFront(m):m.tube?tubeFront(m):`<rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
+        ${playStrip(m)?playStripFront(m):m.tube?tubeFront(m):`<rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
         <rect x="17" y="36" width="236" height="36" rx="18" fill="#c6cbd1"/>
         <rect class="play-emitter" x="17" y="36" width="236" height="36" rx="18" fill="rgb(var(--ls-c))"/>`}
       </svg><output></output></ha-card>`;
@@ -322,7 +337,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
     card.className='play '+state+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
     card.style.setProperty('--ls-c',(tint||[155,163,177]).join(','));
-    if(m.tv)drawStripReports(card.querySelector('.strip-reports'),samples);
+    if(playStrip(m))drawStripReports(card.querySelector('.strip-reports'),samples);
     else if(m.tube){
       const track=card.querySelector('.tube-light');
       const width=Number(track.previousElementSibling.getAttribute('width'))/(samples.length||1);

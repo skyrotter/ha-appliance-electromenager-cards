@@ -7210,8 +7210,9 @@ for(const sku of ['7820130P7','7820131P7']){
   ...options.map(v=>'govee_'+v)];
  const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk',
   'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk','nanoleaf_nl59_k_0002lw_9pk_uk','nanoleaf_nl59_k_6002lw_15pk_uk',
-  'hue_tube_915005987901','hue_tube_915005988001','hue_tube_915005988101','hue_tube_915005988201','hue_play_strip_929002422801','hue_play_strip_929002422901'];
- ok('Govee and retained LED choices',retained.length===25&&picker.length===38&&new Set(picker).size===38&&[...retained,...added].every(v=>picker.includes(v)));
+  'hue_tube_915005987901','hue_tube_915005988001','hue_tube_915005988101','hue_tube_915005988201','hue_play_strip_929002422801','hue_play_strip_929002422901',
+  'hue_play_pc_929003498501','hue_play_pc_929003498701'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===40&&new Set(picker).size===40&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
@@ -7292,13 +7293,14 @@ for(const sku of ['7820130P7','7820131P7']){
  }
 }
 
-// Hue gradient tubes: exact UK front, Hue Bridge parent and optional separate point reports. Also test UK Play TV strips.
+// Hue gradient tubes: exact UK front, Hue Bridge parent and optional separate point reports. Also test UK Play TV and PC strips.
 {
  const type='custom:appliance-led-strip-card',entity='light.tube',keys=['light.left','light.right'];
  for(const [sku,size,finish] of [['915005987901','Compact','White'],['915005988001','Compact','Black'],['915005988101','Large','White'],['915005988201','Large','Black'],
-  ['929002422801','65','Black'],['929002422901','75','Black']])for(const compact of [true,false]){
-  const tv=sku.startsWith('929'),model=(tv?'hue_play_strip_':'hue_tube_')+sku,cfg={type,model,entity,segment_entities:keys,compact,extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'}};
-  const {el,sr}=card('led-strip',cfg,[],'en'),q=x=>sr.querySelector(x),colors=()=>[...sr.querySelectorAll(tv?'.strip-reports path':'.tube-light rect')].map(x=>x.style.color);
+  ['929002422801','65','Black'],['929002422901','75','Black'],
+  ['929003498501','1','Black'],['929003498701','3','Black']])for(const compact of [true,false]){
+  const pc=sku.startsWith('929003'),tv=sku.startsWith('929002'),model=(pc?'hue_play_pc_':tv?'hue_play_strip_':'hue_tube_')+sku,cfg={type,model,entity,segment_entities:keys,compact,extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'}};
+  const {el,sr}=card('led-strip',cfg,[],'en'),q=x=>sr.querySelector(x),colors=()=>[...sr.querySelectorAll(pc||tv?'.strip-reports path':'.tube-light rect')].map(x=>x.style.color);
   const parent=[.33,.35],meta={device_id:'tube',platform:'hue'};
   const update=(edit=()=>{})=>{
    const a={brightness:204,supported_color_modes:['xy','color_temp'],color_mode:'xy',xy_color:parent,effect:'off',mode:'normal',dynamics:'none'};
@@ -7308,13 +7310,17 @@ for(const sku of ['7820130P7','7820131P7']){
    ok(model+' no commands',h.calls.length===0&&!q('button,input,select,.ac-xc'));return h;
   };
   const h=update(),split=colors();
-  if(tv){
+  if(pc||tv){
+   if(pc){
+    ok(model+' supplied mounts',sr.querySelectorAll('.pc-mounts rect').length===Number(size)*2&&sr.querySelectorAll('.pc-mounts path').length===2);
+    update(h=>h.devices.tube.model_id='LCX002');ok(model+' no TV substitution',!colors().length);update();
+   }
    ok(model+' ordered bands',[...sr.querySelectorAll('.strip-reports path')].every((p,i)=>Number(p.getAttribute('stroke-dashoffset'))===-i/2&&p.getAttribute('stroke-dasharray')==='0.5 1'));
-   update(h=>h.devices.tube.model_id=size==='65'?'LCX002':'LCX003');ok(model+' exact bridge model',colors().length===2);
-   update(h=>h.devices.tube.model_id=size==='65'?'LCX003':'LCX002');ok(model+' mismatched size',colors().length===0);
+   update(h=>h.devices.tube.model_id=pc?(size==='1'?'LCX005':'LCX007'):size==='65'?'LCX002':'LCX003');ok(model+' exact bridge model',colors().length===2);
+   update(h=>h.devices.tube.model_id=pc?(size==='1'?'LCX007':'LCX005'):size==='65'?'LCX003':'LCX002');ok(model+' mismatched size',colors().length===0);
    update();
   }
-  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&q(tv?'.tv-strip':'.tube').dataset.size===size&&q('.title').textContent.includes(finish));
+  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&q(pc?'.pc-strip':tv?'.tv-strip':'.tube').dataset.size===size&&q('.title').textContent.includes(finish));
   ok(model+' separate reports',split.length===2&&split[0]!==split[1]&&q('output').textContent==='80 %');
   el.hass={...h,states:{...h.states,[keys[0]]:mk(keys[0],'unknown')}};ok(model+' stale child cleared',!colors().length);
   update((h,a,b)=>b.attributes.xy_color=parent);const uniform=colors();

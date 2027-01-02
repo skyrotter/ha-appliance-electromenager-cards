@@ -1,6 +1,6 @@
 # Reported segment colours
 
-Choose the generic **LED strip** drawing. Set the main light as usual and select **Segment lights (2–8, read-only)** in display order. To return to the original illustration, clear the list. The [Hue Play gradient tubes](hue-tubes.md) and [TV strips](hue-tv-strips.md) also support Hue samples on their own artwork. Other named models ignore this mapping.
+Choose the generic **LED strip** drawing. Set the main light as usual and select **Segment lights (2–8, read-only)** in display order. To return to the original illustration, clear the list. The [Hue Play gradient tubes](hue-tubes.md), [TV strips](hue-tv-strips.md) and [PC strips](hue-pc-strips.md) also support Hue samples on their own artwork. Other named models ignore this mapping.
 
 ![WLED RGB samples, Hue parent fallback and a missing Hue light](../segment-samples-320.png)
 
