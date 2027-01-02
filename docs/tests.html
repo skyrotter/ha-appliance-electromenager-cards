@@ -7031,6 +7031,80 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Read-only GARDENA, Bosch and Segway artwork. Mapping uses explicit HA entities only.
+{
+ const choices={gardena_sileno_city_500:'silver-turquoise',bosch_indego_s_plus_500:'green-black',bosch_indego_m_plus_700:'green-black',navimow_i108:'graphite-orange',navimow_h800:'grey-orange',navimow_x315:'silver-black-orange'};
+ const options=customElements.get('appliance-robot-mower-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ const cfg={entity:'lawn_mower.garden',entity_battery:'sensor.b',entity_error:'sensor.foreign',entity_zone:'sensor.z',image:'/untrusted.svg',extra_controls:['switch.other'],tap_action:{action:'toggle'},show_buttons:true};
+ const states=(state,b=73,attrs={},extra={})=>[mk(cfg.entity,state,{battery_level:99,charging:true,...extra}),mk(cfg.entity_battery,b,{device_class:'battery',unit_of_measurement:'%',...attrs}),mk(cfg.entity_error,'lifted',{device_class:'enum'})];
+ ok('Legacy model and 18 Worx choices retained',options.includes('navimow_i105')&&options.filter(v=>v.startsWith('worx_')).length===18);
+ for(const [id,finish] of Object.entries(choices)){
+  ok('Front listed before overhead '+id,options.indexOf(id+'_front')>=0&&options.indexOf(id+'_top')>options.indexOf(id+'_front'));
+  for(const view of ['front','top']){
+   const model=id+'_'+view,c=card('robot-mower-solo',{...cfg,model},states('mowing'),'en'),q=s=>c.sr.querySelector(s),shell=q('.wx-shell');
+   ok('Exact mower art '+model,shell.dataset.model===id&&shell.dataset.view===view&&shell.dataset.finish===finish&&!q('image,button,.btn,.ac-xc,.blade,.rain,.bolt,.spin'));
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._call('start');c.el._call('dock');
+   ok('Read-only mower '+model,!c.h.calls.length&&!c.el._config.extra_controls&&!c.el._config.tap_action&&!c.el._config.entity_zone&&!c.el._config.entity_error);
+   for(const state of ['mowing','paused','returning','docked','error','unavailable','unknown','charging','starting']){
+    c.el.hass=hassOf(states(state),'en');
+    const expected=['starting','charging'].includes(state)?'unknown':state,offline=['unknown','unavailable'].includes(expected);
+    ok('Reported mower '+model+' '+state,q('#card').dataset.st===expected&&q('#batt').textContent===(offline?'—':'73 %')&&q('#err').textContent===(state==='error'?'Error':'')&&q('.wx-shell')===shell&&getComputedStyle(shell).animationName==='none');
+   }
+   for(const [b,a] of [[101,{}],[0,{assumed_state:true}],[12,{unit_of_measurement:'V'}],[20,{device_class:'humidity'}]]){
+    c.el.hass=hassOf(states('paused',b,a),'en');ok('Rejected mower battery '+model+' '+b,q('#batt').textContent==='—');
+   }
+   c.el.hass=hassOf(states('mowing',0),'en');ok('Real zero '+model,q('#batt').textContent==='0 %');
+   c.el.hass=hassOf(states('mowing',78,{},{assumed_state:true}),'en');ok('Assumed mower '+model,q('#card').dataset.st==='unknown'&&q('#batt').textContent==='—');
+   c.el.hass=hassOf([],'en');ok('Removed mower '+model,q('#card').dataset.st==='unavailable');c.el.remove();
+  }
+  const a=card('robot-mower-solo',{entity:cfg.entity,model:id,animations:false},states('mowing'),'en');
+  ok('Default front, no inferred battery '+id,a.sr.querySelector('.wx-shell').dataset.view==='front'&&a.sr.querySelector('#batt').textContent==='—'&&getComputedStyle(a.sr.querySelector('.wx-dot')).animationName==='none');a.el.remove();
+ }
+}
+// Exact Worx Landroid read-only mower fronts and overhead views: native state and measured battery.
+{
+ const models={wr130e:[361,507,205],wr141e:[404,558,205],wr142e:[404,558,205],wr147e1:[428,628,225],wr155e:[445,630,225],wr206e:[460,626,265],wr208e:[460,626,265],wr213e:[487,638,265],wr216e:[487,638,265]};
+ const cfg={entity:'lawn_mower.worx',entity_battery:'sensor.worx_battery',entity_error:'sensor.worx_error',entity_charging:'binary_sensor.ch',entity_leaving:'binary_sensor.leave',entity_zone:'sensor.zone',entity_progress:'sensor.progress',entity_rain:'binary_sensor.rain',entity_blade:'sensor.blade',extra_controls:['switch.plug'],extra_tiles:['switch.plug'],show_buttons:true,tap_action:{action:'toggle'},hold_action:{action:'call-service',service:'lawn_mower.start_mowing'},image:'/local/worx.png'};
+ const states=(st,b=68,u='%',err='no_error')=>[mk(cfg.entity,st,{battery_level:99,status:'charging'}),mk(cfg.entity_battery,b,{unit_of_measurement:u,device_class:'battery'}),mk(cfg.entity_error,err,{device_class:'enum'}),mk(cfg.entity_charging,'on'),mk(cfg.entity_leaving,'on'),mk(cfg.entity_zone,'garden'),mk(cfg.entity_progress,55,{unit_of_measurement:'%'}),mk(cfg.entity_rain,'on'),mk(cfg.entity_blade,77,{unit_of_measurement:'%'}),mk('switch.plug','on')];
+ const cls=customElements.get('appliance-robot-mower-solo-card'),opts=cls.getConfigForm().schema.find(x=>x.name==='model').selector.select.options;
+ for(const [id,dim] of Object.entries(models))for(const view of ['front','top']){
+  const model='worx_'+id+'_'+view;ok('Worx exact model selector '+model,opts.some(x=>x.value===model));
+  for(const layout of ['default','compact']){
+   const a=card('robot-mower-solo',{...cfg,model,layout},states('mowing'),'en'),q=s=>a.sr.querySelector(s),svg=q('#svg'),shell=q('.wx-shell'),check=(n,v)=>ok('Worx '+model+' '+layout+' '+n,!!v);
+   check('exact model front and finish',svg&&shell.dataset.model===id&&shell.dataset.view===view&&shell.dataset.finish==='orange-black'&&[shell.dataset.width,shell.dataset.depth,shell.dataset.height].map(Number).join()===dim.join());
+   check('native activity and battery',svg.matches('.mowing')&&q('#cst').textContent==='Mowing'&&q('#batt').textContent==='68 %'&&q('.wx-level').style.getPropertyValue('--wx-width')==='0.68');
+   check('no inferred cutting, location, charging, or controls',!q('button,.blade,.spin,.am-grass,.rain,image,.ac-xc')&&!a.el._config.extra_controls&&!a.el._config.tap_action&&!a.el._config.hold_action&&!a.el._config.entity_zone&&!a.el._config.entity_charging&&!a.el._config.entity_leaving&&!a.el._config.entity_progress&&!a.el._config.image);
+   let calls=0;a.el.addEventListener('hass-action',()=>calls++);svg.dispatchEvent(new Event('click',{bubbles:true}));a.el._call('start');a.el._call('dock');check('no command despite stale config',calls===0&&a.h.calls.length===0);
+   for(const [st,pct,w,u,expect] of [['mowing',68,'MOW','%','mowing'],['returning',0,'RETURN','%','returning'],['docked',88,'DOCK','%','docked'],['paused',50,'PAUSE','%','paused'],['idle',20,'IDLE','%','idle'],['error',15,'ERROR','%','error'],['unknown',88,'?','%','unknown'],['unavailable',99,'—','%','unavailable'],['starting',60,'starting','%','starting'],['custom',60,'?','%','unknown'],['mowing',101,'MOW','%','mowing'],['mowing',1,'MOW','W','mowing']]){
+    a.el.hass=hassOf(states(st,pct,u),'en');
+    const v=['unknown','unavailable'].includes(expect)||pct>100||u!=='%'?'—':pct+' %';
+    check(st+' '+pct+' '+u,svg.classList.contains(expect)&&q('.wx-status').textContent===w&&q('#batt').textContent===v&&q('.wx-shell')===shell&&getComputedStyle(shell).animationName==='none'&&getComputedStyle(shell).transform==='none');
+   }
+   a.el.hass=hassOf(states('mowing',42,'%','lifted'),'en');check('independent reported error, no inferred stopped state',svg.matches('.mowing.has-error')&&q('#err').textContent==='lifted');
+   a.el.hass=hassOf([],'en');check('removed entity unavailable',svg.matches('.unavailable')&&q('#batt').textContent==='—'&&q('#err').textContent==='');a.el.remove();
+  }
+ }
+ const wx=card('robot-mower-solo',{...cfg,model:'worx_wr141e_front'},states('mowing'),'en');
+ const wxq=s=>wx.sr.querySelector(s);
+ for(const st of ['starting','edgecut','zoning','searching_zone','escaped_digital_fence','rain_delayed']){
+  wx.el.hass=hassOf(states(st),'en');
+  ok('Worx static native activity '+st,wxq('#cst').textContent===st&&!wxq('#err').textContent&&getComputedStyle(wxq('.wx-dot')).animationName==='none');
+ }
+ const assumed=states('mowing',90,'%','lifted');assumed.forEach(x=>x.attributes.assumed_state=true);
+ wx.el.hass=hassOf(assumed,'en');
+ ok('Worx assumed telemetry suppressed',wxq('#svg').matches('.unknown')&&wxq('#batt').textContent==='—'&&!wxq('#err').textContent);
+ const invalid=states('paused','0x32','%','lifted');invalid[2].attributes.assumed_state=true;
+ wx.el.hass=hassOf(invalid,'en');
+ ok('Worx paused with malformed battery and assumed error',wxq('#svg').matches('.paused')&&wxq('#batt').textContent==='—'&&!wxq('#err').textContent);
+ wx.el.remove();
+ const d=card('robot-mower-solo',{device:'wx',model:'worx_wr130e_front'},states('mowing'),'en');
+ d.el.hass={...hassOf(states('mowing'),'en'),entities:Object.fromEntries([[cfg.entity,'mower'],[cfg.entity_battery,'battery'],[cfg.entity_error,'error']].map(([id,key])=>[id,{entity_id:id,device_id:'wx',platform:'landroid_cloud',translation_key:key}])),devices:{wx:{name:'Landroid'}}};
+ ok('Worx exact native single-device auto mapping',d.el._config.entity===cfg.entity&&d.el._config.entity_battery===cfg.entity_battery&&d.el._config.entity_error===cfg.entity_error&&d.el.shadowRoot.querySelector('#svg').matches('.mowing'));d.el.remove();
+ const off=card('robot-mower-solo',{...cfg,model:'worx_wr206e_front',animations:false},states('mowing'),'en');ok('Worx animation disabled',getComputedStyle(off.sr.querySelector('.wx-dot')).animationName==='none');off.el.remove();
+ const hide=card('robot-mower-solo',{...cfg,model:'worx_wr130e_front',show_battery:false,show_status:false},states('docked'),'en');ok('Worx battery and status display options',getComputedStyle(hide.sr.querySelector('.wx-battery')).display==='none'&&hide.sr.querySelector('#batt-tile').hidden&&hide.sr.querySelector('#status-tile').hidden);hide.el.remove();
+ const x=card('robot-mower-solo',{...cfg,model:'worx_wr130e_front',entity:'switch.plug',entity_battery:'switch.plug'},states('mowing'),'en');ok('Worx rejects actuator mappings',x.sr.querySelector('#svg').matches('.unknown')&&x.sr.querySelector('#batt').textContent==='—');x.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
