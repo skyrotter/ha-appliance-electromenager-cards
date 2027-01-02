@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Tapo Wi-Fi light strips](tapo-strips.md) for four read-only TP-Link kits and foreground colour reporting.
+
 See [Hue Play gradient lightstrips for PC](hue-pc-strips.md) for the 24–27 inch single and triple monitor kits.
 
 See [Hue Play gradient TV lightstrips](hue-tv-strips.md) for 65-inch and 75-inch models and Hue V2 point mapping.
