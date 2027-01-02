@@ -1,5 +1,7 @@
 # Printer / scanner
 
+For a network printer, see the [59 read-only profiles](printer-category-models.md), [nine Brother colour LED multifunction printers](brother-led-mfp.md), [three Brother HL mono printers](brother-hl-mono.md), [six Brother HL colour printers](brother-hl-colour.md) and [eleven additional fronts with explicit sensor mapping](office-printer-ipp-fronts.md). The smart-plug examples below apply to the legacy options.
+
 <p align="center"><img src="../printer.gif" width="600" alt="Animated printer / scanner card: off, standby, printing, scanning"></p>
 
 **Printer / scanner** (`custom:appliance-printer-card`): an office laser printer or multifunction printer (e.g. Samsung Xpress C480W) on a smart plug. No printer integration is needed: the state comes from the plug's `power`.
