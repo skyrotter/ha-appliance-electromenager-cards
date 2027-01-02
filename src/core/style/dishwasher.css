@@ -92,3 +92,9 @@
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
+
+.neff-dw :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+.neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
+.st-running:not(.halted) .neff-dw .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+@keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
+@media (prefers-reduced-motion: reduce) { .neff-dw .ndw-cycle { animation:none!important; } }

@@ -7547,6 +7547,44 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   }
  }
 }
+// NEFF S145 Home Connect: reports only, never activate an appliance.
+{
+ const models=['S145HTS01G','S145ITS04G','S145HTS01E','S145HCS03E','S145EBS02D','S145EBS03D','S145EBS04D','S145ECS15E','S145EVS04E'];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const opts=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+ const cfg={entity:'sensor.neff_operation',door:'sensor.neff_door',online:'binary_sensor.neff_link',progress:'sensor.neff_progress',
+   power:'sensor.watts',switch:'switch.neff',extra_controls:['switch.neff'],tap_action:{action:'toggle'},estimate:true};
+ const states=(op='run',door='closed',link='on',pct='42',unit='%')=>[mk(cfg.entity,op),mk(cfg.door,door),mk(cfg.online,link),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,2200,W),mk(cfg.switch,'on')];
+ for(const sku of models){
+  const model='neff_'+sku.toLowerCase();
+  ok(sku+' unique model',opts.filter(o=>o.value===model).length===1);
+  const c=card('dishwasher',{...cfg,model},states(),'en'),q=s=>c.sr.querySelector(s);
+  const art=q('.neff-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
+  ok(sku+' steel fascia, static front',art?.dataset.model===sku&&art.dataset.view==='front'&&art.dataset.finish==='brushed-steel'&&!q('.arm,.jets,.drops,.steam-in,.lcd'));
+  const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+  for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+   update(op);
+   ok(sku+' '+op,has(c,'st-'+cls)&&cue()===(op==='run'?'ndw-cycle':'none'),c.wrap.className+' '+cue());
+  }
+  update('run','locked');
+  ok(sku+' lock and percentage',has(c,'neff-door-locked')&&q('#barfill').style.width==='42%'&&cue()==='ndw-cycle');
+  update('run','open');
+  ok(sku+' reported door open stops motion',has(c,'neff-door-open')&&cue()==='none');
+  for(const bad of [['run','closed','on','45','W'],['run','closed','on','105'],['run','closed','on','15x']]){
+   update(...bad);ok(sku+' invalid progress '+bad.join(),q('#bar').style.display==='none'||q('#bar').style.visibility==='hidden');
+  }
+  update('run','locked','off');
+  ok(sku+' disconnected',has(c,'st-unavailable')&&!has(c,'neff-door-locked')&&cue()==='none');
+  update();let actions=0;c.el.addEventListener('hass-action',()=>actions++);q('.illus').click();
+  ok(sku+' recovery, read only',cue()==='ndw-cycle'&&!c.el._sw&&!c.el._hass.calls.length&&!actions&&!c.el._config.extra_controls.length&&!c.el._config.power);
+  c.el.remove();
+  for(const entity of [cfg.entity,cfg.switch,undefined]){
+   const x=card('dishwasher',{...cfg,model,entity,animations:false},states(),'en');
+   ok(sku+' no animation or assumed status '+entity,has(x,entity===cfg.entity?'st-running':'st-unavailable')&&getComputedStyle(x.sr.querySelector('.ndw-cycle')).animationName==='none');x.el.remove();
+  }
+ }
+}
+
 // Siemens current UK Home Connect dishwasher range: exact native fronts and truthful reported cycle.
 {
  const M={sn95ex12cg:[815,598,'built','cabinet','dark'],sn95zx62cg:[815,598,'built','cabinet','dark'],sn97t801ce:[815,598,'built','cabinet','premium'],sn97tx02ce:[815,598,'built','cabinet','premium'],sn61hx02tg:[815,598,'built','cabinet','entry'],sn61ix00tg:[815,598,'built','cabinet','entry'],sr93ex25mg:[815,448,'built','cabinet','silver'],sx97t801ce:[865,598,'built','cabinet','premium'],sn95yx02cg:[815,598,'built','cabinet','dark'],sn73hx03vg:[815,598,'built','cabinet','silver'],sn61hx00kg:[815,598,'built','cabinet','entry'],sx73hx03vg:[865,598,'built','cabinet','silver'],sn27ti02ce:[845,600,'free','steel','center'],sn25ei13ce:[845,600,'free','steel','strip'],sn25ew13ce:[845,600,'free','white','strip'],sn25ec13ce:[845,600,'free','darksteel','strip']};

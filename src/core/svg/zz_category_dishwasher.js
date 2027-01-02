@@ -283,6 +283,6 @@ const gagDishwasher = m => `${gagDefs(m)}<g class="gaggenau-front gg-dishwasher"
   <path class="gg-phase" d="M25 137h70"/>
   </g>`;
 
-const categoryDishModel = c => Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
+const categoryDishModel = c => NEFF_DW.has(c?.model) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
 const CATEGORY_DW_BASE = SVG.dishwasher;
 SVG.dishwasher = c => Object.hasOwn(BOSCH_DISHWASHERS,c?.model) ? boschDishwasher(c.model) : siemensDwModel(c) ? siemensDwFront(c) : eluxDishModel(c) ? eluxDishView(c) : honDishModel(c) ? honDishView(c,honDishModel(c)) : mieleDwModel(c) ? mieleDwView(c,mieleDwModel(c)) : gagModel("dishwasher",c) ? gagDishwasher(gagModel("dishwasher",c)) : CATEGORY_DW_BASE(c);

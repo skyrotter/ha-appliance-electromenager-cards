@@ -102,6 +102,12 @@ class ApplianceCardBase extends HTMLElement {
     }
     const laundryKind=this.constructor.kind;
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
+    if (nativeDish && NEFF_DW.has(config.model)) {
+      const fields = ["type","model","entity","door","progress","online","show_door_alert","name","language",
+        "layout","animations","transparent","illustration_size","illustration_only","illustration_background",
+        "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options","labels"];
+      config = Object.fromEntries(fields.filter(k => Object.hasOwn(config,k)).map(k => [k,config[k]]));
+    }
     if(nativeLaundry||nativeDish) {
       config={...config,view:"front",unload_entity:false,autonotify:false,tap_action:{action:"more-info"},hold_action:false,estimate:false,last_cycle:false,extra_controls:[],
         extra_tiles:Array.isArray(config.extra_tiles)?config.extra_tiles.map(x=>typeof x==="object"&&x?{...x,dropdown:false}:x):config.extra_tiles};

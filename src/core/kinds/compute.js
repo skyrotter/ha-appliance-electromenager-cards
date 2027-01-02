@@ -267,6 +267,28 @@ function boschLaundryReport(m, c, S, hass) {
   if(isOn(m.door)){m.halted=true;if(c.show_door_alert!==false)m.alerts.push("door_open");}
   return m;
 }
+// Home Connect Operation State is authoritative. A programme selection,
+// a power reading or a closed door alone never implies a running machine.
+const neffDwReport = (c, m, hass) => {
+  const states = { inactive:"idle", ready:"ready", delayedstart:"idle", run:"running",
+    pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
+  const operation = domainOf(c.entity) === "sensor" ? m.main?.state : null;
+  const linked = !c.online || (domainOf(c.online) === "binary_sensor" && hass.states[c.online]?.state === "on");
+  const valid = linked && typeof operation === "string" && Object.hasOwn(states, operation);
+  m.status = valid ? states[operation] : "unavailable";
+  if (valid) m.phaseText = stateText(hass, m.main);
+  const door = valid && domainOf(c.door) === "sensor" ? m.door?.state : null;
+  m.neffDoor = door === "open" || door === "locked" ? door : null;
+  m.door = null;
+  if (door === "open" && c.show_door_alert !== false) m.alerts.push("door_open");
+  const running = m.status === "running" && door !== "open";
+  m.halted = door === "open";
+  const p = domainOf(c.progress) === "sensor" ? hass.states[c.progress] : null;
+  const value = p?.attributes?.unit_of_measurement === "%" ? categoryDecimal(p.state) : null;
+  m.progress = running && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+  return m;
+};
+
 const siemensDwReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
  const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",user_paused:"paused",ending:"running",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
@@ -388,6 +410,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (samLaundry(kind,c)) return samReadLaundry(kind,hass,this._cfgIn,m);
   if (siemensLaundryModel(kind,c)) return siemensLaundryReport(this._cfgIn,m,hass);
   if (whirlpoolModel(kind,c)) return whirlpoolReport(kind,this._cfgIn,m,hass);
+  if (kind === "dishwasher" && NEFF_DW.has(c.model)) return neffDwReport(c,m,hass);
   if (kind==="dishwasher"&&siemensDwModel(c)) return siemensDwReport(c,m,hass);
   if (mieleLaundry(kind, c)) {
     const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";

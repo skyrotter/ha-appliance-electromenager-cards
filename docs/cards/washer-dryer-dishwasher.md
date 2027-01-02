@@ -1,5 +1,7 @@
 # Smart plug + cycle detection (recommended for washer, dryer, dishwasher)
 
+For [NEFF S145 Home Connect dishwashers](neff-s145.md), select the exact model and map its Operation State sensor. These read-only models ignore smart plug estimates.
+
 ## Quick start: a smart plug is enough
 
 A smart plug with a power sensor is all you need. No helper, no automation:

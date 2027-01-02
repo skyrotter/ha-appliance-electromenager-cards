@@ -1217,6 +1217,42 @@
       "label": "Siemens SN25EC13CE · 600 mm · free · darksteel"
     },
     {
+      "value": "neff_s145hts01g",
+      "label": "NEFF S145HTS01G · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145its04g",
+      "label": "NEFF S145ITS04G · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145hts01e",
+      "label": "NEFF S145HTS01E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145hcs03e",
+      "label": "NEFF S145HCS03E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs02d",
+      "label": "NEFF S145EBS02D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs03d",
+      "label": "NEFF S145EBS03D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ebs04d",
+      "label": "NEFF S145EBS04D · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145ecs15e",
+      "label": "NEFF S145ECS15E · 598 mm · Brushed steel"
+    },
+    {
+      "value": "neff_s145evs04e",
+      "label": "NEFF S145EVS04E · 598 mm · Brushed steel"
+    },
+    {
       "value": "aeg_fsk83828p",
       "label": "AEG FSK83828P · Integrated"
     },
