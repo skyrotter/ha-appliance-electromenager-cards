@@ -77,7 +77,7 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `tile_order` | `name` (name above, value below) or `value` (value above, name below): order inside the tiles. Not set = each card keeps its historical order (appliance cards: value first, heating cards: name first) |
 | `tiles_position` | `bottom` (default), `top`, `left` or `right`: where the tiles sit relative to the drawing, on all cards. `left` / `right` put them beside the drawing, stacked in one column (best on wide cards). On the appliance cards it replaces `illustration_position` when both are set. |
 | `progress_position` | `bottom` (default): progress bar below the tiles; `top`: above the tiles. Standard cards with a progress bar (washer, dryer, dishwasher, 3D printer…), ignored with `layout: split` |
-| `extra_tiles` | A list of `{ entity, name, icon, dropdown, state_labels }` (or plain entity ids) shown as extra tiles after the card's own tiles, in the same style, on every card that has tiles: `extra_tiles: [{ entity: sensor.cpu_temperature, name: CPU temp., icon: mdi:thermometer }]`. `name` and `icon` are optional (default: the friendly name and the icon of the entity). An unavailable entity is hidden, and a tap opens the entity. With `dropdown: true` on a `select` or `input_select`, a tap opens its list of options in the tile instead, to change it without leaving the card (#1067). `state_labels` replaces the text of a state in that tile, see [Labels for one extra tile](#labels-for-one-extra-tile). Also in the visual editor. |
+| `extra_tiles` | A list of `{ entity, name, icon, dropdown, state_labels, stat_type, period }` (or plain entity ids) shown as extra tiles after the card's own tiles, in the same style, on every card that has tiles: `extra_tiles: [{ entity: sensor.cpu_temperature, name: CPU temp., icon: mdi:thermometer }]`. `name` and `icon` are optional (default: the friendly name and the icon of the entity). An unavailable entity is hidden, and a tap opens the entity. With `dropdown: true` on a `select` or `input_select`, a tap opens its list of options in the tile instead, to change it without leaving the card (#1067). `state_labels` replaces the text of a state in that tile, see [Labels for one extra tile](#labels-for-one-extra-tile). `stat_type` and `period` show a value from the long-term statistics, such as the energy or the cost of this month, see [Statistics in an extra tile](#statistics-in-an-extra-tile). Also in the visual editor. |
 | `extra_controls` | A list of `{ entity, name, icon, control, visible, confirm }` (or plain entity ids) shown as **compact controls** under the tiles, on every card (#1027). The control depends on the domain: `switch`, `input_boolean`, `light`, `fan` → on / off pill; `select`, `input_select` → menu; `number`, `input_number` → − value + (step, min and max of the entity), or a full-width slider with `control: slider` (the value is sent on release); `button`, `input_button`, `script`, `scene` → action button. `visible: { entity, state }` shows a control only while that entity is in that state (`state` can be a list; `state_not` for the opposite; a list of conditions must all be true). `confirm: true`: the pill or button asks for a second tap within 4 s, like the power button; a menu or a value asks with a Cancel / OK pop-up. Unavailable entities are hidden (as with `extra_tiles`); buttons, scripts and scenes stay shown when `unknown` (never pressed). `name` and `icon` are optional. Also in the visual editor. See the example below. |
 | `extra_controls_collapsed` | `true`: the `extra_controls` fold into one **Settings** line that sums up what is on (pills that are on, menu choices, values); a tap unfolds them. |
 | `confirm_action` / `confirm_text` | tick **Ask for confirmation before the action** in the editor (off by default) to get an "Cancel / OK" pop-up before the `tap_action` / `hold_action` of the drawing (not for `more-info` / `none`); `confirm_text` is the optional message. The standard Home Assistant option also works in YAML: `tap_action: { action: toggle, confirmation: true }` or `confirmation: { text: "Are you sure?", exemptions: [{ user: <user id> }] }` (users in `exemptions` are not asked). |
@@ -126,6 +126,42 @@ extra_tiles:
       "on": Open
       "off": Shut
 ```
+
+### Statistics in an extra tile
+
+`stat_type` and `period` inside an `extra_tiles` entry show a value computed from Home Assistant's long-term statistics instead of the current state, on every card with tiles (#1245). No Utility Meter is needed. The syntax is the one of the native Statistic card.
+
+```yaml
+extra_tiles:
+  - entity: sensor.air_compressor_energy_total
+    name: Energy this month
+    icon: mdi:lightning-bolt
+    stat_type: change
+    period:
+      calendar:
+        period: month
+  - entity: sensor.air_compressor_cost_total
+    name: Cost last month
+    icon: mdi:cash
+    stat_type: change
+    period:
+      calendar:
+        period: month
+        offset: -1
+  - entity: sensor.air_compressor_energy_total
+    name: Last 7 days
+    stat_type: change
+    period:
+      rolling_window:
+        duration:
+          days: 7
+```
+
+- `stat_type`: `change` (default, for a meter that adds up: energy, cost, water), `mean`, `min` or `max` (for a measurement: power, temperature).
+- `period`: `calendar` (`period`: `day`, `week`, `month` or `year`, and `offset: -1` for the previous one), `rolling_window` (`duration`, and an optional `offset`) or `fixed_period` (`start_time`, `end_time`). Without `period`, all the recorded statistics are used.
+- The entity must have long-term statistics (a `state_class`). The tile keeps the unit of the entity and shows `–` while loading, without statistics, or when `stat_type` or `period` is not valid.
+- The value is read again every 5 minutes, or after a minute when the entity changes. Home Assistant itself updates its statistics every 5 minutes.
+- `state_labels` and `dropdown` have no effect on such a tile.
 
 ### Custom tile labels
 
