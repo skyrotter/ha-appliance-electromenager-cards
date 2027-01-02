@@ -8981,7 +8981,7 @@ const hobCat_gagHob = m => {
     <path class="gg-phase" d="M25 ${bottom+9}h70"/>
   </g>`;
 };
-const nativeHob=c=>!!(Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||hobCat_honHobModel(c)||hobCat_gagModel("hob",c));
+const nativeHob=c=>!!(NEFF_TTX.has(c?.model)||Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||hobCat_honHobModel(c)||hobCat_gagModel("hob",c));
 const nativeHobConfig=c=>{if(!nativeHob(c))return c;const n=hobCat_gagModel("hob",c)?hobCat_gagConfig("hob",c):{...c};n.tap_action={action:"none"};n.hold_action={action:"none"};n.double_tap_action={action:"none"};n.extra_controls=[];n.extra_tiles=Array.isArray(n.extra_tiles)?n.extra_tiles.map(x=>typeof x==="string"?{entity:x,dropdown:false}:{...x,dropdown:false}):n.extra_tiles;n.view="top";return n;};
 const categoryHobBase=SVG.hob;
 SVG.hob=c=>Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||c?.view==="top"&&!nativeHob(c)?hobCat_hobTop(c.model):hobCat_honHobView(c)||(hobCat_gagModel("hob",c)?hobCat_gagHob(hobCat_gagModel("hob",c)):categoryHobBase(c));
@@ -10232,6 +10232,56 @@ function neffN90Front(model) {
   </g>`;
 }
 
+// German NEFF N90 Twist Pad hobs, viewed perpendicular to the glass with
+// the controls facing the viewer. All printed marks are static.
+const NEFF_TTX = new Map([
+  ["neff_t66ttx4l0",{sku:"T66TTX4L0",width:610,banks:2}],
+  ["neff_t69ttx4l0",{sku:"T69TTX4L0",width:930,banks:3}]
+]);
+function ttxConfig(c){
+  const fields=["type","model","name","language","layout","animations","controls_size","transparent",
+    "illustration_size","illustration_background","illustration_only","illustration_position",
+    "title_layout","title_size","show_state","show_tiles","grid_options","labels","entity","online"];
+  return Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]]));
+}
+
+function ttxFront(model){
+  const {sku,width,banks}=NEFF_TTX.get(model);
+  const scale=112/width;
+  const bank=(i)=>{
+    const x=24+i*310;
+    return `<g class="ttx-bank" transform="translate(${x} 37)" stroke="#a3a6a9">
+      ${Array.from({length:5},(_,j)=>`<path d="M0 ${j*95}h252" stroke-dasharray="3 4" stroke-width="2.9"/>`).join("")}
+      ${Array.from({length:4},(_,j)=>`<circle cx="126" cy="${47.5+j*95}" r="2.5" fill="#aaa"/>`).join("")}
+    </g>`;
+  };
+  return `<defs>
+    <linearGradient id="ID-ttx-black" x2=".85" y2=".35">
+      <stop stop-color="#121315"/><stop offset=".6" stop-color="#292a2c"/><stop offset="1" stop-color="#191a1c"/>
+    </linearGradient>
+    <linearGradient id="ID-ttx-steel" x2=".8" y2="1">
+      <stop stop-color="#85878b"/><stop offset=".45" stop-color="#eeedeb"/><stop offset="1" stop-color="#929397"/>
+    </linearGradient>
+  </defs>
+  <g class="ttx-hob" data-model="${sku}" data-width="${width}" data-view="top" role="img" aria-label="NEFF ${sku}">
+    <g transform="translate(4 ${65-263.5*scale}) scale(${scale})">
+      <rect width="${width}" height="527" rx="3" fill="url(#ID-ttx-steel)"/>
+      <rect x="10" width="${width-20}" height="527" fill="url(#ID-ttx-black)"/>
+      ${Array.from({length:banks},(_,i)=>bank(i)).join("")}
+      <text x="54" y="496" fill="#d1d1cf" font-size="17" font-weight="bold">NEFF</text>
+      <g transform="translate(${width/2} 462)">
+        <circle cy="3" r="30" fill="#0e0e10"/>
+        <circle r="28" fill="url(#ID-ttx-steel)" stroke="#bbbbbd" stroke-width="2"/>
+        <path d="M-44 -17h5v7m-5 27h5v-7M44 -17h-5v7m5 27h-5v-7" stroke="#afb1b5" stroke-width="2" fill="none"/>
+        <path d="M-156 26h73m165 0h73" stroke="#96969a" stroke-width="5" stroke-dasharray="6 13"/>
+      </g>
+    </g>
+    <path class="ttx-local" d="M39 ${75+263.5*scale}h42" stroke="#319fc7" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 5"/>
+  </g>`;
+}
+const beforeTtx=SVG.hob;
+SVG.hob=c=>NEFF_TTX.has(c?.model)?ttxFront(c.model):beforeTtx(c);
+
 // Siemens wall hoods. Width and front silhouette follow the German product sheets.
 // Chimney extension varies by installation. No simulated rotor, airflow or speed.
 const SIEMENS_LC = new Map([
@@ -11084,7 +11134,7 @@ const deviceRules = (kind,c) => {
     freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
   }:kind==="drawer_freezer"&&c?.model===BOSCH_FREEZER_MODEL ? {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"} :kind==="drawer_freezer"&&siemensFreezerModel(c,kind)?{...DV_FREEZER,online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",door:DV_FREEZER.door+";sensor:freezer_door_state|door_state"}:legacy;
   const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
-  if(kind==="hob"&&nativeHob(c))return hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
+  if(kind==="hob"&&nativeHob(c))return NEFF_TTX.has(c.model)||hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
   if(kind==="range_hood"&&nativeHood(c))return connectedWallHood(c)||hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
   if(kind!=="oven")return rules;
   if(ovCat_samsungBespokeOven(c))return ovCat_samsungBespokeRules(c,rules);
@@ -11373,6 +11423,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
       config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
     }
+    if(this.constructor.kind==="hob"&&NEFF_TTX.has(config.model))config=ttxConfig(config);
     if(this.constructor.kind==="range_hood"&&connectedWallHood(config)){
       const fields=["type","entity","light","model","name","layout","language","animations","controls_size",
         "title_layout","title_size","transparent","illustration_size","illustration_background","illustration_only",
@@ -12006,7 +12057,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
-      if(ukSide||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&connectedWallHood(this._config))){
+      if(ukSide||(this._kind==="hob"&&NEFF_TTX.has(this._config.model))||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&connectedWallHood(this._config))){
         const e=hass.states[i], r=hass.entities?.[i];
         return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
       }
@@ -12803,6 +12854,25 @@ ApplianceCardBase.prototype._compute = function () {
     m.door = sfDoor(m.door); m.fdoor = sfDoor(m.fdoor);
     m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
     m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
+  }
+  if(kind==="hob"&&NEFF_TTX.has(c.model)){
+    // Local control indicates a user interaction. No heat, zone or power state follows from it.
+    const registry=id=>hass.entities?.[id];
+    const read=(id,local)=>{
+      const s=S(id),r=registry(id),a=s?.attributes;
+      if(!id||domainOf(id)!=="binary_sensor"||s?.entity_id!==id||!a||a.restored||a.assumed_state||
+         a.unit_of_measurement||(a.device_class&&(local||a.device_class!=="connectivity"))||
+         (r?.platform&&r.platform!=="home_connect"))return null;
+      if(r?.translation_key && !(local?["local_control"]:["connected","connectivity","appliance_connected"]).includes(r.translation_key))return null;
+      const owner=registry(c.entity)?.device_id;
+      if(owner&&r?.device_id&&owner!==r.device_id)return null;
+      return ["on","off"].includes(s.state)?s.state:null;
+    };
+    const linked=!c.online||(c.online!==c.entity&&read(c.online,false)==="on");
+    const local=linked?read(c.entity,true):null;
+    m.status=local==="on"?"in_use":local==="off"?"idle":"unavailable";
+    if(local)m.stageText=tr(hass,local==="on"?"gg_local_control":"gg_no_local_control");
+    return m;
   }
   if(kind==="hob"&&hobCat_honHobModel(c)){
     const manual=this._cfgIn||c;
@@ -16557,12 +16627,13 @@ const lgKitchenForm = (kind) => {
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
       ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
-      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
+      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
+      ...Array.from(NEFF_TTX,([value,{sku,width}])=>({value,label:`NEFF ${sku} · ${width} mm`}))]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
       ...Array.from(GAGGENAU_AW,([value,{sku,width}])=>({value,label:`Gaggenau ${sku} · ${width} mm · Anthrazit`}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
-    ...(kind === "hob" ? [{...ent("hot_status","binary_sensor"),label:tr(null,"residual")},...hobCat_gagFields("hob").map(name=>({name,selector:{entity:{domain:hobCat_gagDomains(name)}}})),ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
+    ...(kind === "hob" ? [ent("online","binary_sensor"),{...ent("hot_status","binary_sensor"),label:tr(null,"residual")},...hobCat_gagFields("hob").map(name=>({name,selector:{entity:{domain:hobCat_gagDomains(name)}}})),ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
     ...(["fridge", "chest_freezer"].includes(kind) ? [1, 2, 3, 4].map((i) => ent(`compartment_${i}`, ["sensor", "select"])) : []),
 ...(kind === "fridge" ? [
       {...ent("freezer_operation",["sensor","binary_sensor"]),label:`${edLabel("freezer_temp")} · ${edLabel("f_entity")}`},
@@ -18016,6 +18087,12 @@ margin-top: 1.5px !important;
 .wrap.layout-split.native-hob .top {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"illus" "right"!important;gap:7px!important;}
 .wrap.layout-split.native-hob .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
 .wrap.layout-split.native-hob .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
+}
+.ttx-local { opacity:0 }
+.st-in_use .ttx-local { opacity:1 }
+@keyframes ttx-local { to { stroke-dashoffset:-22 } }
+@media (prefers-reduced-motion:no-preference) {
+.st-in_use:not(.no-anim) .ttx-local { animation:ttx-local 1.6s linear infinite }
 }
 .k-vmc .illus { padding: 0; overflow: hidden; }
 .fanv { transform-box: view-box; transform-origin: 60px 70px; }

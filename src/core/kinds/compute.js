@@ -437,6 +437,25 @@ ApplianceCardBase.prototype._compute = function () {
     m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
     m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
   }
+  if(kind==="hob"&&NEFF_TTX.has(c.model)){
+    // Local control indicates a user interaction. No heat, zone or power state follows from it.
+    const registry=id=>hass.entities?.[id];
+    const read=(id,local)=>{
+      const s=S(id),r=registry(id),a=s?.attributes;
+      if(!id||domainOf(id)!=="binary_sensor"||s?.entity_id!==id||!a||a.restored||a.assumed_state||
+         a.unit_of_measurement||(a.device_class&&(local||a.device_class!=="connectivity"))||
+         (r?.platform&&r.platform!=="home_connect"))return null;
+      if(r?.translation_key && !(local?["local_control"]:["connected","connectivity","appliance_connected"]).includes(r.translation_key))return null;
+      const owner=registry(c.entity)?.device_id;
+      if(owner&&r?.device_id&&owner!==r.device_id)return null;
+      return ["on","off"].includes(s.state)?s.state:null;
+    };
+    const linked=!c.online||(c.online!==c.entity&&read(c.online,false)==="on");
+    const local=linked?read(c.entity,true):null;
+    m.status=local==="on"?"in_use":local==="off"?"idle":"unavailable";
+    if(local)m.stageText=tr(hass,local==="on"?"gg_local_control":"gg_no_local_control");
+    return m;
+  }
   if(kind==="hob"&&hobCat_honHobModel(c)){
     const manual=this._cfgIn||c;
     m.honHob=hobCat_honFridgeBinary(manual.entity,S(manual.entity),"running");

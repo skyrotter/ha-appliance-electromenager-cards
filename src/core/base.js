@@ -102,6 +102,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
       config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
     }
+    if(this.constructor.kind==="hob"&&NEFF_TTX.has(config.model))config=ttxConfig(config);
     if(this.constructor.kind==="range_hood"&&connectedWallHood(config)){
       const fields=["type","entity","light","model","name","layout","language","animations","controls_size",
         "title_layout","title_size","transparent","illustration_size","illustration_background","illustration_only",
@@ -735,7 +736,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
-      if(ukSide||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&connectedWallHood(this._config))){
+      if(ukSide||(this._kind==="hob"&&NEFF_TTX.has(this._config.model))||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&connectedWallHood(this._config))){
         const e=hass.states[i], r=hass.entities?.[i];
         return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
       }

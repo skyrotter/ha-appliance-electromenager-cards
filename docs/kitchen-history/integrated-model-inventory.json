@@ -2327,6 +2327,14 @@
     {
       "value": "gaggenau_cx492101",
       "label": "Gaggenau CX492101 · 400 · Black glass · 90 cm"
+    },
+    {
+      "value": "neff_t66ttx4l0",
+      "label": "NEFF T66TTX4L0 · 610 mm"
+    },
+    {
+      "value": "neff_t69ttx4l0",
+      "label": "NEFF T69TTX4L0 · 930 mm"
     }
   ],
   "range_hood": [

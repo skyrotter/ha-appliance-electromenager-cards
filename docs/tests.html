@@ -8719,6 +8719,34 @@ for(const [kind,model] of [["washer","beko_cm10121s"],["dishwasher","beko_bm4044
  ok(model+' registry change',has(c,'st-unavailable')&&!motion());
  c.el.remove();
 }
+// NEFF TTX hobs. Local control is independent of zone and heating state.
+for(const [sku,width,banks] of [['T66TTX4L0',610,2],['T69TTX4L0',930,3]])for(const layout of ['stack','split']){
+ const model='neff_'+sku.toLowerCase(),tag=sku+' '+layout;
+ const cfg={model,layout,type:'custom:appliance-hob-card',entity:'binary_sensor.local',online:'binary_sensor.link',switch:'switch.test',power:'sensor.watts',zone_1:'sensor.level',extra_controls:['switch.test'],tap_action:{action:'toggle'}};
+ const rows=(state,link='on',a={})=>[mk(cfg.entity,state,a),mk(cfg.online,link,{device_class:'connectivity'}),mk(cfg.power,3000,W),mk(cfg.zone_1,9),mk(cfg.switch,'on')];
+ const c=card('hob',cfg,rows('off'),'en'),art=c.sr.querySelector('.ttx-hob'),cue=art.querySelector('.ttx-local');
+ const motion=()=>getComputedStyle(cue).animationName!=='none';
+ const update=(...args)=>{c.el.hass=hassOf(rows(...args),'en')};
+ ok(tag+' front',art.dataset.model===sku&&art.dataset.view==='top'&&+art.dataset.width===width&&art.querySelectorAll('.ttx-bank').length===banks);
+ ok(tag+' read only',!c.el._config.zone_1&&!c.el._config.power&&!c.el._config.switch&&!c.el._config.extra_controls.length&&!c.el._sw);
+ ok(tag+' no heating inference',has(c,'st-idle')&&!motion()&&c.txt().includes('Not locally controlled'));
+ update('on');ok(tag+' local only',has(c,'st-in_use')&&c.txt().includes('Local control')&&motion()===!matchMedia('(prefers-reduced-motion: reduce)').matches);
+ c.el.setAttribute('offscreen','');ok(tag+' offscreen',getComputedStyle(cue).animationPlayState==='paused');c.el.removeAttribute('offscreen');
+ for(const args of [['unknown'],['unavailable'],['run'],['on','off'],['on','unknown'],['on','on',{assumed_state:true}],['on','on',{restored:true}],['on','on',{device_class:'heat'}],['on','on',{unit_of_measurement:'W'}]]){
+  update(...args);ok(tag+' rejects '+JSON.stringify(args),has(c,'st-unavailable')&&!motion());
+ }
+ const feed=(platform,translation_key,device_id)=>{
+  const h=hassOf(rows('on'),'en');
+  h.entities={[cfg.entity]:{platform,translation_key,device_id:'one'},[cfg.online]:{platform:'home_connect',device_id}};
+  c.el.hass=h;
+ };
+ for(const args of [['mqtt','local_control','one'],['home_connect','remote_start','one'],['home_connect','local_control','two']]){
+  feed(...args);ok(tag+' mismatch '+args,has(c,'st-unavailable')&&!motion());
+ }
+ feed('home_connect','local_control','one');ok(tag+' recovered',has(c,'st-in_use'));
+ c.sr.querySelector('.illus').click();ok(tag+' no calls',!c.el._hass.calls.length);
+ c.el.remove();
+}
 // Siemens LC, NEFF N90 and Gaggenau AW extractor hoods use independent Home Connect operation and cooking light reports.
 {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

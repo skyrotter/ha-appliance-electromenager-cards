@@ -64,3 +64,10 @@
  .wrap.layout-split.native-hob .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
  .wrap.layout-split.native-hob .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
 }
+
+.ttx-local { opacity:0 }
+.st-in_use .ttx-local { opacity:1 }
+@keyframes ttx-local { to { stroke-dashoffset:-22 } }
+@media (prefers-reduced-motion:no-preference) {
+  .st-in_use:not(.no-anim) .ttx-local { animation:ttx-local 1.6s linear infinite }
+}
