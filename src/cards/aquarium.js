@@ -45,7 +45,7 @@ class ApplianceAquariumCard extends HTMLElement {
         { name: 'extra_tiles', selector: { object: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{value:'',label:window.applianceEditorLabel('bulb_model_drawing')},...Object.entries(EHEIM_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
         { name: 'entity_eheim_pump', selector: { entity: {domain:'switch'} } },
-        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor',device_class:'frequency'} } },
+        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor'} } },
         { name: 'entity_eheim_service', selector: { entity: {domain:'sensor',device_class:'duration'} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },

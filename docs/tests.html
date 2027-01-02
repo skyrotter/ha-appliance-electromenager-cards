@@ -6736,8 +6736,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 // aquarium: EHEIM filter fronts
 {
- const options=customElements.get('appliance-aquarium-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value.startsWith('eheim_'));
- ok('EHEIM four filters',new Set(options.map(x=>x.value)).size===4);
+ const options=customElements.get('appliance-aquarium-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value.startsWith('eheim_prof_'));
+ ok('EHEIM four professionel filters',new Set(options.map(x=>x.value)).size===4);
  for(const {value:model,label} of options){
   const config={model,entity_eheim_pump:'switch.p',entity_eheim_speed:'sensor.speed',entity_eheim_service:'sensor.service',animations:false,extra_controls:[{entity:'switch.bad'}]};
   const states=(s,v,u='Hz')=>[mk('switch.p',s),mk('sensor.speed',v,{unit_of_measurement:u}),mk('sensor.service',10,{unit_of_measurement:'h'})];
@@ -6756,6 +6756,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   el.remove();
  }
 }
+// classicVARIO+e uses a percentage speed sensor and a separate pump switch.
+{
+ const model='eheim_classicvario_250',config={model,entity_eheim_pump:'switch.v',entity_eheim_speed:'sensor.v',entity_eheim_service:'sensor.s',extra_controls:['switch.v']};
+ const ids=customElements.get('appliance-aquarium-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('aquarium original picker order plus classicVARIO',ids.join('|')==='|eheim_prof_5e_350|eheim_prof_5e_450_550|eheim_prof_5e_600t|eheim_prof_5e_700_800|eheim_classicvario_250');
+ const reports=(state='on',speed=57,unit='%',flags={})=>[mk('switch.v',state,flags),mk('sensor.v',speed,{unit_of_measurement:unit,...flags}),mk('sensor.s',3,{unit_of_measurement:'d',device_class:'duration',...flags})];
+ const {el}=card('aquarium',config,reports(),'en'),r=el.shadowRoot;
+ const check=(name,state,values)=>ok('classicVARIO '+name,r.querySelector('.classic-vario')&&r.querySelector('.eheim-card').dataset.state===state&&[...r.querySelectorAll('.stat .v')].map(x=>x.textContent).join('|')===values&&!r.querySelector('button,input')&&!el._hass.calls.length);
+ check('percentage','on','57 %|3 d');
+ for(const [raw,v,u,state,value] of [['off',0,'%','off','0 %'],['unknown',100,'%','unavailable','100 %'],['on',42,'Hz','on','—'],['on',101,'%','on','—'],['off',-1,'%','off','—'],['unavailable',42,'%','unavailable','42 %']]){
+   el.hass=hassOf(reports(raw,v,u),'en');check(raw+v+u,state,value+'|3 d');
+ }
+ for(const flags of [{restored:true},{assumed_state:true}]){
+   el.hass=hassOf(reports('on',30,'%',flags),'en');check(JSON.stringify(flags),'unavailable','—|—');
+ }
+ for(const platform of ['mqtt','eheimdigital']){
+   const h=hassOf(reports(),'en');
+   h.entities={'switch.v':{platform,device_id:'a'},'sensor.v':{platform,device_id:platform==='mqtt'?'a':'b'},'sensor.s':{platform,device_id:'a'}};
+   el.hass=h;check(platform,'unavailable','—|—');
+ }
+ el.remove();
+}
+
 // EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox, Octopus)
 {const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];

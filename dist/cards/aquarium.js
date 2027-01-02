@@ -17,6 +17,7 @@ const EHEIM_MODELS={
  eheim_prof_5e_450_550:{label:'EHEIM professionel 5e 450 / 550 · 2076',type:'filter',w:264,h:474},
  eheim_prof_5e_600t:{label:'EHEIM professionel 5e 600T · 2178',type:'filter',w:264,h:534,thermo:true},
  eheim_prof_5e_700_800:{label:'EHEIM professionel 5e 700 / 800 · 2078',type:'filter',w:264,h:534},
+ eheim_classicvario_250:{label:'EHEIM classicVARIO+e 250 · 2214',type:'filter',w:170,h:355,vario:true},
 };
 const eheimModel=c=>c&&Object.hasOwn(EHEIM_MODELS,c.model)?EHEIM_MODELS[c.model]:null;
 const eheimEntity=(h,id,domain)=>typeof id==="string"&&(!h?.entities?.[id]?.platform||h.entities[id].platform==="eheimdigital")&&id.startsWith(domain+'.')&&h?.states?.[id]&&!['unknown','unavailable',''].includes(h.states[id].state)?h.states[id]:null;
@@ -32,6 +33,24 @@ const eheimRead=(m,c,h)=>{
  const devices = new Set([c.entity_eheim_pump,c.entity_eheim_speed,c.entity_eheim_service]
    .map(id=>h?.entities?.[id]?.device_id).filter(Boolean));
  if(devices.size>1)return {state:'unavailable'};
+ if(m.vario){
+   // Current speed is a percentage on this filter. Never substitute the number setpoint.
+   const report=(id,domain,key)=>{
+     const e=eheimEntity(h,id,domain), a=e?.attributes, role=h?.entities?.[id]?.translation_key;
+     if(!e||a?.restored||a?.assumed_state||(e.entity_id&&e.entity_id!==id)||(key&&role&&role!==key))return null;
+     return e;
+   };
+   const pump=report(c.entity_eheim_pump,'switch');
+   const speed=report(c.entity_eheim_speed,'sensor','current_speed');
+   const service=report(c.entity_eheim_service,'sensor','service_hours');
+   const pct=speed&&!speed.attributes?.device_class&&eheimMeasure(h,c.entity_eheim_speed,['%']);
+   const unitClass=service?.attributes?.device_class;
+   return {
+     state:['on','off'].includes(pump?.state)?pump.state:'unavailable',
+     speed:pct&&pct.n<=100?pct:null,
+     service:service&&(!unitClass||unitClass==='duration')?eheimMeasure(h,c.entity_eheim_service,['h','d']):null,
+   };
+ }
  if(m.type==='filter'){
    const e=eheimEntity(h,c.entity_eheim_pump,'switch'),state=e?.state==='on'?'on':e?.state==='off'?'off':'unavailable';
    return {state,speed:eheimMeasure(h,c.entity_eheim_speed,['Hz']),service:eheimMeasure(h,c.entity_eheim_service,['h','d'])};
@@ -41,6 +60,25 @@ const eheimOverlay=`<g class="eheim-signal" transform="translate(225 31)" fill="
 const eheimFront=m=>{
  const s=Math.min(184/m.w,249/m.h),W=m.w*s,H=m.h*s,X=(250-W)/2,Y=(290-H)/2,fw=W.toFixed(2),fh=H.toFixed(2);
  const frame=`<svg id="svg" class="eheim-art" viewBox="0 0 250 290" data-width="${m.w}" data-height="${m.h}" data-type="${m.type}" role="img" aria-label="${esc(m.label)}">`;
+ if(m.vario)return frame+`<defs>
+  <linearGradient id="cv-shell"><stop stop-color="#1c191d"/><stop offset=".06" stop-color="#756c72"/><stop offset=".16" stop-color="#524c54"/><stop offset=".48" stop-color="#33313d"/><stop offset=".83" stop-color="#44414a"/><stop offset=".97" stop-color="#71666b"/><stop offset="1" stop-color="#211e22"/></linearGradient>
+  <linearGradient id="cv-cap"><stop stop-color="#27282e"/><stop offset=".23" stop-color="#53545c"/><stop offset=".62" stop-color="#3b3d45"/><stop offset=".94" stop-color="#2b2d34"/><stop offset="1" stop-color="#17181d"/></linearGradient>
+  <linearGradient id="cv-clip"><stop stop-color="#454448"/><stop offset=".27" stop-color="#d6d4d5"/><stop offset=".52" stop-color="#848489"/><stop offset="1" stop-color="#414147"/></linearGradient>
+ </defs>
+ <g class="classic-vario" transform="translate(${X} ${Y}) scale(${s})">
+  <path d="M128 301Q157 300 157 270" stroke="#25242a" fill="none" stroke-width="11"/>
+  <path d="M152 251h10l1 19h-12z" fill="#2a2b30"/><rect x="147" y="264" width="20" height="17" rx="3" fill="url(#cv-cap)"/>
+  <rect x="12" y="79" width="132" height="261" rx="7" fill="url(#cv-shell)" stroke="#201e23"/>
+  <path d="M22 104v219m8-218v217M132 103v222" stroke="#dfdce6" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="7" y="332" width="142" height="23" rx="5" fill="url(#cv-cap)"/>
+  <rect x="8" y="80" width="140" height="18" rx="4" fill="url(#cv-shell)"/>
+  <path d="M9 85h138" stroke="#241713" stroke-width="5"/>
+  <path d="M9 74V20Q9 4 24 4h108q15 0 15 16v54q-66 13-138 0" fill="url(#cv-cap)" stroke="#222328"/>
+  <path d="M14 14Q76 107 142 14Q77 91 14 14" fill="#797982" opacity=".56"/>
+  <path d="M1 56V27l8-8v38z" fill="#393a40"/>
+  <circle cx="78" cy="24" r="14" fill="url(#cv-cap)" stroke="#202027"/><circle cx="78" cy="23" r="9" fill="#121318" stroke="#656671"/>
+  ${[26,117].map(x=>`<g transform="translate(${x} 61)"><rect width="13" height="23" rx="2" fill="#16171b"/><path d="M1 6h11v23H1z" fill="url(#cv-clip)"/><rect x="-2" y="18" width="17" height="4" rx="1" fill="#98989b"/></g>`).join('')}
+ </g>${eheimOverlay}</svg>`;
  if(m.type==='filter'){
   const head=H*.32,post=W*.145,bodyH=H-head,latW=W*.54,latX=(W-latW)/2;
   return frame+`<defs>
@@ -119,7 +157,7 @@ class ApplianceAquariumCard extends HTMLElement {
         { name: 'extra_tiles', selector: { object: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{value:'',label:window.applianceEditorLabel('bulb_model_drawing')},...Object.entries(EHEIM_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
         { name: 'entity_eheim_pump', selector: { entity: {domain:'switch'} } },
-        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor',device_class:'frequency'} } },
+        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor'} } },
         { name: 'entity_eheim_service', selector: { entity: {domain:'sensor',device_class:'duration'} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
