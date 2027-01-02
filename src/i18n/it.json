@@ -2089,6 +2089,7 @@
     "distance_empty": "Distanza a vuoto (unità del sensore)",
     "distance_full": "Distanza a pieno (unità del sensore)",
     "tile_size": "Dimensione del testo dei riquadri (px, predefinito 14)",
+    "controls_size": "Dimensione dei riquadri e dei pulsanti (%, predefinito 100)",
     "emitter_dhw": "Serbatoio acqua calda",
     "entity_dhw_target": "Temperatura acqua calda impostata (opzionale)",
     "bulb_shape_a60": "Lampadina a pera (E27, predefinito)",
@@ -4061,6 +4062,7 @@
   },
   "door_sensor": {
     "name": "Sensore porta",
+    "tilted": "A ribalta",
     "name_service_door": "Sensore porta di servizio",
     "name_window": "Sensore finestra",
     "name_roof_window": "Sensore finestra da tetto",
@@ -4248,6 +4250,11 @@
     "no_cartridge": "Cartuccia assente",
     "low": "Profumo quasi finito",
     "f_low": "Avviso profumo basso sotto (%)",
+    "f_model": "Colore della scocca",
+    "black": "Nero",
+    "gold": "Oro",
+    "pos_left": "A sinistra",
+    "pos_right": "A destra",
     "f_batt": "Batteria scarica sotto (%)",
     "f_show": "Mostra: {v}"
   },

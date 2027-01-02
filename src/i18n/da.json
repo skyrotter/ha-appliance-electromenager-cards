@@ -2089,6 +2089,7 @@
     "distance_empty": "Afstand når tom (sensorens enhed)",
     "distance_full": "Afstand når fuld (sensorens enhed)",
     "tile_size": "Tekststørrelse i felter (px, standard 14)",
+    "controls_size": "Størrelse på felter og knapper (%, standard 100)",
     "emitter_dhw": "Varmtvandsbeholder",
     "entity_dhw_target": "Måltemperatur for varmt vand (valgfri)",
     "bulb_shape_a60": "Pærelampe (E27, standard)",
@@ -4035,6 +4036,7 @@
   },
   "door_sensor": {
     "name": "Dørsensor",
+    "tilted": "På klem",
     "name_service_door": "Sensor til bagdør",
     "name_window": "Vinduessensor",
     "name_roof_window": "Ovenlyssensor",
@@ -4198,6 +4200,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Duft næsten tom",
     "f_low": "Advarsel om lidt duft under (%)",
+    "f_model": "Kabinettets farve",
+    "black": "Sort",
+    "gold": "Guld",
+    "pos_left": "Til venstre",
+    "pos_right": "Til højre",
     "f_batt": "Lavt batteri under (%)",
     "f_show": "Vis: {v}"
   },

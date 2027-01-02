@@ -2089,6 +2089,7 @@
     "distance_empty": "Avstand når tom (sensorens enhet)",
     "distance_full": "Avstand når full (sensorens enhet)",
     "tile_size": "Tekststørrelse i rutene (px, standard 14)",
+    "controls_size": "Størrelse på ruter og knapper (%, standard 100)",
     "emitter_dhw": "Varmtvannsbereder",
     "entity_dhw_target": "Settpunkt for varmtvann (valgfri)",
     "bulb_shape_a60": "Pære (E27, standard)",
@@ -4007,6 +4008,7 @@
   },
   "door_sensor": {
     "name": "Dørsensor",
+    "tilted": "På klem",
     "name_service_door": "Sensor for bakdør",
     "name_window": "Vindussensor",
     "name_roof_window": "Takvindusensor",
@@ -4194,6 +4196,11 @@
     "no_cartridge": "Ingen patron",
     "low": "Duft nesten tom",
     "f_low": "Varsel om lite duft under (%)",
+    "f_model": "Farge på kabinettet",
+    "black": "Svart",
+    "gold": "Gull",
+    "pos_left": "Til venstre",
+    "pos_right": "Til høyre",
     "f_batt": "Lavt batteri under (%)",
     "f_show": "Vis: {v}"
   },

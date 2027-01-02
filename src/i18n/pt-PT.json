@@ -2089,6 +2089,7 @@
     "distance_empty": "Distância com o depósito vazio (unidade do sensor)",
     "distance_full": "Distância com o depósito cheio (unidade do sensor)",
     "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)",
+    "controls_size": "Tamanho dos mosaicos e botões (%, predefinição 100)",
     "emitter_dhw": "Depósito de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
     "bulb_shape_a60": "Lâmpada pera (E27, predefinição)",
@@ -2847,6 +2848,7 @@
   },
   "door_sensor": {
     "name": "Sensor de porta",
+    "tilted": "Basculada",
     "name_service_door": "Sensor de porta de serviço",
     "name_window": "Sensor de janela",
     "name_roof_window": "Sensor de janela de telhado",
@@ -3327,6 +3329,11 @@
     "no_cartridge": "Sem cartucho",
     "low": "Perfume quase a acabar",
     "f_low": "Alerta de pouco perfume abaixo de (%)",
+    "f_model": "Cor da caixa",
+    "black": "Preto",
+    "gold": "Dourado",
+    "pos_left": "À esquerda",
+    "pos_right": "À direita",
     "f_batt": "Bateria fraca abaixo de (%)",
     "f_show": "Mostrar: {v}"
   },

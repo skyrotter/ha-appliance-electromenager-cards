@@ -454,7 +454,8 @@
     // confirm : le menu reprend d'abord la valeur de Home Assistant (elle reste si le choix est annulé)
     if (it.confirm === true) { xcRedraw(el); window.applianceConfirm(el, { action: 'toggle', confirmation: true }, run); } else run();
   };
-  window.applianceControlFields = [{ name: 'extra_controls', selector: { object: {} } }, { name: 'extra_controls_collapsed', selector: { boolean: {} } }];
+  window.applianceControlsSizeField = { name: 'controls_size', selector: { number: { min: 80, max: 200, step: 5, mode: 'slider', unit_of_measurement: '%' } } };
+  window.applianceControlFields = [window.applianceControlsSizeField, { name: 'extra_controls', selector: { object: {} } }, { name: 'extra_controls_collapsed', selector: { boolean: {} } }];
   // Menu déroulant dans une tuile (#1067) : liste native, transparente, posée sur toute la tuile (select, input_select).
   // Tant qu'elle est ouverte la carte n'est pas redessinée, sinon elle se refermerait à chaque mise à jour ; 20 s au plus,
   // car un navigateur ne signale pas toujours une liste refermée sans choix.
@@ -626,7 +627,35 @@
     if (!NT_SHEET) { try { NT_SHEET = new CSSStyleSheet(); NT_SHEET.replaceSync(':host([no-tiles]) .tiles,:host([no-tiles]) .stats,:host([no-tiles]) .vtiles{display:none!important}'); } catch (e) { return; } }
     if (!root.adoptedStyleSheets.includes(NT_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, NT_SHEET];
   };
+  // controls_size : taille des tuiles et des boutons en % (80 à 200, défaut 100), pour les tablettes murales. Le titre et le dessin ne changent pas.
+  // Feuille partagée, comme show_tiles : zoom sur les grilles de tuiles, les rangées de boutons (qui passent à la ligne) et les boutons isolés ; un bouton déjà dans une zone agrandie ne l'est pas deux fois.
+  // Cartes de base : une seule colonne de tuiles quand deux ne tiennent plus (jamais plus de deux).
+  let CZ_SHEET = null;
+  const CZ_CSS = `
+:host([controls-size]) :is(.tiles,.stats,.vtiles,.ac-xc,.modes,.ctl,.ctrls,.btns,.steps,.presets,.set,button,select){zoom:var(--ac-controls-zoom,1)}
+:host([controls-size]) :is(.tiles,.stats,.vtiles,.ac-xc,.modes,.ctl,.ctrls,.btns,.steps,.presets,.set,button) :is(.tiles,.stats,.vtiles,.ac-xc,.modes,.ctl,.ctrls,.btns,.steps,.presets,.set,button,select){zoom:1}
+:host([controls-size]) ha-card.compact{--ac-controls-zoom:var(--ac-controls-zoom-compact)}
+:host([controls-size="big"]) :is(.ctl,.ctrls,.btns){flex-wrap:wrap}
+:host([controls-size="big"]) :is(.stat,.tile){min-width:0;overflow-wrap:anywhere}
+:host([controls-size="big"]) .btns>.btn{min-width:max-content;max-width:100%}
+:host([controls-size="big"]) ha-card:not(.layout-split):not(.compact) .stats[data-xt]{grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr))!important}
+:host([controls-size="big"]) ha-card:not(.compact) .body>.side:has(>.tiles){flex-basis:min(100%,calc(130px * var(--ac-controls-zoom,1)))}
+:host([controls-size="big"]:not([illus-pos]):not([tiles-pos="left"]):not([tiles-pos="right"])) .wrap:not(.layout-split) .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(96px,40%)),1fr))}`;
+  window.applianceControlsSize = (el, cfg) => {
+    const n = Number(cfg && cfg.controls_size), z = n > 0 ? Math.max(80, Math.min(200, n)) / 100 : 1;
+    if (z === 1) { el.removeAttribute('controls-size'); el.style.removeProperty('--ac-controls-zoom'); el.style.removeProperty('--ac-controls-zoom-compact'); return; }
+    el.setAttribute('controls-size', z > 1 ? 'big' : 'small'); el.style.setProperty('--ac-controls-zoom', String(z));
+    el.style.setProperty('--ac-controls-zoom-compact', String(Math.min(1.5, z))); // compact: true : colonne étroite, 150 % au plus
+    window.applianceControlsSheet(el); Promise.resolve().then(() => window.applianceControlsSheet(el)); // la carte peut créer son shadow DOM après cet appel
+  };
+  window.applianceControlsSheet = (el) => {
+    const root = el && el.shadowRoot;
+    if (!root || !el.hasAttribute('controls-size') || !('adoptedStyleSheets' in root) || typeof CSSStyleSheet !== 'function') return;
+    if (!CZ_SHEET) { try { CZ_SHEET = new CSSStyleSheet(); CZ_SHEET.replaceSync(CZ_CSS); } catch (e) { return; } }
+    if (!root.adoptedStyleSheets.includes(CZ_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, CZ_SHEET];
+  };
   window.applianceSize = (el, cfg) => {
+    window.applianceControlsSize(el, cfg);
     el.toggleAttribute('ac-force-motion', cfg?.animations === true);
     el.toggleAttribute('no-tiles', !!cfg && cfg.show_tiles === false);
     if (cfg && cfg.show_tiles === false) { window.applianceNoTiles(el); Promise.resolve().then(() => window.applianceNoTiles(el)); }
@@ -1098,4 +1127,4 @@ ${['uf-blink 1.2s steps(1)', 'uf-double 1.8s steps(1)', 'uf-gap 5s steps(1)', 'u
 
 })();
 
-window.__acHelpers="beed80d52a63";
+window.__acHelpers="82a3d85d5a6e";
