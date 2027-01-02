@@ -1,5 +1,8 @@
 # Water meter
 
+For manually mapped [Flume 1, Flume 2 and HomeWizard Watermeter](water-monitors.md) profiles, use their read-only configuration. The generic meter estimates and controls below do not apply to those models.
+
+## Generic meter
 <p align="center"><img src="../water-roof-window.gif" width="600" alt="Animated water meter and roof window cards"></p>
 
 `custom:appliance-water-meter-card`: a brass water meter with a blue dial. The odometer shows the index (black m³ wheels, red litre wheels), the red flow star spins with the flow and water runs in the pipes.

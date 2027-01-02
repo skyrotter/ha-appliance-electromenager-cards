@@ -125,6 +125,86 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     @media(prefers-reduced-motion:reduce){.wg-svg *{transition:none!important;animation:none!important}}
     @container(max-width:200px){ha-card{padding:7px;gap:5px}.wg-title{font-size:12px}.wg-list{grid-template-columns:minmax(0,1fr)}.wg-tile{padding:4px 5px}.wg-v{font-size:12px}}
   `;
+  // HA identifies a Flume sensor by device ID, but supplies the same model string for both generations.
+  const MONITORS = {flume_1_f1100:'Flume 1 · F1100',flume_2:'Flume 2',homewizard_hwe_wtr:'HomeWizard Watermeter · HWE-WTR'};
+  const monitorModel=c=>Object.hasOwn(MONITORS,c?.model);
+  const homeWizard=c=>c?.model==='homewizard_hwe_wtr';
+  const monitorConfig=c=>Object.fromEntries(Object.entries(c).filter(([k])=>[
+    'type','model','device','name','layout','title_layout','grid_options','compact','language','labels',
+    'illustration_size','entity_flow',homeWizard(c)?'entity_index':'entity_today','show_flow',homeWizard(c)?'show_index':'show_today','animations'
+  ].includes(k)));
+  const FLUME_FIELDS=[
+    ['flow','current_interval','volume_flow_rate','measurement',['gal/min','L/min','L/h','L/s','m³/h','m³/min','ft³/min']],
+    ['today','today','water','total_increasing',['gal','L','m³','ft³']]
+  ];
+  const HOMEWIZARD_FIELDS=[
+    ['flow','active_liter_lpm',...FLUME_FIELDS[0].slice(2)],
+    ['index','total_liter_m3',...FLUME_FIELDS[1].slice(2)]
+  ];
+  function meterReports(c,h){
+    const devices=asList(c.device);
+    const hw=homeWizard(c),fields=(hw?HOMEWIZARD_FIELDS:FLUME_FIELDS).filter(([k])=>c['entity_'+k]&&c['show_'+k]!==false);
+    const ids=fields.map(([k])=>c['entity_'+k]);
+    const owners=new Set(ids.map(id=>h.entities?.[id]?.device_id).filter(Boolean));
+    const conflict=devices.length>1||owners.size>1||new Set(ids).size!==ids.length;
+    return fields.map(([key,role,dc,sc,units])=>{
+      const id=c['entity_'+key],s=h.states?.[id],a=s?.attributes,r=h.entities?.[id],d=h.devices?.[r?.device_id];
+      const valid=!conflict&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+        r?.platform===(hw?'homewizard':'flume')&&r.translation_key===role&&!!r.device_id&&(!devices.length||devices[0]===r.device_id)&&
+        (hw?d?.model_id==='HWE-WTR':(!d?.model||d.model==='Flume Smart Water Monitor')&&!/^Flume Bridge\b/i.test(d?.name||''))&&
+        !s.assumed_state&&!s.restored&&!a?.assumed_state&&!a?.restored&&a?.device_class===dc&&a.state_class===sc&&
+        units.includes(a.unit_of_measurement)&&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number.isFinite(Number(s.state));
+      return {key,value:valid?s.state+' '+a.unit_of_measurement:null};
+    });
+  }
+  const meterArt=model=>model==='homewizard_hwe_wtr'?`<svg class="hw-front" viewBox="0 0 240 154" role="img" aria-label="HomeWizard HWE-WTR" data-model="${model}">
+    <defs><linearGradient id="hw-shell" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".58" stop-color="#f4f5f7"/><stop offset=".89" stop-color="#e3e5e9"/><stop offset="1" stop-color="#c0c3c9"/>
+    </linearGradient></defs>
+    <ellipse cx="120" cy="124" rx="89" ry="5" opacity=".13"/>
+    <rect x="14" y="30" width="212" height="94" rx="47" fill="url(#hw-shell)" stroke="#b9bec6"/>
+    <path d="M132 31q-7 46 0 92" stroke="#c7cad0" fill="none"/>
+    <path d="M117 61q-3 16 0 32" stroke="#d5d9df" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M116 60q-3 16 0 32" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="173" cy="77" r="34" fill="#f7f8fa" stroke="#e1e4e8"/>
+    <circle cx="173" cy="77" r="30" fill="url(#hw-shell)" stroke="#878d96" stroke-width="1.2" stroke-dasharray="161 28" transform="rotate(116 173 77)"/>
+  </svg>`:`<svg class="flume-front" viewBox="0 0 240 154" role="img" aria-label="${MONITORS[model]}" data-model="${model}">
+    <defs>
+      <linearGradient id="flume-case" x2="0" y2="1"><stop stop-color="#d6d6d4"/><stop offset=".2" stop-color="#c2c2c0"/><stop offset=".85" stop-color="#aaa9a8"/><stop offset="1" stop-color="#939392"/></linearGradient>
+      <linearGradient id="flume-black"><stop stop-color="#141619"/><stop offset=".48" stop-color="#343538"/><stop offset="1" stop-color="#17181b"/></linearGradient>
+    </defs>
+    <ellipse cx="120" cy="144" rx="95" ry="4" fill="#10151d" opacity=".15"/>
+    ${model==='flume_1_f1100'?`
+      <rect x="10" y="58" width="220" height="39" rx="8" fill="#1c1e22"/>
+      <path d="M19 65v25m202-25v25" stroke="#55565a" stroke-width="5"/>
+      <rect x="34" y="7" width="172" height="136" rx="7" fill="url(#flume-black)" stroke="#08090a" stroke-width="2"/>
+      <rect x="49" y="23" width="142" height="104" rx="4" fill="#403b3c" stroke="#161619"/>
+      ${[15,135].map(y=>[43,77,120,163,197].map(x=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#090a0c" stroke="#424347"/>`).join('')).join('')}
+      ${[42,198].map(x=>[52,88].map(y=>`<circle cx="${x}" cy="${y}" r="5" fill="#0b0b0c"/>`).join('')).join('')}
+      <g fill="#e3dedb" font-family="sans-serif"><text x="58" y="41" font-size="14">flume</text>
+        <text x="58" y="54" font-size="6">Flume Sensor</text><text x="106" y="71" font-size="8">Model F1100</text></g>
+      <path d="M106 79h55m-55 6h43m-43 6h49" stroke="#b7b2ae" stroke-width="1.5"/>
+    `:`
+      <rect x="41" y="130" width="158" height="13" rx="4" fill="#656569"/>
+      <rect x="85" y="130" width="70" height="13" rx="3" fill="#afafad"/>
+      <rect x="15" y="10" width="210" height="126" rx="13" fill="url(#flume-case)" stroke="#939391"/>
+      <path d="M23 21L63 39H177L217 21V124L177 107H63L23 124Z" fill="#bdbdbb" opacity=".6"/>
+      <rect x="63" y="39" width="114" height="68" rx="4" fill="#b9b9b7"/>
+      <path d="M40 12v7h39v-7m82 0v7h39v-7" fill="#a6a6a4" stroke="#8b8c8a"/>
+      <path d="M79 78q1-13 10-13h10l-3 6H86l-2 7Z" fill="#eeeeef"/>
+      <path d="M79 79q0-6 7-6l-2 7q-4 4-5-1" fill="#25a4c4"/>
+      <text x="105" y="80" fill="#efeff1" font-size="20" font-family="sans-serif">flume</text>
+    `}
+  </svg>`;
+  const MONITOR_CSS=WG_CSS+`
+    .flume-front,.hw-front{width:100%;max-width:225px;max-height:158px;margin:auto}
+    .compact .flume-front,.compact .hw-front{max-height:108px}
+    .meter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:6px}
+    .meter-list .wg-tile{border-bottom:2px solid transparent}
+    .meter-list .reported{border-bottom-color:#449fc4}
+    @keyframes meter-update{from{background:#49b9e338}}
+    @media(prefers-reduced-motion:no-preference){:host(:not([meter-offscreen])) .changed{animation:meter-update .65s ease-out}}
+  `;
   const WG_ART=()=>`<svg class="wg-svg" viewBox="65 0 125 176" role="img" aria-label="Watergate Sonic Valve 2.0, front view">
       <defs><linearGradient id="wg-body"><stop offset="0" stop-color="#4a4b4e"/><stop offset=".07" stop-color="#303135"/><stop offset=".18" stop-color="#26272a"/><stop offset=".88" stop-color="#2b2c2f"/><stop offset="1" stop-color="#454649"/></linearGradient>
       <linearGradient id="wg-handle" x2=".5" y2="1"><stop offset="0" stop-color="#414246"/><stop offset=".42" stop-color="#303135"/><stop offset="1" stop-color="#232428"/></linearGradient>
@@ -167,6 +247,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   class ApplianceWaterMeterCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(c) {
+      if(monitorModel(c))return {};
       if(wgModel(c)) {
         if(Array.isArray(c.device)&&c.device.length!==1)return {};
         return {entity_flow:'watergate.sensor@volume_flow_rate+one',entity_index:'watergate.sensor@water:water_meter_volume!negative+one',entity_temperature:'watergate.sensor@temperature:water_temperature+one',entity_pressure:'watergate.sensor@pressure:water_pressure+one',entity_voltage:'watergate.sensor@voltage:battery_voltage+one'};
@@ -197,12 +278,14 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_flow: true, show_today: true, show_index: true, show_cost: true, show_temperature: true, show_pressure: true, leak_minutes: 60, flow_threshold: 0.05, freeze_threshold: 3, ...wgConfig(c) };
       if(wgModel(c))this._c=wgConfig(this._c);
+      if(monitorModel(c))this._c=monitorConfig(c);
+      this._watchMeter();
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || wgModel(this._c)) this._render(); }
-    connectedCallback() { this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 20000); }
-    disconnectedCallback() { clearInterval(this._tick); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || wgModel(this._c) || monitorModel(this._c)) this._render(); }
+    connectedCallback() { this._watchMeter();this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 20000); }
+    disconnectedCallback() { this._meterObserver?.disconnect();clearInterval(this._tick); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -321,7 +404,41 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._root.getElementById('wg-fields').innerHTML=values.join('');
     }
 
+    _watchMeter(){
+      this._meterObserver?.disconnect();
+      if(!this.isConnected||!monitorModel(this._c)||typeof IntersectionObserver==='undefined')return;
+      this._meterObserver??=new IntersectionObserver(entries=>this.toggleAttribute('meter-offscreen',!entries.at(-1).isIntersecting));
+      this._meterObserver.observe(this);
+    }
+    _renderMonitor(){
+      const c=this._c;
+      if(!this._built){
+        const root=this.shadowRoot||this.attachShadow({mode:'open'});
+        root.innerHTML=`<style>${MONITOR_CSS}</style><ha-card class="${c.compact||c.layout==='compact'?'compact':''}">
+          <div class="wg-title">${esc(c.name||MONITORS[c.model])}</div>${meterArt(c.model)}<div class="meter-list"></div></ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const list=this._root.querySelector('.meter-list'),rows=meterReports(c,this._hass);
+      if(!rows.length)list.textContent=this._t('unavailable');
+      for(const {key,value} of rows){
+        let tile=list.querySelector('[data-key="'+key+'"]');
+        if(!tile){
+          tile=document.createElement('div');tile.dataset.key=key;tile.className='wg-tile';
+          tile.innerHTML='<div class="wg-l"></div><div class="wg-v"></div>';list.append(tile);
+          tile.addEventListener('animationend',()=>tile.classList.remove('changed'));
+        }
+        tile.querySelector('.wg-l').textContent=this._l(key)+(key==='flow'&&!homeWizard(c)?' · 1 min':'');
+        const v=tile.querySelector('.wg-v');
+        if(v.textContent!==(value||'—')){
+          tile.classList.toggle('changed',!!value&&tile.classList.contains('reported')&&c.animations!==false&&!this.hasAttribute('meter-offscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+          v.textContent=value||'—';
+        }
+        tile.classList.toggle('reported',!!value);
+      }
+    }
+
     _render() {
+      if(monitorModel(this._c))return this._renderMonitor();
       if(wgModel(this._c))return this._renderWG();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
@@ -397,7 +514,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const previous=this._c.model;
+          this._c=monitorModel(e.detail.value)?monitorConfig(e.detail.value):e.detail.value;
+          if(previous!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -406,17 +525,27 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       this._form.hass = this._hass;
-      this._form.data = { ...this._c, entity_leak: asList(this._c && this._c.entity_leak) }; // le form attend un array
-      this._form.schema = wgModel(this._c)?[
+      this._form.data = monitorModel(this._c)?monitorConfig(this._c):{ ...this._c, entity_leak: asList(this._c && this._c.entity_leak) }; // le form attend un array
+      const model={name:'model',selector:{select:{mode:'dropdown',options:[
+        {value:'',label:window.applianceEditorLabel('model_drawing',this._hass)},
+        {value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'},
+        ...Object.entries(MONITORS).map(([value,label])=>({value,label}))
+      ]}}};
+      this._form.schema = monitorModel(this._c)?[
+        {name:'name',selector:{text:{}}},model,
+        ent('entity_flow','sensor',{device_class:'volume_flow_rate',integration:homeWizard(this._c)?'homewizard':'flume'}),
+        ent(homeWizard(this._c)?'entity_index':'entity_today','sensor',{device_class:'water',integration:homeWizard(this._c)?'homewizard':'flume'}),
+        {name:'compact',selector:{boolean:{}}},bool('animations'),window.applianceLanguageField(T)
+      ]:wgModel(this._c)?[
         {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},
-        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('model_drawing',this._hass)},{value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'}]}}},
+        model,
         ent('entity_flow','sensor',{device_class:'volume_flow_rate'}),ent('entity_index','sensor',{device_class:'water'}),
         ent('entity_temperature','sensor',{device_class:'temperature'}),ent('entity_pressure','sensor',{device_class:'pressure'}),ent('entity_voltage','sensor',{device_class:'voltage'}),ent('entity_valve','valve',{device_class:'water'}),
         bool('animations'),window.applianceLanguageField(T),
       ]:[
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode:'dropdown', options:[{value:'',label:window.applianceEditorLabel('model_drawing', this._hass)},{value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'}] } } },
+        model,
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

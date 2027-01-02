@@ -6991,6 +6991,66 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c.el.remove();
 }
 
+// Flume water sensors only. Manual generation and explicit interval and day roles.
+for(const model of ['flume_1_f1100','flume_2']){
+ const flow='sensor.water_minute',today='sensor.water_day';
+ const cfg={type:'custom:appliance-water-meter-card',model,entity_flow:flow,entity_today:today,device:'sensor1',layout:'compact',grid_options:{columns:6},entity_valve:'valve.x',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.x'}],entity_leak:'binary_sensor.x',entity_index:'sensor.x'};
+ const c=card('water-meter',cfg,[],'en'),q=s=>c.el.shadowRoot.querySelector(s),val=k=>q('[data-key="'+k+'"] .wg-v')?.textContent;
+ const check=(name,pass)=>ok(model+' '+name,pass);
+ const report=(raw='1.75',attrs={},meta={},day='14',dayMeta={})=>{
+  const h=hassOf([mk(flow,raw,{unit_of_measurement:'gal/min',device_class:'volume_flow_rate',state_class:'measurement',...attrs}),mk(today,day,{unit_of_measurement:'gal',device_class:'water',state_class:'total_increasing'}),mk('sensor.x',55),mk('binary_sensor.x','on'),mk('valve.x','open')],'en');
+  h.entities={[flow]:{device_id:'sensor1',translation_key:'current_interval',platform:'flume',...meta},[today]:{device_id:'sensor1',translation_key:'today',platform:'flume',...dayMeta}};
+  h.devices={sensor1:{model:'Flume Smart Water Monitor',name:'Flume Sensor Example'}};c.el.hass=h;return h;
+ };
+ const original=q('svg').outerHTML,h=report();
+ check('actual reports',val('flow')==='1.75 gal/min'&&val('today')==='14 gal'&&q('svg').dataset.model===model);
+ q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+ check('no commands or inferred alerts',!h.calls.length&&!q('.wm-flow,.wm-star,button,.alert,input,animate,.ac-xc')&&!['entity_index','entity_valve','entity_leak','tap_action','extra_controls'].some(k=>k in c.el._c));
+ report('0',{}, {},'0');check('zero readings',val('flow')==='0 gal/min'&&val('today')==='0 gal');
+ report('3.2',{unit_of_measurement:'L/min'});check('preserve unit',val('flow')==='3.2 L/min');
+ for(const [v,a,r] of [['unknown'],['unavailable'],['-4'],['1e2'],['12 L'],['3',{restored:true}],['3',{assumed_state:true}],['3',{device_class:'water'}],['3',{unit_of_measurement:'gal/h'}],['3',{state_class:'total'}],['3',{},{translation_key:'last_60_min'}],['3',{},{platform:'other'}],['3',{},{device_id:null}]]){
+  report(v,a,r,'99');check('invalid interval '+JSON.stringify([v,a,r]),val('flow')==='—'&&val('today')==='99 gal'&&q('svg').outerHTML===original);
+ }
+ report('2',{},{},'17',{translation_key:'week_to_date'});check('no substitution of weekly usage',val('today')==='—'&&val('flow')==='2 gal/min');
+ report('2',{},{},'17',{device_id:'other'});check('mixed devices',val('today')==='—'&&val('flow')==='—');
+ const bridge=report();bridge.devices.sensor1.name='Flume Bridge Example';c.el.hass={...bridge};check('reject bridge',val('today')==='—'&&val('flow')==='—');
+ c.el.hass=hassOf(Object.values(h.states),'en');check('missing registry',val('today')==='—'&&val('flow')==='—');
+ c.el.setConfig({...cfg,entity_flow:false});report();check('today alone',!q('[data-key="flow"]')&&val('today')==='14 gal');
+ const ed=document.createElement('appliance-water-meter-card-editor');ed.hass=h;ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form');let saved;
+ ed.addEventListener('config-changed',e=>saved=e.detail.config);
+ form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...form.data,name:'Meter'}}}));
+ check('picker and manual-only fields',form.schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value).join()===',watergate_sonic_2,flume_1_f1100,flume_2,homewizard_hwe_wtr'&&!form.schema.some(x=>['entity_valve','entity_leak','extra_controls','device'].includes(x.name)));
+ c.el.setConfig(JSON.parse(JSON.stringify(saved)));report();
+ check('editor reload',saved.name==='Meter'&&saved.model===model&&saved.type===cfg.type&&saved.layout===cfg.layout&&saved.grid_options.columns===6&&saved.entity_flow===flow&&saved.entity_today===today&&!saved.entity_valve&&q('ha-card.compact')&&val('flow')==='1.75 gal/min');
+ c.el.setConfig({model:'watergate_sonic_2'});check('Watergate restored',!!q('.wg-hardware')&&!q('.flume-front'));c.el.remove();
+}
+
+// HomeWizard HWE-WTR, require the meter board rather than matched P1 sensor names.
+{
+ const model='homewizard_hwe_wtr',f='sensor.lpm',i='sensor.total',cfg={model,entity_flow:f,entity_index:i,entity_today:'sensor.day',entity_valve:'valve.test',entity_leak:'binary_sensor.leak'};
+ const c=card('water-meter',cfg,[],'en'),q=s=>c.el.shadowRoot.querySelector(s),values=()=>[...c.el.shadowRoot.querySelectorAll('.wg-v')].map(x=>x.textContent).join('|');
+ const report=(board,flow='0',total='100',attrs={},role='active_liter_lpm')=>{
+  const h=hassOf([mk(f,flow,{unit_of_measurement:'L/min',device_class:'volume_flow_rate',state_class:'measurement',...attrs}),mk(i,total,{unit_of_measurement:'m³',device_class:'water',state_class:'total_increasing'})],'en');
+  h.entities={[f]:{platform:'homewizard',device_id:'meter',translation_key:role},[i]:{platform:'homewizard',device_id:'meter',translation_key:'total_liter_m3'}};
+  h.devices={meter:{model_id:board}};c.el.hass=h;return h;
+ };
+ const id='HWE-WTR',h=report(id),art=q('svg').outerHTML;
+ ok('HWE-WTR exact front and measured zero',!!q('.hw-front')&&values()==='0 L/min|100 m³'&&!c.el._c.entity_today&&!c.el._c.entity_valve&&!q('button,.wm-star,.alert'));
+ for(const board of ['HWE-P1','HWE-P1-1',undefined]){report(board);ok('reject different or absent board '+board,values()==='—|—');}
+ for(const attrs of [{assumed_state:true},{restored:true},{unit_of_measurement:'W'},{device_class:'power'}]){
+  report(id,'3','101',attrs);ok('invalid flow '+JSON.stringify(attrs),values()==='—|101 m³');
+ }
+ report(id,'unknown','102');ok('no flow derived from total',values()==='—|102 m³');
+ report(id,'2','103',{},'water_meter');ok('reject external meter role',values()==='—|103 m³');
+ report(id,'2.15','105');q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+ ok('static shell and no command',q('svg').outerHTML===art&&values()==='2.15 L/min|105 m³'&&!h.calls.length&&!c.el._hass.calls.length);
+ const ed=document.createElement('appliance-water-meter-card-editor');ed.hass=h;ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form'),fields=form.schema.map(x=>x.name);
+ ok('HWE-WTR editor',fields.includes('entity_index')&&!fields.includes('entity_today')&&!fields.includes('entity_valve'));
+ c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
