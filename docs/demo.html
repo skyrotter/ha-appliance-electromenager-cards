@@ -423,6 +423,13 @@ const SCEN = [
       set('switch.demo_printer', 'on');
       range(ctl, 'Puissance', 'sensor.demo_printer_power', 0, 450, 1, 320, 'W', W);
     } },
+  { kind: 'printer', title: 'Canon PIXMA TS5352 (IPP)',
+    cfg: { model: 'canon_ts5352_svg', name: 'Canon PIXMA TS5352', entity: 'sensor.demo_ts_job', ink_black: 'sensor.demo_ts_k', ink_color: 'sensor.demo_ts_colour' },
+    build(ctl) {
+      select(ctl, 'État IPP', 'sensor.demo_ts_job', [['idle', 'Veille'], ['printing', 'Impression'], ['stopped', 'Arrêt'], ['unavailable', 'Indisponible']], 'printing');
+      range(ctl, 'Noir', 'sensor.demo_ts_k', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Couleur', 'sensor.demo_ts_colour', 0, 100, 1, 37, '%', { unit_of_measurement: '%' });
+    } },
   { kind: 'printer', title: 'Imprimante Brother (encre)',
     cfg: { model: 'brother_mfcj5955dw', name: 'Brother MFC-J5955DW', entity: 'sensor.demo_br_status', status_message: 'sensor.demo_br_msg', ink_black: 'sensor.demo_br_k', ink_cyan: 'sensor.demo_br_c', ink_magenta: 'sensor.demo_br_m', ink_yellow: 'sensor.demo_br_y' },
     build(ctl) {

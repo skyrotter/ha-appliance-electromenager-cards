@@ -7,7 +7,7 @@ const officePrinterModel=c=>{
 };
 const officePrinterConfig=(kind,c)=>{
  const p=kind==="printer"&&officePrinterModel(c);if(!p)return c;
- return {...c,switch:null,extra_controls:[],ink_color:null,...(p.colour?{}:{ink_cyan:null,ink_magenta:null,ink_yellow:null}),
+ return {...c,switch:null,extra_controls:[],ink_color:p.model.tri?c.ink_color:null,...(p.colour&&!p.model.tri?{}:{ink_cyan:null,ink_magenta:null,ink_yellow:null}),
    tap_action:{action:"more-info"},hold_action:{action:"none"},double_tap_action:{action:"none"}};
 };
 const officeSensorNumber=(s,units)=>s&&domainOf(s.entity_id)==="sensor"&&units.test(s.attributes?.unit_of_measurement||"")&&
@@ -23,7 +23,7 @@ const officePrinterCompute=(hass,c,m)=>{
  const fault=reasons.find(v=>typeof v==="string"&&/^(media-jam(-error)?|media-empty-error|marker-supply-empty-error|cover-open-error|door-open-error)$/.test(v));
  const reportedFault=/^(paper_jam|paper jam|no_paper|no paper|out of paper|no_ink|no ink|no_toner|no toner|cover_open|cover open|door_open|door open|error|stopped|service requested)$/i.test(text);
  if(m.status!=="unavailable"&&m.status!=="off"&&(reportedFault||fault)){m.alerts.push(fault||text);m.status="failed";}
- const mapped=[["k","ink_black",c.ink_black],...(p.colour?[["c","ink_cyan",c.ink_cyan],["m","ink_magenta",c.ink_magenta],["y","ink_yellow",c.ink_yellow]]:[])].filter(x=>x[2]);
+ const mapped=[["k","ink_black",c.ink_black],...(p.model.tri?[["t","ink_color",c.ink_color]]:p.colour?[["c","ink_cyan",c.ink_cyan],["m","ink_magenta",c.ink_magenta],["y","ink_yellow",c.ink_yellow]]:[])].filter(x=>x[2]);
  const low=Number(c.ink_low)>0&&Number(c.ink_low)<=100?Number(c.ink_low):15;
  m.ink=mapped.filter(x=>mapped.filter(y=>y[2]===x[2]).length===1).map(([k,key,id])=>{
    const q=S(id),marker=id+" "+(q?.attributes?.marker_type||"");

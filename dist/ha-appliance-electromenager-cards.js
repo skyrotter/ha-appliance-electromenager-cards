@@ -4915,6 +4915,7 @@ Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "
    The detached status dot is card telemetry, not a printer LED. No invented
    paper output, physical LCD, scanner light or internal movement. */
 const BROTHER_OFFICE=Object.freeze({
+  brother_hll2460dw_svg:{sku:"HL-L2460DW",w:356,h:183,finish:"charcoal",shape:"single",recessedGrip:true,manual:true},
   brother_hll2400dw_svg:{sku:"HL-L2400DW",w:356,h:183,finish:"charcoal",shape:"single"},
   brother_hll2865dw_svg:{sku:"HL-L2865DW",w:356,h:183,finish:"white",shape:"single"},
   brother_dcpl2620dw_svg:{sku:"DCP-L2620DW",w:410,h:272,finish:"charcoal",shape:"flat"},
@@ -4949,6 +4950,8 @@ const brotherOfficeArt=c=>{
       +r(12,panelY+14,76,Math.max(3,baseY-panelY-15),black,1)+r(2,baseY-2,96,2,edge,.5);
     if(m.colour)top+=r(5,baseY+6,m.usb?2:0,m.usb?4:0,black,.3)+`<g transform="translate(88 ${baseY+baseH*.34})"><path d="M-3 0L0 -3 3 0 0 3Z" fill="#3282ad"/><path d="M0 -2L2 0 0 2Z" fill="#d43b79"/></g>`;
   }
+  if(m.recessedGrip)top+=r(36,10,28,5,black,.5)+r(1,50,98,1.4,black,0)
+    +'<path d="M36 100L37 87H63L64 100Z" fill="#242628"/>'+r(38,89,24,4,"#18191a",.5);
   return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${shell}${drawer}${top}</g><circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
 };
 const SVG_PRINTER_BEFORE_BROTHER_OFFICE=SVG.printer;
@@ -4957,6 +4960,13 @@ SVG.printer=c=>brotherOfficeArt(c)||SVG_PRINTER_BEFORE_BROTHER_OFFICE(c);
 /* Straight-on OEM Canon elevations. Neutral screens and windows represent
    physical hardware only, not a reported display/ink/paper state. */
 const CANON_OFFICE=Object.freeze({
+ canon_ts5350_svg:{sku:"PIXMA TS5350",w:403,h:148,finish:"black",shell:"ts53",tri:true,manual:true},
+ canon_ts5351_svg:{sku:"PIXMA TS5351",w:403,h:148,finish:"white",shell:"ts53",tri:true,manual:true},
+ canon_ts5352_svg:{sku:"PIXMA TS5352",w:403,h:148,finish:"pink",shell:"ts53",tri:true,manual:true},
+ canon_tr4650_svg:{sku:"PIXMA TR4650",w:435,h:189,finish:"black",shell:"tr46",tri:true,manual:true},
+ canon_tr4651_svg:{sku:"PIXMA TR4651",w:435,h:189,finish:"white",shell:"tr46",tri:true,manual:true},
+ canon_gx1050_svg:{sku:"MAXIFY GX1050",w:374,h:186,finish:"white",shell:"gx1",manual:true},
+ canon_gx2050_svg:{sku:"MAXIFY GX2050",w:374,h:225,finish:"white",shell:"gx2",manual:true},
  canon_ts6350_svg:{sku:"PIXMA TS6350",w:376,h:141,finish:"black",shell:"ts"},
  canon_ts6351_svg:{sku:"PIXMA TS6351",w:376,h:141,finish:"white",shell:"ts"},
  canon_tr7650_svg:{sku:"PIXMA TR7650",w:438,h:190,finish:"black",shell:"tr"},
@@ -4975,7 +4985,27 @@ const canonOfficeArt=c=>{
  const screen=(sx,sy,sw,sh)=>r(sx,sy,sw,sh,slot,1.2)+r(sx+1.1,sy+1.1,sw-2.2,sh-2.2,"#738187",.7);
  const keys=(bx,by,n,cols=2,gap=4.5)=>Array.from({length:n},(_,i)=>r(bx+(i%cols)*gap,by+Math.floor(i/cols)*6,3.2,3.9,"#454c4f",.7,"#62686a")).join("");
  let a=r(0,0,100,100,body,3,edge)+r(1,1,98,98,panel,2);
- if(m.shell==="ts"){
+ if(m.shell==="ts53"){
+  // Full-width fascia, right OLED and keys, recessed lower cassette.
+  const pink=m.finish==="pink",caseFill=pink?"#edabb9":body,face=pink?"#ffd7df":panel,seam=pink?"#bf788a":edge;
+  a=r(0,0,100,100,caseFill,5,seam)+r(1,1,98,8,face,2,seam)+r(1,10,98,46,face,2,seam);
+  a+=pink?'<text x="12" y="37" font-size="4" fill="#744454">Canon</text>':name(16,37);
+  a+=screen(68,21,9,24)+keys(62,23,3,1)+keys(79,23,6,2,4.7)+r(90,21,3,6,"#d59068",1)+r(90,37,3,6,window,1);
+  a+=r(16,56,60,42,slot,1)+r(17,67,58,30,caseFill,1,seam)+r(39,68,15,4,seam,1)+r(17,91,58,6,face,1,seam);
+ }else if(m.shell==="tr46"){
+  // Closed output door below the feeder, narrow keypad down the left.
+  a+=r(1,1,98,23,body,2,edge)+r(44,2,53,14,slot,2)+r(15,1,36,21,panel,2,edge);
+  a+=r(1,1,14,23,panel,1,edge)+screen(3,3,10,5)+keys(3,10,6,3,3.6);
+  a+=r(1,25,98,73,body,2,edge)+r(19,26,63,71,panel,1,edge)+r(42,26,17,4,edge,1)+name(50,61);
+ }else if(m.shell==="gx1"||m.shell==="gx2"){
+  const feeder=m.shell==="gx2",lid=feeder?24:12;
+  a+=r(1,1,98,lid,body,2,edge);
+  if(feeder)a+=r(2,2,34,19,panel,2,edge)+r(37,3,60,13,edge,2)+r(40,4,56,8,panel,1);
+  a+=r(1,lid,98,15,dark,1)+r(2,lid+2,96,8,slot,.7);
+  a+=r(39,lid-4,36,33,"#34373b",2,slot)+screen(49,lid+1,17,21)+keys(42,lid+2,3,1)+keys(69,lid+2,3,1)+name(11,lid+25);
+  a+=r(16,58,65,40,slot,2)+r(17,67,63,30,body,1,edge)+r(18,72,61,8,edge,1)+r(35,94,22,4,edge,1)+r(66,85,12,10,window,1);
+  a+=r(82,70,16,28,slot,1)+[0,1,2,3].map(i=>r(83+i*3.7,73,2.6,22,window,.6)).join("");
+ }else if(m.shell==="ts"){
   a+=r(1,1,98,16,body,1,edge)+r(2,19,96,42,panel,1,edge)+name(16,39);
   a+=r(1,62,77,36,slot,1)+r(13,65,64,20,body,1)+r(1,86,77,12,body,1,edge);
   a+=r(1,59,77,2,window,.1)+r(80,22,18,75,panel,1,edge)+screen(85,25,11,17)+keys(82,46,8,2,7);
@@ -5010,6 +5040,7 @@ SVG.printer=c=>canonOfficeArt(c)||SVG_PRINTER_BEFORE_CANON_OFFICE(c);
    placement without implying visible ink fill; actual reported percentages
    stay in independent labelled HA telemetry bars. Status dot is not a LED. */
 const EPSON_OFFICE=Object.freeze({
+  epson_et2876_svg:{sku:"ET-2876",w:375,h:179,finish:"white",shell:"smalllcd",manual:true},
   epson_et2860_svg:{sku:"ET-2860",w:375,h:179,finish:"black",shell:"smallkeys"},
   epson_et2870_svg:{sku:"ET-2870",w:375,h:179,finish:"black",shell:"smalllcd"},
   epson_et3850_svg:{sku:"ET-3850",w:375,h:231,finish:"black",shell:"adfkeys"},
@@ -5060,6 +5091,8 @@ SVG.printer=c=>epsonOfficeArt(c)||SVG_PRINTER_BEFORE_EPSON_OFFICE(c);
 /* OEM HP exact straight front elevations. No inferred physical paper, display,
    LED, cartridge level or motion. Detached status cue only. */
 const HP_OFFICE=Object.freeze({
+ hp_lj4001dn_svg:{sku:"LaserJet Pro 4001dn",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1,manual:true},
+ hp_lj4001dw_svg:{sku:"LaserJet Pro 4001dw",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1,manual:true},
  hp_oj9120e_svg:{sku:"OfficeJet Pro 9120e",w:439.3,h:278,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:1},
  hp_oj9132e_svg:{sku:"OfficeJet Pro 9132e",w:437,h:318.3,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:2},
  hp_oj9730e_svg:{sku:"OfficeJet Pro 9730e",w:581,h:386,finish:"white",shell:"oj97",colour:true,scanner:true,drawers:2},
@@ -7714,6 +7747,8 @@ const deviceFill = (rules, cfg, hass) => {
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
 const deviceRules = (kind,c) => {
+  // Different IPP servers expose different markers. These profiles require explicit sensor IDs.
+  if(kind==="printer"&&officePrinterModel(c)?.model.manual)return {};
   if(kind==="printer"&&brotherOfficeModel(c)){
     const model=brotherOfficeModel(c),words=model.colour?["black","cyan","magenta","yellow"]:["black"];
     return {
@@ -10587,7 +10622,7 @@ const officePrinterModel=c=>{
 };
 const officePrinterConfig=(kind,c)=>{
  const p=kind==="printer"&&officePrinterModel(c);if(!p)return c;
- return {...c,switch:null,extra_controls:[],ink_color:null,...(p.colour?{}:{ink_cyan:null,ink_magenta:null,ink_yellow:null}),
+ return {...c,switch:null,extra_controls:[],ink_color:p.model.tri?c.ink_color:null,...(p.colour&&!p.model.tri?{}:{ink_cyan:null,ink_magenta:null,ink_yellow:null}),
    tap_action:{action:"more-info"},hold_action:{action:"none"},double_tap_action:{action:"none"}};
 };
 const officeSensorNumber=(s,units)=>s&&domainOf(s.entity_id)==="sensor"&&units.test(s.attributes?.unit_of_measurement||"")&&
@@ -10603,7 +10638,7 @@ const officePrinterCompute=(hass,c,m)=>{
  const fault=reasons.find(v=>typeof v==="string"&&/^(media-jam(-error)?|media-empty-error|marker-supply-empty-error|cover-open-error|door-open-error)$/.test(v));
  const reportedFault=/^(paper_jam|paper jam|no_paper|no paper|out of paper|no_ink|no ink|no_toner|no toner|cover_open|cover open|door_open|door open|error|stopped|service requested)$/i.test(text);
  if(m.status!=="unavailable"&&m.status!=="off"&&(reportedFault||fault)){m.alerts.push(fault||text);m.status="failed";}
- const mapped=[["k","ink_black",c.ink_black],...(p.colour?[["c","ink_cyan",c.ink_cyan],["m","ink_magenta",c.ink_magenta],["y","ink_yellow",c.ink_yellow]]:[])].filter(x=>x[2]);
+ const mapped=[["k","ink_black",c.ink_black],...(p.model.tri?[["t","ink_color",c.ink_color]]:p.colour?[["c","ink_cyan",c.ink_cyan],["m","ink_magenta",c.ink_magenta],["y","ink_yellow",c.ink_yellow]]:[])].filter(x=>x[2]);
  const low=Number(c.ink_low)>0&&Number(c.ink_low)<=100?Number(c.ink_low):15;
  m.ink=mapped.filter(x=>mapped.filter(y=>y[2]===x[2]).length===1).map(([k,key,id])=>{
    const q=S(id),marker=id+" "+(q?.attributes?.marker_type||"");

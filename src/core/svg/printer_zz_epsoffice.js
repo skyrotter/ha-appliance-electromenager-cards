@@ -2,6 +2,7 @@
    placement without implying visible ink fill; actual reported percentages
    stay in independent labelled HA telemetry bars. Status dot is not a LED. */
 const EPSON_OFFICE=Object.freeze({
+  epson_et2876_svg:{sku:"ET-2876",w:375,h:179,finish:"white",shell:"smalllcd",manual:true},
   epson_et2860_svg:{sku:"ET-2860",w:375,h:179,finish:"black",shell:"smallkeys"},
   epson_et2870_svg:{sku:"ET-2870",w:375,h:179,finish:"black",shell:"smalllcd"},
   epson_et3850_svg:{sku:"ET-3850",w:375,h:231,finish:"black",shell:"adfkeys"},

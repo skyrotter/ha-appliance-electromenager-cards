@@ -2,6 +2,7 @@
    The detached status dot is card telemetry, not a printer LED. No invented
    paper output, physical LCD, scanner light or internal movement. */
 const BROTHER_OFFICE=Object.freeze({
+  brother_hll2460dw_svg:{sku:"HL-L2460DW",w:356,h:183,finish:"charcoal",shape:"single",recessedGrip:true,manual:true},
   brother_hll2400dw_svg:{sku:"HL-L2400DW",w:356,h:183,finish:"charcoal",shape:"single"},
   brother_hll2865dw_svg:{sku:"HL-L2865DW",w:356,h:183,finish:"white",shape:"single"},
   brother_dcpl2620dw_svg:{sku:"DCP-L2620DW",w:410,h:272,finish:"charcoal",shape:"flat"},
@@ -36,6 +37,8 @@ const brotherOfficeArt=c=>{
       +r(12,panelY+14,76,Math.max(3,baseY-panelY-15),black,1)+r(2,baseY-2,96,2,edge,.5);
     if(m.colour)top+=r(5,baseY+6,m.usb?2:0,m.usb?4:0,black,.3)+`<g transform="translate(88 ${baseY+baseH*.34})"><path d="M-3 0L0 -3 3 0 0 3Z" fill="#3282ad"/><path d="M0 -2L2 0 0 2Z" fill="#d43b79"/></g>`;
   }
+  if(m.recessedGrip)top+=r(36,10,28,5,black,.5)+r(1,50,98,1.4,black,0)
+    +'<path d="M36 100L37 87H63L64 100Z" fill="#242628"/>'+r(38,89,24,4,"#18191a",.5);
   return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${shell}${drawer}${top}</g><circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
 };
 const SVG_PRINTER_BEFORE_BROTHER_OFFICE=SVG.printer;

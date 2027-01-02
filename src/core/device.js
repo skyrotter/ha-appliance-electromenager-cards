@@ -172,6 +172,8 @@ const deviceFill = (rules, cfg, hass) => {
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
 const deviceRules = (kind,c) => {
+  // Different IPP servers expose different markers. These profiles require explicit sensor IDs.
+  if(kind==="printer"&&officePrinterModel(c)?.model.manual)return {};
   if(kind==="printer"&&brotherOfficeModel(c)){
     const model=brotherOfficeModel(c),words=model.colour?["black","cyan","magenta","yellow"]:["black"];
     return {

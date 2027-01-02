@@ -1,6 +1,8 @@
 /* OEM HP exact straight front elevations. No inferred physical paper, display,
    LED, cartridge level or motion. Detached status cue only. */
 const HP_OFFICE=Object.freeze({
+ hp_lj4001dn_svg:{sku:"LaserJet Pro 4001dn",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1,manual:true},
+ hp_lj4001dw_svg:{sku:"LaserJet Pro 4001dw",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1,manual:true},
  hp_oj9120e_svg:{sku:"OfficeJet Pro 9120e",w:439.3,h:278,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:1},
  hp_oj9132e_svg:{sku:"OfficeJet Pro 9132e",w:437,h:318.3,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:2},
  hp_oj9730e_svg:{sku:"OfficeJet Pro 9730e",w:581,h:386,finish:"white",shell:"oj97",colour:true,scanner:true,drawers:2},

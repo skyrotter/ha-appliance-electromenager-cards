@@ -1,6 +1,13 @@
 /* Straight-on OEM Canon elevations. Neutral screens and windows represent
    physical hardware only, not a reported display/ink/paper state. */
 const CANON_OFFICE=Object.freeze({
+ canon_ts5350_svg:{sku:"PIXMA TS5350",w:403,h:148,finish:"black",shell:"ts53",tri:true,manual:true},
+ canon_ts5351_svg:{sku:"PIXMA TS5351",w:403,h:148,finish:"white",shell:"ts53",tri:true,manual:true},
+ canon_ts5352_svg:{sku:"PIXMA TS5352",w:403,h:148,finish:"pink",shell:"ts53",tri:true,manual:true},
+ canon_tr4650_svg:{sku:"PIXMA TR4650",w:435,h:189,finish:"black",shell:"tr46",tri:true,manual:true},
+ canon_tr4651_svg:{sku:"PIXMA TR4651",w:435,h:189,finish:"white",shell:"tr46",tri:true,manual:true},
+ canon_gx1050_svg:{sku:"MAXIFY GX1050",w:374,h:186,finish:"white",shell:"gx1",manual:true},
+ canon_gx2050_svg:{sku:"MAXIFY GX2050",w:374,h:225,finish:"white",shell:"gx2",manual:true},
  canon_ts6350_svg:{sku:"PIXMA TS6350",w:376,h:141,finish:"black",shell:"ts"},
  canon_ts6351_svg:{sku:"PIXMA TS6351",w:376,h:141,finish:"white",shell:"ts"},
  canon_tr7650_svg:{sku:"PIXMA TR7650",w:438,h:190,finish:"black",shell:"tr"},
@@ -19,7 +26,27 @@ const canonOfficeArt=c=>{
  const screen=(sx,sy,sw,sh)=>r(sx,sy,sw,sh,slot,1.2)+r(sx+1.1,sy+1.1,sw-2.2,sh-2.2,"#738187",.7);
  const keys=(bx,by,n,cols=2,gap=4.5)=>Array.from({length:n},(_,i)=>r(bx+(i%cols)*gap,by+Math.floor(i/cols)*6,3.2,3.9,"#454c4f",.7,"#62686a")).join("");
  let a=r(0,0,100,100,body,3,edge)+r(1,1,98,98,panel,2);
- if(m.shell==="ts"){
+ if(m.shell==="ts53"){
+  // Full-width fascia, right OLED and keys, recessed lower cassette.
+  const pink=m.finish==="pink",caseFill=pink?"#edabb9":body,face=pink?"#ffd7df":panel,seam=pink?"#bf788a":edge;
+  a=r(0,0,100,100,caseFill,5,seam)+r(1,1,98,8,face,2,seam)+r(1,10,98,46,face,2,seam);
+  a+=pink?'<text x="12" y="37" font-size="4" fill="#744454">Canon</text>':name(16,37);
+  a+=screen(68,21,9,24)+keys(62,23,3,1)+keys(79,23,6,2,4.7)+r(90,21,3,6,"#d59068",1)+r(90,37,3,6,window,1);
+  a+=r(16,56,60,42,slot,1)+r(17,67,58,30,caseFill,1,seam)+r(39,68,15,4,seam,1)+r(17,91,58,6,face,1,seam);
+ }else if(m.shell==="tr46"){
+  // Closed output door below the feeder, narrow keypad down the left.
+  a+=r(1,1,98,23,body,2,edge)+r(44,2,53,14,slot,2)+r(15,1,36,21,panel,2,edge);
+  a+=r(1,1,14,23,panel,1,edge)+screen(3,3,10,5)+keys(3,10,6,3,3.6);
+  a+=r(1,25,98,73,body,2,edge)+r(19,26,63,71,panel,1,edge)+r(42,26,17,4,edge,1)+name(50,61);
+ }else if(m.shell==="gx1"||m.shell==="gx2"){
+  const feeder=m.shell==="gx2",lid=feeder?24:12;
+  a+=r(1,1,98,lid,body,2,edge);
+  if(feeder)a+=r(2,2,34,19,panel,2,edge)+r(37,3,60,13,edge,2)+r(40,4,56,8,panel,1);
+  a+=r(1,lid,98,15,dark,1)+r(2,lid+2,96,8,slot,.7);
+  a+=r(39,lid-4,36,33,"#34373b",2,slot)+screen(49,lid+1,17,21)+keys(42,lid+2,3,1)+keys(69,lid+2,3,1)+name(11,lid+25);
+  a+=r(16,58,65,40,slot,2)+r(17,67,63,30,body,1,edge)+r(18,72,61,8,edge,1)+r(35,94,22,4,edge,1)+r(66,85,12,10,window,1);
+  a+=r(82,70,16,28,slot,1)+[0,1,2,3].map(i=>r(83+i*3.7,73,2.6,22,window,.6)).join("");
+ }else if(m.shell==="ts"){
   a+=r(1,1,98,16,body,1,edge)+r(2,19,96,42,panel,1,edge)+name(16,39);
   a+=r(1,62,77,36,slot,1)+r(13,65,64,20,body,1)+r(1,86,77,12,body,1,edge);
   a+=r(1,59,77,2,window,.1)+r(80,22,18,75,panel,1,edge)+screen(85,25,11,17)+keys(82,46,8,2,7);
