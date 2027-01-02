@@ -1,0 +1,624 @@
+{
+  "av-receiver": [
+    {
+      "value": "",
+      "label": "Drawing (generic)"
+    },
+    {
+      "value": "denon_avr_x1800h",
+      "label": "Denon AVR-X1800H"
+    },
+    {
+      "value": "denon_avr_x2800h",
+      "label": "Denon AVR-X2800H"
+    },
+    {
+      "value": "denon_avr_x3800h",
+      "label": "Denon AVR-X3800H"
+    },
+    {
+      "value": "yamaha_rx_v485",
+      "label": "Yamaha RX-V485"
+    },
+    {
+      "value": "yamaha_rx_v585",
+      "label": "Yamaha RX-V585"
+    },
+    {
+      "value": "yamaha_rx_a1080",
+      "label": "Yamaha RX-A1080"
+    },
+    {
+      "value": "yamaha_rx_a2080",
+      "label": "Yamaha RX-A2080"
+    },
+    {
+      "value": "yamaha_rx_a3080",
+      "label": "Yamaha RX-A3080"
+    },
+    {
+      "value": "onkyo_tx_nr676e",
+      "label": "Onkyo TX-NR676E"
+    },
+    {
+      "value": "onkyo_tx_nr696",
+      "label": "Onkyo TX-NR696"
+    },
+    {
+      "value": "denon_avc_x2850h",
+      "label": "Denon AVC-X2850H"
+    },
+    {
+      "value": "denon_avc_x3900h",
+      "label": "Denon AVC-X3900H"
+    },
+    {
+      "value": "denon_avc_a10h",
+      "label": "Denon AVC-A10H"
+    },
+    {
+      "value": "denon_avc_a1h",
+      "label": "Denon AVC-A1H"
+    },
+    {
+      "value": "denon_avr_x8500h",
+      "label": "Denon AVR-X8500H"
+    },
+    {
+      "value": "denon_avc_x8500ha",
+      "label": "Denon AVC-X8500HA"
+    },
+    {
+      "value": "yamaha_rx_v4a",
+      "label": "Yamaha RX-V4A"
+    },
+    {
+      "value": "yamaha_rx_v6a",
+      "label": "Yamaha RX-V6A"
+    },
+    {
+      "value": "yamaha_rx_a2a",
+      "label": "Yamaha RX-A2A"
+    },
+    {
+      "value": "yamaha_rx_a4a",
+      "label": "Yamaha RX-A4A"
+    },
+    {
+      "value": "yamaha_rx_a6a",
+      "label": "Yamaha RX-A6A"
+    },
+    {
+      "value": "yamaha_rx_a8a",
+      "label": "Yamaha RX-A8A"
+    },
+    {
+      "value": "onkyo_tx_nr5100",
+      "label": "Onkyo TX-NR5100"
+    },
+    {
+      "value": "onkyo_tx_nr6100",
+      "label": "Onkyo TX-NR6100"
+    },
+    {
+      "value": "onkyo_tx_nr7100",
+      "label": "Onkyo TX-NR7100"
+    },
+    {
+      "value": "onkyo_tx_rz30",
+      "label": "Onkyo TX-RZ30"
+    },
+    {
+      "value": "onkyo_tx_rz50",
+      "label": "Onkyo TX-RZ50"
+    },
+    {
+      "value": "onkyo_tx_rz70",
+      "label": "Onkyo TX-RZ70"
+    },
+    {
+      "value": "denon_avr_x4800h",
+      "label": "Denon AVC-X4800H"
+    },
+    {
+      "value": "denon_avr_x6800h",
+      "label": "Denon AVC-X6800H"
+    },
+    {
+      "value": "denon_avr_s670h",
+      "label": "Denon AVC-S670H"
+    },
+    {
+      "value": "denon_avr_s770h",
+      "label": "Denon AVR-S770H"
+    },
+    {
+      "value": "denon_avr_s970h",
+      "label": "Denon AVR-S970H"
+    },
+    {
+      "value": "marantz_cinema30_black",
+      "label": "Marantz CINEMA 30 — Black"
+    },
+    {
+      "value": "marantz_cinema30_silver_gold",
+      "label": "Marantz CINEMA 30 — Silver-Gold"
+    },
+    {
+      "value": "marantz_cinema40_black",
+      "label": "Marantz CINEMA 40 — Black"
+    },
+    {
+      "value": "marantz_cinema40_silver_gold",
+      "label": "Marantz CINEMA 40 — Silver-Gold"
+    },
+    {
+      "value": "marantz_cinema50_black",
+      "label": "Marantz CINEMA 50 — Black"
+    },
+    {
+      "value": "marantz_cinema50_silver_gold",
+      "label": "Marantz CINEMA 50 — Silver-Gold"
+    },
+    {
+      "value": "marantz_cinema60_black",
+      "label": "Marantz CINEMA 60 — Black"
+    },
+    {
+      "value": "marantz_cinema60_silver_gold",
+      "label": "Marantz CINEMA 60 — Silver-Gold"
+    },
+    {
+      "value": "marantz_cinema70s_black",
+      "label": "Marantz CINEMA 70s — Black"
+    },
+    {
+      "value": "marantz_cinema70s_silver_gold",
+      "label": "Marantz CINEMA 70s — Silver-Gold"
+    },
+    {
+      "value": "marantz_model40n_black",
+      "label": "Marantz MODEL 40n — Black"
+    },
+    {
+      "value": "marantz_model40n_silver_gold",
+      "label": "Marantz MODEL 40n — Silver-Gold"
+    },
+    {
+      "value": "marantz_model60n_black",
+      "label": "Marantz MODEL 60n — Black"
+    },
+    {
+      "value": "marantz_model60n_silver_gold",
+      "label": "Marantz MODEL 60n — Silver-Gold"
+    },
+    {
+      "value": "marantz_stereo70s_black",
+      "label": "Marantz STEREO 70s — Black"
+    },
+    {
+      "value": "marantz_stereo70s_silver_gold",
+      "label": "Marantz STEREO 70s — Silver-Gold"
+    },
+    {
+      "value": "marantz_modelm1_black",
+      "label": "Marantz MODEL M1 — Black"
+    },
+    {
+      "value": "marantz_modelm4_black",
+      "label": "Marantz MODEL M4 — Black"
+    },
+    {
+      "value": "pioneer_vsx_lx305_black",
+      "label": "Pioneer VSX-LX305(B)"
+    },
+    {
+      "value": "pioneer_vsx_lx305_silver",
+      "label": "Pioneer VSX-LX305(S)"
+    },
+    {
+      "value": "pioneer_vsx_lx505_black",
+      "label": "Pioneer VSX-LX505(B)"
+    },
+    {
+      "value": "pioneer_vsx_lx505_silver",
+      "label": "Pioneer VSX-LX505(S)"
+    },
+    {
+      "value": "integra_drx_34",
+      "label": "Integra DRX-3.4"
+    },
+    {
+      "value": "integra_drx_54",
+      "label": "Integra DRX-5.4"
+    }
+  ],
+  "smart-speaker": [
+    {
+      "value": "echo_pop",
+      "label": "Amazon Echo Pop"
+    },
+    {
+      "value": "echo_dot",
+      "label": "Amazon Echo Dot (5e gén. avec horloge / 5th gen, clock)"
+    },
+    {
+      "value": "echo_dot_5",
+      "label": "Amazon Echo Dot (5e gén. sans horloge / 5th gen, no clock)"
+    },
+    {
+      "value": "echo_flex",
+      "label": "Amazon Echo Flex"
+    },
+    {
+      "value": "echo_dot_3",
+      "label": "Amazon Echo Dot (3e gén. / 3rd gen)"
+    },
+    {
+      "value": "echo_plus_2",
+      "label": "Amazon Echo Plus (2e gén. / 2nd gen)"
+    },
+    {
+      "value": "echo_show_5",
+      "label": "Amazon Echo Show 5"
+    },
+    {
+      "value": "echo_show_8",
+      "label": "Amazon Echo Show 8"
+    },
+    {
+      "value": "echo_show_10",
+      "label": "Amazon Echo Show 10"
+    },
+    {
+      "value": "echo_show_11",
+      "label": "Amazon Echo Show 11"
+    },
+    {
+      "value": "echo_show_15",
+      "label": "Amazon Echo Show 15"
+    },
+    {
+      "value": "echo_spot",
+      "label": "Amazon Echo Spot"
+    },
+    {
+      "value": "fire_tv_cube",
+      "label": "Amazon Fire TV Cube (3e gén. / 3rd gen)"
+    },
+    {
+      "value": "fire_tv_cube_2",
+      "label": "Amazon Fire TV Cube (2e gén. / 2nd gen)"
+    },
+    {
+      "value": "nest_mini",
+      "label": "Google Nest Mini"
+    },
+    {
+      "value": "nest_audio",
+      "label": "Google Nest Audio"
+    },
+    {
+      "value": "nest_hub",
+      "label": "Google Nest Hub (7\")"
+    },
+    {
+      "value": "nest_hub_2",
+      "label": "Google Nest Hub (2e gén. / 2nd gen)"
+    },
+    {
+      "value": "nest_hub_max",
+      "label": "Google Nest Hub Max"
+    },
+    {
+      "value": "symfonisk_frame",
+      "label": "IKEA SYMFONISK (cadre / picture frame)"
+    },
+    {
+      "value": "symfonisk_lamp",
+      "label": "IKEA SYMFONISK (lampe / table lamp)"
+    },
+    {
+      "value": "symfonisk_bookshelf",
+      "label": "IKEA SYMFONISK (étagère / bookshelf)"
+    },
+    {
+      "value": "sonos_play_1",
+      "label": "Sonos Play:1"
+    },
+    {
+      "value": "sonos_play_3",
+      "label": "Sonos Play:3"
+    },
+    {
+      "value": "sonos_play_5",
+      "label": "Sonos Play:5"
+    },
+    {
+      "value": "sonos_one",
+      "label": "Sonos One"
+    },
+    {
+      "value": "sonos_one_sl",
+      "label": "Sonos One SL"
+    },
+    {
+      "value": "sonos_era_100",
+      "label": "Sonos Era 100"
+    },
+    {
+      "value": "sonos_era_300",
+      "label": "Sonos Era 300"
+    },
+    {
+      "value": "sonos_five",
+      "label": "Sonos Five"
+    },
+    {
+      "value": "sonos_roam",
+      "label": "Sonos Roam"
+    },
+    {
+      "value": "sonos_beam",
+      "label": "Sonos Beam / Arc"
+    },
+    {
+      "value": "sonos_sub_mini",
+      "label": "Sonos Sub Mini"
+    },
+    {
+      "value": "sonos_sub",
+      "label": "Sonos Sub"
+    },
+    {
+      "value": "devialet_phantom",
+      "label": "Devialet Phantom (1re gén. / 1st gen)"
+    },
+    {
+      "value": "devialet_phantom_reactor",
+      "label": "Devialet Phantom Reactor"
+    },
+    {
+      "value": "devialet_phantom_i",
+      "label": "Devialet Phantom I"
+    },
+    {
+      "value": "devialet_phantom_ii",
+      "label": "Devialet Phantom II"
+    },
+    {
+      "value": "devialet_phantom_ultimate",
+      "label": "Devialet Phantom Ultimate"
+    },
+    {
+      "value": "samsung_hw_q800c",
+      "label": "Samsung HW-Q800C (photo)"
+    },
+    {
+      "value": "samsung_hw_q800c_svg",
+      "label": "Samsung HW-Q800C (SVG)"
+    },
+    {
+      "value": "homepod",
+      "label": "Apple HomePod (2e gén. / 2nd gen)"
+    },
+    {
+      "value": "homepod_mini",
+      "label": "Apple HomePod mini 2"
+    },
+    {
+      "value": "unifi_poweramp",
+      "label": "Ubiquiti UniFi PowerAmp"
+    },
+    {
+      "value": "unifi_audio_port",
+      "label": "Ubiquiti UniFi Audio Port"
+    },
+    {
+      "value": "denon_heos_1_hs2",
+      "label": "Denon HEOS 1 HS2"
+    },
+    {
+      "value": "denon_heos_3_hs2_horizontal",
+      "label": "Denon HEOS 3 HS2 horizontal"
+    },
+    {
+      "value": "denon_heos_3_hs2_vertical",
+      "label": "Denon HEOS 3 HS2 vertical"
+    },
+    {
+      "value": "denon_heos_5_hs2",
+      "label": "Denon HEOS 5 HS2"
+    },
+    {
+      "value": "denon_heos_7_hs2",
+      "label": "Denon HEOS 7 HS2"
+    },
+    {
+      "value": "yamaha_musiccast_wx010",
+      "label": "Yamaha MusicCast WX-010"
+    },
+    {
+      "value": "yamaha_musiccast_wx030",
+      "label": "Yamaha MusicCast WX-030"
+    },
+    {
+      "value": "denon_home_150",
+      "label": "Denon Home 150"
+    },
+    {
+      "value": "denon_home_150_nv",
+      "label": "Denon Home 150 NV"
+    },
+    {
+      "value": "denon_home_250",
+      "label": "Denon Home 250"
+    },
+    {
+      "value": "denon_home_350",
+      "label": "Denon Home 350"
+    },
+    {
+      "value": "denon_home_200",
+      "label": "Denon Home 200"
+    },
+    {
+      "value": "denon_home_400",
+      "label": "Denon Home 400"
+    },
+    {
+      "value": "denon_home_600",
+      "label": "Denon Home 600"
+    },
+    {
+      "value": "yamaha_musiccast_20",
+      "label": "Yamaha MusicCast 20"
+    },
+    {
+      "value": "yamaha_musiccast_50",
+      "label": "Yamaha MusicCast 50"
+    },
+    {
+      "value": "sonos_arc",
+      "label": "Sonos Arc"
+    },
+    {
+      "value": "sonos_arc_ultra",
+      "label": "Sonos Arc Ultra"
+    },
+    {
+      "value": "sonos_beam_gen1",
+      "label": "Sonos Beam (Gen 1)"
+    },
+    {
+      "value": "sonos_beam_gen2",
+      "label": "Sonos Beam (Gen 2)"
+    },
+    {
+      "value": "sonos_ray",
+      "label": "Sonos Ray"
+    },
+    {
+      "value": "sonos_move",
+      "label": "Sonos Move"
+    },
+    {
+      "value": "sonos_move_2",
+      "label": "Sonos Move 2"
+    },
+    {
+      "value": "sonos_roam_2",
+      "label": "Sonos Roam 2"
+    },
+    {
+      "value": "sonos_sub_4",
+      "label": "Sonos Sub 4"
+    },
+    {
+      "value": "sonos_amp",
+      "label": "Sonos Amp"
+    },
+    {
+      "value": "sonos_port",
+      "label": "Sonos Port"
+    }
+  ],
+  "soundbar": [
+    {
+      "value": "default",
+      "label": "Bose"
+    },
+    {
+      "value": "lg_s95",
+      "label": "LG S95TR (drawing)"
+    },
+    {
+      "value": "lg_s90",
+      "label": "LG S90TY (drawing)"
+    },
+    {
+      "value": "lg_s80",
+      "label": "LG S80TR (drawing)"
+    },
+    {
+      "value": "lg_h7",
+      "label": "LG Sound Suite H7 (drawing)"
+    },
+    {
+      "value": "lg_sg10",
+      "label": "LG SG10TY (drawing)"
+    },
+    {
+      "value": "lg_sc9",
+      "label": "LG SC9S (drawing)"
+    },
+    {
+      "value": "lg_s95qr",
+      "label": "LG S95QR (drawing)"
+    },
+    {
+      "value": "lg_gx",
+      "label": "LG GX (drawing)"
+    },
+    {
+      "value": "lg_sp11",
+      "label": "LG SP11RA (drawing)"
+    },
+    {
+      "value": "lg_sp9",
+      "label": "LG SP9YA (drawing)"
+    },
+    {
+      "value": "lg_sk10",
+      "label": "LG SK10Y (drawing)"
+    },
+    {
+      "value": "lg_sk9",
+      "label": "LG SK9Y (drawing)"
+    },
+    {
+      "value": "lg_se6",
+      "label": "LG SE6S (drawing)"
+    },
+    {
+      "value": "lg_sn9",
+      "label": "LG SN9YG (drawing)"
+    },
+    {
+      "value": "lg_sn11",
+      "label": "LG SN11RG (drawing)"
+    },
+    {
+      "value": "lg_sn10",
+      "label": "LG SN10YG (drawing)"
+    },
+    {
+      "value": "yamaha_musiccast_bar400",
+      "label": "Yamaha MusicCast BAR 400"
+    },
+    {
+      "value": "yamaha_musiccast_bar40",
+      "label": "Yamaha MusicCast BAR 40"
+    },
+    {
+      "value": "yamaha_musiccast_yas306",
+      "label": "Yamaha MusicCast YAS-306"
+    },
+    {
+      "value": "yamaha_musiccast_ysp1600",
+      "label": "Yamaha MusicCast YSP-1600"
+    },
+    {
+      "value": "yamaha_musiccast_ysp2700",
+      "label": "Yamaha MusicCast YSP-2700"
+    },
+    {
+      "value": "yamaha_musiccast_ysp5600",
+      "label": "Yamaha MusicCast YSP-5600"
+    },
+    {
+      "value": "denon_home_soundbar_550",
+      "label": "Denon Home Sound Bar 550"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "sources": [
+    "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+    "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+    "da60e6cfbdb1d346951847d650f90ee4fb780faa",
+    "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11"
+  ],
+  "art_exact": [
+    [
+      "src/core/svg/smart_speaker.js",
+      "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39"
+    ],
+    [
+      "src/core/style/smart-speaker.css",
+      "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39"
+    ],
+    [
+      "src/core/svg/av_receiver.js",
+      "27768470ac706a8ddfcf9219e19c83259c1c02b3"
+    ],
+    [
+      "src/core/svg/av_receiver_marantz.js",
+      "27768470ac706a8ddfcf9219e19c83259c1c02b3"
+    ],
+    [
+      "src/core/style/av-receiver.css",
+      "27768470ac706a8ddfcf9219e19c83259c1c02b3"
+    ],
+    [
+      "src/cards/soundbar.js",
+      "da60e6cfbdb1d346951847d650f90ee4fb780faa"
+    ]
+  ],
+  "docs": [
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/cards/native-smart-speaker-models.md",
+      "blob": "45c37f3aefefaaf5f3433b1390d33edbf9ee45fe",
+      "preserved_as": [
+        "docs/cards/native-smart-speaker-models.md"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/cards/smart-speaker.md",
+      "blob": "474d5bbaa680e577aec53f5bdf5d9cee0ec656e1",
+      "preserved_as": [
+        "docs/cards/smart-speaker.md"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/smart-speaker-verified-category.gif",
+      "blob": "86a5bd5ad2e6be0f8f0a36ba4607630bf1af2e51",
+      "preserved_as": [
+        "docs/smart-speaker-verified-category.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-front-arc-beam-gen1.gif",
+      "blob": "f2e0c3ddbda6b83b6640a686ab0aea6403c2cd3d",
+      "preserved_as": [
+        "docs/sonos-front-arc-beam-gen1.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-front-beam-gen2-ray-move.gif",
+      "blob": "3de7d269fc918ccc1e87714c5a557a0ca37d15eb",
+      "preserved_as": [
+        "docs/sonos-front-beam-gen2-ray-move.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-front-move2-roam2.gif",
+      "blob": "06ee9779a3ede3cb8d963e103c871b261703e62f",
+      "preserved_as": [
+        "docs/sonos-front-move2-roam2.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-front-roam2-sub4-amp-port.gif",
+      "blob": "5b2477c558b16503543637b7d63eb637260b0fda",
+      "preserved_as": [
+        "docs/sonos-front-roam2-sub4-amp-port.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-range-move2-roam2.gif",
+      "blob": "0d3694a980df412d26a756175b95eebee3422096",
+      "preserved_as": [
+        "docs/sonos-range-move2-roam2.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-range-roam2-sub4-amp-port.gif",
+      "blob": "09ff75c3f845b928308575cc4bf495be9911b51e",
+      "preserved_as": [
+        "docs/sonos-range-roam2-sub4-amp-port.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-range-soundbars-i.gif",
+      "blob": "4bdca973f5025f9fff896c5094fd2ae78b10739e",
+      "preserved_as": [
+        "docs/sonos-range-soundbars-i.gif"
+      ]
+    },
+    {
+      "head": "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39",
+      "path": "docs/sonos-range-soundbars-ii-move.gif",
+      "blob": "e56e8886cc983b9eb2811327e1a07d53f84ace70",
+      "preserved_as": [
+        "docs/sonos-range-soundbars-ii-move.gif"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/av-receiver-verified-category.gif",
+      "blob": "e627fcf6060c3c4ac120df0ff371a8764367b435",
+      "preserved_as": [
+        "docs/av-receiver-verified-category.gif"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/cards/av-receiver-models.md",
+      "blob": "baabb32ef3c229323f5eea75d5ebe2cafa2852f9",
+      "preserved_as": [
+        "docs/cards/av-receiver-models.md"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/cards/beer-tap-av-receiver.md",
+      "blob": "b6b007fc6d887da559a80155a0acc38250d4feb6",
+      "preserved_as": [
+        "docs/cards/beer-tap-av-receiver.md"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/cards/marantz-av-receiver.md",
+      "blob": "ea30109dd3fab332cf6f17826076cf5796d84e6f",
+      "preserved_as": [
+        "docs/cards/marantz-av-receiver.md"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/marantz-reported-states.gif",
+      "blob": "8a0c2c203208efc212a84aedf2c291802142e214",
+      "preserved_as": [
+        "docs/marantz-reported-states.gif"
+      ]
+    },
+    {
+      "head": "27768470ac706a8ddfcf9219e19c83259c1c02b3",
+      "path": "docs/pioneer-integra-receivers.gif",
+      "blob": "aed8407c536bdeb60d3f07e9d8658a3ba0c8789d",
+      "preserved_as": [
+        "docs/pioneer-integra-receivers.gif"
+      ]
+    },
+    {
+      "head": "da60e6cfbdb1d346951847d650f90ee4fb780faa",
+      "path": "docs/cards/native-soundbar-models.md",
+      "blob": "2095ccd6adb76ebe84ae83422a46ef36b58f4183",
+      "preserved_as": [
+        "docs/cards/native-soundbar-models.md"
+      ]
+    },
+    {
+      "head": "da60e6cfbdb1d346951847d650f90ee4fb780faa",
+      "path": "docs/cards/soundbar.md",
+      "blob": "3817042d9417dad842c05324b5bb47c5a68cf0cb",
+      "preserved_as": [
+        "docs/cards/soundbar.md"
+      ]
+    },
+    {
+      "head": "da60e6cfbdb1d346951847d650f90ee4fb780faa",
+      "path": "docs/soundbar-verified-category.gif",
+      "blob": "1000c7f716fa01b89485850f84f34072f9a93e28",
+      "preserved_as": [
+        "docs/soundbar-verified-category.gif"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/audio-reported-state-preview.gif",
+      "blob": "777a464fd1909b94bb1753aa2ee17bd6d48021b0",
+      "preserved_as": [
+        "docs/audio-reported-state-preview.gif"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/cards/av-receiver-models.md",
+      "blob": "b0cee183374c2344c30f20cdb8a58fae2b22ed4e",
+      "preserved_as": [
+        "docs/audio-history/PR-1183/av-receiver-models.md"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/cards/beer-tap-av-receiver.md",
+      "blob": "cfa76d828ed6a81beb76c22cf706c65c4704a3eb",
+      "preserved_as": [
+        "docs/audio-history/PR-1183/beer-tap-av-receiver.md"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/cards/denon-yamaha-speakers.md",
+      "blob": "1235a984d9536b5e609820044a7ab439eece0f6e",
+      "preserved_as": [
+        "docs/cards/denon-yamaha-speakers.md"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/cards/smart-speaker.md",
+      "blob": "751b3ed2922641cfcf155752f2850bacd7979831",
+      "preserved_as": [
+        "docs/audio-history/PR-1183/smart-speaker.md"
+      ]
+    },
+    {
+      "head": "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11",
+      "path": "docs/cards/soundbar.md",
+      "blob": "841a3994fa466387decb6f7c10b1197ceb96004f",
+      "preserved_as": [
+        "docs/audio-history/PR-1183/soundbar.md"
+      ]
+    }
+  ],
+  "fixtures": {
+    "848212299f4a94d0a1c8dc253d5dfb8f1ec85a39": {
+      "added": 185,
+      "verbatim": 185,
+      "split_loop": []
+    },
+    "27768470ac706a8ddfcf9219e19c83259c1c02b3": {
+      "added": 154,
+      "verbatim": 154,
+      "split_loop": []
+    },
+    "da60e6cfbdb1d346951847d650f90ee4fb780faa": {
+      "added": 70,
+      "verbatim": 70,
+      "split_loop": []
+    },
+    "8378588210dd0ecd2c8d5ae621e6f2a8491fcc11": {
+      "added": 132,
+      "verbatim": 130,
+      "split_loop": [
+        " for(const [kind,models] of [['av-receiver',receivers],['smart-speaker',speakers],['soundbar',bars]]){",
+        " for(const kind of ['av-receiver','smart-speaker']){"
+      ]
+    }
+  },
+  "locale_exact_instances": 160
+}

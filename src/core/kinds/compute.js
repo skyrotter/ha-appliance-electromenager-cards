@@ -68,6 +68,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "av_receiver" && mzModel(c)) return mzRead(hass,this._cfgIn,m);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -467,6 +468,24 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "av_receiver") {
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
+    if (exactAvFront(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.reportedAvScene = scene;
+      m.status = ["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.reportedAvMuted = a.is_volume_muted === true && !["off","standby","unavailable"].includes(scene);
+      m.vol = sourcedAudioLive(main,hass,c) && sourcedAudioVol(a) ? a.volume_level : null;
+      m.source = sourcedAudioLive(main,hass,c) && typeof a.source === "string" && a.source.trim() ? a.source : null;
+    } else if (piAvModel(c)) {
+      // Native Onkyo state is power ON/OFF, not proof of playback. Manual media_player only.
+      const states = {on:"powered", idle:"idle", playing:"playing", paused:"paused", buffering:"buffering", standby:"standby", off:"off"};
+      m.status = isMp && Object.hasOwn(states, ms) ? states[ms] : "unavailable";
+      if (["powered","idle","playing","paused","buffering"].includes(m.status) && a.is_volume_muted === true) m.status = "muted";
+      const up = !["off","standby","unavailable"].includes(m.status);
+      m.vol = up && typeof a.volume_level === "number" && Number.isFinite(a.volume_level) && a.volume_level >= 0 && a.volume_level <= 1 ? a.volume_level : null;
+      m.source = up && typeof a.source === "string" && a.source.trim() && !BAD.includes(a.source.toLowerCase()) ? a.source : null;
+      m.amp = m.vol ?? 0;
+    } else {
     if (isMp && !BAD.includes(ms)) m.status = ["on", "playing", "idle", "buffering"].includes(ms) ? "playing" : ms === "paused" ? "paused" : ms === "standby" ? "standby" : "off";
     else if (["off", "unavailable"].includes(base)) m.status = base;
     else if (watts !== null) m.status = watts > threshold ? "playing" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
@@ -477,7 +496,21 @@ ApplianceCardBase.prototype._compute = function () {
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
+    }
   } else if (kind === "smart_speaker") {
+    if (homeSpk(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const kef=Object.hasOwn(KEF_SPEAKERS,c.model);
+      const scene = kef ? (["on","off"].includes(raw) && !a.restored && !a.assumed_state ? raw : "unavailable") :
+        sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.homeSpkScene=scene;
+      m.status=scene==="idle" && homeSpk(c)[3].startsWith("pulse") ? "idle" : ["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
+      const live=kef?scene==="on":sourcedAudioLive(main,hass,c);
+      m.vol=live && sourcedAudioVol(a)?a.volume_level:null;
+      m.app=live && typeof a.source==="string" && a.source.trim()?a.source:null;
+      m.track=!kef && live?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+    } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
@@ -488,10 +521,21 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.muted = !!a.is_volume_muted;
     if (m.status === "playing" && m.muted) m.status = "muted";
+    if (spkSonosRange(c)) {
+      // A mapped player (or the bonded room for Sub 4) is the only playback evidence.
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if ((c.entity && domainOf(c.entity) === "media_player") || (!main && watts === null && !sw)) m.status = "unavailable";
+      else if (m.status === "playing" || m.status === "muted") m.status = "idle";
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && m.muted) m.status = "muted";
+      const charge = spkSonosPortable(c) && S(c.battery_charging);
+      m.avCharging = !!charge && isOn(charge);
+    }
     m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
     m.amp = m.vol != null ? m.vol : 0.5;
+    }
   } else if (kind === "tv") {
     const dom = main ? domainOf(c.entity) : null, ms = main ? String(main.state).toLowerCase() : "";
     if (dom === "media_player" && !BAD.includes(ms)) {

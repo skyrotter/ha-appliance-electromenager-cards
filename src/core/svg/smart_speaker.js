@@ -156,12 +156,202 @@ const SPK_FINISH = {
   unifi_poweramp: ["white", "black"], unifi_audio_port: ["white", "black"], // Ubiquiti: drawings, see UNIFI_SPK
   nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight", "yellow"],
 };
+// Source-checked straight-on reference fronts, dimensions in mm.
+const HOME_SPK = {
+ bluesound_pulse_flex_2i:["Bluesound PULSE FLEX 2i",125,183,"pulseFlex",["black","white"]],
+ bluesound_pulse_mini_2i:["Bluesound PULSE MINI 2i",335,172,"pulseMini",["black","white"]],
+ bluesound_pulse_2i:["Bluesound PULSE 2i",420,198,"pulse",["black","white"]],
+ denon_heos_1_hs2:["Denon HEOS 1 HS2",129,189,"heos1",["black","white"]],
+ denon_heos_3_hs2_horizontal:["Denon HEOS 3 HS2 horizontal",275,128,"heos3h",["black","white"]],
+ denon_heos_3_hs2_vertical:["Denon HEOS 3 HS2 vertical",130,272,"heos3v",["black","white"]],
+ denon_heos_5_hs2:["Denon HEOS 5 HS2",294,209,"heos5",["black","white"]],
+ denon_heos_7_hs2:["Denon HEOS 7 HS2",479,203,"heos7",["black","white"]],
+ yamaha_musiccast_wx010:["Yamaha MusicCast WX-010",120,160,"ym010",["black","white"]],
+ yamaha_musiccast_wx030:["Yamaha MusicCast WX-030",243,157,"ym030",["black","white"]],
+ denon_home_150:["Denon Home 150",120,187,"old",["black","white"]],
+ denon_home_150_nv:["Denon Home 150 NV",120,187,"old",["black","white"]],
+ denon_home_250:["Denon Home 250",295,216,"old",["black","white"]],
+ denon_home_350:["Denon Home 350",380,225,"old",["black","white"]],
+ denon_home_200:["Denon Home 200",140,216,"new",["black","silver"]],
+ denon_home_400:["Denon Home 400",300,219,"new",["black","silver"]],
+ denon_home_600:["Denon Home 600",451,226,"new",["black","silver"]],
+ yamaha_musiccast_20:["Yamaha MusicCast 20",150,186,"ym20",["black","white"]],
+ yamaha_musiccast_50:["Yamaha MusicCast 50",400,123,"ym50",["black","white"]],
+ bluesound_pulse_flex_p130:["Bluesound PULSE FLEX P130",131,196,"pulseP130",["black","white","tan"]],
+};
+const ST_SPEAKERS = {
+ bose_soundtouch_10:["Bose SoundTouch 10",141,212,"st10",["black","white"]],
+ bose_soundtouch_20_iii:["Bose SoundTouch 20 Series III",314,188,"st20",["black","white"]],
+ bose_soundtouch_30_iii:["Bose SoundTouch 30 Series III",435,247,"st30",["black","white"]],
+};
+const KEF_SPEAKERS = {
+ kef_lsx:["KEF LSX",155,240,"lsx",["black","white","olive","maroon","blue"]],
+ kef_ls50_wireless:["KEF LS50 Wireless",200,300,"ls50",["titanium_red","gloss_black_blue","gloss_white_copper"]]
+};
+const homeSpk = c => Object.hasOwn(KEF_SPEAKERS,c?.model) ? KEF_SPEAKERS[c.model] : Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : Object.hasOwn(ST_SPEAKERS,c?.model) ? ST_SPEAKERS[c.model] : null;
+// The strip and display are inert. Playback cues belong to the dashboard.
+const soundTouchFace = (W,H,x,y,small,side,light,ink) => {
+ const depth=side?W*.11:0, w=W-depth, mid=x+w/2, top=side?H*.065:0, h=H-top;
+ const rim=light?"#c7c6c1":"#171819",cloth=light?"#e6e5e1":"#26272a",edge=light?"#aaa9a4":"#101113";
+ const shell=`M${x+1} ${y+top} Q${mid} ${y+top+1.5} ${x+w-1} ${y+top} q1 0 1 1 v${h-3} Q${mid} ${130+h*.022} ${x} 128 V${y+top+1}q0-1 1-1Z`;
+ return `<g class="st-cabinet">
+  ${side?`<path d="M${x} ${y+top}l${depth} -${top}h${w}l-${depth} ${top}Z" fill="${rim}"/>
+  <path d="M${x+w-.5} ${y+top}l${depth} -${top}v${h-2}l-${depth} ${top}Z" fill="${edge}"/>
+  <path d="M${mid+depth*.5-w*.16} ${y+top*.45}h${w*.32}" stroke="${ink}" stroke-width=".65" opacity=".5"/>`:""}
+  <path class="home-spk-case" d="${shell}" fill="${cloth}" stroke="${edge}" stroke-width=".55"/>
+  <path d="${shell}" fill="url(#ID-homecloth)"/>
+  <path d="${shell}" fill="url(#ID-st-sheen)" opacity=".32"/>
+  ${small?`<path d="M${x} ${y+top}h${w}v${h*.27}h-${w}Z" fill="${rim}"/>
+    <rect x="${x}" y="${y+top+h*.27}" width="${w}" height="${h*.036}" fill="#acaeae"/>
+    <path d="M${x+1} ${y+top+h*.27}h${w-2}" stroke="#eceeee" stroke-width=".5"/>
+    ${[-9,-3,3,9].map(dx=>`<circle cx="${mid+dx}" cy="${y+top+h*.09}" r=".64" fill="${edge}"/>`).join("")}`:
+    `<rect x="${mid-w*.086}" y="${y+top+h*.055}" width="${w*.172}" height="${h*.68}" rx="1" fill="#111418" stroke="${edge}" stroke-width=".45"/>
+    <path d="M${mid-w*.08} ${y+top+h*.07}h${w*.16}l-${w*.16} ${h*.31}Z" fill="#fff" opacity=".065"/>
+    <rect x="${mid-w*.086}" y="${y+top+h*.735}" width="${w*.172}" height="${h*.05}" fill="#b4b6b9"/>`}
+  <text x="${mid}" y="${y+top+h*(small ? .235 : .69)}" fill="${small?ink:'#dedede'}" text-anchor="middle" font-weight="700" font-size="2.85" font-style="italic">BOSE</text>
+ </g>`;
+};
+// PULSE 2i series. The front grille and badge are fixed. Only the separate UI glyph animates.
+const pulseP130Face = (x,y,W,finish) => {
+ const [cloth,edge,base] = {
+  black:["#303136","#16171b","#252629"],
+  white:["#e5e4e3","#bbbabc","#eff3f3"],
+  tan:["#d8c8b7","#ac998a","#eff3f3"]
+ }[finish];
+ return `<g class="pulse-cabinet p130" transform="translate(${x} ${y}) scale(${W/131})">
+  <defs>
+   <linearGradient id="ID-flex-cloth">
+    <stop stop-color="${edge}"/><stop offset=".14" stop-color="${cloth}"/>
+    <stop offset=".78" stop-color="${cloth}"/><stop offset="1" stop-color="${edge}"/>
+   </linearGradient>
+   <pattern id="ID-flex-thread" patternUnits="userSpaceOnUse" width="5" height="3">
+    <path d="M0 .5h3m0 1.5h2M0 2h1" stroke="${edge}" stroke-width=".8" opacity=".6"/>
+    <path d="M1 1.5h3" stroke="#fff" stroke-width=".55" opacity=".25"/>
+   </pattern>
+   <path id="ID-flex-wrap" d="M0 23Q0 0 24 0H107Q131 0 131 23V168Q130 172 65.5 172T0 168Z"/>
+  </defs>
+  <rect x="23" y="190" width="85" height="6" rx="3" fill="#313133"/>
+  <rect class="home-spk-case" width="131" height="193" rx="23" fill="${base}" stroke="${edge}"/>
+  <use href="#ID-flex-wrap" fill="url(#ID-flex-cloth)"/>
+  <use href="#ID-flex-wrap" fill="url(#ID-flex-thread)"/>
+  <path d="M2 169Q65 176 129 169" stroke="${edge}" fill="none"/>
+  <path d="M60 151h7a5 5 0 0 1 5 5v6h-9a3 3 0 0 1 0-6h5m-4 10h6" stroke="#939597" stroke-width="1.7" fill="none"/>
+ </g>`;
+};
+const pulseFace = (W,H,x,y,family,light) => {
+ const flex=family==="pulseFlex", mini=family==="pulseMini";
+ const r=flex?W*.185:mini?H*.16:H*.095, rim=flex?1.9:1.15;
+ const edge=light?"#bfc3c7":"#101216", hole=light?"#777d82":"#06080a";
+ const shell=(i)=>`M${i+r} ${i+1} Q${W/2} ${i-1} ${W-i-r} ${i+1} Q${W-i} ${i+1} ${W-i} ${i+1+r} V${H-i-r} Q${W-i} ${H-i} ${W-i-r} ${H-i} H${i+r} Q${i} ${H-i} ${i} ${H-i-r} V${i+1+r} Q${i} ${i+1} ${i+r} ${i+1}Z`;
+ return `<g class="pulse-cabinet" transform="translate(${x} ${y})">
+  <defs>
+   <linearGradient id="ID-pulse-finish">
+    <stop stop-color="${light?"#b4b7bb":"#15171c"}"/><stop offset=".18" stop-color="${light?"#f3f4f5":"#303338"}"/>
+    <stop offset=".6" stop-color="${light?"#dfe1e4":"#25292e"}"/><stop offset=".93" stop-color="${light?"#f6f6f6":"#33383f"}"/><stop offset="1" stop-color="${edge}"/>
+   </linearGradient>
+   <pattern id="ID-pulse-perf" width="1.25" height="1.45" patternUnits="userSpaceOnUse">
+    <circle cx=".31" cy=".36" r=".26" fill="${hole}"/><circle cx=".94" cy="1.09" r=".26" fill="${hole}"/>
+   </pattern>
+  </defs>
+  <path class="home-spk-case" d="${shell(0)}" fill="url(#ID-pulse-finish)" stroke="${edge}" stroke-width=".5"/>
+  <path d="${shell(rim)}" fill="url(#ID-pulse-perf)" stroke="${edge}" stroke-width=".35"/>
+  ${flex?"":`<g transform="translate(${W/2-3} 1.2)"><rect width="6" height="6.4" rx=".6" fill="${light?"#d2d5da":"#34383d"}"/>
+   <path d="M1.5 1H3.6A1.1 1.1 0 0 1 3.6 3.2H2.5A1.1 1.1 0 0 0 2.5 5.4H3.6A1.1 1.1 0 0 0 3.6 3.2" fill="none" stroke="${light?"#767a80":"#121416"}" stroke-width=".65"/></g>`}
+ </g>`;
+};
+const kefPowerGlyph=` <g class="lsx-power" transform="translate(60 20)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+  <circle class="lsx-halo" r="7.6" stroke-width=".7"/>
+  <path d="M-2.6 -3.7a4.5 4.5 0 1 0 5.2 0M0 -5V0"/>
+  <path class="lsx-slash" d="M-6 -6L6 6"/>
+ </g>`;
+// Original LS50 Wireless. Bowed baffle, recessed Uni-Q and fixed lower receiver.
+const ls50WirelessFace=(x,y,W,finish)=>{
+ const [edge,face,cone,highlight]={
+  titanium_red:["#454145","#a6a2a4","#b10e20","#ff6658"],
+  gloss_black_blue:["#09090d","#30303a","#173c96","#639de4"],
+  gloss_white_copper:["#c1c6d1","#ffffff","#9e492c","#f2ac81"]
+ }[finish];
+ return `<g class="ls50-cabinet" transform="translate(${x} ${y}) scale(${W/200})">
+  <defs>
+   <radialGradient id="ID-ls50-shell" cx=".55" cy=".35" r=".75">
+    <stop stop-color="${face}"/><stop offset=".67" stop-color="${face}"/><stop offset="1" stop-color="${edge}"/>
+   </radialGradient>
+   <radialGradient id="ID-ls50-driver">
+    <stop stop-color="#090910"/><stop offset=".37" stop-color="${cone}"/><stop offset=".82" stop-color="${highlight}"/><stop offset="1" stop-color="${cone}"/>
+   </radialGradient>
+  </defs>
+  <rect width="200" height="300" rx="13" fill="${edge}"/>
+  <path class="home-spk-case" d="M14 0H186Q203 0 198 25Q181 150 198 275Q203 300 186 300H14Q-3 300 2 275Q19 150 2 25Q-3 0 14 0" fill="url(#ID-ls50-shell)"/>
+  <path d="M7 20Q100 -4 193 20" stroke="#fff" opacity=".19" stroke-width="3" fill="none"/>
+  <g transform="translate(100 150)">
+   <circle r="72" fill="#15151a" stroke="${edge}" stroke-width="3"/>
+   <circle r="66" fill="none" stroke="#39393e" stroke-width="5" stroke-dasharray="3 6.87"/>
+   <circle r="62" fill="url(#ID-ls50-driver)"/>
+   ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -19L-2 -58L2 -58Z" fill="#14141c" opacity=".32"/>`).join("")}
+   <circle r="22" fill="#15151a" stroke="${highlight}" stroke-width="2"/>
+   ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -4L-3 -18L3 -18Z" fill="${highlight}"/>`).join("")}
+   <circle r="5" fill="${cone}"/>
+  </g>
+  <circle cx="100" cy="233" r="3" fill="#15151a"/>
+ </g>${kefPowerGlyph}`;
+};
+// Original LSX, one cabinet of the stereo pair. Power is a separate dashboard symbol.
+const lsxFace=(x,y,W,finish)=>{
+ const [shade,face,cone,hub]={
+  black:["#19191d","#45464b","#77777b","#b14a42"],
+  white:["#c9c8c2","#fffef9","#eeeeec","#c7c2b5"],
+  olive:["#35402d","#a2bc8b","#dcbfa9","#b36553"],
+  maroon:["#63172a","#cd3c55","#db425f","#aa343c"],
+  blue:["#264376","#7198ce","#457ec4","#5aaadd"]
+ }[finish];
+ return `<g class="lsx-cabinet" transform="translate(${x} ${y}) scale(${W/155})">
+ <defs>
+  <linearGradient id="ID-lsx-shell" x2="1" y2=".28"><stop stop-color="${shade}"/><stop offset=".13" stop-color="${face}"/><stop offset=".82" stop-color="${face}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+  <radialGradient id="ID-lsx-cone"><stop stop-color="#141419"/><stop offset=".46" stop-color="${cone}"/><stop offset=".87" stop-color="${cone}"/><stop offset="1" stop-color="#19191d"/></radialGradient>
+  <linearGradient id="ID-lsx-depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".23"/><stop offset=".3" stop-opacity=".06"/><stop offset=".85" stop-opacity=".32"/><stop offset="1" stop-opacity=".09"/></linearGradient>
+ </defs>
+ <rect class="home-spk-case" width="155" height="240" rx="25" fill="url(#ID-lsx-shell)"/>
+ <rect width="155" height="240" rx="25" fill="url(#ID-lsx-depth)"/>
+ <text x="77.5" y="29" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1" fill="${finish==="black"?"#aaa":"#282a2b"}">KEF</text>
+ <g transform="translate(77.5 124)">
+  <circle r="59" fill="#111218"/><circle r="55" fill="none" stroke="#55565b" stroke-width="3" stroke-dasharray="2 6.64"/>
+  <circle r="51" fill="url(#ID-lsx-cone)"/>
+  ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -19L-1 -45L1 -45Z" fill="#1114"/>`).join("")}
+  <circle r="21" fill="#121217" stroke="${cone}" stroke-width="2"/><circle r="16" fill="${hub}"/>
+  ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -4L-3 -15L3 -15Z" fill="#171820"/>`).join("")}
+  <circle r="4" fill="${hub}"/>
+ </g>
+ <circle cx="77.5" cy="194" r="3.5" fill="#151519"/>
+ </g>
+${kefPowerGlyph}`;
+};
+const homeSpkSvg = c => {
+ const d=homeSpk(c); if(!d)return "";
+ const [name,w,h,family,finishes]=d, finish=finishes.includes(c.finish)?c.finish:finishes[0];
+ const s=Math.min(110/w,100/h), W=w*s,H=h*s,x=60-W/2,y=130-H;
+ const modern=family==="new", yamaha=family.startsWith("ym"), light=finish!=="black", ink=light?"#30343a":"#c9cbce";
+ const base=modern?H*.19:yamaha?H*.10:H*.055, edge=yamaha?Math.min(W,H)*.12:Math.min(W,H)*.055;
+ const fascia=finish==="silver"?"#aaa9a6":finish==="white"?"#dadbd9":"#222426", grille=finish==="silver"?"#8e9090":finish==="white"?"#c0c3c4":"#35383a";
+ const heos=family.startsWith("heos"), plainWX=family==="ym010"||family==="ym030";
+ const hp=family==="heos1"?`M${x+W*.06} ${y+H*.035}Q60 ${y-H*.025} ${x+W*.94} ${y+H*.035}Q${x+W*1.01} ${y+H*.50} ${x+W*.98} 128Q60 132 ${x+W*.02} 128Q${x-W*.01} ${y+H*.5} ${x+W*.06} ${y+H*.035}Z`:
+  family==="heos3h"?`M${x+W*.08} ${y+H*.04}Q${x+W*.48} ${y-H*.03} ${x+W*.98} ${y+H*.03}L${x+W*.96} 128Q${x+W*.47} 132 ${x+W*.12} 128Q${x-W*.08} ${y+H*.58} ${x+W*.08} ${y+H*.04}Z`:
+  family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
+  `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
+ const st=Object.hasOwn(ST_SPEAKERS,c.model), side=st && c.view==="side";
+ const cabinet=family==="pulseP130"?pulseP130Face(x,y,W,finish):family==="ls50"?ls50WirelessFace(x,y,W,finish):family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+  plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
+  `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
+ return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
+ ${st?`<defs><linearGradient id="ID-st-sheen"><stop stop-color="#000"/><stop offset=".15" stop-color="#777"/><stop offset=".48" stop-color="#fff" stop-opacity=".15"/><stop offset=".9" stop-color="#666"/><stop offset="1" stop-color="#000"/></linearGradient></defs>`:""}
+ <g class="home-spk view-${side?"side":"front"} m-${c.model} f-${finish} family-${family}" data-oem-size="${w}x${h}"><title>${name} ${side?"side":"front"}, ${finish}</title><ellipse cx="60" cy="133" rx="${W*.52}" ry="3" fill="url(#ID-shadow)"/>${cabinet}
+ <g class="home-spk-playing" stroke="#8cc9aa" fill="none" stroke-width=".9"><path d="M55 ${y-4}l5-3v6z"/><path class="home-spk-wave" d="M63 ${y-8}q3 4 0 8"/></g><g class="home-spk-paused" fill="#8cc9aa"><path d="M57 ${y-8}h1.5v7H57zM61 ${y-8}h1.5v7H61z"/></g><circle class="home-spk-buffer" cx="60" cy="${y-4}" r="3" fill="none" stroke="#8cc9aa" stroke-width=".8" stroke-dasharray="4 3"/></g>`;
+};
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
-  if (SPK_MODELS.includes(raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw) || Object.hasOwn(HOME_SPK,raw) || Object.hasOwn(ST_SPEAKERS,raw) || Object.hasOwn(KEF_SPEAKERS,raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -250,7 +440,237 @@ function unifiSpkShow(hass, c, m, wrap) {
   });
   return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
 }
+/* Sonos manufacturer range; legacy photo selectors and UniFi remain unchanged. */
+const SPK_SONOS_RANGE = {
+  sonos_arc: ["Sonos Arc", "bar", 114, 12, ["black","white"]],
+  sonos_arc_ultra: ["Sonos Arc Ultra", "roundbar", 116, 17, ["black","white"]],
+  sonos_beam_gen1: ["Sonos Beam (Gen 1)", "bar", 95, 13, ["black","white"]],
+  sonos_beam_gen2: ["Sonos Beam (Gen 2)", "bar", 95, 13, ["black","white"]],
+  sonos_ray: ["Sonos Ray", "ray", 83, 15, ["black","white"]],
+  sonos_move: ["Sonos Move", "move", 58, 101, ["black","white"]],
+  sonos_move_2: ["Sonos Move 2", "move2", 78, 114, ["black","white","olive"]],
+  sonos_roam_2: ["Sonos Roam 2", "roam", 35, 103, ["black","white","olive","sunset","wave"]],
+  sonos_sub_4: ["Sonos Sub 4", "sub", 88, 104, ["black","white"]],
+  sonos_amp: ["Sonos Amp", "amp", 99, 30, ["black"]],
+  sonos_port: ["Sonos Port", "port", 91, 24, ["black"]],
+};
+const spkSonosModel = c => {
+  const raw=String(c?.model || c?.style || "").toLowerCase().replace(/[\s-]+/g,"_");
+  return Object.hasOwn(SPK_SONOS_RANGE,raw) ? raw : "";
+};
+const spkSonosRange = c => SPK_SONOS_RANGE[spkSonosModel(c)] || null;
+// Finishes are local material approximations. Playback never drives a hardware LED.
+const sonosView = (md, label, finish, headOn=false) => {
+  const ultra = md === "sonos_arc_ultra", arc = ultra || md === "sonos_arc", cloth = md === "sonos_beam_gen1", beam = cloth || md === "sonos_beam_gen2";
+  const second = md === "sonos_move_2", move = second || md === "sonos_move", white = finish === "white";
+  const [light, mid, dark, edge, ink, mark] = {
+    black: ["#414143","#242426","#121214","#09090b","#bbb","#636365"],
+    white: cloth ? ["#f7f6f4","#dedddc","#c7c5c3","#aaa8a6","#8a8986","#fffdfa"] : md === "sonos_move" ? ["#fffaf3","#e9e2dc","#c7beb6","#afa49a","#77716c","#fff"] :
+      ["#fff","#f2f2f1","#d2d2d1","#b8b9ba","#858587","#aaa"],
+    olive: ["#979e8b","#797f6d","#5a6050","#42483d","#e6e8d9","#b6bca9"],
+    sunset: ["#ff876c","#de573e","#ae3825","#8e2c1c","#752413","#ff9481"],
+    wave: ["#b8c7d3","#94aabd","#6d8398","#4e6377","#45596c","#ccdce7"]
+  }[finish];
+  const ray = md === "sonos_ray", roam = md === "sonos_roam_2", sub = md === "sonos_sub_4";
+  const amp = md === "sonos_amp";
+  const word = (transform, size, colour) => `<text transform="${transform}" text-anchor="middle"
+    font-family="Arial,sans-serif" font-weight="600" font-size="${size}" letter-spacing=".35" fill="${colour}">SONOS</text>`;
+  const surface = (name, colors, direction='') => `<linearGradient id="ID-${name}" ${direction}>${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const defs = `<defs>
+    ${surface('bar',[mid,light,mid,dark,edge],'x2="0" y2="1"')}
+    ${surface('coat',cloth && white ? ['#f8f7f6','#eeecea','#d6d3d0'] : [light,mid,dark],'x2=".72" y2="1"')}
+    ${surface('front',[dark,mid,mid,dark])}
+    ${surface('roll',[edge,mid,light,mid,mid,dark,edge])}
+    <radialGradient id="ID-recess" cx=".62" cy=".91" r=".87">
+      <stop stop-color="#424244"/><stop offset=".86" stop-color="#222224"/><stop offset="1" stop-color="#101012"/>
+    </radialGradient>
+    <pattern id="ID-woven" width=".98" height=".98" patternUnits="userSpaceOnUse">
+      <path d="M0 0L1 1M1 0L0 1" stroke="${white?'#9c9a98':'#757578'}" stroke-opacity=".4" stroke-width=".22"/>
+    </pattern>
+    <pattern id="ID-perf" width="1.1" height="1.88" patternUnits="userSpaceOnUse">
+      <circle cx=".28" cy=".45" r=".23" fill="#000"/><circle cx=".83" cy="1.39" r=".23" fill="#000"/>
+    </pattern>
+  </defs>`;
+  let shell;
+  if (headOn) {
+    // True front elevation of manufacturer-facing grille / control surface.
+    // Top, side, rear controls are deliberately absent. Neutral marks are physical,
+    // not playback LEDs. The separate card waves/status retain their mapped state.
+    if (arc || beam || ray) {
+      // Relative dimensions from OEM front widths/heights; use a broad horizontal
+      // layout, with Beam Gen 1 fabric vs Gen 2 perforated polycarbonate preserved.
+      const w=arc?(ultra?115:112):beam?98:91,h=ultra?7.4:arc?8.5:beam?10.4:11.6,x=(120-w)/2,y=89-h/2,r=arc?h/2:ray?3.4:4.1;
+      shell=`<g class="sonos-front-bar" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="${r}" fill="url(#ID-bar)" stroke="${edge}" stroke-width=".36"/>
+        <rect x=".55" y=".4" width="${w-1.1}" height="${h-.8}" rx="${Math.max(1,r-.4)}" fill="url(#ID-${cloth?'woven':'perf'})" opacity="${white?.27:.72}"/>
+        <path d="M${r+1} .7H${w-r-1}" stroke="#fff" opacity=".22" stroke-width=".24"/>
+        ${word('translate('+w/2+' '+(h*.67)+')',beam?2.45:ray?2.3:2.1,cloth?mark:ink)}
+      </g>`;
+    } else if (move) {
+      // Move and Move 2 share near-identical front dimensions; touch controls
+      // and microphones are on top. Genuine front grille and rubber foot.
+      const w=78,h=117,x=21,y=14,foot=16,face=`M0 9Q0 0 9 0H${w-9}Q${w} 0 ${w} 9V${h-foot}Q${w/2} ${h-foot+7} 0 ${h-foot}Z`;
+      shell=`<g class="sonos-front-move" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="11" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".58"/>
+        <path d="${face}" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".42"/>
+        <path d="${face}" fill="url(#ID-perf)" opacity="${white?.32:.7}"/>
+        <path d="M0 ${h-foot}Q${w/2} ${h-foot+7} ${w} ${h-foot}" fill="none" stroke="${edge}" stroke-width=".42"/>
+        <path d="M4 2.5H${w-4}" stroke="white" opacity=".18" stroke-width=".45"/>
+        ${word('translate('+w/2+' 22) rotate(90)',4.6,second?mark:finish==='black'?'#eee':'#fff')}
+      </g>`;
+    } else if (roam) {
+      const w=39,h=107,x=(120-w)/2,y=23;
+      shell=`<g class="sonos-front-roam" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="6.2" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".48"/>
+        <rect x="1" y="9" width="${w-2}" height="${h-18}" rx="2.2" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".22"/>
+        <rect x="1.3" y="10" width="${w-2.6}" height="${h-20}" rx="2" fill="url(#ID-perf)" opacity="${white?.26:.64}"/>
+        <path d="M2 9H${w-2}M2 ${h-9}H${w-2}" stroke="${edge}" stroke-width=".42"/>
+        <circle cx="${w/2}" cy="13" r=".55" fill="${ink}"/>
+        ${word('translate('+w/2+' 32) rotate(90)',4.5,mark)}
+      </g>`;
+    } else if (sub) {
+      // Sub 4 standing, front-facing aperture; opposing bass drivers remain
+      // genuinely recessed. Side join button is not visible from the front.
+      const w=101,h=98,x=(120-w)/2,y=31,c=w/2;
+      shell=`<g class="sonos-front-sub" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="10" fill="url(#ID-front)" stroke="${white?'#dededc':'#434345'}" stroke-width=".9"/>
+        <path d="M10 1.2H${w-10}" stroke="#fff" opacity=".22" stroke-width=".4"/>
+        <rect x="${c-13}" y="16" width="26" height="65" rx="6" fill="#171719" stroke="#2b2b2d" stroke-width=".35"/>
+        <rect x="${c-10.5}" y="19" width="21" height="59" rx="4.5" fill="#080809"/>
+        <path d="M${c-10.5} 19L${c-7} 23V74L${c-10.5} 78Z M${c+10.5} 19L${c+7} 23V74L${c+10.5} 78Z" fill="url(#ID-recess)"/>
+        <path d="M${c-7} 23H${c+7}V74H${c-7}Z" fill="#101011"/>
+        ${word('translate('+c+' 88)',2.6,white?'#aaa':'#606062')}
+      </g>`;
+    } else {
+      // Amp has front transport touch controls; Port has a small front status
+      // mark only. Their top casing/recess and rear sockets are not in this view.
+      const w=amp?108:89,h=amp?32:26,x=(120-w)/2,y=102-h;
+      shell=`<g class="sonos-front-component" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="4" fill="url(#ID-front)" stroke="#101011" stroke-width=".58"/>
+        <path d="M4 .75H${w-4}" stroke="#737376" opacity=".35" stroke-width=".38"/>
+        <rect x="${w/2-.65}" y="4" width="1.3" height="2.8" rx=".5" fill="#555558"/>
+        ${amp?`<g transform="translate(${w/2} ${h*.59})" stroke="#818184" stroke-opacity=".72" stroke-width=".65" fill="none" stroke-linecap="round">
+          <path d="M-16 0H-12M12 0H16M14 -2V2M-2 -1.6V1.6M0 -1.6V1.6M2 -1.6L4 0L2 1.6Z"/>
+        </g>`:''}
+      </g>`;
+    }
+  } else if (arc || beam) {
+    // End-on perspective exposes the grille, rear shelf and top controls.
+    const end = beam ? 49 : 52;
+    const face = beam ? 'M-54 -6H54V1Q54 8 43 8H-44Q-54 8-54 2Z'
+      : 'M-52 -5.4H52C58 -5.4 58 5.4 52 5.4H-52Z';
+    shell = `<g transform="translate(60 70) rotate(${beam?-18:ultra?-21:-14})">
+      ${ultra?`<path d="M-35 -4L-38 -9H48L54 -4Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".3"/>
+        <path d="M-37 -8H48" stroke="#fff" stroke-opacity=".33" stroke-width=".3"/>
+        <path d="M-5 -7H7" stroke="${edge}" stroke-linecap="round" stroke-width=".9"/>`:''}
+      ${beam?`<rect x="-54" y="-6" width="108" height="14" rx="5" fill="url(#ID-front)"/>`:''}
+      <path d="${face}" fill="url(#ID-bar)" stroke="${edge}" stroke-width=".32"/>
+      <path d="${face}" fill="url(#ID-${cloth?'woven':'perf'})" opacity="${white?.27:.72}"/>
+      ${beam?`<rect x="-54" y="-12" width="108" height="11.6" rx="5.7" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".35"/>
+        <path d="M-49 -.8H49" stroke="white" opacity=".24" stroke-width=".32"/>`:
+        `<ellipse cx="-52" cy="0" rx="4.6" ry="5.35" fill="url(#ID-front)" stroke="${edge}" stroke-width=".45"/>
+        <ellipse cx="-52" cy="0" rx="4.2" ry="5" fill="url(#ID-perf)" opacity=".54"/>
+        <path d="M-47 -4.6H50" stroke="white" stroke-opacity=".26" stroke-width=".25"/>
+        <path d="M${end-5} -5Q${end} 0 ${end-5} 5" fill="none" stroke="${edge}" stroke-width=".27"/>`}
+      <g transform="translate(0 ${beam?-6:ultra?-7:-4})" stroke="${ink}" fill="none" stroke-width=".3">
+        <path d="M-6 0h1M5 0h1m-.5-.4v.8M-.5-.5v1l1-.5Z"/>
+      </g>
+      ${word('translate(0 3)',beam?2.45:2.1,cloth?mark:ink)}
+    </g>`;
+  } else if (move) {
+    const rim='M21 29C21 5 99 5 99 29V100C99 124 21 124 21 100Z';
+    shell = `<path d="M21 95V103Q21 132 60 132T99 103V95Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".52"/>
+      <path d="${rim}" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".55"/>
+      <path d="${rim}" fill="url(#ID-perf)" opacity="${white?.32:.7}"/>
+      <path d="M21 99C21 123 99 123 99 99" fill="none" stroke="${edge}" stroke-width=".55"/>
+      <path d="M24 106Q59 129 96 106" fill="none" stroke="white" opacity=".13" stroke-width=".55"/>
+      <ellipse cx="60" cy="29" rx="39" ry="17.4" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".6"/>
+      <ellipse cx="60" cy="28" rx="38.4" ry="16.7" fill="url(#ID-coat)" stroke="white" stroke-opacity=".22" stroke-width=".56"/>
+      <path d="M23 34Q60 61 97 34" fill="none" stroke="white" opacity=".13" stroke-width=".4"/>
+      <g stroke="${ink}" fill="none" stroke-width=".54" stroke-linecap="round">
+        ${second?`<path d="M43 29H77" stroke="${edge}" stroke-width="2.2"/><path d="M44 29.8H76" opacity=".36"/>
+          <path d="M38 29h2m40 0h2m-1 -1v2M50 35l-3 1 3 1m20 -2 3 1-3 1M59 35v2l3-1Z"/>`:
+          `<path d="M58 35v2l2-1ZM61 35v2m1-2v2M59 29h2"/>
+          ${[44,74].map(x=>`<path d="M${x} 35h.5m1 0h.5m-2 1.3h.5m1 0h.5"/>`).join('')}`}
+        <ellipse cx="60" cy="20" rx="1.5" ry=".9"/>
+      </g>
+      ${word('translate(58 62) rotate(90)',4.6,second?mark:finish==='black'?'#eee':'#fff')}`;
+  } else if (ray) {
+
+    shell = `<g transform="translate(59 72) rotate(-17)">
+      <path d="M-52 7Q-57 6 -57 -2Q-57 -9 -51 -10H44Q48 -10 51 -6L56 0L-50 8Z" fill="url(#ID-coat)"/>
+      <path d="M-53 7Q-62 -9 -50 -10L-43 -3Z" fill="url(#ID-roll)"/>
+      <rect x="-53" y="-3" width="111" height="13" rx="6.45" fill="url(#ID-front)" stroke="${edge}" stroke-width=".36"/>
+      <rect x="-52.7" y="-2.7" width="110.4" height="12.4" rx="6.25" fill="url(#ID-perf)" opacity="${white?.23:.65}"/>
+      <path d="M-47 -2.7H51" stroke="${edge}" stroke-width=".19"/>
+      <path d="M-8 -6.8h1M6 -6.8h1m-.5 -.45v.9M-2 -7.4v1.2l1.2-.6Z" stroke="#a6a6a8" stroke-width=".22"/>
+      <path d="M1 -1.6h1" stroke="#68686c" stroke-width=".36"/>
+      ${word("translate(2 4.5)",2.2,mark)}
+    </g>`;
+  } else if (roam) {
+    shell = `<path d="M42 25V110Q42 125 54 126Q68 126 78 114V22Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".5"/>
+      <path d="M44 31Q53 43 78 28V107Q55 128 44 114Z" fill="url(#ID-perf)" opacity="${white?.26:.64}"/>
+      <path d="M42 107Q45 133 78 108V114Q71 125 55 126Q43 125 42 110Z" fill="url(#ID-front)"/>
+      <path d="M42 25Q43 13 67 17Q88 21 71 32Q53 43 42 25Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".45"/>
+      <path d="M43 28Q52 45 77 28M45 113Q55 126 76 110" stroke="${edge}" stroke-width=".44" fill="none"/>
+      <path d="M49 24h3m6 -1v2l2 -1zM66 23h3m-1.5-1v2" stroke="#111" stroke-width=".6" fill="none"/>
+      <circle cx="51" cy="21" r="1.1" fill="#171719"/><path d="M51 20v2" stroke="#626265" stroke-width=".42"/>
+      ${[32,108].map(y=>`<ellipse cx="42" cy="${y}" rx=".92" ry="1.5" fill="${edge}"/><ellipse cx="46" cy="${y+6}" rx=".87" ry="1.38" fill="#101011"/>`).join("")}
+      <ellipse cx="69" cy="37" rx=".55" ry=".78" fill="${ink}"/>
+      ${word("translate(68 50) rotate(90)",4.5,mark)}`;
+  } else if (sub) {
+    shell = `<path d="M13 45L73 16Q77 14 82 16L104 27Q110 29 110 39V91Q110 102 103 106L43 132Q39 134 34 131L11 117Q6 114 6 105V58Q6 49 13 45Z" fill="url(#ID-coat)"/>
+      <path d="M10 47L38 62L36 132L10 117Q6 114 6 105V58Q6 51 10 47Z" fill="url(#ID-roll)"/>
+      <g transform="translate(34 58) skewY(-25)">
+        <rect width="76" height="76" rx="8" fill="url(#ID-front)" stroke="${white?'#e0e0de':'#434345'}" stroke-width="1.1"/>
+        <rect x="28.5" y="12" width="19" height="48" rx="3.3" fill="#161617" stroke="#2c2c2d" stroke-width=".42"/>
+        <rect x="32" y="15" width="12" height="42" rx="1.6" fill="#050505"/>
+        <path d="M32 15L39 20V53L32 57Z" fill="url(#ID-recess)"/>
+        <rect x="32.4" y="20" width="4.5" height="30" rx="2.2" fill="url(#ID-recess)" stroke="#070709" stroke-width=".55"/>
+        <path d="M33 56L39 52L43 56Z" fill="#242426"/>
+        ${word("translate(38 67)",2.1,"#606062")}
+      </g>
+      <path d="M13 45L75 16" stroke="${white?'#e4e4e2':'#68686c'}" stroke-width=".42"/>
+      <rect x="19" y="102" width="3.6" height="7" rx="1.5" fill="#171718" stroke="#39393b" stroke-width=".47"/>
+      <circle cx="20.8" cy="104" r=".48" fill="#818183"/>`;
+  } else {
+    shell = `<path d="M5 57L60 26L115 57V75Q115 77 112 79L63 109Q60 111 57 109L7 79Q5 78 5 75Z" fill="url(#ID-front)"/>
+      <path d="M5 57L60 89V110L7 79Q5 78 5 75Z" fill="#171718"/>
+      <path d="M58 89Q60 90 62 89V109Q60 110 58 109Z" fill="#0b0b0d"/>
+      <path d="M6 56L57 27Q60 25 63 27L114 56Q116 57 114 59L63 89Q60 91 57 89L6 59Q4 57 6 56Z" fill="url(#ID-coat)" stroke="#181819" stroke-width=".42"/>
+      ${amp ? `<ellipse cx="60" cy="58" rx="35" ry="20.6" fill="#101011" stroke="#4b4b4c" stroke-width=".52"/>
+        <ellipse cx="60" cy="57.6" rx="31.7" ry="18.4" fill="url(#ID-recess)"/>
+        <path d="M29 55A32 18 0 0 1 91 55" fill="none" stroke="#636365" stroke-width=".39"/>
+        <g transform="translate(87 83) skewY(-30)" fill="#98989b"><path d="M-16 0h2M14 0h2m-1 -1v2" stroke="#919195" stroke-width=".4"/><path d="M-1 -1v2l1.6-1Z"/><rect x="1" y="-1" width=".42" height="2"/></g>` : ""}
+      ${word("translate(60 59) rotate(-29) skewX(28) scale(1 .72)",amp?3.4:5,amp?"#151515":"#646466")}
+      <path d="M85 73L87.5 74.6V77" stroke="#78787c" fill="none" stroke-width=".7"/>
+    `;
+  }
+  const wide = ray || arc || beam, y = headOn?(wide?98:roam||sub||move?135:106):(wide ? 103 : roam || sub || move ? 136 : 116);
+  return `${DEFS}${defs}<g class="spk spk-sonos m-${md} f-${finish} av-speaker-range sculpted-sonos${wide?" sonos-wide":""}" data-sonos-view="${headOn?'front':'side'}">
+    <title>${sub ? label + ' (bonded room playback only)' : label}</title>
+    <ellipse cx="60" cy="${y-4}" rx="${roam?25:50}" ry="4" fill="url(#ID-shadow)"/>
+    <g class="sp-waves">${[0,1,2].map(i=>`<ellipse cx="60" cy="${headOn?(wide?89:sub?80:amp||md==='sonos_port'?86:71):71}" rx="${roam?21:43}" ry="${wide?20:roam||sub||move?45:34}" style="animation-delay:${i*.5}s"/>`).join("")}</g>
+    <g class="sp-photo">${shell}</g>
+    <g class="av-sp-indicator" transform="translate(103 ${wide?46:15})">
+      <path class="av-sp-paused" stroke="#649bbd" stroke-width="2.1" d="M-2 -3V3M2 -3V3"/>
+      <circle class="av-sp-buffer" r="3" fill="none" stroke="#649bbd" stroke-width="1.3" stroke-dasharray="10 10"/>
+      <path class="av-sp-muted" d="M-4 -4L4 4M-4 4L4 -4" stroke="#d99242" stroke-width="1.5"/>
+    </g></g>`;
+};
+
+
+const spkSonosPortable = c => ["sonos_move","sonos_move_2","sonos_roam_2"].includes(spkSonosModel(c));
+const spkSonosView = c => {
+  const md=spkSonosModel(c),v=spkSonosRange(c);
+  if (!v) return "";
+  const [label,,,,finishes] = v, finish = finishes.includes(c.finish) ? c.finish : finishes[0];
+  return sonosView(md,label,finish,c.view==="front");
+};
+
 SVG.smart_speaker = (c) => {
+  const sonos = spkSonosView(c); if (sonos) return sonos;
+  if (homeSpk(c)) return homeSpkSvg(c);
   if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée

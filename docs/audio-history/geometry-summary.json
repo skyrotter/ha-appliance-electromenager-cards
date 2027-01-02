@@ -1,0 +1,20 @@
+{
+  "normal": {
+    "observations": 616,
+    "min_card_height": 132.1875,
+    "min_art_width": 34.794189453125,
+    "min_art_height": 12.75
+  },
+  "compact": {
+    "observations": 616,
+    "min_card_height": 155.375,
+    "min_art_width": 34.7940673828125,
+    "min_art_height": 5.77734375
+  },
+  "reduced": {
+    "observations": 616,
+    "min_card_height": 132.1875,
+    "min_art_width": 34.794189453125,
+    "min_art_height": 12.75
+  }
+}
