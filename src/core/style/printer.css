@@ -104,3 +104,13 @@
 @container (max-width: 200px) {
   .wrap.layout-split.k-printer:has(.bro-hl-front) .name { font-size:var(--ac-title-size,11px)!important; }
 }
+
+/* Detached activity dots. The printer itself is static. */
+.bro-mono-status[data-job="printing"] { animation: bro-mono-activity 1.6s ease-in-out infinite; }
+.bro-mono-status circle { animation:inherit; }
+.bro-mono-status circle:nth-child(2) { animation-delay:-.35s; }
+.bro-mono-status circle:last-child { animation-delay:-.7s; }
+@keyframes bro-mono-activity {
+  0%,100% { opacity:.45; }
+  50% { opacity:1; }
+}

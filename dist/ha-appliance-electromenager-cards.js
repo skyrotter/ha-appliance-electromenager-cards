@@ -4914,6 +4914,11 @@ Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "
 /* Stock OEM front elevations, proportioned by the exact model W/H.
    The detached status dot is card telemetry, not a printer LED. No invented
    paper output, physical LCD, scanner light or internal movement. */
+const BROTHER_HL_MONO = Object.freeze({
+  brother_hll2400dwe_svg:{sku:"HL-L2400DWE",w:356,h:183,finish:"charcoal",shape:"single",manual:true,monoFront:true},
+  brother_hll2445dw_svg:{sku:"HL-L2445DW",w:356,h:183,finish:"charcoal",shape:"single",manual:true,monoFront:true},
+  brother_hll2447dw_svg:{sku:"HL-L2447DW",w:356,h:183,finish:"charcoal",shape:"single",manual:true,monoFront:true},
+});
 const BROTHER_OFFICE=Object.freeze({
   brother_hll3215cw_svg:{sku:"HL-L3215CW",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
   brother_hll3220cw_svg:{sku:"HL-L3220CW",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
@@ -4930,6 +4935,7 @@ const BROTHER_OFFICE=Object.freeze({
   brother_mfcl2860dw_svg:{sku:"MFC-L2860DW",w:410,h:319,finish:"charcoal",shape:"adf"},
   brother_dcpl3560cdw_svg:{sku:"DCP-L3560CDW",w:410,h:401,finish:"white-black",shape:"colour",colour:true},
   brother_mfcl3760cdw_svg:{sku:"MFC-L3760CDW",w:410,h:401,finish:"white-black",shape:"colour",colour:true,usb:true},
+  ...BROTHER_HL_MONO
 });
 const brotherOfficeModel=c=>c&&Object.hasOwn(BROTHER_OFFICE,c.model)?BROTHER_OFFICE[c.model]:null;
 const broOfficeRect=(x,y,w,h,fill,r=.8,stroke="none")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".65"/>`;
@@ -4953,6 +4959,28 @@ const brotherColourHL=(m,r)=>{
    <path d="M33 99L35 91H65L67 99Z" fill="#b8bbbd"/><path d="M35 92H65" stroke="${recess}" stroke-width="1.5"/>
  </g>`;
 };
+// The three UK models share the same Brother cabinet photograph.
+const brotherMonoHL = r => `<g class="bro-mono-front">
+  <defs>
+    <linearGradient id="ID-mono-shell">
+      <stop stop-color="#363739"/><stop offset=".08" stop-color="#525356"/>
+      <stop offset=".88" stop-color="#444548"/><stop offset="1" stop-color="#2f3033"/>
+    </linearGradient>
+    <linearGradient id="ID-mono-grip" x2="0" y2="1">
+      <stop stop-color="#121316"/><stop offset="1" stop-color="#343539"/>
+    </linearGradient>
+  </defs>
+  ${r(0,1,100,98,"url(#ID-mono-shell)",3,"#292a2c")}
+  ${r(3,2,94,6,"#606164",1)}
+  ${r(23,2,54,4,"#25262a",1)}
+  ${r(5,3,12,2.6,"#393a3c",.6)}
+  ${r(6,16,88,31,"#48494c",1.6,"#222326")}
+  ${r(36,16,28,5,"url(#ID-mono-grip)",.8)}
+  <text x="50" y="37" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="5.7" fill="#f1f2f2">brother</text>
+  <path d="M1 53H99" stroke="#1a1b1d" stroke-width="1.6"/>
+  <path d="M35 99V88Q35 84 38 84H62Q65 84 65 88V99" fill="url(#ID-mono-grip)"/>
+  ${r(38,85,24,5,"#111214",1)}
+</g>`;
 const brotherOfficeArt=c=>{
   const m=brotherOfficeModel(c);if(!m)return null;
   const w=m.w*(103/410),h=m.h*(103/410), x=(120-w)/2,y=70-h/2;
@@ -4978,7 +5006,12 @@ const brotherOfficeArt=c=>{
   }
   if(m.recessedGrip)top+=r(36,10,28,5,black,.5)+r(1,50,98,1.4,black,0)
     +'<path d="M36 100L37 87H63L64 100Z" fill="#242628"/>'+r(38,89,24,4,"#18191a",.5);
-  return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${m.shape==="single"&&m.colour?brotherColourHL(m,r):shell+drawer+top}</g><circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
+  const cue=m.monoFront
+    ? `<g class="bro-office-cue bro-mono-status" transform="translate(60 ${y+h+9})">
+        <circle cx="-7" r="2.25"/><circle r="2.25"/><circle cx="7" r="2.25"/>
+      </g>`
+    : `<circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/>`;
+  return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${m.monoFront?brotherMonoHL(r):m.shape==="single"&&m.colour?brotherColourHL(m,r):shell+drawer+top}</g>${cue}</g>`;
 };
 const SVG_PRINTER_BEFORE_BROTHER_OFFICE=SVG.printer;
 SVG.printer=c=>brotherOfficeArt(c)||SVG_PRINTER_BEFORE_BROTHER_OFFICE(c);
@@ -12403,7 +12436,8 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(BROTHER_OFFICE).map(([value,m])=>({value,label:"Brother "+m.sku+" (SVG)"})), ...Object.entries(HP_OFFICE).map(([value,m])=>({value,label:"HP "+m.sku+" (SVG)"})), ...Object.entries(CANON_OFFICE).map(([value,m])=>({value,label:"Canon "+m.sku+" (SVG)"})), ...Object.entries(EPSON_OFFICE).map(([value,m])=>({value,label:"Epson EcoTank "+m.sku+" (SVG)"}))] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(BROTHER_OFFICE).filter(([,m])=>!m.monoFront).map(([value,m])=>({value,label:"Brother "+m.sku+" (SVG)"})), ...Object.entries(HP_OFFICE).map(([value,m])=>({value,label:"HP "+m.sku+" (SVG)"})), ...Object.entries(CANON_OFFICE).map(([value,m])=>({value,label:"Canon "+m.sku+" (SVG)"})), ...Object.entries(EPSON_OFFICE).map(([value,m])=>({value,label:"Epson EcoTank "+m.sku+" (SVG)"})),
+              ...Object.entries(BROTHER_HL_MONO).map(([value,m])=>({value,label:"Brother "+m.sku+" (SVG)"}))] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
@@ -14818,6 +14852,14 @@ fill: var(--ac-alert, #ff3b30) !important;
 .wrap.layout-split.k-printer .illus svg:has(.bro-hl-front) { transform:scale(1.08); }
 @container (max-width: 200px) {
 .wrap.layout-split.k-printer:has(.bro-hl-front) .name { font-size:var(--ac-title-size,11px)!important; }
+}
+.bro-mono-status[data-job="printing"] { animation: bro-mono-activity 1.6s ease-in-out infinite; }
+.bro-mono-status circle { animation:inherit; }
+.bro-mono-status circle:nth-child(2) { animation-delay:-.35s; }
+.bro-mono-status circle:last-child { animation-delay:-.7s; }
+@keyframes bro-mono-activity {
+0%,100% { opacity:.45; }
+50% { opacity:1; }
 }
 .vx text { font-family: system-ui, sans-serif; }
 .vx-disp text { font-size: 9px; font-weight: 700; fill: #2b3138; opacity: 0; }

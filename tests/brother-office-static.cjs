@@ -7,8 +7,9 @@ vm.runInContext(src.slice(start,end)+'\nwindow.K={SVG,DEF,buildForm,deviceRules,
 const K=w.K;let n=0;const ck=(a,b)=>{assert(a,b);n++};
 const flatten=l=>l.flatMap(x=>Array.isArray(x.schema)?[x,...flatten(x.schema)]:[x]);const options=flatten(K.buildForm("printer").schema).find(x=>x.name==="model").selector.select.options.map(x=>x.value);
 const keys=Object.keys(K.BROTHER_OFFICE);
-assert.deepEqual([...keys].sort(),["brother_dcpl2620dw_svg", "brother_dcpl2627dw_svg", "brother_dcpl2660dw_svg", "brother_dcpl3560cdw_svg", "brother_hll2400dw_svg", "brother_hll2460dw_svg", "brother_hll2865dw_svg", "brother_hll3215cw_svg", "brother_hll3220cw_svg", "brother_hll3220cwe_svg", "brother_hll3240cdw_svg", "brother_hll8230cdw_svg", "brother_hll8240cdw_svg", "brother_mfcl2860dw_svg", "brother_mfcl3760cdw_svg"],"exact selector list");
-const manual=["brother_hll3215cw_svg", "brother_hll3220cw_svg", "brother_hll3220cwe_svg", "brother_hll3240cdw_svg", "brother_hll8230cdw_svg", "brother_hll8240cdw_svg", "brother_hll2460dw_svg"];
+assert.deepEqual([...keys].sort(),["brother_dcpl2620dw_svg", "brother_dcpl2627dw_svg", "brother_dcpl2660dw_svg", "brother_dcpl3560cdw_svg", "brother_hll2400dw_svg", "brother_hll2400dwe_svg", "brother_hll2445dw_svg", "brother_hll2447dw_svg", "brother_hll2460dw_svg", "brother_hll2865dw_svg", "brother_hll3215cw_svg", "brother_hll3220cw_svg", "brother_hll3220cwe_svg", "brother_hll3240cdw_svg", "brother_hll8230cdw_svg", "brother_hll8240cdw_svg", "brother_mfcl2860dw_svg", "brother_mfcl3760cdw_svg"],"exact selector list");
+const manual=["brother_hll3215cw_svg", "brother_hll3220cw_svg", "brother_hll3220cwe_svg", "brother_hll3240cdw_svg", "brother_hll8230cdw_svg", "brother_hll8240cdw_svg", "brother_hll2460dw_svg", "brother_hll2400dwe_svg", "brother_hll2445dw_svg", "brother_hll2447dw_svg"];
+assert.deepEqual([...options.slice(-3)],["brother_hll2400dwe_svg", "brother_hll2445dw_svg", "brother_hll2447dw_svg"],"append after all previous choices");
 assert.deepEqual(keys.filter(k=>K.BROTHER_OFFICE[k].manual).sort(),manual.slice().sort());
 ck(keys.filter(k=>!manual.includes(k)).length===8,"eight models");
 const st=(entity_id,state,unit)=>({entity_id,state:String(state),attributes:unit?{unit_of_measurement:unit}:{}});
