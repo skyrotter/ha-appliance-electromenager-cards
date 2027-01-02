@@ -792,6 +792,7 @@ class PoubelleCard extends HTMLElement {
     this._cal = null; this._calAt = 0; this._calKey = null;
     this._hol = null; this._work = null; this._holKey = null;
     this._build();
+    if (window.applianceControlsSize) window.applianceControlsSize(this, c);
     this._loadCal(true);
     this._loadHolidays();
   }

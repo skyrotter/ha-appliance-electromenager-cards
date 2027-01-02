@@ -2962,6 +2962,7 @@
     "distance_empty": "Távolság üres állapotban (az érzékelő egységében)",
     "distance_full": "Távolság teli állapotban (az érzékelő egységében)",
     "tile_size": "Csempeszöveg mérete (px, alapérték 14)",
+    "controls_size": "Csempék és gombok mérete (%, alapérték 100)",
     "emitter_dhw": "Melegvíz-tároló",
     "entity_dhw_target": "Melegvíz célérték (nem kötelező)",
     "bulb_shape_a60": "Körte izzó (E27, alapértelmezett)",
