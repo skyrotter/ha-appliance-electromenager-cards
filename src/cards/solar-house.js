@@ -186,7 +186,57 @@
       <g class="solax-portrait" data-model="${model}" data-view="front" data-finish="white" transform="translate(${x.toFixed(3)} ${y.toFixed(3)})"><rect x="1.5" y="2" width="${w}" height="${h}" rx="${g3?4:10}" fill="#000" opacity=".13"/><rect width="${w}" height="${h}" rx="${g3?5:10}" fill="url(#sx-shell)" stroke="#bac1bf" stroke-width=".65"/><rect x="1.2" y="1.2" width="${w-2.4}" height="${h-2.4}" rx="${g3?4:9}" fill="none" stroke="#f5f6f0" stroke-width=".7"/>
       ${g3?`<path d="M1 ${h*.63}H${w-1}" stroke="#aeb6b0" stroke-width=".8"/>${[4,w-4].flatMap(a=>[h*.69,h-.05*h].map(b=>bolt(a,b))).join('')}`:''}${brand}${panel}${ports}</g><g transform="translate(140 196)" class="fronius-ac-symbol"><path d="M-28 0h17m2 0q4-9 8 0t8 0m2 0h17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
   }
-  const INVERTER_MODELS=Object.freeze({...FRONIUS,...SOLAREDGE,...GOODWE,...SMA,...SOLAX});
+  // The six G1 ratings share the same 405 × 563 mm cabinet.
+  const KOSTAL=Object.freeze(Object.fromEntries(['3.0','4.2','5.5','7.0','8.5','10'].map(rating=>[
+    'kostal_plenticore_plus_g1_'+rating.replace('.','_'),{name:'KOSTAL PLENTICORE plus '+rating+' (G1)'}
+  ])));
+  const KOSTAL_STATES=new Set(['off','init','iso_meas','grid_check','start_up','feed_in','throttled','ext_switch_off','update','standby','grid_sync','grid_pre_check','grid_switch_off','overheating','shutdown','improper_dc_voltage','esb','dc_check']);
+  function kostalTelemetry(h,c){
+    const ac=c.entity_inverter_ac_power,id=c.entity_inverter_status;
+    const read=(key,dc,translation,suffix)=>{
+      const e=h.states[key],a=e?.attributes,r=h.entities?.[key];
+      if(!String(key).startsWith('sensor.')||a?.device_class!==dc||a.restored||a.assumed_state)return null;
+      if(r?.platform&&r.platform!=='kostal_plenticore'||r?.translation_key&&r.translation_key!==translation)return null;
+      if(r?.unique_id&&!r.unique_id.endsWith(suffix))return null;
+      return e;
+    };
+    const p=read(ac,'power','ac_power','_devices:local:ac_P'),s=read(id,'enum','inverter_state','_devices:local_Inverter:State');
+    const a=h.entities?.[ac],b=h.entities?.[id];
+    const mismatch=a?.device_id&&b?.device_id&&a.device_id!==b.device_id ||
+      a?.unique_id&&b?.unique_id&&a.unique_id.replace(/_devices:local:ac_P$/,'_devices:local_Inverter:State')!==b.unique_id;
+    const watts=p&&!mismatch?goodwePower(h.states,ac):null;
+    const mode=!mismatch&&KOSTAL_STATES.has(s?.state)?s.state:null;
+    const offline=[ac,id].filter(Boolean).length>0&&[ac,id].filter(Boolean).every(k=>h.states[k]?.state==='unavailable');
+    const state=offline?'unavailable':mode==='feed_in'?'running':mode==='throttled'?'throttled':'unknown';
+    const label=mode?(h.formatEntityState?.(s)||mode.replaceAll('_',' ')):null;
+    return {watts,state,label,active:watts!==null&&watts!==0&&(mode==='feed_in'||mode==='throttled')};
+  }
+  function kostalPortrait(model){
+    return `<svg class="fronius-svg" viewBox="0 0 280 210" aria-hidden="true">
+    <defs>
+     <linearGradient id="kg-face" x2=".9" y2=".42"><stop stop-color="#354246"/><stop offset=".58" stop-color="#647074"/><stop offset="1" stop-color="#929a99"/></linearGradient>
+     <linearGradient id="kg-edge"><stop stop-color="#879e19"/><stop offset=".5" stop-color="#c1db38"/><stop offset="1" stop-color="#9cbb22"/></linearGradient>
+    </defs>
+    <g class="kostal-portrait fronius-portrait" data-model="${model}" data-view="front" data-finish="graphite-lime" transform="translate(79.25 7) scale(.3)">
+     <path fill="url(#kg-edge)" d="M0 52Q2 31 28 16Q202 -16 377 16Q403 31 405 52V511Q403 532 377 547Q202 579 28 547Q2 532 0 511Z"/>
+     <path fill="url(#kg-face)" d="M28 16Q202 -16 377 16L374 351Q202 373 31 351Z"/>
+     <path fill="#39494e" d="M31 353Q202 375 374 353L370 548Q202 578 35 548Z"/>
+     <g transform="translate(151 126)">
+      <rect width="103" height="220" rx="20" fill="#233238" stroke="#91a0a1" stroke-width="2"/>
+      <rect x="5" y="9" width="93" height="206" rx="17" fill="#415055"/>
+      <circle cx="51" cy="51" r="36" fill="#172126" stroke="#829092" stroke-width="3"/>
+      <rect x="42" y="19" width="18" height="64" rx="7" fill="#303e43" stroke="#758287" stroke-width="3"/>
+      <rect x="17" y="112" width="69" height="60" rx="4" fill="#101719"/>
+      <rect x="24" y="121" width="55" height="42" fill="#202b30"/>
+      ${[0,1,2,3].map(i=>`<rect x="${17+i*18}" y="178" width="15" height="20" rx="3" fill="#121b20" stroke="#697476"/>`).join('')}
+      <path d="M27 207h49" stroke="#9aa4a4" stroke-width="3"/>
+     </g>
+     <text x="202" y="389" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#c5cbcc">KOSTAL</text>
+    </g>
+    <g class="fronius-ac-symbol" transform="translate(140 196)"><path d="M-28 0h16m2 0q5-12 10 0t10 0m2 0h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
+  }
+  const BASE_INVERTERS={...FRONIUS,...SOLAREDGE,...GOODWE,...SMA,...SOLAX};
+  const INVERTER_MODELS=Object.freeze({...BASE_INVERTERS,...KOSTAL});
   const SOLAREDGE_STATUS_ALIASES=Object.freeze({i_status_off:'off',i_status_sleeping:'sleeping',i_status_starting:'starting',i_status_mppt:'producing',i_status_throttled:'throttled',i_status_shutting_down:'shutting_down',i_status_fault:'fault',i_status_standby:'standby'});
   const SOLAREDGE_STATUS=new Set(['fault','off','producing','shutting_down','sleeping','standby','starting','throttled']);
   function solarEdgeTelemetry(states,c){
@@ -276,8 +326,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
  * A wrapping native report must never move the physical device portrait. */
 .goodwe-card .gw-badge-size{visibility:hidden;pointer-events:none}
 .goodwe-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
-.solaredge-card .title,.sma-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
-.sma-card .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.kostal-card .title,.solaredge-card .title,.sma-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
+.kostal-card .badge,.sma-card .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
 .solax-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
 .fronius-svg{max-width:calc(280px * var(--illus-scale,1));overflow:visible}
 .fronius-card .fronius-ac-symbol{color:#9aa1a9;opacity:.3}
@@ -546,15 +596,15 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         ? [...new Set([...Object.keys(GW_MODES[gw.protocol]).flatMap(v=>[v,v.toUpperCase(),v.replace(/\b\w/g,ch=>ch.toUpperCase())]),...['unknown','unavailable','fault','standby','running'].map(v=>this._t('inverter_'+v))])]
         : [];
       const gwReserve=gwLabels.map(label=>`<span class="badge gw-badge-size" aria-hidden="true">${esc(label)}</span>`).join('');
-      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div>${gwReserve}</div>${sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
+      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div>${gwReserve}</div>${Object.hasOwn(KOSTAL,model)?kostalPortrait(model):sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
       const sensorId=id=>typeof id==='string'&&id.startsWith('sensor.');
       root.querySelector('svg').addEventListener('click',()=>this._more([...keys.map(k=>this._c['entity_'+k]),this._c.entity_inverter_status].find(sensorId)));
       root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>{const id=this._c['entity_'+el.dataset.k];if(sensorId(id))this._more(id);}));
       this._root=root;this._card=root.querySelector('ha-card');this._built=true;
     }
     _renderFronius() {
-      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(SOLAX,c.model)?solaxTelemetry(this._hass.states,c):Object.hasOwn(GOODWE,c.model)?goodweTelemetry(this._hass.states,c):Object.hasOwn(SMA,c.model)?smaTelemetry(this._hass.states,c):Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
-      this._card.className=`fronius-card${Object.hasOwn(SOLAX,c.model)?' solax-card':Object.hasOwn(GOODWE,c.model)?' goodwe-card':Object.hasOwn(SMA,c.model)?' sma-card':Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
+      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(KOSTAL,c.model)?kostalTelemetry(this._hass,c):Object.hasOwn(SOLAX,c.model)?solaxTelemetry(this._hass.states,c):Object.hasOwn(GOODWE,c.model)?goodweTelemetry(this._hass.states,c):Object.hasOwn(SMA,c.model)?smaTelemetry(this._hass.states,c):Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
+      this._card.className=`fronius-card${Object.hasOwn(KOSTAL,c.model)?' kostal-card':Object.hasOwn(SOLAX,c.model)?' solax-card':Object.hasOwn(GOODWE,c.model)?' goodwe-card':Object.hasOwn(SMA,c.model)?' sma-card':Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
       r.getElementById('shtitle').textContent=c.name||INVERTER_MODELS[c.model].name;
       const badge=r.getElementById('shbadge');badge.textContent=Object.hasOwn(SMA,c.model)&&t.reported?`${this._t('inverter_reported_status')}: ${t.reported}`:t.label||this._t('inverter_'+t.state);badge.style.display=c.show_status===false?'none':'';
       const tiles=r.getElementById('shtiles');tiles.classList.toggle('hide',c.show_tiles===false);
@@ -692,7 +742,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(INVERTER_MODELS).map(([value,m])=>({value,label:m.name})),...Object.entries(VIC_MODELS).map(([value,m])=>({value,label:m.name}))]}}};
+      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(BASE_INVERTERS).map(([value,m])=>({value,label:m.name})),...Object.entries(VIC_MODELS).map(([value,m])=>({value,label:m.name})),...Object.entries(KOSTAL).map(([value,m])=>({value,label:m.name}))]}}};
       const vic=vicModel(this._c?.model);
       if(vic)this._form.schema=[
         {name:'name',selector:{text:{}}},model,...VIC_FIELDS[vic.group].map(([k])=>({name:'entity_victron_'+k,selector:{entity:{domain:'sensor'}}})),

@@ -91,6 +91,35 @@ The following native SolaX local API models reuse the individual inverter artwor
 
 <p align="center"><img src="../solar-house-verified-category.gif" width="840" alt="Actual six-brand solar-house individual-inverter and component card renderings with reported measurement cues"></p>
 
-The model selector includes **90 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (12), SMA (21), SolaX (9) and Victron (40) ranges above. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
+The model selector includes **96 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (12), SMA (21), SolaX (9), Victron (40) and KOSTAL (6) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
 
 These are exact source-backed scopes; regional and integration exclusions are in the manufacturer guides. Victron's GX, VE.Bus/RS, solar charger and DC monitor components remain in this card because their individually scoped implementation was already part of the solar-house staged branch; no standalone battery, meter or gateway card is added or replaced. The earlier Fronius #1198 and separate staged branches remain unchanged. When submitting this category, reconcile overlapping existing PRs and remove duplicate changes by exact model key, preserving all independently merged source. All preview media are rendered from the tested card using synthetic reported states, not live appliance validation.
+
+### KOSTAL PLENTICORE plus G1
+
+Choose the rating printed on your inverter. The [manufacturer's G1 data sheet](https://www.kostal-solar-electric.com/fileadmin/downloadcenter/kse/DB/PLENTICORE-G1/DB_PLENTICORE-plus_en.pdf) shows the graphite and lime cabinet on page 1 and six power classes on pages 2–3. All share the same 405 × 563 mm front. G2, G3, BI and PIKO variants are outside this profile.
+
+| Rating in kW | Model |
+|---|---|
+| 3.0 | `kostal_plenticore_plus_g1_3_0` |
+| 4.2 | `kostal_plenticore_plus_g1_4_2` |
+| 5.5 | `kostal_plenticore_plus_g1_5_5` |
+| 7.0 | `kostal_plenticore_plus_g1_7_0` |
+| 8.5 | `kostal_plenticore_plus_g1_8_5` |
+| 10 | `kostal_plenticore_plus_g1_10` |
+
+```yaml
+type: custom:appliance-solar-house-card
+model: kostal_plenticore_plus_g1_4_2
+entity_inverter_ac_power: sensor.example_ac_power
+entity_inverter_status: sensor.example_inverter_state
+```
+
+Replace both examples with sensors from one [Home Assistant KOSTAL PLENTICORE integration](https://www.home-assistant.io/integrations/kostal_plenticore/) device. Use [AC Power](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L116-L124) (`devices:local:ac`, `P`) and [Inverter State](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L43-L52) (`devices:local`, `Inverter:State`). The card checks available [registry identifiers](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L862-L870). Confirm the rating and device manually.
+
+The AC tile preserves the measurement sign and converts W, kW or MW to watts. A separate AC symbol pulses only with nonzero measured power and an explicit [feed_in or throttled state](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/helper.py#L10-L30). Reduced motion keeps it still. Missing readings remain blank or unknown. No site, PV, export or battery flow is calculated. The physical screen stays neutral and the card sends no commands.
+
+Chromium captures use synthetic reports for measured AC, standby and unavailable.
+
+![360 pixel cards](../kostal-g1-360.png)
+![160 pixel cards](../kostal-g1-160.png)

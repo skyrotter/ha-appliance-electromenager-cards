@@ -6728,6 +6728,32 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
  ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
  const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
+// KOSTAL PLENTICORE plus G1
+{
+ const ac='sensor.ac',id='sensor.mode',cfg={entity_inverter_ac_power:ac,entity_inverter_status:id,entity_solar:'sensor.site',language:'en'};
+ const editor=document.createElement('appliance-solar-house-card-editor');editor.hass=hassOf([],'en');
+ for(const rating of ['3_0','4_2','5_5','7_0','8_5','10']){
+  const model='kostal_plenticore_plus_g1_'+rating;
+  editor.setConfig({model});
+  const schema=JSON.stringify(editor.querySelector('ha-form').schema);
+  ok(model+' individual editor',schema.includes(model)&&schema.includes('entity_inverter_ac_power')&&schema.includes('entity_inverter_status')&&!schema.includes('entity_solar'));
+  for(const width of [360,160]){
+   const e=document.createElement('appliance-solar-house-card');e.style.width=width+'px';e.setConfig({...cfg,model});document.getElementById('g').appendChild(e);
+   for(const [mode,p,u,value,active,other=false] of [
+    ['feed_in',1200,'W','1,200 W',true],['throttled',.25,'kW','250 W',true],['feed_in',0,'W','0 W',false],
+    ['standby',25,'W','25 W',false],['improper_dc_voltage',-2,'W','-2 W',false],['unknown',1,'W','1 W',false],
+    ['feed_in',22,'Wh','—',false],['feed_in','unknown','W','—',false],['feed_in',200,'W','—',false,true],
+    ['unavailable','unavailable','W','—',false],['feed_in',500,'W','500 W',true]]){
+    const h=hassOf([mk(ac,p,{unit_of_measurement:u,device_class:'power'}),mk(id,mode,{device_class:'enum'}),mk('sensor.site',9900,W)],'en');
+    h.entities={[ac]:{platform:'kostal_plenticore',unique_id:'one_devices:local:ac_P'},[id]:{platform:'kostal_plenticore',unique_id:(other?'two':'one')+'_devices:local_Inverter:State'}};
+    e.hass=h;
+    const q=s=>e.shadowRoot.querySelector(s),g=q('.kostal-portrait'),box=g.getBoundingClientRect(),frame=q('svg').getBoundingClientRect();
+    ok(model+' '+[width,mode,p,u,other].join(' '),g.dataset.model===model&&g.dataset.finish==='graphite-lime'&&box.width>30&&box.left>=frame.left&&box.right<=frame.right&&q('ha-card').classList.contains('fronius-active')===active&&q('.tile .v').textContent===value&&!q('button,.flow')&&!h.calls.length);
+   }
+   e.remove();
+  }
+ }
+}
 // Fronius individual inverter portrait: measured AC is never a site energy source or grid direction.
 {
  const models=['fronius_primo_3_0_1','fronius_primo_5_0_1','fronius_symo_20_0_3_m','fronius_symo_gen24_10_plus','fronius_verto_25_400'];
@@ -7269,8 +7295,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 // Consolidated solar-house category selection and switching: exact complete model union, no stale native/site renderer.
 {
  const editor=document.createElement('appliance-solar-house-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:'default'});
- const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value),counts={fronius:5,solaredge:3,goodwe:12,sma:21,solax:9,victron:40};
- ok('consolidated solar-house full exact option union',opts.length===91&&new Set(opts).size===91&&Object.entries(counts).every(([p,n])=>opts.filter(o=>o.startsWith(p+'_')).length===n));
+ const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value),counts={fronius:5,solaredge:3,goodwe:12,sma:21,solax:9,victron:40,kostal:6};
+ ok('consolidated solar-house full exact option union',opts.length===97&&new Set(opts).size===97&&Object.entries(counts).every(([p,n])=>opts.filter(o=>o.startsWith(p+'_')).length===n));
  const e=document.createElement('appliance-solar-house-card');document.getElementById('g').appendChild(e);
  for(const [model,cls,config,states] of [['victron_mpii_48_3k','.victron-art',{entity_victron_state:'sensor.report',entity_victron_ac_output:'sensor.ac'},[mk('sensor.report','bulk'),mk('sensor.ac',900,W)]],['solax_x1_boost_g4_3k','.solax-portrait',{entity_inverter_ac_power:'sensor.ac'},[mk('sensor.ac',900,W)]],['default','.house',{entity_solar:'sensor.site'},[mk('sensor.site',2000,W)]],['fronius_primo_3_0_1','.fronius-portrait',{entity_inverter_ac_power:'sensor.ac'},[mk('sensor.ac',900,W)]]]){
   e.setConfig({model,...config});e.hass=hassOf(states,'en');const r=e.shadowRoot;
