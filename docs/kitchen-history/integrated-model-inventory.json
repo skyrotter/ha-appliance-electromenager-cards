@@ -2353,6 +2353,26 @@
     {
       "value": "siemens_lc98klv60",
       "label": "Siemens LC98KLV60 · 890 mm"
+    },
+    {
+      "value": "neff_d98ipt2s0",
+      "label": "NEFF D98IPT2S0 · Black glass"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9ay0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9AY0 · Grey"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9by0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9BY0 · Bronze"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9dy0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9DY0 · Black"
+    },
+    {
+      "value": "neff_d98ipt2y5_z91bie9my0",
+      "label": "NEFF D98IPT2Y5 + Z91BIE9MY0 · Silver"
     }
   ]
 }

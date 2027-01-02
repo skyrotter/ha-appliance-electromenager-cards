@@ -614,7 +614,7 @@ ApplianceCardBase.prototype._compute = function () {
 
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
   }
-  if(kind==="range_hood"&&lcHood(c)){
+  if(kind==="range_hood"&&connectedWallHood(c)){
     const cfg=this._cfgIn||c;
     const report=(id,domain,key)=>{
       const e=S(id),a=e?.attributes,r=hass.entities?.[id];
