@@ -2283,7 +2283,13 @@
     "freeze_risk": "Risque de gel : {t}",
     "leak_detected_by": "Fuite détectée par : {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Ouverte",
+    "closed": "Fermée",
+    "opening": "Ouverture",
+    "closing": "Fermeture",
+    "water_valve": "Vanne motorisée",
+    "battery_voltage": "Pile · Tension"
   },
   "gas_meter": {
     "name": "Compteur de gaz",

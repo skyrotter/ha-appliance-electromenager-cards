@@ -2283,7 +2283,13 @@
     "pressure": "Pressão",
     "freeze": "Risco de congelamento",
     "freeze_risk": "Risco de congelamento: {t}",
-    "leak_detected_by": "Vazamento detectado por: {n}"
+    "leak_detected_by": "Vazamento detectado por: {n}",
+    "open": "Aberta",
+    "closed": "Fechada",
+    "opening": "Abrindo",
+    "closing": "Fechando",
+    "water_valve": "Válvula de água",
+    "battery_voltage": "Bateria · Tensão"
   },
   "gas_meter": {
     "name": "Medidor de gás",

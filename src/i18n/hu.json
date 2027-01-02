@@ -1254,7 +1254,13 @@
     "freeze_risk": "Fagyveszély: {t}",
     "leak_detected_by": "Szivárgás észlelve: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Nyitva",
+    "closed": "Zárva",
+    "opening": "Nyitás",
+    "closing": "Zárás",
+    "water_valve": "Vízszelep",
+    "battery_voltage": "Akkumulátor · Feszültség"
   },
   "gas_meter": {
     "name": "Gázóra",

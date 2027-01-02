@@ -2283,7 +2283,13 @@
     "freeze_risk": "Donma riski: {t}",
     "leak_detected_by": "Kaçak algılayan: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Açık",
+    "closed": "Kapalı",
+    "opening": "Açılıyor",
+    "closing": "Kapanıyor",
+    "water_valve": "Su vanası",
+    "battery_voltage": "Pil · Gerilim"
   },
   "gas_meter": {
     "name": "Doğalgaz sayacı",

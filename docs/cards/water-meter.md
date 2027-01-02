@@ -45,3 +45,7 @@ entity_valve: valve.main_water              # optional
 
 
 [← All cards](../../README.md#the-cards)
+
+### Watergate Sonic Valve 2.0
+
+A brand-specific read-only front view, with native reported sensor/valve status, is available using `model: watergate_sonic_2`. See [Watergate Sonic model and mapping](watergate-sonic-models.md).

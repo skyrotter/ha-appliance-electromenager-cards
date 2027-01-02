@@ -2283,7 +2283,13 @@
     "freeze_risk": "Freezing risk: {t}",
     "leak_detected_by": "Leak detected by: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Open",
+    "closed": "Closed",
+    "opening": "Opening",
+    "closing": "Closing",
+    "water_valve": "Water valve",
+    "battery_voltage": "Battery · Voltage"
   },
   "gas_meter": {
     "name": "Gas meter",

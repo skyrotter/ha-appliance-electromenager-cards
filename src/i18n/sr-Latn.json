@@ -2283,7 +2283,13 @@
     "freeze_risk": "Rizik od smrzavanja: {t}",
     "leak_detected_by": "Curenje otkrio: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Otvoreno",
+    "closed": "Zatvoreno",
+    "opening": "Otvara se",
+    "closing": "Zatvara se",
+    "water_valve": "Ventil za vodu",
+    "battery_voltage": "Baterija · Napon"
   },
   "gas_meter": {
     "name": "Gasomer",

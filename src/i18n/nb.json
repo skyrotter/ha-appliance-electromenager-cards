@@ -2283,7 +2283,13 @@
     "freeze_risk": "Frostfare: {t}",
     "leak_detected_by": "Lekkasje oppdaget av: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Åpen",
+    "closed": "Lukket",
+    "opening": "Åpner",
+    "closing": "Lukker",
+    "water_valve": "Motorventil",
+    "battery_voltage": "Batteri · Spenning"
   },
   "gas_meter": {
     "name": "Gassmåler",

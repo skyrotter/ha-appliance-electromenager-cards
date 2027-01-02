@@ -2283,7 +2283,13 @@
     "freeze_risk": "Ryzyko zamarznięcia: {t}",
     "leak_detected_by": "Wyciek wykryty przez: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Otwarty",
+    "closed": "Zamknięty",
+    "opening": "Otwieranie",
+    "closing": "Zamykanie",
+    "water_valve": "Zawór wody",
+    "battery_voltage": "Bateria · Napięcie"
   },
   "gas_meter": {
     "name": "Gazomierz",

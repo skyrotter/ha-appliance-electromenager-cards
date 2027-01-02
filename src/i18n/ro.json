@@ -2283,7 +2283,13 @@
     "freeze_risk": "Risc de îngheț: {t}",
     "leak_detected_by": "Scurgere detectată de: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Deschisă",
+    "closed": "Închisă",
+    "opening": "Se deschide",
+    "closing": "Se închide",
+    "water_valve": "Vană de apă",
+    "battery_voltage": "Baterie · Tensiune"
   },
   "gas_meter": {
     "name": "Contor de gaz",

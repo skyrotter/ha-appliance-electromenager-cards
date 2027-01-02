@@ -6892,6 +6892,28 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Watergate Sonic Valve 2.0: native read-only telemetry, exact static front.
+{const cfg={model:'watergate_sonic_2',entity_flow:'sensor.sonic_flow',entity_index:'sensor.sonic_index',entity_voltage:'sensor.sonic_voltage',entity_valve:'valve.sonic',entity_leak:'binary_sensor.leak',leak_minutes:.001,extra_controls:[{entity:'valve.sonic'}],extra_tiles:[{entity:'switch.p'}],tap_action:{action:'toggle'},title_tap_action:{action:'toggle'}};
+ const flow=(v,u='L/min')=>mk('sensor.sonic_flow',v,{device_class:'volume_flow_rate',unit_of_measurement:u}),index=v=>mk('sensor.sonic_index',v,{device_class:'water',unit_of_measurement:'L'}),volt=v=>mk('sensor.sonic_voltage',v,{device_class:'voltage',unit_of_measurement:'V'}),valve=v=>mk('valve.sonic',v,{device_class:'water'}),leak=mk('binary_sensor.leak','on');
+ const c=card('water-meter',cfg,[flow('3.5'),index('100'),volt('5.4'),valve('open'),leak],'en'),s=()=>c.el.shadowRoot,svg=()=>s().querySelector('.wg-svg'),state=()=>s().querySelector('ha-card').dataset.state,vs=()=>s().querySelector('ha-card').dataset.valve,txt=()=>s().querySelector('.wg-list').textContent;
+ const render=xs=>{c.el.hass=hassOf(xs,'en');};
+ ok('Watergate Sonic exact graphite front',svg().querySelector('.wg-hardware').dataset.model==='WA01A A-01'&&svg().querySelector('.wg-hardware').dataset.finish==='graphite');
+ ok('Watergate Sonic actual flow, battery voltage, valve state',state()==='flowing'&&vs()==='open'&&txt().includes('3.5 L/min')&&txt().includes('5.4 V')&&txt().includes('100 L'),txt());
+ ok('Watergate Sonic read-only: stale controls removed',!s().querySelector('button,.ac-xc,.wm-valve,.wm-flow')&&!c.el._c.tap_action&&!c.el._c.title_tap_action&&!c.el._c.extra_controls&&!c.el._c.extra_tiles&&!txt().includes('Leak'));
+ const art=svg().querySelector('.wg-hardware').innerHTML; svg().dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Watergate Sonic no action on artwork',c.h.calls.length===0);
+ render([flow('-2'),index('90'),valve('closed')]);ok('Watergate Sonic signed reverse flow and independently closed valve',state()==='flowing'&&vs()==='closed'&&svg().classList.contains('reverse')&&txt().includes('-2 L/min')&&svg().querySelector('.wg-hardware').innerHTML===art,txt());
+ render([flow('0'),index('90'),valve('opening')]);ok('Watergate Sonic zero flow no animation and actual opening',state()==='idle'&&vs()==='opening'&&!svg().classList.contains('flowing'));
+ render([flow('unknown'),index('101'),valve('closing')]);ok('Watergate Sonic missing flow not estimated from index or valve',state()==='unavailable'&&vs()==='closing'&&!svg().classList.contains('flowing')&&txt().includes('—'),txt());
+ render([flow('4coffee'),index('102'),valve('not_closed')]);ok('Watergate Sonic malformed values rejected',state()==='unavailable'&&vs()==='unavailable'&&!svg().classList.contains('flowing'));
+ render([flow('4','unknown'),valve('unavailable')]);ok('Watergate Sonic invalid units and unavailable valve',state()==='unavailable'&&svg().classList.contains('unavailable'));
+ render([flow('0'),valve('open')]);ok('Watergate Sonic zero flow independent of open valve',state()==='idle'&&vs()==='open');
+ const h=hassOf([flow('4'),valve('open')],'en');h.entities={'sensor.sonic_flow':{platform:'other'},'valve.sonic':{platform:'other'}};c.el.hass=h;ok('Watergate Sonic registry rejects other integrations',state()==='unavailable'&&vs()==='unavailable');
+ const h2=hassOf([flow('4'),index('18'),valve('open')],'en');h2.entities={'sensor.sonic_flow':{entity_id:'sensor.sonic_flow',platform:'watergate',device_id:'A',translation_key:'water_flow_rate'},'sensor.sonic_index':{entity_id:'sensor.sonic_index',platform:'watergate',device_id:'A',translation_key:'water_meter_volume'},'valve.sonic':{entity_id:'valve.sonic',platform:'watergate',device_id:'A'}};h2.devices={A:{id:'A',manufacturer:'Watergate',model:'Sonic'}};
+ c.el.setConfig({model:'watergate_sonic_2',device:'A'});c.el.hass=h2;
+ ok('Watergate Sonic native device picker sensors only; no auto actuator',c.el._c.entity_flow==='sensor.sonic_flow'&&c.el._c.entity_index==='sensor.sonic_index'&&!c.el._c.entity_valve&&state()==='flowing',JSON.stringify(c.el._c));
+ c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
