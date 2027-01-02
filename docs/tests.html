@@ -7016,6 +7016,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 
 
+// Govee local light bars, whole-light reports only.
+{
+ const options=['h6046_white','h6046_black','h6047_standard','h6056_silver','h6056_black'];
+ const ed=document.createElement('appliance-led-strip-card-editor');ed.setConfig({model:'govee_h6046_white'});ed.hass=hassOf([],'en');
+ const picker=ed._form.schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('Govee and retained LED choices',picker.length===23&&picker.includes('sonoff_l3_5m_p')&&options.every(v=>picker.includes('govee_'+v)));
+ ed.remove();
+ for(const key of options){
+  const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
+  const c=card('led-strip',{model:'govee_'+key,entity:id,color2:'#ff0000',color_palette:true},[mk(id,'on',a)],'en');
+  const q=v=>c.sr.querySelector(v),cr=q('ha-card'),v=k=>cr.style.getPropertyValue('--'+k),feed=(state,attrs)=>{c.el.hass=hassOf([mk(id,state,{...a,...attrs})],'en')};
+  ok(key+' actual single colour',q('.govee-bars').dataset.sku.startsWith(key.slice(0,5).toUpperCase())&&v('ls-c')==='8,45,222'&&v('ls-c2')===v('ls-c')&&!cr.classList.contains('fx')&&q('[data-k="effect"] .v').textContent==='Sunset');
+  feed('on',{color_mode:'color_temp',color_temp_kelvin:2700});
+  ok(key+' CCT overrides stale RGB',v('ls-c').startsWith('255,')&&v('ls-c2')===v('ls-c'));
+  feed('on',{color_mode:'hs',supported_color_modes:['hs'],hs_color:[120,100]});
+  ok(key+' HS',v('ls-c')==='0,255,0');
+  feed('on',{color_mode:'xy',supported_color_modes:['xy'],xy_color:[.7,.29]});
+  ok(key+' xy',v('ls-c').startsWith('255,'));
+  for(const attrs of [{rgb_color:[256,2,1]},{brightness:null},{color_mode:'color_temp',color_temp_kelvin:0},{color_mode:'xy',supported_color_modes:['xy'],xy_color:[1,1]},{rgb_color:null,effect:'Gradient'}]){
+   feed('on',attrs);ok(key+' no inferred glow '+JSON.stringify(attrs),v('gv-level')==='0');
+  }
+  for(const state of ['off','unknown','unavailable']){
+   feed(state,{});ok(key+' '+state,v('gv-level')==='0'&&q('#lspw').disabled===(state!=='off'));
+  }
+  const h=hassOf([mk(id,'on',a)],'en');h.entities={[id]:{platform:'govee_light_local',device_id:'other'}};h.devices={other:{model_id:'H0000'}};c.el.hass=h;
+  q('#lspw').click();ok(key+' model mismatch blocked',!h.calls.length&&v('gv-level')==='0'&&q('#lspw').disabled);
+  c.el.remove();
+ }
+}
 // SONOFF exact LED strip fronts and actual state.
 {
  const S=['l1_2m','l1_5m','l1_lite_5m_eu','l1_lite_5m_us','l2_2m','l2_5m','l2_lite_5m_eu','l2_lite_5m_us','l3_5m','l3_5m_p'];
