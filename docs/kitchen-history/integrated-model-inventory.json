@@ -2021,6 +2021,34 @@
     {
       "value": "gaggenau_cmp250132",
       "label": "Gaggenau CMP250132 · 200 · Silver"
+    },
+    {
+      "value": "siemens_tp705d01",
+      "label": "Siemens EQ700 TP705D01 · Grau"
+    },
+    {
+      "value": "siemens_tp707d06",
+      "label": "Siemens EQ700 TP707D06 · Silber"
+    },
+    {
+      "value": "siemens_tq703d07",
+      "label": "Siemens EQ700 TQ703D07 · Inox silver metallic"
+    },
+    {
+      "value": "siemens_tq707d03",
+      "label": "Siemens EQ700 TQ707D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq713d03",
+      "label": "Siemens EQ700 TQ713D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq715d03",
+      "label": "Siemens EQ700 TQ715D03 · Edelstahl, Weiß"
+    },
+    {
+      "value": "siemens_tq717d03",
+      "label": "Siemens EQ700 TQ717D03 · Edelstahl"
     }
   ],
   "hob": [

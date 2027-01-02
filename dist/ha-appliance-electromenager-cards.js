@@ -9775,6 +9775,74 @@ const smi4Front = ({sku, badge, chrome, finish}) => {
 const BEFORE_SMI4 = SVG.dishwasher;
 SVG.dishwasher = c => BOSCH_SMI4.has(c.model) ? smi4Front(BOSCH_SMI4.get(c.model)) : BEFORE_SMI4(c);
 
+// Siemens EQ700 Germany. Front widths 309 mm (classic) or 352 mm (integral).
+const EQ700 = new Map([
+  ["TP705D01","Grau","#44484b"],
+  ["TP707D06","Silber","#22262a"],
+  ["TQ703D07","Inox silver metallic","#43484d"],
+  ["TQ707D03","Edelstahl","#34383b"],
+  ["TQ713D03","Edelstahl","#34383b"],
+  ["TQ715D03","Edelstahl, Weiß","#eff0ed"],
+  ["TQ717D03","Edelstahl","#34383b"]
+].map(([sku,finish,paint])=>["siemens_"+sku.toLowerCase(),{sku,finish,paint,integral:sku.startsWith("TQ")}]));
+
+const eq700Config = c => {
+  const fields=["type","style","entity","online","progress","view","name","language","labels","layout",
+    "animations","transparent","illustration_size","illustration_only","illustration_background",
+    "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
+  return {...Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])),
+    name:c.name||"Siemens "+EQ700.get(c.style).sku,view:c.view==="side"?"side":"front",
+    tap_action:{action:"more-info"},hold_action:false,double_tap_action:false,switch:false,extra_controls:[],estimate:false};
+};
+
+const eq700Front = c => {
+  const {sku,finish,paint,integral}=EQ700.get(c.style), side=c.view==="side";
+  const width=integral?96.34:84.57, left=integral?17:0, w=width-left;
+  const center=(w-10)/2, silver=sku==="TP707D06";
+  const slots=Array.from({length:7},(_,i)=>`<path d="M8 ${90+i*1.18}h${w-26}" stroke="#696c6f" stroke-width=".52"/>`).join("");
+  return `<defs>${DEFS}
+    <linearGradient id="ID-eq-metal">
+      <stop stop-color="#63666b"/><stop offset=".24" stop-color="#babdc1"/><stop offset=".57" stop-color="#f0f0ed"/><stop offset="1" stop-color="#878d92"/>
+    </linearGradient>
+    <linearGradient id="ID-eq-panel" x2="1" y2=".36">
+      <stop stop-color="#111417"/><stop offset=".48" stop-color="#22282d"/><stop offset=".5" stop-color="#14181c"/><stop offset="1" stop-color="#090b0c"/>
+    </linearGradient>
+    <linearGradient id="ID-eq-tint"><stop stop-color="#535d66"/><stop offset=".4" stop-color="#92999d"/><stop offset="1" stop-color="#45494c"/></linearGradient>
+  </defs>
+  <g class="siemens-coffee eq700" data-model="${sku}" data-finish="${finish}" data-view="${side?'side':'front'}" data-series="${integral?'integral':'classic'}" role="img" aria-label="Siemens ${sku}">
+    <ellipse cx="60" cy="122" rx="47" ry="3.5" fill="url(#ID-shadow)"/>
+    <g transform="translate(${60-width/2+(side?10:0)+left} 17)">
+      ${side?`<path d="M0 3l-20 -13h${w}l20 13Z" fill="#676c70" stroke="#26282b"/>
+        <path d="M0 3l-20 -13v100l20 13Z" fill="${paint}" stroke="#25272a"/>
+        <path d="M-16 -9h${w-16}l9 6h-${w-16}Z" fill="#181b20" stroke="#45484c"/>
+        <path d="M-5 -2h${w-17}l6 4h-${w-17}Z" fill="${/707|717/.test(sku)?'url(#ID-eq-metal)':'#272b2d'}"/>`:""}
+      <rect x="1" y="0" width="${w-14}" height="6" rx="2" fill="#1a1b1e" stroke="#424648"/>
+      <rect y="3" width="${w}" height="100" rx="2" fill="${paint}" stroke="#212428"/>
+      <rect x="2" y="36" width="${w-13}" height="59" fill="${silver?'url(#ID-eq-panel)':'url(#ID-eq-metal)'}"/>
+      <rect x="${w-10}" y="4" width="9" height="76" rx="1" fill="url(#ID-eq-tint)" stroke="#41474c"/>
+      <path d="M${w-9} 6v71" stroke="#ced4d9" opacity=".55"/>
+      <rect x="1" y="4" width="${w-12}" height="36" rx="1" fill="url(#ID-eq-panel)" stroke="#72777b"/>
+      <rect x="${center-18}" y="7" width="36" height="22" rx=".6" fill="#0b1014"/>
+      <path d="M5 33H${w-15}" stroke="#414548" stroke-width=".5"/>
+      <text x="${center}" y="38" fill="#eeeff0" font-size="3.6" font-weight="bold" text-anchor="middle">SIEMENS</text>
+      <g transform="translate(${center} 40)">
+        <rect x="-14" width="28" height="17" fill="url(#ID-eq-metal)" stroke="#626668" stroke-width=".5"/>
+        <path d="M-14 17h28" stroke="#1f2125" stroke-width="1.7"/>
+        <path d="M-6 18v3m12-3v3" stroke="#373a3c" stroke-width="3.5"/>
+      </g>
+      <path d="M1 87H${w-11}l3 12H-2Z" fill="url(#ID-eq-metal)" stroke="#323539"/>
+      <rect x="4" y="89" width="${w-18}" height="9" rx="1" fill="#141619"/>${slots}
+      <path d="M-2 99H${w-8}l-3 5H1Z" fill="#232629"/>
+      ${integral?`<rect x="-17" y="41" width="17" height="60" rx="2" fill="url(#ID-eq-tint)" stroke="#555c61"/>
+        <path d="M-15 48v50h12V48Z" fill="#c8ced2" opacity=".45"/>
+        <rect x="-17" y="39" width="17" height="6" rx="1" fill="#18191b"/>`:""}
+    </g>
+    <path class="ncf-cycle" d="M39 131H81" stroke="#43a9e5" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
+  </g>`;
+};
+const beforeEQ700=SVG.coffee_maker;
+SVG.coffee_maker=c=>EQ700.has(c?.style)?eq700Front(c):beforeEQ700(c);
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
@@ -10745,6 +10813,7 @@ class ApplianceCardBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     if (this.constructor.kind==="oven" && HBG_DE.has(config.model)) config=categoryOvenConfig(config);
+    if (this.constructor.kind==="coffee_maker" && EQ700.has(config.style)) config=eq700Config(config);
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
@@ -10817,6 +10886,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
+      if (this._kind==="coffee_maker" && EQ700.has(this._cfgIn.style)) this._lastKey=null;
       if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
       if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
@@ -10909,7 +10979,7 @@ class ApplianceCardBase extends HTMLElement {
       .concat(this._kind === "coffee_maker" && dlCoffeeModel(c) ? ["dl_connection", "dl_dispensing", "dl_descale", "dl_filter", "dl_counter"].map((k) => this._cfgIn[k]).filter((id) => typeof id === "string") : [])
       .concat(cfGagModel(this._kind,c) ? cfGagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
-      .concat(this._kind === "coffee_maker" && (juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
+      .concat(this._kind === "coffee_maker" && (EQ700.has(c.style)||juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))
@@ -11371,6 +11441,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._config.model)) ATTRS.push("restored","assumed_state");
     if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
+    if (this._kind==="coffee_maker" && EQ700.has(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -11952,6 +12023,32 @@ const ovCat_samsungOvenTemperature = (st,target=false) => st && (domainOf(st.ent
   (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
   /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 // Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const eq700Report=(c,m,hass)=>{
+  const sensor=(id,key)=>{
+    const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
+    if (!id || !s || domainOf(id)!==(key?"sensor":"binary_sensor") ||
+        s.attributes?.assumed_state || s.attributes?.restored ||
+        (!key && s.attributes?.device_class && s.attributes.device_class!=="connectivity") ||
+        (reg?.platform && reg.platform!=="home_connect") ||
+        (key && reg?.translation_key && reg.translation_key!==key) ||
+        (device && reg?.device_id && device!==reg.device_id)) return null;
+    return s;
+  };
+  const states={inactive:"idle",ready:"ready",delayedstart:"idle",run:"running",pause:"paused",
+    actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+  const raw=sensor(c.entity,"operation_state")?.state;
+  const linked=!c.online || sensor(c.online)?.state==="on";
+  m.status=linked && Object.hasOwn(states,raw)?states[raw]:"unavailable";
+  m.ncf=true;
+  m.ncfRaw=raw;
+  m.ncfCycle=m.status==="running";
+  if(m.status==="attention" || m.status==="error")m.alerts.push(m.status);
+  const p=sensor(c.progress,"program_progress"), pct=categoryDecimal(p?.state);
+  m.progress=m.ncfCycle && p?.attributes?.unit_of_measurement==="%" && pct!==null && pct>=0 && pct<=100 ? pct : null;
+  m.sw=m.program=m.remaining=null;
+  return m;
+};
+
 const nativeCoffeeReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
  const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
@@ -12151,6 +12248,7 @@ ApplianceCardBase.prototype._compute = function () {
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
   }
   if(kind==="oven"&&ovCat_whirlpoolModel(kind,c))return ovCat_whirlpoolReport(kind,this._cfgIn||c,m,hass);
+  if(kind==="coffee_maker" && EQ700.has(c.style))return eq700Report(c,m,hass);
   if(kind==="coffee_maker"&&(neffCoffeeModel(c)||siemensCoffeeModel(c)))return nativeCoffeeReport(c,m,hass);
   if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);
@@ -16249,7 +16347,8 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, ...Array.from(MELITTA_STYLES, ([value, label]) => ({ value, label })), { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, ...Array.from(MELITTA_STYLES, ([value, label]) => ({ value, label })), { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind),
+              ...Array.from(EQ700,([value,{sku,finish}])=>({value,label:`Siemens EQ700 ${sku} · ${finish}`}))] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
             { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },

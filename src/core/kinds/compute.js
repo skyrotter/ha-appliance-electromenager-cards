@@ -223,6 +223,32 @@ const ovCat_samsungOvenTemperature = (st,target=false) => st && (domainOf(st.ent
   (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
   /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 // Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const eq700Report=(c,m,hass)=>{
+  const sensor=(id,key)=>{
+    const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
+    if (!id || !s || domainOf(id)!==(key?"sensor":"binary_sensor") ||
+        s.attributes?.assumed_state || s.attributes?.restored ||
+        (!key && s.attributes?.device_class && s.attributes.device_class!=="connectivity") ||
+        (reg?.platform && reg.platform!=="home_connect") ||
+        (key && reg?.translation_key && reg.translation_key!==key) ||
+        (device && reg?.device_id && device!==reg.device_id)) return null;
+    return s;
+  };
+  const states={inactive:"idle",ready:"ready",delayedstart:"idle",run:"running",pause:"paused",
+    actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+  const raw=sensor(c.entity,"operation_state")?.state;
+  const linked=!c.online || sensor(c.online)?.state==="on";
+  m.status=linked && Object.hasOwn(states,raw)?states[raw]:"unavailable";
+  m.ncf=true;
+  m.ncfRaw=raw;
+  m.ncfCycle=m.status==="running";
+  if(m.status==="attention" || m.status==="error")m.alerts.push(m.status);
+  const p=sensor(c.progress,"program_progress"), pct=categoryDecimal(p?.state);
+  m.progress=m.ncfCycle && p?.attributes?.unit_of_measurement==="%" && pct!==null && pct>=0 && pct<=100 ? pct : null;
+  m.sw=m.program=m.remaining=null;
+  return m;
+};
+
 const nativeCoffeeReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
  const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
@@ -422,6 +448,7 @@ ApplianceCardBase.prototype._compute = function () {
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
   }
   if(kind==="oven"&&ovCat_whirlpoolModel(kind,c))return ovCat_whirlpoolReport(kind,this._cfgIn||c,m,hass);
+  if(kind==="coffee_maker" && EQ700.has(c.style))return eq700Report(c,m,hass);
   if(kind==="coffee_maker"&&(neffCoffeeModel(c)||siemensCoffeeModel(c)))return nativeCoffeeReport(c,m,hass);
   if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);

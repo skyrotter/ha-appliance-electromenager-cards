@@ -7197,6 +7197,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
+// Siemens EQ700 Germany, explicit Home Connect operation only.
+{
+ const styles=[['TP705D01','Grau'],['TP707D06','Silber'],['TQ703D07','Inox silver metallic'],['TQ707D03','Edelstahl'],['TQ713D03','Edelstahl'],['TQ715D03','Edelstahl, Weiß'],['TQ717D03','Edelstahl']];
+ const flat=a=>a.flatMap(f=>f.schema?flat(f.schema):[f]),opts=flat(customElements.get('appliance-coffee-maker-card').getConfigForm().schema).find(f=>f.name==='style').selector.select.options;
+ for(const [sku,finish] of styles)for(const view of [undefined,'side']){
+  const style='siemens_'+sku.toLowerCase(),name=sku+' '+view;
+  const cfg={style,view,finish:'red',entity:'sensor.operation',online:'binary_sensor.link',progress:'sensor.progress',program:'select.selected_program',power:'sensor.watts',switch:'switch.test',extra_controls:['switch.test'],tap_action:{action:'toggle'}};
+  const reports=(op='run',link='on',pct='38',unit='%')=>[mk(cfg.entity,op),mk(cfg.online,link,{device_class:'connectivity'}),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,1700,W),mk(cfg.switch,'on'),mk(cfg.program,'Latte')];
+  const c=card('coffee-maker',cfg,reports(),'en'),q=s=>c.sr.querySelector(s),art=q('.eq700');
+  const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
+  const motion=()=>getComputedStyle(q('.ncf-cycle')).animationName!=='none';
+  ok(name+' unique option',opts.filter(x=>x.value===style&&x.label==='Siemens EQ700 '+sku+' · '+finish).length===1);
+  ok(name+' front and finish',art?.dataset.model===sku&&art.dataset.finish===finish&&art.dataset.view===(view||'front')&&art.dataset.series===(sku.startsWith('TP')?'classic':'integral')&&!q('.cf-stream,.cf-steam,.cf-level,.lcd,.cup'));
+  const b=art.getBBox();ok(name+' inside frame',b.x>=0&&b.y>=0&&b.x+b.width<=120&&b.y+b.height<=140);
+  for(const [op,status] of [['inactive','idle'],['ready','ready'],['run','running'],['delayedstart','idle'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['brewing','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+   const m=update(op);
+   ok(name+' '+op,has(c,'st-'+status)&&motion()===(op==='run'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)&&m.progress===(op==='run'?38:null)&&!m.program&&!m.remaining,c.wrap.className);
+  }
+  for(const [pct,unit] of [['01x','%'],['-1','%'],['101','%'],['42','W']])ok(name+' invalid progress '+pct,update('run','on',pct,unit).progress===null);
+  for(const link of ['off','unknown','unavailable'])ok(name+' offline '+link,update('run',link).status==='unavailable'&&!motion());
+  const h=hassOf(reports(),'en');h.entities={[cfg.entity]:{platform:'home_connect',device_id:'one'},[cfg.progress]:{device_id:'two'}};c.el.hass=h;
+  ok(name+' separate device ignored',c.el._compute().progress===null);
+  const other=hassOf(reports(),'en');other.states[cfg.entity].attributes.restored=true;c.el.hass=other;
+  ok(name+' restored status ignored',has(c,'st-unavailable')&&!motion());
+  update();q('.illus').click();ok(name+' recovery read only',has(c,'st-running')&&!c.el._hass.calls.length&&!c.el._config.switch&&!c.el._config.power&&!c.el._config.extra_controls.length);
+  c.el.remove();
+ }
+}
+
 // Siemens current UK built-in connected coffee machines (fixed model finishes).
 {
  const M=[['ct918l1d0','black','dark-metal','#626365'],['ct918l1m0','matte_black','black','#101113'],['ct718l1b0','black','silver','#c7c9cb']];
