@@ -8711,13 +8711,13 @@ for(const [kind,model] of [["washer","beko_cm10121s"],["dishwasher","beko_bm4044
  ok(model+' registry change',has(c,'st-unavailable')&&!motion());
  c.el.remove();
 }
-// Siemens LC and NEFF N90 extractor hoods use independent Home Connect operation and cooking light reports.
+// Siemens LC, NEFF N90 and Gaggenau AW extractor hoods use independent Home Connect operation and cooking light reports.
 {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const models={lc67kfn60:590,lc87kfn60:790,lc91bur50:898,lc91klt60:890,lc97fvw60:890,lc98klv60:890,
-   d98ipt2s0:890,d98ipt2y5_z91bie9ay0:890,d98ipt2y5_z91bie9by0:890,d98ipt2y5_z91bie9dy0:890,d98ipt2y5_z91bie9my0:890};
+   d98ipt2s0:890,d98ipt2y5_z91bie9ay0:890,d98ipt2y5_z91bie9by0:890,d98ipt2y5_z91bie9dy0:890,d98ipt2y5_z91bie9my0:890,aw250172:690,aw250192:890};
  for(const [sku,width] of Object.entries(models))for(const layout of ['stack','split']){
-  const model=sku.startsWith('d98')?'neff_'+sku:'siemens_'+sku,tag=model+' '+layout;
+  const model=sku.startsWith('aw')?'gaggenau_'+sku:sku.startsWith('d98')?'neff_'+sku:'siemens_'+sku,tag=model+' '+layout;
   const cfg={model,layout,entity:'sensor.job',light:'light.task',power:'sensor.w',speed:'select.stage',switch:'switch.power',extra_controls:['switch.power'],tap_action:{action:'toggle'}};
   const rows=(state,l='off',attr={},brightness=130)=>[mk(cfg.entity,state,attr),mk(cfg.light,l,{brightness}),mk(cfg.speed,'fan_stage_03'),mk(cfg.power,500,W),mk(cfg.switch,'on')];
   const c=card('range-hood',cfg,rows('ready'),'en'),front=c.sr.querySelector('.lc-hood');

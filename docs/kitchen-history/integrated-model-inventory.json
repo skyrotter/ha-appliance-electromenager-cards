@@ -2397,6 +2397,14 @@
     {
       "value": "neff_d98ipt2y5_z91bie9my0",
       "label": "NEFF D98IPT2Y5 + Z91BIE9MY0 · Silver"
+    },
+    {
+      "value": "gaggenau_aw250172",
+      "label": "Gaggenau AW250172 · 690 mm · Anthrazit"
+    },
+    {
+      "value": "gaggenau_aw250192",
+      "label": "Gaggenau AW250192 · 890 mm · Anthrazit"
     }
   ]
 }

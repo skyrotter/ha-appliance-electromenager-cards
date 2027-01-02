@@ -10114,6 +10114,41 @@ const siemensEQ = style => EQ700.get(style) || EQ900.get(style);
 const beforeSiemensEQ = SVG.coffee_maker;
 SVG.coffee_maker=c=>EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
 
+// Gaggenau 200 series. Standard recirculation installation without optional flue.
+// Installation drawings show a 452 mm vertical projection of the angled glass.
+const GAGGENAU_AW = new Map([
+  ["gaggenau_aw250172",{sku:"AW250172",width:690}],
+  ["gaggenau_aw250192",{sku:"AW250192",width:890}]
+]);
+
+function awFront(model) {
+  const {sku,width}=GAGGENAU_AW.get(model);
+  const w=width*.12, h=452*.12, x=60-w/2;
+  return `<defs>
+    <radialGradient id="ID-aw-glass" cx=".46" cy=".41" r=".67">
+      <stop stop-color="#777983"/><stop offset=".44" stop-color="#50515a"/>
+      <stop offset=".91" stop-color="#26272d"/><stop offset="1" stop-color="#191a20"/>
+    </radialGradient>
+    <linearGradient id="ID-aw-edge" x2=".25" y2="1">
+      <stop stop-color="#aaaab3"/><stop offset=".64" stop-color="#5a5b64"/><stop offset="1" stop-color="#2d2e34"/>
+    </linearGradient>
+  </defs>
+  <g class="hood-front lc-hood aw-hood" data-model="${model}" data-width="${width}" data-view="front" role="img" aria-label="Gaggenau ${sku}">
+    <rect x="${x}" y="40" width="${w}" height="${h}" fill="#16171b" rx=".45"/>
+    <rect x="${x+1.35}" y="38.8" width="${w-2.7}" height="${h}" fill="url(#ID-aw-glass)" stroke="url(#ID-aw-edge)" stroke-width=".55"/>
+    <text x="60" y="54" font-size="1.45" letter-spacing=".15" fill="#d8d9db" text-anchor="middle">GAGGENAU</text>
+    <g stroke="#b3b4b9" fill="none" stroke-width=".37">
+      <circle cx="46" cy="57" r=".62"/>
+      <path d="M51 57h1.7m16.6 0H71m-.85-.85v1.7M55 57h11" stroke-dasharray="1.7 .8"/>
+      <circle cx="75" cy="57" r=".65"/>
+    </g>
+    <path class="bh-light" d="M33 95h54" stroke="#ffe4ad" stroke-linecap="round" stroke-width="2"/>
+    <path class="lc-report" d="M44 104h32" stroke="#39a9d2" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+  </g>`;
+}
+const beforeAwHood=SVG.range_hood;
+SVG.range_hood=c=>GAGGENAU_AW.has(c?.model)?awFront(c.model):beforeAwHood(c);
+
 // NEFF N90. D98IPT2Y5 requires a separately selected pair of Flex Design strips.
 // The projected front is 890 x 450 mm. Installed flue extension varies.
 const NEFF_N90 = new Map([
@@ -10159,7 +10194,7 @@ const SIEMENS_LC = new Map([
   ["LC97FVW60",890,"vertical",480],
   ["LC98KLV60",890,"frame",370]
 ].map(([sku,width,shape,face]) => ["siemens_"+sku.toLowerCase(), {sku,width,shape,face}]));
-const connectedWallHood = c => SIEMENS_LC.has(c?.model) || NEFF_N90.has(c?.model);
+const connectedWallHood = c => SIEMENS_LC.has(c?.model) || NEFF_N90.has(c?.model) || GAGGENAU_AW.has(c?.model);
 const lcFront = ({sku,width,shape,face}) => {
   const w=width*.12, h=face*.12, x=60-w/2, y=110-h;
   const steel=shape==="steel", vertical=shape==="vertical", frame=shape==="frame", inset=shape==="inset";
@@ -16473,7 +16508,8 @@ const lgKitchenForm = (kind) => {
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
       ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
-      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label}))]:[])] } } }]),
+      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
+      ...Array.from(GAGGENAU_AW,([value,{sku,width}])=>({value,label:`Gaggenau ${sku} · ${width} mm · Anthrazit`}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),

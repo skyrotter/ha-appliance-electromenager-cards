@@ -8,7 +8,7 @@ const SIEMENS_LC = new Map([
   ["LC97FVW60",890,"vertical",480],
   ["LC98KLV60",890,"frame",370]
 ].map(([sku,width,shape,face]) => ["siemens_"+sku.toLowerCase(), {sku,width,shape,face}]));
-const connectedWallHood = c => SIEMENS_LC.has(c?.model) || NEFF_N90.has(c?.model);
+const connectedWallHood = c => SIEMENS_LC.has(c?.model) || NEFF_N90.has(c?.model) || GAGGENAU_AW.has(c?.model);
 const lcFront = ({sku,width,shape,face}) => {
   const w=width*.12, h=face*.12, x=60-w/2, y=110-h;
   const steel=shape==="steel", vertical=shape==="vertical", frame=shape==="frame", inset=shape==="inset";
