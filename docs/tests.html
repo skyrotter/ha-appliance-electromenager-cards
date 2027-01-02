@@ -8674,6 +8674,38 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 
 
+// Siemens LC extractor hoods use independent Home Connect operation and cooking light reports.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const models={lc67kfn60:590,lc87kfn60:790,lc91bur50:898,lc91klt60:890,lc97fvw60:890,lc98klv60:890};
+ for(const [sku,width] of Object.entries(models))for(const layout of ['stack','split']){
+  const model='siemens_'+sku,tag=model+' '+layout;
+  const cfg={model,layout,entity:'sensor.job',light:'light.task',power:'sensor.w',speed:'select.stage',switch:'switch.power',extra_controls:['switch.power'],tap_action:{action:'toggle'}};
+  const rows=(state,l='off',attr={},brightness=130)=>[mk(cfg.entity,state,attr),mk(cfg.light,l,{brightness}),mk(cfg.speed,'fan_stage_03'),mk(cfg.power,500,W),mk(cfg.switch,'on')];
+  const c=card('range-hood',cfg,rows('ready'),'en'),front=c.sr.querySelector('.lc-hood');
+  const motion=()=>getComputedStyle(front.querySelector('.lc-report')).animationName!=='none';
+  const update=(...args)=>{c.el.hass=hassOf(rows(...args),'en');};
+  ok(tag+' physical front',front?.dataset.model===model&&front.dataset.view==='front'&&Number(front.dataset.width)===width);
+  ok(tag+' no power or speed inference',!motion()&&!c.el._config.power&&!c.el._config.speed&&!c.el._sw);
+  for(const [op,cls] of [['run','running'],['inactive','idle'],['ready','ready'],['pause','paused'],['finished','finished'],['actionrequired','attention'],['error','error'],['unknown','unavailable'],['unavailable','unavailable'],['on','unavailable']]){
+   update(op);ok(tag+' '+op,has(c,'st-'+cls)&&motion()===(op==='run'&&!reduced));
+  }
+  update('ready','on');ok(tag+' independent light',has(c,'lights-on')&&!motion());
+  update('run','on',{},0);ok(tag+' zero brightness',!has(c,'lights-on'));
+  for(const flag of ['restored','assumed_state']){update('run','off',{[flag]:true});ok(tag+' '+flag,has(c,'st-unavailable')&&!motion());}
+  const feed=(platform,device_id,translation_key)=>{
+   const h=hassOf(rows('run','on'),'en');
+   h.entities={[cfg.entity]:{platform,device_id:'a',translation_key:'operation_state'},[cfg.light]:{platform:'home_connect',device_id,translation_key}};
+   c.el.hass=h;
+  };
+  feed('mqtt','b','cooking_lighting');ok(tag+' platform and device',has(c,'st-unavailable')&&!has(c,'lights-on'));
+  feed('home_connect','a','ambient_light');ok(tag+' rejects ambient',has(c,'st-running')&&!has(c,'lights-on'));
+  feed('home_connect','a','cooking_lighting');ok(tag+' recovery',has(c,'st-running')&&has(c,'lights-on'));
+  c.el.setAttribute('offscreen','');ok(tag+' offscreen',getComputedStyle(front.querySelector('.lc-report')).animationPlayState==='paused');
+  c.sr.querySelector('.illus').click();ok(tag+' read only',!c.el._hass.calls.length&&!c.el._config.extra_controls.length);
+  c.el.remove();
+ }
+}
 // Bosch exact connected extractor fronts; actual running report, setting, independently lit functional lights.
 {const models=['bosch_dbb67dp60b','bosch_dbb97dp60b','bosch_dwb67dn60b','bosch_dwb97dn60b','bosch_dwk67pn61b','bosch_dwk87pn61b','bosch_dwk91lt60b'],form=JSON.stringify(customElements.get('appliance-range-hood-card').getConfigForm().schema);
  for(const model of models){ok(model+' editor selector',form.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){

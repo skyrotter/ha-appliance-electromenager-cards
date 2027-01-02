@@ -102,6 +102,12 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
       config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
     }
+    if(this.constructor.kind==="range_hood"&&lcHood(config)){
+      const fields=["type","entity","light","model","name","layout","language","animations","controls_size",
+        "title_layout","title_size","transparent","illustration_size","illustration_background","illustration_only",
+        "illustration_position","show_state","show_tiles","grid_options","labels"];
+      config=Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));
+    }
     const laundryKind=this.constructor.kind;
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
     if (nativeDish && (NEFF_DW.has(config.model) || bshSemiModel(config.model))) {
@@ -722,7 +728,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
-      if(ukSide){
+      if(ukSide||(this._kind==="range_hood"&&lcHood(this._config))){
         const e=hass.states[i], r=hass.entities?.[i];
         return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
       }

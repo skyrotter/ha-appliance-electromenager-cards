@@ -613,6 +613,25 @@ ApplianceCardBase.prototype._compute = function () {
 
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
   }
+  if(kind==="range_hood"&&lcHood(c)){
+    const cfg=this._cfgIn||c;
+    const report=(id,domain,key)=>{
+      const e=S(id),a=e?.attributes,r=hass.entities?.[id];
+      if(!id||domainOf(id)!==domain||!e||(e.entity_id&&e.entity_id!==id)||a?.assumed_state||a?.restored||a?.unit_of_measurement)return;
+      if((r?.platform&&r.platform!=="home_connect")||(r?.translation_key&&r.translation_key!==key))return;
+      return e;
+    };
+    const op=report(cfg.entity,"sensor","operation_state");
+    const device=hass.entities?.[cfg.entity]?.device_id, other=hass.entities?.[cfg.light]?.device_id;
+    const lamp=device&&other&&device!==other?null:report(cfg.light,"light","cooking_lighting");
+    const states={inactive:"idle",ready:"ready",delayedstart:"idle",run:"running",pause:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+    const raw=op?.state,brightness=lamp?.attributes?.brightness;
+    m.status=typeof raw==="string"&&Object.hasOwn(states,raw)&&(!op.attributes?.device_class||op.attributes.device_class==="enum")?states[raw]:"unavailable";
+    m.lights=lamp?.state==="on"&&(brightness==null||(Number.isInteger(brightness)&&brightness>0&&brightness<=255));
+    m.speed=null;m.light=null;m.sw=null;
+    if(m.status==="error"||m.status==="attention")m.alerts.push(m.status);
+    return m;
+  }
   if(kind==="range_hood"&&hoodCat_honHoodModel(c)){
     const manual=this._cfgIn||c,e=S(manual.entity);
     // Native hOn fan state is derived from wind-speed setting, not RPM/airflow.

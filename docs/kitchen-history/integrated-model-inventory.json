@@ -2321,6 +2321,30 @@
     {
       "value": "haier_hadg6ds46bwifi",
       "label": "Haier HADG6DS46BWIFI"
+    },
+    {
+      "value": "siemens_lc67kfn60",
+      "label": "Siemens LC67KFN60 · 590 mm"
+    },
+    {
+      "value": "siemens_lc87kfn60",
+      "label": "Siemens LC87KFN60 · 790 mm"
+    },
+    {
+      "value": "siemens_lc91bur50",
+      "label": "Siemens LC91BUR50 · 898 mm"
+    },
+    {
+      "value": "siemens_lc91klt60",
+      "label": "Siemens LC91KLT60 · 890 mm"
+    },
+    {
+      "value": "siemens_lc97fvw60",
+      "label": "Siemens LC97FVW60 · 890 mm"
+    },
+    {
+      "value": "siemens_lc98klv60",
+      "label": "Siemens LC98KLV60 · 890 mm"
     }
   ]
 }

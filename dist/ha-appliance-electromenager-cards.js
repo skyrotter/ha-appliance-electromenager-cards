@@ -9006,7 +9006,7 @@ const hoodCat_centerX=(w,ofs)=>60+ofs;
 // Exact 36901712 sloped black glass wall hood; straight-on projection, no claimed fan rotation.
 const hoodCat_honHoodModel=c=>c?.model==="haier_hadg6ds46bwifi";
 const hoodCat_honHoodView=c=>hoodCat_honHoodModel(c)?`<defs>${DEFS}<linearGradient id="ID-honhood" x2="0" y2="1"><stop stop-color="#2d3034"/><stop offset=".48" stop-color="#121416"/><stop offset="1" stop-color="#232729"/></linearGradient></defs><g class="hon-hood" data-model="${c.model}" data-view="front" data-finish="black_glass" data-operation="unmapped"><rect x="43" y="13" width="34" height="38" fill="#24272a"/><rect x="5" y="41" width="110" height="80" fill="url(#ID-honhood)"/><path d="M5 42h110" stroke="#8f9396" stroke-width=".65"/><path d="M22 83h76v8H22z" fill="#070809"/><g fill="#64686a">${[48,53,58,63,68,73].map(x=>`<circle cx="${x}" cy="72" r=".65"/>`).join("")}</g><text x="60" y="118" text-anchor="middle" font-size="2.7" fill="#a9aaac">Haier</text><circle class="hon-kitchen-dot" cx="60" cy="128" r="2" fill="#787e84"/></g>`:"";
-const nativeHood=c=>!!(Object.hasOwn(hoodCat_BOSCH_HOODS,c?.model)||hoodCat_honHoodModel(c));
+const nativeHood=c=>!!(lcHood(c)||Object.hasOwn(hoodCat_BOSCH_HOODS,c?.model)||hoodCat_honHoodModel(c));
 const nativeHoodConfig=c=>{if(!nativeHood(c))return c;const n={...c};n.tap_action={action:"none"};n.hold_action={action:"none"};n.double_tap_action={action:"none"};n.extra_controls=[];n.extra_tiles=Array.isArray(n.extra_tiles)?n.extra_tiles.map(x=>typeof x==="string"?{entity:x,dropdown:false}:{...x,dropdown:false}):n.extra_tiles;n.view="front";return n;};
 const categoryHoodBase=SVG.range_hood;
 SVG.range_hood=c=>Object.hasOwn(hoodCat_BOSCH_HOODS,c?.model)||c?.view==="front"&&!nativeHood(c)?hoodCat_hoodFront(c.model):hoodCat_honHoodView(c)||categoryHoodBase(c);
@@ -10054,6 +10054,44 @@ const siemensEQ = style => EQ700.get(style) || EQ900.get(style);
 const beforeSiemensEQ = SVG.coffee_maker;
 SVG.coffee_maker=c=>EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);
 
+// Siemens wall hoods. Width and front silhouette follow the German product sheets.
+// Chimney extension varies by installation. No simulated rotor, airflow or speed.
+const SIEMENS_LC = new Map([
+  ["LC67KFN60",590,"inset",360],
+  ["LC87KFN60",790,"inset",360],
+  ["LC91BUR50",898,"steel",62],
+  ["LC91KLT60",890,"slope",471],
+  ["LC97FVW60",890,"vertical",480],
+  ["LC98KLV60",890,"frame",370]
+].map(([sku,width,shape,face]) => ["siemens_"+sku.toLowerCase(), {sku,width,shape,face}]));
+const lcHood = c => SIEMENS_LC.has(c?.model);
+const lcFront = ({sku,width,shape,face}) => {
+  const w=width*.12, h=face*.12, x=60-w/2, y=110-h;
+  const steel=shape==="steel", vertical=shape==="vertical", frame=shape==="frame", inset=shape==="inset";
+  const top=steel?27:10, flue=steel?36:30;
+  const keys=frame?y+5:vertical?103:inset?y+8:y+16;
+  const brand=steel?93:vertical?y+11:frame?y+8:inset?y+11:103;
+  return `<defs>${DEFS}
+   <linearGradient id="ID-lc-steel"><stop stop-color="#92969a"/><stop offset=".32" stop-color="#d2d4d6"/><stop offset=".77" stop-color="#bdc0c1"/><stop offset="1" stop-color="#85898e"/></linearGradient>
+   <linearGradient id="ID-lc-glass" x2="1" y2=".18"><stop stop-color="#101113"/><stop offset=".58" stop-color="#343538"/><stop offset="1" stop-color="#1b1c1e"/></linearGradient>
+   <linearGradient id="ID-lc-flue"><stop stop-color="#141516"/><stop offset=".45" stop-color="#2c2d30"/><stop offset="1" stop-color="#19191b"/></linearGradient>
+   </defs>
+   <g class="hood-front lc-hood" data-model="siemens_${sku.toLowerCase()}" data-width="${width}" data-view="front" data-shape="${shape}" role="img" aria-label="Siemens ${sku}">
+    <rect x="${60-flue/2}" y="${top}" width="${flue}" height="${y-top+2}" fill="url(#ID-lc-${steel?'steel':'flue'})" stroke="#48494c" stroke-width=".35"/>
+    ${steel?'<path d="M42 60h36" stroke="#888c90" stroke-width=".38"/>':''}
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".38" fill="url(#ID-lc-glass)" stroke="#101113" stroke-width=".4"/>
+    ${inset?`<path d="M43 ${y}v13h34v-13" fill="#212225" stroke="#0a0b0b" stroke-width=".7"/><path d="M43 ${y+13}h34" stroke="#080909" stroke-width="1.2"/>`:''}
+    ${frame?`<rect x="${x+12}" y="${y+9}" width="${w-24}" height="${h-9}" fill="#090a0c"/><rect x="${x+13}" y="${y+12}" width="${w-26}" height="${h-12}" fill="url(#ID-lc-flue)"/>`:''}
+    ${vertical?`<path d="M${x} 106h${w}" stroke="#070809" stroke-width="1.8"/><path d="M${x} 108h${w}" stroke="#717275" stroke-width=".4"/>`:''}
+    <g fill="#777a7d">${Array.from({length:7},(_,i)=>`<circle cx="${51+i*3}" cy="${steel?106:keys}" r=".41"/>`).join('')}</g>
+    <text x="60" y="${brand}" text-anchor="middle" font-size="1.95" font-weight="bold" fill="${steel?'#373a3c':'#aaaeb1'}">SIEMENS</text>
+    <path class="bh-light" d="M${x+5} 111h${w-10}" stroke="#ffd877" stroke-width="2" stroke-linecap="round"/>
+    <path class="lc-report" d="M44 122h32" stroke="#39a9d2" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+   </g>`;
+};
+const beforeLcHood = SVG.range_hood;
+SVG.range_hood = c => lcHood(c) ? lcFront(SIEMENS_LC.get(c.model)) : beforeLcHood(c);
+
 // Siemens iQ300 SN53. Brushed steel below black glass, with a neutral fitted door.
 // The two legend treatments follow the German specification-sheet front images.
 const SIEMENS_SN53 = new Map([
@@ -10785,7 +10823,7 @@ const deviceRules = (kind,c) => {
   }:kind==="drawer_freezer"&&c?.model===BOSCH_FREEZER_MODEL ? {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"} :kind==="drawer_freezer"&&siemensFreezerModel(c,kind)?{...DV_FREEZER,online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",door:DV_FREEZER.door+";sensor:freezer_door_state|door_state"}:legacy;
   const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
   if(kind==="hob"&&nativeHob(c))return hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
-  if(kind==="range_hood"&&nativeHood(c))return hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
+  if(kind==="range_hood"&&nativeHood(c))return lcHood(c)||hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
   if(kind!=="oven")return rules;
   if(ovCat_samsungBespokeOven(c))return ovCat_samsungBespokeRules(c,rules);
   if(categoryOvenModel(c)){
@@ -11072,6 +11110,12 @@ class ApplianceCardBase extends HTMLElement {
     // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
     if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
       config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
+    }
+    if(this.constructor.kind==="range_hood"&&lcHood(config)){
+      const fields=["type","entity","light","model","name","layout","language","animations","controls_size",
+        "title_layout","title_size","transparent","illustration_size","illustration_background","illustration_only",
+        "illustration_position","show_state","show_tiles","grid_options","labels"];
+      config=Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));
     }
     const laundryKind=this.constructor.kind;
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
@@ -11693,7 +11737,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
-      if(ukSide){
+      if(ukSide||(this._kind==="range_hood"&&lcHood(this._config))){
         const e=hass.states[i], r=hass.entities?.[i];
         return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
       }
@@ -12666,6 +12710,25 @@ ApplianceCardBase.prototype._compute = function () {
       m.wmCls = ds === "open" ? "gg-door-open" : ""; if(ds==="open"&&c.show_door_alert!==false)m.alerts.push("door_open");
 
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
+  if(kind==="range_hood"&&lcHood(c)){
+    const cfg=this._cfgIn||c;
+    const report=(id,domain,key)=>{
+      const e=S(id),a=e?.attributes,r=hass.entities?.[id];
+      if(!id||domainOf(id)!==domain||!e||(e.entity_id&&e.entity_id!==id)||a?.assumed_state||a?.restored||a?.unit_of_measurement)return;
+      if((r?.platform&&r.platform!=="home_connect")||(r?.translation_key&&r.translation_key!==key))return;
+      return e;
+    };
+    const op=report(cfg.entity,"sensor","operation_state");
+    const device=hass.entities?.[cfg.entity]?.device_id, other=hass.entities?.[cfg.light]?.device_id;
+    const lamp=device&&other&&device!==other?null:report(cfg.light,"light","cooking_lighting");
+    const states={inactive:"idle",ready:"ready",delayedstart:"idle",run:"running",pause:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+    const raw=op?.state,brightness=lamp?.attributes?.brightness;
+    m.status=typeof raw==="string"&&Object.hasOwn(states,raw)&&(!op.attributes?.device_class||op.attributes.device_class==="enum")?states[raw]:"unavailable";
+    m.lights=lamp?.state==="on"&&(brightness==null||(Number.isInteger(brightness)&&brightness>0&&brightness<=255));
+    m.speed=null;m.light=null;m.sw=null;
+    if(m.status==="error"||m.status==="attention")m.alerts.push(m.status);
+    return m;
   }
   if(kind==="range_hood"&&hoodCat_honHoodModel(c)){
     const manual=this._cfgIn||c,e=S(manual.entity);
@@ -16214,7 +16277,7 @@ const lgKitchenForm = (kind) => {
       ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
-      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
+      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -18441,6 +18504,11 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .wrap.layout-split.native-hood .top {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"illus" "right"!important;gap:7px!important;}
 .wrap.layout-split.native-hood .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
 .wrap.layout-split.native-hood .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
+}
+.lc-hood .lc-report { opacity: 0; }
+.st-running .lc-hood .lc-report { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+.st-running:not(.no-anim) .lc-hood .lc-report { animation: bh-extraction 1.55s linear infinite; }
 }
 .k-ac_split { --acc: #9aa3ad; }
 .k-ac_split.st-cooling { --acc: #4fc3f7; } .k-ac_split.st-heating { --acc: #ff8a3d; }
