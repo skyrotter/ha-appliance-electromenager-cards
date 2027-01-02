@@ -5846,17 +5846,28 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
 
 // Roborock US packages preserve direct vacuum reports and feature guards.
 {
- const models=['roborock_q5_max_plus_black','roborock_q8_max_plus_black','roborock_q8_max_plus_white','roborock_s8_maxv_ultra_black','roborock_s8_maxv_ultra_white'];
+ const qrevo=["roborock_qrevo_s_black", "roborock_qrevo_s_white", "roborock_qrevo_edge_white", "roborock_qrevo_slim_black", "roborock_qrevo_maxv_white"];
+ const models=[...qrevo,'roborock_q5_max_plus_black','roborock_q8_max_plus_black','roborock_q8_max_plus_white','roborock_s8_maxv_ultra_black','roborock_s8_maxv_ultra_white'];
  const options=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options;
+ ok('Qrevo exact packages follow all 100 earlier choices',options.length===105&&options.slice(100).map(o=>o.value).join()===qrevo.join());
  const data=(st,bits=8212,unit='%')=>[mk('vacuum.v',st,{supported_features:bits,status:'charging',battery_level:98}),mk('sensor.b','72',{unit_of_measurement:unit}),mk('binary_sensor.charge','on')];
  for(const model of models) for(const layout of ['default','compact']){
    const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.v',entity_battery:'sensor.b',entity_charging:'binary_sensor.charge',entity_emptying:'binary_sensor.charge'},data('idle'),'en');
    const q=s=>c.sr.querySelector(s),svg=q('#svg'),art=svg.innerHTML,errors=[];
    if(options.filter(x=>x.value===model).length!==1||q('.rrp-front')?.dataset.model!==model||!q('.rrp-station'))errors.push('selector');
+   if(qrevo.includes(model)){
+     if(!q('.qrv-robot')||!!q('.qrv-turret')===model.includes('slim'))errors.push('profile');
+     c.el.hass=hassOf(data('cleaning'),'en');
+     c.el.setAttribute('offscreen','');
+     if(getComputedStyle(q('.rrp-ring')).animationPlayState!=='paused')errors.push('offscreen');
+     c.el.removeAttribute('offscreen');
+   }
    for(const [st,services] of Object.entries({idle:'start,return_to_base',cleaning:'pause,return_to_base',returning:'',paused:'start,return_to_base',docked:'start',charging:'',unknown:'',unavailable:'',error:''})){
      c.el.hass=hassOf(data(st),'en');
      if(!svg.matches('.rrp.'+st)||art!==svg.innerHTML||q('.rrp-front').getAnimations({subtree:true}).length)errors.push(st+' art');
      const glyphs=[...svg.querySelectorAll('.rrp-status path')].filter(x=>getComputedStyle(x).display!=='none');
+     const color=({cleaning:'rgb(11, 152, 118)',returning:'rgb(35, 125, 217)',error:'rgb(218, 56, 76)'})[st]||'rgb(115, 129, 151)';
+     if(getComputedStyle(q('.rrp-status')).color!==color)errors.push(st+' color');
      if(glyphs.length!==1||!glyphs[0].classList.contains('rrp-'+st))errors.push(st+' glyph');
      const expected=matchMedia('(prefers-reduced-motion:no-preference)').matches&&({cleaning:'rrp-pulse',returning:'rrp-return'})[st];
      if(getComputedStyle(q('.rrp-ring')).animationName!==(expected||'none'))errors.push(st+' motion');

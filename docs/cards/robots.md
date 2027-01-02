@@ -36,6 +36,8 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 
 ### Roborock
 
+See [Qrevo US packages](qrevo-packages.md) for the Qrevo S, Edge, Slim and MaxV front views.
+
 For front views of Q5 Max+, Q8 Max+ and S8 MaxV Ultra with their factory docks, see [Roborock US packages](roborock-packages.md).
 
 For a top view, choose a model in the editor or set `model` in YAML. Both layouts support these drawings. Leave the model blank for the original illustration. A custom `image` always takes precedence.
