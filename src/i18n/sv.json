@@ -2289,7 +2289,13 @@
     "freeze_risk": "Risk för frost: {t}",
     "leak_detected_by": "Läckage upptäckt av: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Öppen",
+    "closed": "Stängd",
+    "opening": "Öppnar",
+    "closing": "Stänger",
+    "water_valve": "Vattenventil",
+    "battery_voltage": "Batteri · Spänning"
   },
   "gas_meter": {
     "name": "Gasmätare",

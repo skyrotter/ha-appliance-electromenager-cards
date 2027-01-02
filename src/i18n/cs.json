@@ -2289,7 +2289,13 @@
     "freeze_risk": "Riziko zamrznutí: {t}",
     "leak_detected_by": "Únik zjištěn: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Otevřeno",
+    "closed": "Zavřeno",
+    "opening": "Otevírá se",
+    "closing": "Zavírá se",
+    "water_valve": "Vodní ventil",
+    "battery_voltage": "Baterie · Napětí"
   },
   "gas_meter": {
     "name": "Plynoměr",

@@ -2289,7 +2289,13 @@
     "freeze_risk": "Frostrisiko: {t}",
     "leak_detected_by": "Lækage registreret af: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Åben",
+    "closed": "Lukket",
+    "opening": "Åbner",
+    "closing": "Lukker",
+    "water_valve": "Vandventil",
+    "battery_voltage": "Batteri · Spænding"
   },
   "gas_meter": {
     "name": "Gasmåler",

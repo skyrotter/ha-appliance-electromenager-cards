@@ -2289,7 +2289,13 @@
     "freeze_risk": "Vorstgevaar: {t}",
     "leak_detected_by": "Lek gedetecteerd door: {n}",
     "unit_m3": "m³",
-    "unit_l": "L"
+    "unit_l": "L",
+    "open": "Open",
+    "closed": "Dicht",
+    "opening": "Opent",
+    "closing": "Sluit",
+    "water_valve": "Motorafsluiter",
+    "battery_voltage": "Batterij · Spanning"
   },
   "gas_meter": {
     "name": "Gasmeter",

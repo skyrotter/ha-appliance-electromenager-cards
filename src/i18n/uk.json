@@ -2289,7 +2289,13 @@
     "freeze_risk": "Ризик замерзання: {t}",
     "leak_detected_by": "Витік виявлено: {n}",
     "unit_m3": "м³",
-    "unit_l": "л"
+    "unit_l": "л",
+    "open": "Відчинено",
+    "closed": "Зачинено",
+    "opening": "Відчиняється",
+    "closing": "Зачиняється",
+    "water_valve": "Водяний клапан",
+    "battery_voltage": "Батарея · Напруга"
   },
   "gas_meter": {
     "name": "Лічильник газу",
