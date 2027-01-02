@@ -389,6 +389,7 @@ function buildForm(kind) {
               { value: "pioneer_vsx_935_silver", label: "Pioneer VSX-935 (S)" },
               { value: "pioneer_vsx_1131_black", label: "Pioneer VSX-1131 (B)" },
               { value: "pioneer_vsx_1131_silver", label: "Pioneer VSX-1131 (S)" },
+              ...Object.entries(NAD_FRONTS).map(([value, p]) => ({ value, label: p.label })),
             ] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{value:"black",label:"Black"},{value:"silver",label:"Silver (verified variants)"},{value:"titanium",label:"Titanium (verified Yamaha AVENTAGE)"}] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },

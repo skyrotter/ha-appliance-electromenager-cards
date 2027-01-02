@@ -7314,6 +7314,25 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const bad=card("av-receiver",{...base,model:"marantz_modelm4_black",entity:"sensor.mz_w"},state("playing",f),"en");
  ok("Marantz wrong domain no inferred state",has(bad,"st-unavailable"));bad.el.remove();
 }
+// NAD BluOS integrated amplifiers use only the manually selected player.
+{
+ const entity="media_player.bluos", attrs={volume_level:.28,supported_features:5};
+ for(const model of ["nad_m10_v3","nad_c700_v2"])for(const layout of ["stack","split"]){
+  const tag=model+" "+layout, c=card("av-receiver",{entity,model,layout},[mk(entity,"playing",attrs)],"en");
+  const q=s=>c.sr.querySelector(s);
+  ok(tag+" reported",q(".nad-front")?.dataset.model===model&&q(".nad-cue .mz-vol")?.textContent==="28%"&&has(c,"st-playing"));
+  ok(tag+" capabilities",q(".av-vol")&&q("[data-sp=play_pause]")&&!q("[data-sp=mute]"));
+  for(const [state,a,platform] of [["paused",{volume_level:0}],["idle",{volume_level:1.4}],["playing",{assumed_state:true}],["playing",{restored:true}],["playing",attrs,"cast"],["unknown",attrs],["unavailable",attrs]]){
+   const h=hassOf([mk(entity,state,a)],"en");
+   h.entities={[entity]:{platform:platform||"bluesound"}};
+   c.el.hass=h;
+   const expected=["paused","idle"].includes(state)?state:"unavailable";
+   c.el._spkCmd("play_pause");
+   ok(tag+" "+state+JSON.stringify(a),has(c,"st-"+expected)&&q(".mz-vol").textContent===(state==="paused"?"0%":"")&&!q("[data-sp]")&&!q(".av-vol")&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+}
 // Exact receiver fronts: only reported playback, capability flags and measured attributes.
 {
  const models = {yamaha_rx_v4a:"435x171",yamaha_rx_v6a:"435x171",yamaha_rx_a2a:"435x171",yamaha_rx_a4a:"435x191",yamaha_rx_a6a:"435x192",yamaha_rx_a8a:"435x192",onkyo_tx_nr5100:"435x160",onkyo_tx_nr6100:"435x173.5",onkyo_tx_nr7100:"435x173.5",onkyo_tx_rz30:"435x177.5",onkyo_tx_rz50:"435x201.5",onkyo_tx_rz70:"435x201.5",denon_avr_x4800h:"434x167",denon_avr_x6800h:"434x167",denon_avr_s670h:"434x151",denon_avr_s770h:"434x151",denon_avr_s970h:"434x167"};

@@ -26,7 +26,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if(status) {
       const next=m.status, changed=status.dataset.state && status.dataset.state!==next;
       status.textContent=tr(hass,next);
-      if(changed && c.animations!==false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      if(changed && !this.hasAttribute("offscreen") && c.animations!==false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
         cue.animate?.([{opacity:.45},{opacity:1}],{duration:300,easing:"ease-out",id:"mz-state-cue"});
       status.dataset.state=next;
     }

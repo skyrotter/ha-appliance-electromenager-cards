@@ -81,3 +81,6 @@
 }
 @keyframes mz-report { 50% { opacity: .4; } }
 .no-anim .mz-cue .mz-dot { animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-playing:not(.no-anim) .nad-cue .mz-dot { animation: mz-report 2.2s ease-in-out infinite; }
+}

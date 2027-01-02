@@ -79,3 +79,30 @@ These are schematic cabinet fronts and simulated-card checks, not device pairing
 30 exact receiver selectors overall, sharing actual cabinet geometry where appropriate. Manufacturer's exact [Yamaha MusicCast Sub100 compatibility](https://faq.yamaha.com/uk/s/article/000001521) independently names these Yamaha generations; it does not establish subwoofer presence or telemetry. Do not infer model support from a generic AV API: use a real available HA media player and its reported capabilities. No unsupported silver option on NR5100, NR7100, RZ30 or RZ70 is claimed; other worldwide/historical hardware, including older variants not independently sourced, stays out of scope.
 
 ![Combined exact receiver reported-state preview from actual local Chromium fixture; not a physical device recording](../av-receiver-verified-category.gif)
+
+## NAD BluOS streaming amplifiers
+
+Choose the model manually and map its Home Assistant Bluesound player. The two original front drawings use the dark factory chassis pictured in NAD's galleries. The finish picker does not recolour them.
+
+| Model and OEM reference | Model key | Overall W × H × D | Front |
+|---|---|---|---|
+| [M10 V3](https://nadelectronics.com/products/m10-v3-bluos-streaming-amplifier) | `nad_m10_v3` | 215 × 100 × 260 mm | Dark surround and wide glass touchscreen |
+| [C 700 V2](https://nadelectronics.com/products/c-700-v2-bluos-streaming-amplifier) | `nad_c700_v2` | 218 × 96 × 266 mm | Dark case, inset screen, right dial and two buttons |
+
+```yaml
+type: custom:appliance-av-receiver-card
+entity: media_player.listening_room
+model: nad_m10_v3
+layout: stack
+show_controls: false
+```
+
+[Home Assistant Bluesound](https://www.home-assistant.io/integrations/bluesound/) supports third-party BluOS players. The [Core 2025.12.0 player implementation](https://github.com/home-assistant/core/blob/2025.12.0/homeassistant/components/bluesound/media_player.py) maps play and stream to playing, pause to paused and grouped followers to idle. Grouping can affect volume reporting. A displayed percentage represents the reported player level. It cannot establish amplifier power, speaker output or physical dial position.
+
+The separate badge pulses only during reported playback. Reduced motion leaves it static. Unknown, restored, assumed and unavailable reports clear the level, as does a conflicting registry platform. With no platform metadata the explicit player mapping is trusted. Existing controls require advertised features. No additional commands are introduced.
+
+Synthetic Home Assistant states in Chromium, 320 and 160 px. No physical device testing.
+
+![Playing and paused BluOS cards](nad-bluos.gif)
+
+[Reduced-motion screenshot](nad-bluos.png)

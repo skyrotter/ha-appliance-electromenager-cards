@@ -19,11 +19,20 @@ const MZ_PROFILES = Object.fromEntries([
  ["modelm1","MODEL M1",217,84,"m1"],
  ["modelm4","MODEL M4",442,106,"m4"]
 ].flatMap(([id,label,w,h,panel])=>(id.startsWith("modelm")||panel==="sr"?["black"]:["black","silver_gold"]).map(f=>["marantz_"+id+"_"+f,{id,label:"Marantz "+label+" — "+(f==="black"?"Black":"Silver-Gold"),w,h,panel,finish:f}])));
-const mzModel=c=>Object.hasOwn(MZ_PROFILES,c.model) ? MZ_PROFILES[c.model] : null;
+const mzModel=c=>Object.hasOwn(MZ_PROFILES,c.model) ? MZ_PROFILES[c.model] : nadFront(c);
 const mzText=v=>typeof v==="string" && v.trim() && !["unknown","unavailable"].includes(v.trim().toLowerCase()) ? v.trim() : null;
 const mzVol=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1?v:null;
 const MZ_STATES=new Set(["off","standby","idle","on","playing","paused","buffering"]);
-const mzEntity=(h,c)=>typeof c.entity==="string"&&c.entity.startsWith("media_player.") ? h.states[c.entity] : undefined;
+const mzEntity=(h,c)=>{
+ if(typeof c.entity!=="string"||!c.entity.startsWith("media_player."))return;
+ const mp=h.states[c.entity];
+ if(nadFront(c)){
+  const platform=h.entities?.[c.entity]?.platform;
+  if((platform&&platform!=="bluesound")||mp?.attributes?.restored||mp?.attributes?.assumed_state||
+     (mp?.entity_id&&mp.entity_id!==c.entity))return;
+ }
+ return mp;
+};
 const mzRead=(h,c,m)=>{
  const mp=mzEntity(h,c), s=mp?.state, a=mp?.attributes||{}, live=MZ_STATES.has(s), online=live&&!["off","standby"].includes(s);
  m.status=!live?"unavailable":s==="on"?"powered":s;
@@ -82,6 +91,7 @@ const mzSeriesFront=(p,y,b,dial,port)=>{
 };
 const MZ_PREV=SVG.av_receiver;
 SVG.av_receiver=c=>{
+ if(nadFront(c))return nadView(c,nadFront(c));
  const p=mzModel(c);if(!p)return MZ_PREV(c);
  const silver=p.finish==="silver_gold",m1=p.panel==="m1",m4=p.panel==="m4",slim=p.panel.startsWith("slim"),integrated=p.panel.includes("integrated"),flap=p.panel==="flap",cinema=p.id.startsWith("cinema");
  const w=112,h=Math.round(w*p.h/p.w),x=4,y=69-Math.round(h/2),b=y+h-3;
@@ -119,4 +129,54 @@ SVG.av_receiver=c=>{
   <circle class="mz-dot" cx="33" cy="111" r="2" fill="#75828c"/><text class="mz-status" x="38" y="112.8" font-size="4.2" font-weight="600" fill="#e4edf3">—</text>
   <text class="mz-vol" x="89" y="112.8" font-size="4.2" text-anchor="end" fill="#cbdce5"></text>
  </g>`;
+};
+
+// Integrated BluOS amplifiers share the strict media_player path above.
+// Front dimensions include the feet. Keep glass dark and the dashboard cue separate.
+const NAD_FRONTS = {
+  nad_m10_v3: { label: "NAD M10 V3", w: 215, h: 100 },
+  nad_c700_v2: { label: "NAD C 700 V2", w: 218, h: 96 },
+};
+const nadFront = c => Object.hasOwn(NAD_FRONTS, c.model) ? NAD_FRONTS[c.model] : null;
+const nadView = (c, { label, w, h }) => {
+  const classic = c.model === "nad_c700_v2";
+  return `<defs>${DEFS}
+    <linearGradient id="ID-nadFrame">
+      <stop stop-color="#101116"/><stop offset=".024" stop-color="#505358"/>
+      <stop offset=".066" stop-color="#25272b"/><stop offset=".75" stop-color="#17191d"/>
+      <stop offset=".97" stop-color="#34373c"/><stop offset="1" stop-color="#101114"/>
+    </linearGradient>
+    <linearGradient id="ID-nadGlass" x2="1" y2=".36">
+      <stop stop-color="#30333b"/><stop offset=".48" stop-color="#13151a"/>
+      <stop offset=".49" stop-color="#0a0b0f"/><stop offset="1" stop-color="#14151a"/>
+    </linearGradient>
+    <linearGradient id="ID-nadDial" x2=".32" y2="1">
+      <stop stop-color="#101114"/><stop offset=".55" stop-color="#414349"/><stop offset="1" stop-color="#1c1e22"/>
+    </linearGradient>
+  </defs>
+  <g class="avr-exact nad-front" data-model="${c.model}"><g transform="translate(6 ${68-54*h/w}) scale(${108/w})">
+    <title>${label}</title>
+    <path d="M4 ${h-7}h16v7H4zm${w-24} 0h16v7h-16z" fill="#121316"/>
+    <rect width="${w}" height="${h-4}" rx="5" fill="url(#ID-nadFrame)" stroke="#08090a"/>
+    ${classic ? `
+      <rect x="15" y="8" width="134" height="75" rx="3" fill="#060709"/>
+      <rect x="27" y="16" width="110" height="59" fill="url(#ID-nadGlass)"/>
+      <circle cx="181" cy="33" r="20" fill="#090a0d"/>
+      <circle cx="182" cy="35" r="18.5" fill="url(#ID-nadDial)" stroke="#51535a" stroke-width=".55"/>
+      <g fill="url(#ID-nadDial)" stroke="#08090a"><circle cx="171" cy="68" r="4.2"/><circle cx="189" cy="68" r="4.2"/></g>
+      <path d="M172 75l-2 1.5 2 1.5m16-3 2 1.5-2 1.5" fill="none" stroke="#aaa"/>
+    ` : `
+      <rect x="8" y="5" width="199" height="85" rx="2" fill="#08090b" stroke="#47474c"/>
+      <rect x="10" y="7" width="195" height="81" fill="url(#ID-nadGlass)"/>
+      <rect x="27" y="17" width="161" height="61" fill="#07080b" opacity=".68"/>
+      <path d="M4 4v87M211 4v87" stroke="#878991" stroke-opacity=".45"/>
+    `}
+  </g>
+  </g>
+  <g class="mz-cue nad-cue">
+    <rect x="12" y="100" width="96" height="16" rx="8" fill="#1b2531"/>
+    <circle class="mz-dot" cx="20" cy="108" r="2.6" fill="#75828c"/>
+    <text class="mz-status" x="27" y="110" font-size="5.5" fill="#eff5fa"></text>
+    <text class="mz-vol" x="101" y="110" text-anchor="end" font-size="5.5" fill="#cbe8ef"></text>
+  </g>`;
 };
