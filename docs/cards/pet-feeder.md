@@ -104,3 +104,20 @@ entity_error: sensor.petkit_solo_error_message
 ```
 
 The entity names above are examples. The Solo only reports whether there is enough food or not, so the hopper level is approximate: well filled when OK, almost empty on a problem. `entity_level` also accepts a text sensor (`normal`, `low`, `empty`), grams or %. With other integrations, `entity_feed` can be a `button` or a `select`.
+## SureFeed Microchip Pet Feeder Connect (native read-only)
+
+<img src="../sure-petcare-native.gif" width="600" alt="Actual rendered SureFeed low-battery and connectivity examples">
+
+The [UK Connect feeder](https://www.surepetcare.com/en-gb/pet-feeder/microchip-pet-feeder-connect) has a white body, a distinctive microchip-reader hoop, transparent cover and replaceable bowls. Choose the actual accessory appearance manually: `surefeed_connect_grey`, `surefeed_connect_blue`, `surefeed_connect_pink`, `surefeed_connect_green`, `surefeed_connect_stainless_steel`. These are bowl accessories, not different body finishes or auto-detected colours. White housing only is verified.
+
+```yaml
+type: custom:appliance-pet-feeder-card
+model: surefeed_connect_grey
+entity_connectivity: binary_sensor.feeder_connectivity
+entity_battery: sensor.feeder_battery_level
+battery_low: 20
+```
+
+Use the actual native connectivity binary sensor and battery percentage of one device (manual mapping required). The [official HA Sure Petcare integration](https://www.home-assistant.io/integrations/surepetcare/#supported-functionality) exposes connectivity and battery, not the manufacturer's app food weight, lid position, active feeding, food amount or individual feeding events. The original stationary front intentionally shows no food contents or inferred cover position. There are no feeding, schedule, child-lock, LED or extra/custom actions. The separate symbolic connection dot indicates reported Online/Offline/Unavailable and the low-battery symbol pulses only when a valid percentage is actually reported below the threshold while online. Invalid and stale/offline battery readings display `--`; reduced motion and animation disabling preserve a static warning. No live hardware tested; actual card tested with representative mock HA states. Existing Aqara and PETKIT models unchanged.
+
+Core test coverage for the manually mapped reports is available in [connectivity fixtures](https://github.com/home-assistant/core/blob/dev/tests/components/surepetcare/test_binary_sensor.py). See also [battery reports](https://github.com/home-assistant/core/blob/dev/tests/components/surepetcare/test_sensor.py) and [door modes](https://github.com/home-assistant/core/blob/dev/tests/components/surepetcare/test_lock.py). [Bowl accessories](https://www.surepetcare.com/en-gb/accessories#microchip_pet_feeder_connect) include BOWL2GY, BOWL2BU, BOWL2PK, BOWL2GN and MBOWL2.
