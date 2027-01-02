@@ -263,6 +263,8 @@ const basketStatus = (st) => {
 };
 const basketList = (c) => (Array.isArray(c.baskets) ? c.baskets : []).map((b) => (typeof b === "string" ? { entity: b } : b)).filter((b) => b && typeof b.entity === "string" && b.entity).slice(0, 2);
 const BASKET_KEYS = ["entity", "remaining", "temperature", "target_temperature", "duration", "pause", "resume", "stop"];
-const basketIds = (c) => basketList(c).flatMap((b) => BASKET_KEYS.map((k) => b[k])).filter((i) => typeof i === "string" && i);
+// grande zone (TwinFry sans séparateur) : VeSync « grandzone », tout est alors sur le bac 1
+const basketWhole = (st) => /grand|whole|entier|^single$/i.test(String(st ? st.state : ""));
+const basketIds = (c) => basketList(c).flatMap((b) => BASKET_KEYS.map((k) => b[k])).concat(c.active_basket, c.sync).filter((i) => typeof i === "string" && i);
 const basketClass = (s) => ({ cooking: "on", preheating: "on", finished: "done", bk_out: "out", paused: "hold", bk_wait: "hold", ready: "hold" }[s] || "");
 const isOn = (st) => !!st && String(st.state).toLowerCase() === "on";

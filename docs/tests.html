@@ -2038,6 +2038,21 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('plant-monitor',E,S(12)); ok('plant dry (min_moisture 20 par défaut)',/^dry/.test(hc(c))&&bd(c)==="Besoin d'eau"&&c.sr.querySelector('.tile[data-k=moisture]').classList.contains('bad'),hc(c)+bd(c));
  c=card('plant-monitor',{...E,min_moisture:10},S(12)); ok('plant min_moisture option',/^ok/.test(hc(c)),hc(c));
  c=card('plant-monitor',{...E,min_temperature:10},S(45,6)); ok('plant cold alert',/^alert/.test(hc(c))&&/froid/.test(bd(c))&&c.sr.querySelector('.tile[data-k=temperature]').classList.contains('warn'),hc(c)+bd(c));
+ for(const [reading,unit,min,scale,expected] of [
+   [10,'°C',10,undefined,'ok'],[35,'°C',10,undefined,'ok'],['9,8','°C','10,5',undefined,'alert'],
+   [-1,'°C',0,undefined,'alert'],[49,'°F',50,undefined,'alert'],[45,'°F',10,'°C','alert'],
+   [50,'°F',10,'°C','ok'],[9,'°C',50,'°F','alert'],[10,'°C',50,'°F','ok'],
+   [1,'%',10,undefined,'unavailable'],[6,'°C','10x',undefined,'unavailable'],
+   ...['unknown','unavailable','','6abc','Infinity'].map(v=>[v,'°C',10,undefined,'unavailable'])
+ ]){
+   c=card('plant-monitor',{...E,min_temperature:min,min_temperature_unit:scale},[mk('sensor.m',45,P),mk('sensor.t',reading,{unit_of_measurement:unit})],'en');
+   ok('plant '+reading+unit+' min '+min+(scale||'')+' '+expected,hc(c).startsWith(expected)&&c.sr.querySelector('[data-k=temperature]').classList.contains('warn')===(expected==='alert'),hc(c));
+ }
+ c=card('plant-monitor',{entity_moisture:'sensor.m',min_temperature:10},S(45));
+ ok('plant missing temperature mapping',hc(c)==='unavailable',hc(c));
+ c=card('plant-monitor',{...E,min_temperature:10,model:'lg_tiiun',lamps:['sensor.status']},[...S(45,6),mk('sensor.status','power_on')],'en');
+ for(let i=0;i<200&&!c.sr.querySelector('.lgh-shelf');i++)await new Promise(resolve=>setTimeout(resolve,20));
+ ok('plant LG status preserves cold warning',bd(c)==='Too cold'&&c.sr.querySelector('.lgh-shelf'),bd(c));
  c=card('plant-monitor',E,S(45,6)); ok('plant no threshold -> no alert',/^ok/.test(hc(c)),hc(c));
  c=card('plant-monitor',{...E,min_brightness:1000},S(45,21,400,300)); ok('plant dark alert',/^alert/.test(hc(c))&&/lumière/.test(bd(c)),hc(c)+bd(c));
  c=card('plant-monitor',{...E,min_conductivity:200},S(45,21,90)); ok('plant fertiliser alert',/^alert/.test(hc(c))&&/engrais/.test(bd(c)),hc(c)+bd(c));
@@ -2048,6 +2063,33 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ok('plant tile values',/45/.test(c.sr.querySelector('.tile[data-k=moisture] .v').textContent));
  ['plant','sensor','plant_photo','sensor_photo','inconnu'].forEach((st)=>{c=card('plant-monitor',{...E,style:st},S(45)); ok(`plant style ${st}`,st==='plant'||st==='inconnu'?!!c.sr.querySelector('.lf'):st==='sensor'?!!c.sr.querySelector('.led'):/data:image\/webp/.test(c.sr.querySelector('image').getAttribute('href')),st);});
  c=card('plant-monitor',{...E,compact:true,transparent:true},S(45)); ok('plant compact + transparent',/compact/.test(hc(c))&&c.sr.host.style.getPropertyValue('--ha-card-background')==='transparent',hc(c));
+ // Simulate HA /local/ using real repository images without sending requests to an HA instance.
+ const nativeFetch=window.fetch,requests=[];
+ try {
+   window.fetch=async(url,options)=>{
+     if(!(url instanceof URL)||!url.pathname.startsWith('/local/'))return nativeFetch(url,options);
+     requests.push({url,options});
+     if(url.pathname==='/local/missing.jpg')return new Response('',{status:404});
+     if(url.pathname==='/local/broken.jpg')return new Response('broken',{headers:{'Content-Type':'image/jpeg'}});
+     const gif=url.pathname.endsWith('.gif');
+     const data=await nativeFetch(gif?'plant-monitor.gif':'gallery-pets-air-plants.png');
+     return new Response(await data.blob(),{headers:{'Content-Type':gif?'image/gif':'image/png'}});
+   };
+   for(const path of ['//example.invalid/p.gif','javascript:bad','/local/../p.png','/local/%2e%2e/p.png','/local/a.svg','/local/a.png?x=1','/local/a\\b.jpg']){
+     c=card('plant-monitor',{...E,plant_image:path},S(45));
+     ok('plant rejects '+path,!requests.length&&!c.sr.querySelector('.portrait'));
+   }
+   for(const file of ['fern.png','fern.gif','missing.jpg','broken.jpg']){
+     const compact=file==='fern.gif',valid=file.startsWith('fern');
+     c=card('plant-monitor',{...E,plant_image:'/local/'+file,compact,animations:!compact,min_temperature:10},S(45,6));
+     c.el.style.cssText='display:block;width:'+(compact?160:400)+'px';
+     const {url,options}=requests.at(-1)||{};
+     ok('plant local request '+file,url?.href===location.origin+'/local/'+file&&options.mode==='same-origin'&&options.redirect==='error'&&options.credentials==='omit'&&options.referrerPolicy==='no-referrer');
+     for(let i=0;i<(valid?200:5)&&!c.sr.querySelector('.portrait');i++)await new Promise(resolve=>setTimeout(resolve,20));
+     const shown=c.sr.querySelector('img.portrait'),still=c.sr.querySelector('canvas.portrait');
+     ok('plant image '+file,!!c.sr.querySelector('svg')&&hc(c).includes('cold')&&(valid?shown?.naturalWidth>0&&still&&(compact?still:shown).offsetWidth>0&&(!compact||!shown.offsetWidth):!shown),hc(c));
+   }
+ } finally {window.fetch=nativeFetch;}
  document.querySelectorAll('appliance-plant-monitor-card').forEach((e)=>e.remove());
 }
 // imprimante Brother MFC-J5955DW : état texte, niveaux d'encre (barres), message, seuil d'encre faible (modèle Brother seulement)
@@ -5076,6 +5118,27 @@ for(const k of ['motion','detections_speak','detections_bark']){const pic=v=>{co
  x=await xt('roller-shutter',{entity:'cover.v',extra_tiles:[{entity:'input_select.m',dropdown:true,state_labels:{eco:'E'}}]}); ok('extra tile state_labels: dropdown value and options (#1159)',val(x[0])==='E'&&[...x[0].querySelectorAll('option')].map(o=>o.textContent).join()==='E,fast',x[0]&&x[0].textContent);
  x=await xt('washer',{entity:'sensor.w',extra_tiles:[{...E,state_labels:L}]}); ok('extra tile state_labels: core card (#1159)',x.length===1&&val(x[0])==='Zu',x.map(val).join());
  x=await xt('roller-shutter',{entity:'cover.v',extra_tiles:[{...E,state_labels:{off:'<b>x</b>'}}]}); ok('extra tile state_labels: text, not HTML (#1159)',val(x[0])==='<b>x</b>'&&!x[0].querySelector('b'),x[0]&&x[0].innerHTML);}
+// #1245 : stat_type / period d'une tuile extra_tiles (statistiques longue durée)
+{const w=(t=40)=>new Promise(r=>setTimeout(r,t)), val=(e)=>(e.querySelector('.v,.val')||e).textContent.trim(), M={calendar:{period:'month'}}, P={calendar:{period:'month',offset:-1}}, R={rolling_window:{duration:{days:7}}};
+ const sts=(kwh=500)=>[mk('cover.v','closed',{current_position:0}),mk('switch.w','on'),mk('robot.x','on'),mk('sensor.kwh',kwh,{unit_of_measurement:'kWh'}),mk('sensor.eur',90,{unit_of_measurement:'€'}),mk('sensor.t',20,{unit_of_measurement:'°C'})];
+ const run=async(kind,cfg,tiles,ws)=>{const calls=[],h=(k)=>{const x=hassOf(sts(k),'en');x.callWS=async(m)=>{if(m.type!=='recorder/statistic_during_period')return {};calls.push(m);return ws(m);};return x;};
+  const c=card(kind,{...cfg,extra_tiles:tiles},sts(),'en');c.el.remove();const el=document.createElement(c.el.localName);el.setConfig({...cfg,extra_tiles:tiles});document.getElementById('g').appendChild(el);el.hass=h(500);await w();
+  return {el,h,calls,x:()=>[...el.shadowRoot.querySelectorAll('.extra')]};};
+ const ws=(m)=>m.types[0]==='mean'?{mean:21.456}:m.rolling_window?{change:7}:m.calendar.offset?{change:30.5}:{change:12.345};
+ const T=[{entity:'sensor.kwh',name:'Month',stat_type:'change',period:M},{entity:'sensor.eur',name:'Last month',stat_type:'change',period:P},{entity:'sensor.kwh',name:'7 days',period:R},{entity:'sensor.t',name:'Mean',stat_type:'mean',period:M},{entity:'sensor.kwh',name:'Total'}];
+ for(const [kind,cfg] of [['roller-shutter',{entity:'cover.v'}],['washer',{entity:'switch.w'}]]){const r=await run(kind,cfg,T,ws),got=r.x().map(val).join('|').replace(/\s/g,'');
+  ok('extra tile statistics: month, last month, 7 days, mean, plain tile, '+kind+' (#1245)',got==='12.35kWh|30.5€|7kWh|21.46°C|500kWh',got);
+  ok('extra tile statistics: native request, one per tile, '+kind+' (#1245)',r.calls.length===4&&r.calls[0].statistic_id==='sensor.kwh'&&r.calls[0].calendar.period==='month'&&r.calls[1].calendar.offset===-1&&r.calls[2].rolling_window.duration.days===7&&r.calls[3].types.join()==='mean',JSON.stringify(r.calls));
+  r.el.hass=r.h(501);await w();const again=r.x().map(val).join('|').replace(/\s/g,'');
+  ok('extra tile statistics: kept on a re-render, not read again within a minute, '+kind+' (#1245)',again==='12.35kWh|30.5€|7kWh|21.46°C|501kWh'&&r.calls.length===4,again+' '+r.calls.length);
+  const now=Date.now;try{Date.now=()=>now()+61000;r.el.hass=r.h(502);await w();}finally{Date.now=now;}
+  ok('extra tile statistics: read again a minute later for the entity that changed, '+kind+' (#1245)',r.calls.length===6&&r.calls.slice(4).every(m=>m.statistic_id==='sensor.kwh'),r.calls.length);r.el.remove();}
+ const bad=[{entity:'sensor.kwh',stat_type:'total',period:M},{entity:'sensor.kwh',stat_type:'change',period:'month'},{entity:'sensor.kwh',stat_type:'change',period:{month:{}}}];
+ let r=await run('roller-shutter',{entity:'cover.v'},bad,ws);ok('extra tile statistics: a wrong stat_type or period gives a dash, no request (#1245)',r.x().map(val).join()==='–,–,–'&&!r.calls.length,r.x().map(val).join());r.el.remove();
+ r=await run('roller-shutter',{entity:'cover.v'},[T[0]],()=>{throw new Error('x');});const err=r.x().map(val).join();r.el.remove();r=await run('roller-shutter',{entity:'cover.v'},[T[0]],()=>({change:null}));
+ ok('extra tile statistics: error or no statistics gives a dash (#1245)',err==='–'&&r.x().map(val).join()==='–',err);r.el.remove();
+ r=await run('roller-shutter',{entity:'cover.v'},[T[0]],()=>({change:0}));ok('extra tile statistics: zero is a value (#1245)',/^0\s*kWh$/.test(val(r.x()[0])),val(r.x()[0]));
+ let info;r.el.addEventListener('hass-more-info',e=>info=e.detail.entityId);r.x()[0].click();ok('extra tile statistics: a tap opens the entity (#1245)',info==='sensor.kwh',info);r.el.remove();}
 // extra_tiles sur toutes les cartes autonomes à grille de tuiles (ajoutées après le rendu, en microtâche)
 const XT=['vehicle','laser-engraver','heat-recovery','barrier','deye-pro-b-battery','solarbank','air-quality','air-water-heat-pump','alarm-keypad','barometer','camera','cat-flap','chicken-coop','co2-monitor','diesel-heater','oil-furnace','hydro-fireplace','wood-stove','gas-fireplace','tankless-water-heater','foot-massager','door-sensor','electric-meter','energy-monitor','fan-heater','heated-blanket','simple-switch','gas-boiler','gas-meter','heat-meter','htpc','hue-sync-box','humidifier','inflatable-spa','irrigation','jacuzzi','leak-detector','led-strip','star-projector','perfume-diffuser','food-recycler','litter-box','mailbox','motion-sensor','nas','oven-hob','pet-feeder','pet-fountain','plant-monitor','poe-switch','pool-robot','portable-ac','rain-gauge','reef-aquarium','sauna','scale','smart-lock','smoke-detector','solar-house','soundbar','thermo-heater','trv','tv-box','underfloor-heating','water-filter','water-heat-pump','water-meter','water-softener','water-valve','weather','zigbee-coordinator','gateway','light-bulb','roller-shutter','starlink','siren','alarm-device','door-access'];
 const xtCards=[];
@@ -5995,6 +6058,20 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  ok('air fryer Cosori models work with a simple plug',im.every(Boolean),im.join());
  let e='';try{customElements.get('appliance-air-fryer-card')&&document.createElement('appliance-air-fryer-card').setConfig({baskets:[]});}catch(x){e=String(x);}const f=JSON.stringify(customElements.get('appliance-air-fryer-card').getConfigForm().schema);
  ok('air fryer baskets: empty list refused, editor',!!e&&/"baskets"/.test(f)&&/cosori_turbo_tower_black/.test(f)&&!/"label":"f_/.test(f),e);}
+// friteuse Cosori TwinFry : grande zone (active_basket) et bacs synchronisés (sync)
+{const T={unit_of_measurement:'°C'},E=(m)=>mk('sensor.e1',new Date(Date.now()+m*60000+2000).toISOString(),{device_class:'timestamp'});
+ const CF={model:'cosori_twinfry',active_basket:'sensor.act',sync:'binary_sensor.sy',baskets:[{entity:'sensor.b1',name:'Gauche',remaining:'sensor.e1',target_temperature:'sensor.g1',stop:'button.s1'},{entity:'sensor.b2'}]};
+ const Y=(a,b,act,sy='off',cfg={})=>card('air-fryer',{...CF,...cfg},[mk('sensor.b1',a),mk('sensor.b2',b),E(12),mk('sensor.g1',190,T),mk('button.s1','unknown'),mk('sensor.act',act),mk('binary_sensor.sy',sy)]);
+ const L=(c)=>[...c.sr.querySelectorAll('.cs-lcd')].map(x=>x.textContent).join('|'),P=(c)=>[...c.sr.querySelectorAll('.bk')].map(x=>x.textContent).join(' / '),op=(c,s)=>c.sr.querySelector(s).getBoundingClientRect().width>0;
+ let c=Y('cooking','standby','grandzone');
+ ok('air fryer TwinFry: grand zone = one panel, temperature and time on the display',has(c,'bk-whole')&&c.sr.querySelectorAll('.bk').length===1&&/Grande zone/.test(P(c))&&!/Gauche/.test(P(c))&&/190 °C/.test(P(c))&&/^190°\|12:0\d$/.test(L(c))&&c.sr.querySelector('[data-press="button.s1"]')&&c.sr.querySelector('.af-b2').classList.contains('on'),P(c)+L(c));
+ c.el.hass=hassOf([mk('sensor.b1','cooking'),mk('sensor.b2','hold'),E(12),mk('sensor.g1',190,T),mk('sensor.act','both'),mk('binary_sensor.sy','on')]);
+ ok('air fryer TwinFry: live change to two synced baskets',!has(c,'bk-whole')&&has(c,'bk-synced')&&c.sr.querySelectorAll('.bk').length===2&&/Gauche/.test(P(c))&&/Bacs synchronisés/.test(c.sr.querySelector('.bk-sync').textContent)&&/^12:0\d\|HOLD$/.test(L(c)),P(c)+L(c));c.el.remove();
+ const two=['unknown','unavailable','basket_1','both'].filter(a=>{const x=Y('cooking','standby',a),r=!has(x,'bk-whole')&&x.sr.querySelectorAll('.bk').length===2&&!x.sr.querySelector('.bk-sync');x.el.remove();return r;});ok('air fryer TwinFry: two baskets for every other value',two.length===4,two.join());
+ c=Y('pull_out','standby','unknown');ok('air fryer TwinFry: photo without grey frame, drawer out',!!c.sr.querySelector('svg image')&&op(c,'.twinfry .cs-drawer')&&getComputedStyle(c.sr.querySelector('.illus')).backgroundImage==='none'&&c.sr.querySelector('.af-b1').classList.contains('out')&&/^OPEN\|/.test(L(c)),L(c));c.el.remove();
+ c=Y('cooking','standby','grandzone','off',{model:undefined});ok('air fryer: grand zone on the generic drawing too',has(c,'bk-whole')&&!c.sr.querySelector('image')&&c.sr.querySelectorAll('.bk').length===1,P(c));c.el.remove();
+ c=card('air-fryer',{model:'cosori_twinfry',power:'sensor.p'},[mk('sensor.p',1500,W)]);ok('air fryer TwinFry: works with a simple plug',has(c,'active')&&!c.sr.querySelector('.bk')&&L(c)==='ON|--:--',L(c));c.el.remove();
+ const f=JSON.stringify(customElements.get('appliance-air-fryer-card').getConfigForm().schema);ok('air fryer TwinFry: editor',/cosori_twinfry/.test(f)&&/"active_basket"/.test(f)&&/"name":"sync"/.test(f),f.slice(0,200));}
 // graveur laser, xTool M2 (#1080)
 {const H=c=>c.sr.querySelector('ha-card').classList,g=(c,i)=>c.sr.getElementById(i),tl=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"] .v`).textContent,B=(c,k)=>c.sr.querySelector(`[data-b="${k}"]`),vis=e=>!e.classList.contains('hide');
  const C={model:'xtool_m2',entity_status:'sensor.s',entity_cover:'binary_sensor.c',entity_alarm:'binary_sensor.a',entity_fire:'event.f',entity_task_time:'sensor.t',entity_last_job:'sensor.l',entity_hours:'sensor.h',entity_sessions:'sensor.n',entity_ink_cyan:'sensor.ic',entity_ink_black:'sensor.ik',entity_pause:'button.p',entity_resume:'button.r',entity_cancel:'button.x',entity_fan:'switch.f',entity_camera:['camera.o','camera.z']};
