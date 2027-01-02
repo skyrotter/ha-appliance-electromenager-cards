@@ -8,12 +8,49 @@ const P3_VERIFIED = Object.freeze({
   anycubic_kobra3max_svg:{label:"Anycubic Kobra 3 Max",body:"k3max",w:112,h:111,finish:"silver-black-orange"},
   anycubic_kobras1_svg:{label:"Anycubic Kobra S1",body:"s1",w:86,h:105,finish:"black-silver"},
   anycubic_kobras1max_svg:{label:"Anycubic Kobra S1 Max",body:"s1max",w:102,h:109,finish:"black-silver"},
+  kobras1_combo_svg:{label:"Anycubic Kobra S1 Combo, ACE Pro",finish:"black-silver"},
+  kobras1max_combo_svg:{label:"Anycubic Kobra S1 Max Combo, ACE 2 Pro",finish:"black-silver"},
+  kobra3_combo_svg:{label:"Anycubic Kobra 3 Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra3v2_combo_svg:{label:"Anycubic Kobra 3 V2 Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra3max_combo_svg:{label:"Anycubic Kobra 3 Max Combo, ACE Pro",finish:"silver-black-orange"},
+  kobra4_svg:{label:"Anycubic Kobra 4",finish:"silver-black-orange"},
+  kobra4_combo_svg:{label:"Anycubic Kobra 4 Combo, ACE 2 Pro",finish:"silver-black-orange"},
+  kobrax_svg:{label:"Anycubic Kobra X",finish:"silver-black-orange"},
+  photonp1_svg:{label:"Anycubic Photon P1",finish:"brown-white"},
+  photonmonom7pro_svg:{label:"Anycubic Photon Mono M7 Pro",finish:"smoke-grey"},
+  photonmonom5s_svg:{label:"Anycubic Photon Mono M5s",finish:"amber-graphite"},
+  photonmonox_svg:{label:"Anycubic Photon Mono X",finish:"yellow-black-silver"},
+  photonmonose_svg:{label:"Anycubic Photon Mono SE",finish:"navy-yellow"},
+  photonmonox6k_svg:{label:"Anycubic Photon Mono X 6K",finish:"yellow-black-silver"},
+  photonm3premium_svg:{label:"Anycubic Photon M3 Premium",finish:"amber-black-silver"},
   neptune4max_svg:{label:"Elegoo Neptune 4 Max",body:"n4max",w:104,h:110,finish:"charcoal-blue"},
 });
-const p3VerifiedModel = c => c && Object.hasOwn(P3_VERIFIED,c.model) ? P3_VERIFIED[c.model] : null;
+// The short Kobra X key belongs to the photo. Only explicit SVG keys are aliases.
+const acKey = model => String(model || "").toLowerCase().replace(/^anycubic_/, "").replace(/^photonmonom3premium_svg$/, "photonm3premium_svg");
+const p3VerifiedModel = c => {
+  const key = acKey(c?.model);
+  if (!/^(kobra|photon)/.test(key)) return c?.model === "neptune4max_svg" ? P3_VERIFIED.neptune4max_svg : null;
+  return P3_VERIFIED[key] || P3_VERIFIED["anycubic_" + key] || null;
+};
+// Isolate the original elevation from legacy print, light, heater and movement styles.
+const acFront = key => {
+  const draw = AC_MODELS[key.replace(/_svg$/, "").replaceAll("_", "")];
+  const art = draw({}).replace(PD_LOST, "").replace(/class="([^"]*)"/g, (_, names) => {
+    const slot = names.match(/\bp1-sp([1-4])\b/);
+    if (slot) return 'data-ace-slot="' + slot[1] + '"';
+    if (/\b(pd-err|pd-fx|pd-dry|pd-hum|pd-lvl|p1-lamp|bedheat|p3-tip|pd-air|rs-drip|rs-heat|rs-warm|rs-uv|rs-film|eg-lost|p1-act|bf-ui|ac-run|ac-n|ac-tick|object|objclip|p3-bar)\b/.test(names)) return 'display="none"';
+    return 'class="' + names.split(" ").map(n => "front-" + n).join(" ") + '"';
+  });
+  // Side-by-side units need horizontal space. Center the complete pair above the strip.
+  const transform=/^kobra(?:3|3v2|3max|4)_combo_svg$/.test(key)
+    ? "translate(4 -30) scale(.93333)" : "translate(8 0) scale(.86667)";
+  return '<g class="ac-front" transform="' + transform + '">' + art + '</g>';
+};
 const pvRect = (x,y,w,h,fill,r=1,stroke="#22262a") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".55"/>`;
 const p3VerifiedArt = c => {
   const m=p3VerifiedModel(c); if(!m)return null;
+  const key=acKey(c.model);
+  if(!m.body || (key.startsWith("kobra") && key===c.model)) return pvFront(m,acFront(key));
   const left=(120-m.w)/2, top=119-m.h, scaleX=m.w/100, scaleY=m.h/110;
   const r=pvRect, black="#282c31", dark="#14191d", silver="#b5bcc1", glass="#26323c";
   const screen=(x,y,w,h)=>r(x,y,w,h,dark,1.5)+r(x+1.7,y+1.7,w-3.4,h-3.4,"#45525a",.8);
@@ -42,7 +79,10 @@ const p3VerifiedArt = c => {
     if(!k3&&!neptune)body+=r(26,99,15,2,"#b43132",.5)+r(62,99,15,2,"#b43132",.5)+r(46,98,7,4,"#a62d32",1);
     if(k3)body+=r(16,94,50,5,"#202629",1)+`<text x="50" y="12" text-anchor="middle" fill="#313a42" font-size="2.2" font-family="sans-serif">${m.body==="k3v2"?"ANYCUBIC KOBRA 3 V2":""}</text>`;
   }
-  return `<g data-model="${m.label}" data-view="front" data-finish="${m.finish}"><g transform="translate(${left} ${top}) scale(${scaleX} ${scaleY})">${body}</g><g class="p3v-job" data-job="unavailable"><circle class="p3v-dot" cx="14" cy="127" r="3"/><rect class="p3v-track" x="21" y="125" width="85" height="4" rx="2"/><rect class="p3v-fill" x="21" y="125" width="0" height="4" rx="2"/></g></g>`;
+  return pvFront(m,`<g transform="translate(${left} ${top}) scale(${scaleX} ${scaleY})">${body}</g>`);
+};
+const pvFront = (m,art) => {
+  return `<g data-model="${m.label}" data-view="front" data-finish="${m.finish}">${art}<g class="p3v-job" data-job="unavailable"><circle class="p3v-dot" cx="14" cy="127" r="3"/><rect class="p3v-track" x="21" y="125" width="85" height="4" rx="2"/><rect class="p3v-fill" x="21" y="125" width="0" height="4" rx="2"/></g></g>`;
 };
 const P3_BEFORE_VERIFIED=SVG.printer_3d;
 SVG.printer_3d=c=>p3VerifiedArt(c)||P3_BEFORE_VERIFIED(c);

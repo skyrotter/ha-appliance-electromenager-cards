@@ -274,6 +274,11 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   if (kind === "printer_3d" && p3MoonModel(c.model)) p3MoonRender(sr,m);
   else if (kind === "printer_3d" && m.p3v) {
+    sr.querySelectorAll("[data-ace-slot]").forEach(el=>{
+      const n=el.dataset.aceSlot, slot=m.ams[Number(n)-1];
+      el.style.setProperty("--ams"+n,slot?.color || "transparent");
+      el.classList.toggle("ace-active",!!slot?.active);
+    });
     const g=sr.querySelector(".p3v-job");
     if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
   } else if (kind === "printer_3d") {

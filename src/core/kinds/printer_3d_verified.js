@@ -2,8 +2,9 @@
    synthetic 100%, toolhead movement, filament, lighting or heater telemetry. */
 const p3VerifiedConfig = (kind,c) => {
   if(kind!=="printer_3d"||!p3VerifiedModel(c))return c;
+  const ace=acProfile(c) && acKey(c.model).startsWith("kobra");
   return {...c, switch:null, extra_controls:[], extra_tiles:[], light:null, bed_light:null,
-    ams:[], nozzle_temperatures:[], stage:null, program:null, filament_status:null,
+    ams:ace ? c.ams : [], ams_active:ace ? c.ams_active : [], nozzle_temperatures:[], stage:acProfile(c) ? c.stage : null, program:null, filament_status:null,
     fans:[], ams_humidity:[], ams_temperature:[], ams_drying:[], ams_drying_time:[],
     release_film:null, release_film_max:null, vat_target:null, vat_heating:null,
     door:null, top_cover:null, hms:null, ams_connected:null,
@@ -21,7 +22,8 @@ const p3VerifiedState=(hass,c,m)=>{
     error:"failed",failed:"failed",shutdown:"failed",offline:"off",off:"off",
     busy:"busy",preparing:"busy",auto_leveling:"busy",vibrating:"busy",flow_calibrating:"busy",
     homing:"busy",resuming:"busy",resumed:"busy",preheating:"heating",heating:"heating"};
-  m.status=Object.hasOwn(states,raw)?states[raw]:"unavailable";
+  const job=acProfile(c) ? acJob(hass,c,raw) : raw;
+  m.status=Object.hasOwn(states,job)?states[job]:"unavailable";
   if(c.online && domainOf(c.online)==="binary_sensor" && S(c.online)?.state==="off")m.status="off";
   if(!["off","unavailable"].includes(m.status)&&c.print_error&&domainOf(c.print_error)==="binary_sensor"&&S(c.print_error)?.state==="on")m.status="failed";
   const progress=p3VerifiedNumeric(S(c.progress),/^%$/);
@@ -30,7 +32,7 @@ const p3VerifiedState=(hass,c,m)=>{
   m.tempUnit=m.tempVal===null?"":S(c.temperature).attributes.unit_of_measurement;
   m.bedUnit=m.bedTemp===null?"":S(c.bed_temperature).attributes.unit_of_measurement;
   if(m.status==="failed")m.alerts.push("print_error");
-  m.p3v={job:raw};m.fans=[];m.amsHum=[];m.ams=[];m.nozzles=[];m.lights=false;m.hotNozzle=false;m.hotBed=false;m.sw=null;
+  m.p3v={job:raw};m.fans=[];m.amsHum=[];m.ams=acProfile(c) ? acReportedSlots(hass,c,m.status) : [];m.nozzles=[];m.lights=false;m.hotNozzle=false;m.hotBed=false;m.sw=null;
   m.program=null;m.stage=null;m.remaining=null;m.offline=raw==="offline"||(c.online&&S(c.online)?.state==="off");m.vatHeat=false;m.targetVal=null;
   return m;
 };

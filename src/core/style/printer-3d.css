@@ -368,3 +368,16 @@
   .wrap.k-printer_3d:has(.p3v-job) .info .status { justify-content:flex-start; }
   .wrap.k-printer_3d:has(.p3v-job) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
 }
+/* Static donor elevations. The strip and mapped ACE sensors carry live data. */
+.ac-front .front-ac-tint { fill:#0d0e0f; opacity:.36; }
+.ac-front .front-ac-tab { fill:none; stroke:#1a1d20; }
+.ac-front .front-pd-scr { fill:#1e262f; stroke:#111; }
+.ac-front .front-ac-keys rect { fill:#42464b; }
+.ac-front .front-p1-wind { fill:none; stroke:#000; opacity:.15; }
+.ac-front .front-ac-num, .ac-front .front-np-menu { display:none; }
+.ac-front [data-ace-slot] { opacity:.76; }
+.ac-front [data-ace-slot].ace-active { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .wrap:not(.no-anim) .ac-front [data-ace-slot] { transition:opacity .35s ease; }
+  .wrap:not(.no-anim) .p3v-job:has(.p3v-fill:not([width="0"])) .p3v-fill { transition:width .55s ease-in-out; }
+}
