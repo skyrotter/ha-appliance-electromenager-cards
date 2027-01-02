@@ -254,21 +254,27 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   }
   function renderPlay(self,m){
     const c=self._c,h=self._hass,id=c.entity,s=h.states[id],a=s?.attributes||{},reg=h.entities?.[id];
+    // Hue v2 groups share the same resource ID format as physical lights.
+    const device=h.devices?.[reg?.device_id];
+    const grouped=a.is_hue_group||Array.isArray(a.entity_id)||Array.isArray(a.lights)||
+      ['room','zone','service_group'].includes(a.hue_type)||reg?.translation_key==='hue_grouped_light'||
+      device?.entry_type==='service'||['Room','Zone','Service Group'].includes(device?.model);
+    const segment=reg?.translation_key==='gradient_segment'||/_segment_\d+$/.test(reg?.unique_id||'');
     const valid=/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
-      !a.assumed_state&&!a.is_hue_group&&!Array.isArray(a.entity_id);
+      !a.assumed_state&&!a.restored&&!s.restored&&!grouped&&!segment;
     const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
     const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
     const ct=a.color_mode==='color_temp';
-    const color=level!==null&&level>0&&(!a.effect||/^(none|off|no_effect)$/i.test(a.effect))&&
+    const color=level!==null&&level>0&&!a.gradient&&(!a.dynamics||a.dynamics==='none')&&(!a.effect||/^(none|off|no_effect)$/i.test(a.effect))&&
       (!ct||sfStripValid(a.color_temp_kelvin,2000,6500))?goveeColor(s):null;
     const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
-    card.className='play '+state+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+    card.className='play '+state+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
     card.style.setProperty('--ls-c',(color||[155,163,177]).join(','));
     card.querySelector('.play-emitter').style.opacity=color?String(level/255):'0';
     card.querySelector('.title').textContent=c.name||playName(m);
     badge.textContent=self._t(state);badge.hidden=c.show_status===false;
     output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':''].filter(Boolean).join(' · ');
-    output.hidden=!output.textContent;
+    output.hidden=c.show_tiles===false||!output.textContent;
   }
   function goveeColor(s){
     const a=s?.attributes||{},mode=a.color_mode;
@@ -324,7 +330,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   class ApplianceLedStripCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c={}) {
+      if(huePlay(c))return {};
       return {
         _: 'power energy', entity: 'light:main|light+one;light+one',
       };
@@ -339,11 +346,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_brightness: true, show_effect: true, show_power: true, show_energy: true, ...c };
       if(huePlay(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
-        ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness'].includes(key)));
+        ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness',
+          'layout','grid_options','view_layout','illustration_size','transparent','title_layout','show_tiles',
+          'labels','tile_background','tile_color','text_color','label_color','card_mod','visibility'].includes(key)));
       this._built = false; // reconstruit aussi le dessin quand `shape` change
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch && !this._dragging) this._render(); }
+    set hass(h) {
+      const changed=this._c&&window.applianceChanged(this,h,this._c);
+      const metadata=huePlay(this._c)&&this._hass?.devices!==h.devices;
+      this._hass=h;
+      if((changed||metadata)&&!this._dragging)this._render();
+    }
     getCardSize() { return 4; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -501,7 +515,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const next=e.detail.value,previous=this._c;
+          const switching=Object.hasOwn(next,'model')&&next.model!==previous.model;
+          const play=huePlay(previous)||huePlay(next);
+          // HA forms may return only their visible fields. Keep the surrounding Lovelace config.
+          this._c=play?{...previous,...next,type:previous.type||next.type||'custom:'+TAG}:next;
+          if(switching&&play)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -528,7 +547,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), bool('color_palette', false), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
       if(huePlay(this._c))this._form.schema=[
-        this._form.schema.find(f=>f.name==='model'),ent('entity','light'),{name:'name',selector:{text:{}}},
+        this._form.schema.find(f=>f.name==='model'),{...ent('entity','light'),required:true},
+        ...this._form.schema.filter(f=>['name','illustration_size','transparent'].includes(f.name)),
         window.applianceLanguageField(T),bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations')
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);

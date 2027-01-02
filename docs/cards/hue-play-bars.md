@@ -27,3 +27,15 @@ Only the on badge pulses. Reduced motion or `animations: false` disables this cu
 [320 px normal](../hue-play-320.png) · [160 px compact](../hue-play-160.png)
 
 The fixtures use the built card and synthetic HA entities. No physical pairing was tested.
+
+## Mapping and editor safeguards
+
+The visual editor redraws the relevant fields on a model change. It retains the Lovelace card type and common settings such as layout, size and transparency. Earlier strip control settings stay in the editor configuration for switching back. The Hue Play renderer ignores them and requires a manually selected light.
+
+Restored and assumed states clear both the status animation and the brightness and colour output. Group and segment reports are also rejected. A device registry update can invalidate a previous reading even when the light state has not changed. Active dynamics or gradient data suppress the diffuser colour.
+
+The checks follow Home Assistant Core 2026.12.4.
+
+- [Hue v1 groups](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v1/light.py#L641) expose `is_hue_group`.
+- [Hue v2 grouped lights](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v2/group.py#L85-L161) use the translation key `hue_grouped_light` and supply group flags, type and member lists. [Rooms and zones](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v2/device.py#L33-L46) register as service devices.
+- [Hue v2 resource IDs](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v2/entity.py#L50-L61) alone cannot distinguish individual lights from rooms. [Gradient segments](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v2/light.py#L47-L49) have an explicit `_segment_<number>` suffix and a [segment translation key](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/hue/v2/light.py#L372-L401). The card checks these fields when available. It never guesses from the display name.

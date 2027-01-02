@@ -7038,6 +7038,41 @@ for(const sku of ['7820130P7','7820131P7']){
  }
  feed('on',{},'other');ok(model+' wrong platform',!!q('.unavailable'));c.el.remove();
 }
+// Hue Play restored, grouped, segment and editor regression.
+{
+ const type='custom:appliance-led-strip-card',model='hue_play_7820130p7',id='light.bar';
+ const cfg={type,model:'govee_h6046_black',entity:id,name:'Studio',layout:'compact',illustration_size:80,transparent:true,grid_options:{columns:6},show_status:true,animations:false,show_controls:false};
+ const ed=document.createElement('appliance-led-strip-card-editor');ed.setConfig(cfg);ed.hass=hassOf([],'en');
+ const form=ed.querySelector('ha-form'),fields=()=>form.schema.map(x=>x.name);
+ let detail;ed.addEventListener('config-changed',e=>detail=e.detail.config);
+ const change=value=>form.dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
+ change({model});
+ ok('Hue Play redraw on entry',detail.type===type&&detail.entity===id&&fields().includes('illustration_size')&&!fields().includes('shape')&&form.data.model===model);
+ change({name:'Desk'});
+ ok('Hue Play retains layout and size',detail.name==='Desk'&&detail.grid_options.columns===6&&detail.layout==='compact'&&detail.illustration_size===80&&detail.transparent&&!detail.animations);
+ const live={brightness:204,color_mode:'xy',supported_color_modes:['xy'],xy_color:[.32,.31]};
+ const c=card('led-strip',detail,[mk(id,'on',live)],'en'),q=x=>c.sr.querySelector(x);
+ ok('Hue Play Lovelace configuration',c.el._c.type===type&&c.el._c.illustration_size===80&&q('.play.compact.noanim')&&c.el.style.getPropertyValue('--illus-scale')==='0.8');
+ change({model:cfg.model});
+ ok('Hue Play redraw on exit',fields().includes('shape')&&detail.type===type&&detail.show_controls===false&&detail.entity===id&&detail.transparent&&form.data.model===cfg.model);
+ c.el.setConfig(detail);ok('Hue Play runtime exit',!!q('.govee-bars')&&!q('.play-front'));
+ c.el.setConfig({...cfg,model,animations:true});
+ const feed=(attrs={},reg={},device={})=>{
+  const h=hassOf([mk(id,'on',{...live,...attrs})],'en');
+  h.entities={[id]:{platform:'hue',device_id:'bar',...reg}};h.devices={bar:device};c.el.hass=h;return h;
+ };
+ const neutral=()=>q('.unavailable')&&q('output').hidden&&!q('output').textContent&&q('.play-emitter').style.opacity==='0'&&getComputedStyle(q('.badge')).animationName==='none';
+ for(const [attrs,reg,device] of [[{restored:true}],[{is_hue_group:true}],[{hue_type:'zone'}],[{lights:['Desk']}],[{}, {translation_key:'hue_grouped_light'}],[{},{},{model:'Room'}],[{},{},{entry_type:'service'}],[{},{translation_key:'gradient_segment'}],[{},{unique_id:'a6e77499-d74f-4be8-a87a-ff977eb22176_segment_1'}]]){
+  feed();const h=feed(attrs,reg,device);ok('Hue Play neutral '+JSON.stringify([attrs,reg,device]),neutral()&&!h.calls.length);
+ }
+ const h=feed({},{translation_key:'hue_light',unique_id:'a6e77499-d74f-4be8-a87a-ff977eb22176'});
+ ok('Hue Play plain resource ID',!!q('.on')&&q('.play-emitter').style.opacity==='0.8');
+ c.el.hass={...h,devices:{bar:{model:'Zone'}}};ok('Hue Play metadata only update',neutral());
+ for(const attrs of [{gradient:{points:[]}},{dynamics:'dynamic_palette'},{effect:'prism'}]){
+  feed(attrs);ok('Hue Play no simulated colour '+JSON.stringify(attrs),q('.play-emitter').style.opacity==='0');
+ }
+ c.el.remove();
+}
 // Govee local light bars, whole-light reports only.
 {
  const options=['h6046_white','h6046_black','h6047_standard','h6056_silver','h6056_black'];
