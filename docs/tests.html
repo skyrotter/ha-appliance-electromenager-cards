@@ -111,6 +111,32 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  e=mkhp('heating',{zone2_type:'floor'});
  ok('heat pump: floor zone unchanged, no tank (#1009)',vis(e,2,'floor')&&!vis(e,2,'dhw')&&!hc(e).classList.contains('hasdhw'));
 }
+// controls_size : taille des tuiles et des boutons en %, sur toutes les cartes
+{const tick=()=>new Promise(r=>setTimeout(r,0)),H=(c,q)=>{const n=c.sr.querySelector(q);return n?n.getBoundingClientRect().height:0;},near=(a,b)=>Math.abs(a-b)<1.5;
+ const wash=async(x)=>{const c=card('washer',{switch:'switch.w',power:'sensor.p',...x},[mk('switch.w','on'),mk('sensor.p',500,W)]);c.el.style.cssText+=';display:block;width:360px';await tick();return c;};
+ const a=await wash({}),b=await wash({controls_size:150}),s=await wash({controls_size:80}),m=await wash({controls_size:500});
+ ok('controls_size 150: washer tile 1.5 times higher',H(a,'.tile')>0&&near(H(b,'.tile'),H(a,'.tile')*1.5),H(a,'.tile')+' '+H(b,'.tile'));
+ ok('controls_size 150: on/off button 57 px, title unchanged',near(H(b,'.toggle'),57)&&near(H(b,'.name'),H(a,'.name')),H(b,'.toggle')+' '+H(b,'.name'));
+ ok('controls_size 80: smaller tiles',near(H(s,'.tile'),H(a,'.tile')*.8),H(s,'.tile'));
+ ok('controls_size: 200 % at most',m.el.style.getPropertyValue('--ac-controls-zoom')==='2',m.el.style.getPropertyValue('--ac-controls-zoom'));
+ ok('controls_size unset: no attribute, no extra style sheet',!a.el.hasAttribute('controls-size')&&a.sr.adoptedStyleSheets.length===1,a.sr.adoptedStyleSheets.length);
+ b.el.setConfig({switch:'switch.w',power:'sensor.p'}); b.el.hass=b.h; await tick(); ok('controls_size removed: size back to normal',near(H(b,'.tile'),H(a,'.tile')),H(b,'.tile'));
+ [a,b,s,m].forEach(c=>c.el.remove());
+ // carte autonome : rangée de boutons agrandie une seule fois, à la ligne sans déborder
+ const gate=async(x,w)=>{const c=card('garage-door',{entity:'cover.g',language:'en',...x},[mk('cover.g','closed',{supported_features:15})]);c.el.style.cssText+=`;display:block;width:${w}px`;await tick();return c;};
+ const g=await gate({},360),G=await gate({controls_size:200},260);
+ const bs=[...G.sr.querySelectorAll('.ctl button')].filter(n=>n.getClientRects().length),cr=G.sr.querySelector('ha-card').getBoundingClientRect();
+ ok('controls_size 200: garage door buttons twice as high, not four times',near(H(G,'.ctl button'),H(g,'.ctl button')*2),H(g,'.ctl button')+' '+H(G,'.ctl button'));
+ ok('controls_size 200: buttons stay inside a narrow card',bs.length>1&&bs.every(n=>{const r=n.getBoundingClientRect();return r.left>=cr.left-1&&r.right<=cr.right+1;}),bs.length);
+ [g,G].forEach(c=>c.el.remove());
+ // mode compact : 150 % au plus ; Linky : les boutons dessinés sur le compteur gardent leur taille
+ const f=card('fan-heater',{entity:'switch.f',compact:true,controls_size:200},[mk('switch.f','on')]); await tick();
+ ok('controls_size 200 with compact: 150 %',getComputedStyle(f.sr.querySelector('.ctl')).zoom==='1.5',getComputedStyle(f.sr.querySelector('.ctl')).zoom);
+ const l=document.createElement('appliance-linky-card'); l.setConfig({entity_power:'sensor.p',controls_size:200}); document.getElementById('g').append(l); l.hass=hassOf([mk('sensor.p',900,W)]); await tick();
+ ok('controls_size: buttons drawn on the Linky meter unchanged',getComputedStyle(l.shadowRoot.querySelector('.box .btns')).zoom==='1'&&getComputedStyle(l.shadowRoot.querySelector('.box .btn')).zoom==='1');
+ f.el.remove(); l.remove();
+ ok('controls_size: editor label translated',/boutons/.test(window.applianceEditorLabel('controls_size',hassOf([]))),window.applianceEditorLabel('controls_size',hassOf([])));
+}
 // #1008 : taille du titre et des tuiles (title_size, title_bold, tile_size) sur la couverture chauffante et les cartes de base
 {let c=card('heated-blanket',{entity_status:'switch.b',entity_power:'sensor.p',title_size:20,title_bold:true,tile_size:18},[mk('switch.b','on'),mk('sensor.p',80,{unit_of_measurement:'W'})]);
  const cs=(el)=>getComputedStyle(el),t=c.sr.querySelector('.title'),v=c.sr.querySelector('.tile .v'),l=c.sr.querySelector('.tile .l');
@@ -5101,7 +5127,7 @@ await (async()=>{
    const p=make({model:'unifi_g3_reader_pro',name:'MAMMOTH MEWS WEST'}),bad=['Arial','Verdana'].filter(x=>{p.q('svg.da').style.fontFamily=x;const t=p.q('.art .nm').getBBox();return t.width>25||t.width<4;});ok('door access: the name stays on the screen of the Reader Pro, text drawn the same at every size',!bad.length&&p.q('svg.da').getAttribute('text-rendering')==='geometricPrecision',bad.join());p.el.remove();}
   const f=make({},'fr');ok('door access: in French',f.say()==='Fermée, verrouillée',f.say());f.el.remove();}
  // editor
- {const e=document.createElement('appliance-door-access-card-editor');e.hass=hassOf([],'de');e.setConfig({});const F=e.querySelector('ha-form'),l=[...F.schema,...F.schema.at(-1).schema].map(i=>i.name).filter(n=>/^(model|entity|show_|event_|indicators|compact|animations)/.test(n)),o=F.schema.find(i=>i.name==='model').selector.select.options;ok('door access editor: every option has its label, 19 readers and « no reader », nothing to press',l.length>18&&l.every(n=>F.computeLabel({name:n})&&F.computeLabel({name:n})!==n)&&o.length===20&&o.every(i=>i.label)&&new Set(o.map(i=>i.label)).size===20&&!F.schema.some(i=>/action|control/.test(i.name)),l.filter(n=>F.computeLabel({name:n})===n).join()+' '+o.length);
+ {const e=document.createElement('appliance-door-access-card-editor');e.hass=hassOf([],'de');e.setConfig({});const F=e.querySelector('ha-form'),l=[...F.schema,...F.schema.at(-1).schema].map(i=>i.name).filter(n=>/^(model|entity|show_|event_|indicators|compact|animations)/.test(n)),o=F.schema.find(i=>i.name==='model').selector.select.options;ok('door access editor: every option has its label, 19 readers and « no reader », nothing to press',l.length>18&&l.every(n=>F.computeLabel({name:n})&&F.computeLabel({name:n})!==n)&&o.length===20&&o.every(i=>i.label)&&new Set(o.map(i=>i.label)).size===20&&!F.schema.some(i=>/action|extra_control/.test(i.name)),l.filter(n=>F.computeLabel({name:n})===n).join()+' '+o.length);
   let got;e.addEventListener('config-changed',v=>got=v.detail.config);const has=n=>F.schema.find(i=>i.name===n),put=o=>{F.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...F.data,...o}}}));e.setConfig(got);return has('hub')?has('hub').selector.select.options.map(i=>i.value).join():'';};
   const none=put({model:'unifi_g3_reader'}),clean=!('show_hub' in got)&&!('hub' in got),on=put({show_hub:true}),first=got.hub;put({hub:'unifi_gate_hub'});const hid=put({show_hub:false}),kept=got.hub==='unifi_gate_hub'&&got.show_hub===false,back=put({show_hub:true}),again=got.hub,retro=put({model:'unifi_retrofit_reader'}),rh=got.hub,ultra=put({model:'unifi_access_ultra'}),gone=!has('show_hub')&&!got.hub,alone=put({model:'none'});
   ok('door access editor: a switch shows the hub, only hubs that work with the reader, hiding keeps the choice',none===''&&clean&&on.split(',').length===4&&!/retrofit/.test(on)&&first==='unifi_door_hub'&&hid===''&&kept&&back===on&&again==='unifi_gate_hub'&&retro==='unifi_retrofit_hub'&&rh===retro&&ultra===''&&gone&&alone===on&&!has('show_hub'),JSON.stringify([none,clean,on,first,hid,kept,back,again,retro,rh,ultra,gone,alone]));}
@@ -5217,7 +5243,7 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
    ok(`extra_controls ${k}: removed with the option`,!q.sr.querySelector('.ac-xc'));
    q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
  // éditeur visuel : champ commun
- ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
+ ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='controls_size,extra_controls,extra_controls_collapsed');}
 // distributeur de croquettes PETKIT Fresh Element Solo (#1041)
 {const mkf=(cfg,st)=>{const e=document.createElement('appliance-pet-feeder-card');e.setConfig(cfg);document.getElementById('g').appendChild(e);e.hass=hassOf(st,'fr');return e;};
  const P=(o={})=>[mk('button.petkit_solo_manual_feed','unknown'),mk('sensor.petkit_solo_food_level',o.lvl??'normal'),mk('sensor.petkit_solo_desiccant_left_days',o.des??20,{unit_of_measurement:'d'}),mk('sensor.petkit_solo_last_feed','2026-01-05T07:30:00+00:00',{device_class:'timestamp'}),mk('sensor.petkit_solo_times_dispensed',2)];
