@@ -40,3 +40,21 @@ Rendered from the built card with simulated Home Assistant values and reduced mo
 ![Normal cards at 320 pixels](../mikrotik-320.png)
 
 ![Compact cards at 160 pixels](../mikrotik-160.png)
+
+## Earlier hEX models
+
+Select by **product code**. The RB750Gr3 and RB760iGS have different fronts from the E50UG and E60iUGS. The drawings show the stock faceplates, including the physical SFP cage on the RB760iGS and RB960PGS. Coloured port surrounds are printed markings. They convey no information about link, power delivery or Internet status.
+
+| Manufacturer product | Model selector | Factory front reference |
+|---|---|---|
+| [hEX RB750Gr3](https://mikrotik.com/product/RB750Gr3) | `mikrotik_rb750gr3` | [White, pale turquoise panel and microSD slot](https://cdn.mikrotik.com/web-assets/rb_images/1405_lg.webp) |
+| [hEX S RB760iGS](https://mikrotik.com/product/hex_s) | `mikrotik_rb760igs` | [Graphite with orange port marking](https://cdn.mikrotik.com/web-assets/rb_images/1539_lg.webp) |
+| [hEX lite RB750r2](https://mikrotik.com/product/RB750r2) | `mikrotik_rb750r2` | [White with turquoise panel](https://cdn.mikrotik.com/web-assets/rb_images/1041_lg.webp) |
+| [hEX PoE lite RB750UPr2](https://mikrotik.com/product/RB750UPr2) | `mikrotik_rb750upr2` | [White with yellow DC and port markings](https://cdn.mikrotik.com/web-assets/rb_images/1085_lg.webp) |
+| [hEX PoE RB960PGS](https://mikrotik.com/product/RB960PGS) | `mikrotik_rb960pgs` | [White with dark DC surround and yellow port markings](https://cdn.mikrotik.com/web-assets/rb_images/1220_lg.webp) |
+
+The [RouterOS coordinator](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/mikrotik/coordinator.py#L197) supplies the [device model](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/mikrotik/entity.py#L40). When present, the board code must match the selected hEX profile, with or without the RB prefix. Where registry data is absent, verify the manual sensor assignments yourself. The card rejects duplicate sensors, conflicting device IDs, wrong roles, assumed or restored readings. Missing or rejected values display a dash. The blue bars change only with measured percentages. Offscreen cards skip the transition.
+
+The following previews use synthetic CPU and memory reports. The last device shows unavailable readings. No physical router or administrator session was used.
+
+[160 px](../mikrotik-hex-160.png) · [320 px](../mikrotik-hex-320.png) · [160 px reduced motion](../mikrotik-hex-160-reduced.png) · [320 px reduced motion](../mikrotik-hex-320-reduced.png)

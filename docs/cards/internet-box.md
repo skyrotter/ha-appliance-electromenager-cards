@@ -2,7 +2,7 @@
 
 `custom:appliance-internet-box-card`
 
-[MikroTik RouterOS](mikrotik.md) adds ten front views. Select the CPU load and memory usage sensors explicitly. These profiles show only measured percentages and offer no controls.
+[MikroTik RouterOS](mikrotik.md) adds fifteen front views. Select the CPU load and memory usage sensors explicitly. These profiles show only measured percentages and offer no controls.
 
 See [NETGEAR Traffic Meter](netgear.md) for the original R6300 and WNDR4500 daily data counters.
 

@@ -740,8 +740,18 @@
     mikrotik_hap_ax2: ['C52iG-5HaxD2HaxD-TC','ax2','black',0,'hAP ax²'],
     mikrotik_hap_ax3: ['C53UiG+5HPaxD2HPaxD','ax3','black',2,'hAP ax³']
   };
-  const mikrotikModels=Object.fromEntries(Object.entries(MIKROTIK).map(([key,[code,shape,finish,antennas=0,name]])=>
+  // Earlier hEX enclosures have different port banks from E50UG and E60iUGS.
+  const HEX_ORIGINAL = {
+    mikrotik_rb750gr3: ['RB750Gr3','hex-original','white-turquoise',0,'hEX (RB750Gr3)'],
+    mikrotik_rb760igs: ['RB760iGS','hex-original','graphite-orange',0,'hEX S (RB760iGS)'],
+    mikrotik_rb750r2: ['RB750r2','hex-original','white-turquoise',0,'hEX lite (RB750r2)'],
+    mikrotik_rb750upr2: ['RB750UPr2','hex-original','white-yellow',0,'hEX PoE lite (RB750UPr2)'],
+    mikrotik_rb960pgs: ['RB960PGS','hex-original','white-yellow',0,'hEX PoE (RB960PGS)'],
+  };
+  const mkProfiles=rows=>Object.fromEntries(Object.entries(rows).map(([key,[code,shape,finish,antennas=0,name]])=>
     [key,{label:'MikroTik '+(name||code),mikrotik:true,code,shape,finish,antennas}]));
+  const mikrotikModels=mkProfiles(MIKROTIK);
+  const hexOriginalModels=mkProfiles(HEX_ORIGINAL);
   function mikrotikFront({code,shape,finish,antennas,label}){
     const rect=(x,y,w,h,fill,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
     const row=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -758,7 +768,22 @@
       const xs=antennas===4?[55,119,181,245]:red?[39,261]:[73,227];
       art+=xs.map(x=>`<path d="M${x} 112 l${(x-150)*(red ? .15 : .42)} -102" stroke="#333538" stroke-width="${red?15:7}" stroke-linecap="round"/>`).join('');
     }
-    if(shape==='4011'){
+    if(shape==='hex-original'){
+      const dark=code==='RB760iGS',fiber=dark||code==='RB960PGS',poe=finish==='white-yellow';
+      const face=dark?'#a6a8a8':code==='RB750r2'?'#14bbbc':'#73cac9', edgeColor=dark?'#333639':'#edf0f1';
+      const title=dark?'hEX S':code==='RB750Gr3'?'hEX':code==='RB750r2'?'hEX lite':fiber?'hEX PoE':'hEX PoE lite';
+      art+=rect(16,65,268,67,edgeColor,4)+rect(19,69,262,59,face,1)
+        +rect(26,74,27,49,dark?'#3b4043':poe&&!fiber?'#efc72b':'#d8d9d8',1)
+        +mark(32,81,'Power',dark?steel:ink)+socket(39,98)
+        +rect(96,75,179,48,'#d3d4d1',1)
+        +(poe?rect(132,75,143,48,'#efc726'):dark?rect(239,75,36,48,'#db8b49'):'')
+        +mark(58,88,title,ink)
+        +(fiber?sfp(61,98):rect(59,96,4,4,ink,2)+rect(68,95,8,8,edge,1)+rect(82,95,8,8,edge,1))
+        +(code==='RB750Gr3'?rect(56,116,35,2,edge):'')
+        +rect(99,84,173,31,'#b9b9b6')
+        +row(5,i=>mark(114+i*34,81,i+1,ink)+jack(101+i*34,87,33))
+        +mark(105,121,'PoE in',ink)+mark(173,121,poe?'LAN   PoE out':'LAN',ink);
+    }else if(shape==='4011'){
       art+=rect(20,103,260,30,'url(#mkHull)',2)+sfp(27,112)
         +row(10,i=>jack(54+i*21+(i>=5?11:0),111,21))+mark(125,109,'MikroTik');
     }else if(red||shape==='5009'){
@@ -1008,13 +1033,14 @@
         <circle cx="40" cy="117.4" r=".9" fill="#2b2d33"/>
         <rect x="27" y="52" width="12" height="3.4" rx="1.7" fill="#d2d4d9" stroke="#b9bbc1" stroke-width=".5"/>`,
     },
+    ...hexOriginalModels,
   };
   // interrupteurs Wi-Fi par bande : [clé = suffixe de l'option entity_…, icône, texte court du bouton, libellé]
   const BANDS = [['wifi_24', 'mdi:wifi', '2.4', 'wifi_24'], ['wifi_5', 'mdi:wifi', '5', 'wifi_5'], ['wifi_6', 'mdi:wifi', '6', 'wifi_6'], ['wifi_guest', 'mdi:account-multiple', '', 'wifi_guest'], ['wifi_iot', 'mdi:chip', '', 'wifi_iot']];
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
-  for(const [key,m] of Object.entries(mikrotikModels)){
+  for(const [key,m] of Object.entries({...mikrotikModels,...hexOriginalModels})){
     const code=m.code.toLowerCase().replace(/[^a-z0-9]/g,'');
     ALIAS[code]=ALIAS['mikrotik'+code]=key;
   }
@@ -1169,7 +1195,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .mikrotik.compact>svg.mk-front{height:74px;flex:none}
 .mikrotik .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mikrotik .tile::after{content:"";display:block;height:3px;border-radius:2px;width:var(--load,0%);margin-top:4px;background:var(--primary-color,#168baf)}
-@media(prefers-reduced-motion:no-preference){.mikrotik:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
+@media(prefers-reduced-motion:no-preference){:host(:not([mk-offscreen])) .mikrotik:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
 .netgear .head{flex-wrap:wrap}
 .netgear .title,.netgear .tile .v,.netgear .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .netgear.compact>svg.ng-art{flex:0 0 auto;height:74px}
@@ -1493,7 +1519,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if(MODELS[modelKey(c.model)].mikrotik){
         const raw=this._dvIn||c;
         this._c={show_controls:false};
-        for(const k of ['model','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_cpu','show_memory','compact','animations']){
+        for(const k of ['type','layout','grid_options','title_layout','model','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_cpu','show_memory','compact','animations']){
           if(Object.hasOwn(raw,k))this._c[k]=raw[k];
         }
       }
@@ -1511,6 +1537,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
           if(Object.hasOwn(raw,k))this._c[k]=raw[k];
         }
       }
+      this._watchMkVisibility();
       // rack gateways with a prefix: the entities of their ports are followed too
       this._watch = this._c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
       this._own = this._c; this._reg = null; this._tap = ''; this._find(this._hass);
@@ -1548,8 +1575,16 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if (AIR.find(h, own.entity)) { this._tap = own.entity; delete c.entity; }
       this._c = this._watch = c; this._built = false;
     }
-    connectedCallback() { this._clockTick = setInterval(() => this._clock(), 15000); this._clock(); }
-    disconnectedCallback() { clearInterval(this._clockTick); }
+    _watchMkVisibility() {
+      this._mkObserver?.disconnect();
+      if(!this.isConnected||!MODELS[modelKey(this._c?.model)]?.mikrotik||typeof IntersectionObserver==='undefined')return;
+      this._mkObserver??=new IntersectionObserver(entries=>this.toggleAttribute('mk-offscreen',!entries.at(-1).isIntersecting));
+      this._mkObserver.observe(this);
+    }
+    connectedCallback() {
+      this._watchMkVisibility();
+      this._clockTick = setInterval(() => this._clock(), 15000); this._clock(); }
+    disconnectedCallback() { this._mkObserver?.disconnect();clearInterval(this._clockTick); }
     // heure de l'afficheur à points (modèles qui en ont un) : HH:MM, fuseau de Home Assistant
     _clock() {
       const g = this._root && this._root.querySelector('.dclock'); if (!g) return;
@@ -1874,7 +1909,11 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const a=h.entities?.[c.entity_cpu]?.device_id,b=h.entities?.[c.entity_memory]?.device_id;
       for(const [k,key] of [['cpu','cpu_load'],['memory','memory_usage']]){
         const id=c['entity_'+k],s=this._st(id),meta=h.entities?.[id],attrs=s?.attributes;
-        const valid=c.entity_cpu!==c.entity_memory&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
+        const board=h.devices?.[meta?.device_id]?.model;
+        const boardCode=v=>String(v).trim().replace(/^RB/i,'').toLowerCase();
+        const matches=this._model.shape!=='hex-original'||!board||boardCode(board)===boardCode(this._model.code);
+        const valid=matches&&!s?.restored&&!s?.assumed_state&&!attrs?.restored&&!attrs?.assumed_state&&
+          c.entity_cpu!==c.entity_memory&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
           &&s?.entity_id===id&&(!meta?.platform||meta.platform==='mikrotik')&&(!meta?.translation_key||meta.translation_key===key)
           &&attrs?.unit_of_measurement==='%'&&!attrs.device_class&&(!attrs.state_class||attrs.state_class==='measurement')
           &&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number(s.state)<=100;

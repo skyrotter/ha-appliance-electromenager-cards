@@ -7052,11 +7052,17 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 // MikroTik RouterOS manual CPU and memory percentages
 {
- const models=[["mikrotik_rb4011_rm", "RB4011iGS+RM", "graphite"], ["mikrotik_rb4011_wifi", "RB4011iGS+5HacQ2HnD-IN", "graphite"], ["mikrotik_rb5009ug", "RB5009UG+S+IN", "graphite"], ["mikrotik_rb5009upr", "RB5009UPr+S+IN", "graphite"], ["mikrotik_l009_rm", "L009UiGS-RM", "red"], ["mikrotik_l009_wifi", "L009UiGS-2HaxD-IN", "red"], ["mikrotik_hex_2024", "E50UG", "white"], ["mikrotik_hex_s_2025", "E60iUGS", "grey"], ["mikrotik_hap_ax2", "C52iG-5HaxD2HaxD-TC", "black"], ["mikrotik_hap_ax3", "C53UiG+5HPaxD2HPaxD", "black"]];
+ const models=[["mikrotik_rb4011_rm", "RB4011iGS+RM", "graphite"], ["mikrotik_rb4011_wifi", "RB4011iGS+5HacQ2HnD-IN", "graphite"], ["mikrotik_rb5009ug", "RB5009UG+S+IN", "graphite"], ["mikrotik_rb5009upr", "RB5009UPr+S+IN", "graphite"], ["mikrotik_l009_rm", "L009UiGS-RM", "red"], ["mikrotik_l009_wifi", "L009UiGS-2HaxD-IN", "red"], ["mikrotik_hex_2024", "E50UG", "white"], ["mikrotik_hex_s_2025", "E60iUGS", "grey"], ["mikrotik_hap_ax2", "C52iG-5HaxD2HaxD-TC", "black"], ["mikrotik_hap_ax3", "C53UiG+5HPaxD2HPaxD", "black"],["mikrotik_rb750gr3", "RB750Gr3", "white-turquoise"],["mikrotik_rb760igs", "RB760iGS", "graphite-orange"],["mikrotik_rb750r2", "RB750r2", "white-turquoise"],["mikrotik_rb750upr2", "RB750UPr2", "white-yellow"],["mikrotik_rb960pgs", "RB960PGS", "white-yellow"]];
  const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'mikrotik_hex_2024'});ed.hass=hassOf([],'en');
  const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
  ok('MikroTik editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_memory')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
  ok('MikroTik retains earlier ranges',options.includes('netgear_r6300')&&options.includes('tplink_deco_x90')&&options.filter(v=>v.startsWith('mikrotik_')).length===models.length);
+ const savedConfig={type:'custom:appliance-internet-box-card',model:'mikrotik_rb750gr3',compact:true,layout:'stack',grid_options:{columns:6},entity_cpu:'sensor.cpu',entity_memory:'sensor.mem'};
+ ed.setConfig(savedConfig);let saved;
+ ed.addEventListener('config-changed',e=>saved=e.detail.config);
+ ed._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...ed._form.data,name:'Office'}}}));
+ const round=card('internet-box',JSON.parse(JSON.stringify(saved)),[],'en');
+ ok('hEX editor preserves manual mappings and layout',round.el._c.name==='Office'&&Object.entries(savedConfig).every(([k,v])=>JSON.stringify(round.el._c[k])===JSON.stringify(v)));round.el.remove();
  for(const [key,code,finish] of models){
   ok(key+' unique selector',options.filter(v=>v===key).length===1);
   for(const model of [key,code,'MikroTik '+code]){
@@ -7069,6 +7075,15 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
    for(const [v,attrs] of [['45.25'],['unknown'],['unavailable'],['-1'],['101'],['2e1'],['12 %'],['12',{unit_of_measurement:'MB'}],['43',{device_class:'battery'}]]){
     const h=hassOf(states(v,attrs),'en');c.el.hass=h;q('ha-card').click();
     ok(model+' '+v,tile('cpu')===(v==='45.25'?'45.25 %':'—')&&tile('memory')==='100 %'&&art?.outerHTML===orig&&!h.calls.length);
+   }
+   for(const flag of ['restored','assumed_state']){
+    c.el.hass=hassOf(states('33',{[flag]:true}),'en');ok(model+' rejects '+flag,tile('cpu')==='—');
+   }
+   if(key.startsWith('mikrotik_rb7')||key==='mikrotik_rb960pgs'){
+    for(const board of [code,code.slice(2),'RB9999']){
+     const h=hassOf(states('20'),'en');h.entities={'sensor.cpu':{platform:'mikrotik',device_id:'r',translation_key:'cpu_load'}};h.devices={r:{model:board}};c.el.hass=h;
+     ok(model+' board '+board,tile('cpu')===(board==='RB9999'?'—':'20 %'));
+    }
    }
    for(const meta of [{platform:'other'},{device_id:'different'},{translation_key:'disk_usage'}]){
     const h=hassOf(states('37'),'en');h.entities={'sensor.cpu':meta,'sensor.mem':{device_id:'router',platform:'mikrotik',translation_key:'memory_usage'}};
