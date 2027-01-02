@@ -878,26 +878,79 @@ function efArt(model,compact,view) {
   return `<svg id="svg" class="efc" data-family="${f}" viewBox="0 0 240 190" role="img" aria-label="${m.label}"><defs><clipPath id="efc-dock-clip"><rect x="23" y="126" width="194" height="62"/></clipPath><linearGradient id="efc-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${d?'#5a6065':'#f9fcfc'}"/><stop offset=".45" stop-color="${shell}"/><stop offset="1" stop-color="${d?'#23282c':'#bac8ca'}"/></linearGradient></defs><g class="efc-dock" data-dock="${f}">${dock}<g transform="translate(120 104)" fill="none" stroke="var(--efc)" stroke-width="2" stroke-linecap="round"><g class="efc-phase efc-washing"><path d="M-12 0q4-7 8 0t8 0t8 0M-12 6q4-7 8 0t8 0t8 0"/></g><g class="efc-phase efc-drying"><path d="M-10 7q-5-4 0-8t0-8M0 7q-5-4 0-8t0-8M10 7q-5-4 0-8t0-8"/></g><g class="efc-phase efc-empty"><path d="M-12 8V-8m-4 4 4-4 4 4M0 8V-8m-4 4 4-4 4 4M12 8V-8m-4 4 4-4 4 4"/></g><path class="efc-phase efc-charging" d="M3-12l-11 14h8l-3 12L9-1H1z"/></g></g>${angle?robotAngle:robotFront}<g class="efc-wave-wrap" transform="translate(120 153)"><ellipse class="efc-wave" cx="0" cy="0" rx="78" ry="24" fill="none" stroke="var(--efc)" stroke-width="2"/></g><g transform="translate(218 20)" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="efc-cue" r="10"/>${Object.entries(symbols).map(([k,v])=>`<path class="efc-symbol efc-s-${k}" d="${v}"/>`).join('')}</g><g class="efc-battery" id="efc-battery" transform="translate(218 48)"><circle r="10" fill="none" stroke="#61737d" stroke-width="2.5"/><circle id="efc-level" class="efc-level" r="10" pathLength="100" fill="none" stroke-width="2.5" transform="rotate(-90)" stroke-dasharray="0 100"/></g></svg>`;
 }
 
+// US packages, distinct from the legacy overhead drawings. See docs/cards/roborock-packages.md.
+const RR_PACKAGES = new Map([
+  ['roborock_q5_max_plus_black', 'Roborock Q5 Max+ Black'],
+  ['roborock_q8_max_plus_black', 'Roborock Q8 Max+ Black'],
+  ['roborock_q8_max_plus_white', 'Roborock Q8 Max+ White'],
+  ['roborock_s8_maxv_ultra_black', 'Roborock S8 MaxV Ultra Black'],
+  ['roborock_s8_maxv_ultra_white', 'Roborock S8 MaxV Ultra White'],
+]);
+function rrPackageArt(model) {
+  const white=model.endsWith('_white'), ultra=model.includes('_s8_'), q8=model.includes('_q8_');
+  const shell=white?'#f9fafc':'#38393e', edge=white?'#abb1ba':'#15161a', trim=white?'#d7dae1':'#25262a';
+  // Separate, fixed scale portraits. No position or indicator follows telemetry.
+  const station=ultra?`
+    <rect x="8" y="17" width="101" height="111" rx="6" fill="#15161a"/>
+    <rect x="8" y="15" width="101" height="72" rx="6" fill="url(#rrp-shell)" stroke="${edge}"/>
+    <path d="M9 20H108 M59 15v5" stroke="${edge}"/>
+    <rect x="9" y="67" width="99" height="39" rx="5" fill="#131419"/>
+    <rect x="9" y="70" width="99" height="37" rx="4" fill="url(#rrp-tray)"/>
+    <path d="M15 109v15h87v-15" stroke="#36383c" stroke-width="3"/>
+    <path d="M6 126h105l4 5H2Z" fill="#282a2f"/>`:`
+    <rect x="26" y="76" width="64" height="53" fill="#1e2024"/>
+    <rect x="32" y="102" width="52" height="15" rx="2" fill="#0e1015"/>
+    <rect x="22" y="18" width="72" height="80" rx="4" fill="url(#rrp-shell)" stroke="${edge}"/>
+    <rect x="22" y="18" width="72" height="41" rx="4" fill="url(#rrp-smoke)"/>
+    ${q8?`<path d="M49 18 Q58 6 67 18" fill="none" stroke="#303136" stroke-width="3"/>
+      <rect x="24" y="20" width="68" height="38" fill="url(#rrp-ribs)"/>
+      <path d="M22 59H94" stroke="#b69a86" stroke-width="1.3"/>`:'<path d="M22 59H94" stroke="#121318"/>'}
+    <path d="M22 125h72l5 6H17Z" fill="#242629"/>
+    <path d="M26 127h64M23 129h70" stroke="#4a4c51"/>`;
+  return `<svg id="svg" viewBox="0 0 240 142" role="img" aria-label="${RR_PACKAGES.get(model)}">
+    <defs>
+      <linearGradient id="rrp-shell"><stop stop-color="${edge}"/><stop offset=".12" stop-color="${shell}"/><stop offset=".5" stop-color="${white?'#ffffff':'#48494f'}"/><stop offset=".9" stop-color="${shell}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="rrp-tray"><stop stop-color="${white?'#aaaebc':'#37383e'}"/><stop offset=".55" stop-color="${white?'#cbced7':'#53545a'}"/><stop offset="1" stop-color="${white?'#999dad':'#35363a'}"/></linearGradient>
+      <linearGradient id="rrp-smoke"><stop stop-color="#28282c"/><stop offset=".3" stop-color="#555659"/><stop offset=".88" stop-color="#3d3e41"/><stop offset="1" stop-color="#252528"/></linearGradient>
+      <pattern id="rrp-ribs" width="1.7" height="4" patternUnits="userSpaceOnUse"><path d="M0 0v4" stroke="#fff" opacity=".16"/></pattern>
+    </defs>
+    <g class="rrp-front" data-model="${model}">
+      <ellipse cx="58" cy="131" rx="55" ry="3" fill="#000" opacity=".15"/>
+      <g class="rrp-station">${station}</g>
+      <ellipse cx="177" cy="130" rx="57" ry="3" fill="#000" opacity=".18"/>
+      <path d="M132 124h14v6h-14zM208 124h14v6h-14z" fill="#1b1c21"/>
+      <rect x="164" y="94" width="26" height="12" rx="5" fill="url(#rrp-shell)" stroke="${edge}"/>
+      <path d="M165 99h24" stroke="${q8?'#937354':'#151619'}" stroke-width="2"/>
+      <rect x="119" y="104" width="116" height="23" rx="6" fill="url(#rrp-shell)" stroke="${edge}"/>
+      <path d="M121 108H233M122 122H232" stroke="${edge}" opacity=".6"/>
+      <rect x="123" y="109" width="108" height="12" rx="4" fill="${ultra?'#15161b':'url(#rrp-smoke)'}"/>
+      <rect x="${ultra?163:170}" y="108" width="${ultra?28:14}" height="${ultra?15:8}" rx="2" fill="#121317" stroke="${trim}"/>
+      ${ultra?'<circle cx="177" cy="115" r="4" fill="#0b1016" stroke="#51565c"/><path d="M166 115h4m14 0h4" stroke="#757881" stroke-width="2"/>':q8?'<path d="M170 118h14" stroke="#696971"/>':''}
+    </g>
+  </svg>`;
+}
+
 // The exact UK Matrix Plus RV2620WKUK in black; dock choices are compatible physical accessories, not telemetry.
 const SHARKS = new Map([['shark_matrix_rv2620wkuk_black', 'Shark Matrix Plus RV2620WKUK Black']]);
-const sharkSelected = c => SHARKS.has(c.model);
-const sharkModel = c => !String(c.image || '').trim() && sharkSelected(c) ? c.model : null;
+const directModels = new Map([...SHARKS, ...RR_PACKAGES]);
+const directSelected = c => directModels.has(c.model);
+const directModel = c => !String(c.image || '').trim() && directSelected(c) ? c.model : null;
 const SHARK_DOCKS = new Map([
   ['none', 'shark_dock_none'], ['standard', 'shark_dock_standard'], ['autoempty', 'shark_dock_autoempty'],
 ]);
-const sharkStates = new Set(['idle','cleaning','paused','returning','docked','charging','error','unavailable','unknown']);
-function sharkState(e) { return sharkStates.has(e.state) ? e.state : 'unknown'; }
-function sharkBattery(e, sensor) {
-  if (['unknown','unavailable'].includes(sharkState(e))) return null;
+const directStates = new Set(['idle','cleaning','paused','returning','docked','charging','error','unavailable','unknown']);
+function directState(e) { return directStates.has(e.state) ? e.state : 'unknown'; }
+function directBattery(e, sensor) {
+  if (['unknown','unavailable'].includes(directState(e))) return null;
   const raw = sensor ? sensor.state : e.attributes?.battery_level;
   if (typeof raw !== 'number' && (typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw.trim()))) return null;
   const n = Number(raw);
   return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
 }
-function sharkAction(e, action) {
+function directAction(e, action) {
   const bit = { start: 8192, pause: 4, dock: 16 }[action];
   // VacuumEntityFeature: START, PAUSE, RETURN_HOME. Never use START/STOP as a toggle.
-  return !!(e && bit && !['unknown','unavailable'].includes(sharkState(e)) &&
+  return !!(e && bit && !['unknown','unavailable'].includes(directState(e)) &&
     Number.isSafeInteger(e.attributes?.supported_features) && e.attributes.supported_features >= 0 && e.attributes.supported_features <= 0x7fffffff &&
     (e.attributes.supported_features & bit));
 }
@@ -958,7 +1011,7 @@ function sharkArt(model, compact, chosenDock) {
      <path id="sh-battery" d="M87 137h66" stroke-width="2.5" pathLength="100" style="display:none"/></g>
   </svg>`;
 }
-const SHARK_CSS = `
+const DIRECT_CSS = `
  .shark { --sh-cue:#657183; }
  .shark.cleaning { --sh-cue:#138269; } .shark.returning { --sh-cue:#1478c2; }
  .shark.docked { --sh-cue:#50699b; } .shark.charging { --sh-cue:#12814c; }
@@ -1005,7 +1058,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
-          ...Array.from(SHARKS, ([value, label]) => ({ value, label })),
+          ...Array.from(directModels, ([value, label]) => ({ value, label })),
           ...Array.from(CLEANING_MODELS, ([value, [label]]) => ({ value, label })),
           ...Array.from(SWITCHBOT_VACUUMS, ([value,label])=>({value,label})),
           ...Array.from(EUFY_CLEAN, ([value,m])=>({value,label:m.label})),
@@ -1054,6 +1107,11 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   }
 
   setConfig(config) {
+    if (RR_PACKAGES.has(config.model)) {
+      const fields = new Set(['type','entity','model','layout','name','language','image','show_buttons','show_status','show_battery','entity_battery','animations','transparent','illustration_size']);
+      config = Object.fromEntries(Object.entries(config).filter(([key])=>fields.has(key)));
+      config.show_fan = config.show_area = config.show_time = config.show_consumables = false;
+    }
     if (window.applianceSize) window.applianceSize(this, config);
     if (!config.entity && !(config.device && config.device.length)) throw new Error('entity (vacuum.xxx) requise');
     this._config = { show_battery: true, show_area: true, show_time: true, show_fan: true, show_status: true,
@@ -1083,10 +1141,14 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     return !!e && ['idle','cleaning','docked','returning','paused','charging','error'].includes(e.state) && Number.isInteger(f) && !!(f & EF_FEATURES[action]);
   }
   _nativeControlAllowed(action,e) {
-    const c=this._config, selected=sharkSelected(c)||isIRobot(c)||SWITCHBOT_VACUUMS.has(c.model)||EUFY_CLEAN.has(c.model);
+    const c=this._config, selected=directSelected(c)||isIRobot(c)||SWITCHBOT_VACUUMS.has(c.model)||EUFY_CLEAN.has(c.model);
     if(!selected)return true;
     if(!c.show_buttons||!String(c.entity||'').startsWith('vacuum.'))return false;
-    if(sharkSelected(c))return sharkAction(e,action);
+    if(RR_PACKAGES.has(c.model)) {
+      const allowed={start:['idle','docked','paused'],pause:['cleaning'],dock:['cleaning','paused','idle']};
+      return directAction(e,action) && allowed[action].includes(e.state);
+    }
+    if(directSelected(c))return directAction(e,action);
     if(isIRobot(c))return this._ccControlAllowed(action,e);
     if(SWITCHBOT_VACUUMS.has(c.model))return sbControlAllowed(action,e);
     return this._efCan(action,e);
@@ -1123,7 +1185,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c), cc = cleaningModel(c), ir = isIRobot(c);
-    const sb=sbModel(c),sbSelected=SWITCHBOT_VACUUMS.has(c.model),ef=EUFY_CLEAN.has(c.model),sh=sharkSelected(c),native=sh||ir||sbSelected||ef;
+    const sb=sbModel(c),sbSelected=SWITCHBOT_VACUUMS.has(c.model),ef=EUFY_CLEAN.has(c.model),direct=directSelected(c),pack=RR_PACKAGES.has(c.model),native=direct||ir||sbSelected||ef;
     const e = (native && !String(c.entity || '').startsWith('vacuum.') ? null : this._st(c.entity)) || ((rr || db || native) && { state: 'unavailable' });
     if (!e) return;
     const a = e.attributes || {};
@@ -1132,9 +1194,9 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
     if (rr) st = rrState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if (db) st = dbState(e.state, status);
-    else if (sh) {
-      st = sharkState(e);
-      if (st === 'docked' && String(c.entity_charging || '').startsWith('binary_sensor.') && this._st(c.entity_charging)?.state === 'on') st = 'charging';
+    else if (direct) {
+      st = directState(e);
+      if (!pack && st === 'docked' && String(c.entity_charging || '').startsWith('binary_sensor.') && this._st(c.entity_charging)?.state === 'on') st = 'charging';
     }
     else if (ir) st = cleaningState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if(sbSelected) st=sbState(e.state,status,this._st(c.entity_charging)?.state,typeof c.entity_emptying==='string'&&c.entity_emptying.startsWith('binary_sensor.')?this._st(c.entity_emptying)?.state:undefined);
@@ -1159,7 +1221,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
       }
     }
     const mop=!['unavailable','unknown'].includes(st)&&this._st(c.entity_mop)?.state==='on'?' mop-attached':'';
-    svg.setAttribute('class', sh ? `${st} shark${c.animations === false ? ' sh-static' : ''}` : ef ? `${st} efc${EF.docked?' efc-docked':''}${EF.phase?' efc-'+EF.phase:''}${c.animations===false?' noanim':''}` : rr ? `${st} roborock` : db ? `${st} deebot${mop}` : cc ? `${st} cc-model${c.animations===false?' noanim':''}${mop}` : sb ? `${st} switchbot${e.state==='docked'?' sb-at-base':''}${c.animations===false?' noanim':''}${mop}` : `${st}${emptying?' emptying':''}${st==='charging'?' docked':''}`);
+    svg.setAttribute('class', pack ? `${st} rrp` : direct ? `${st} shark${c.animations === false ? ' sh-static' : ''}` : ef ? `${st} efc${EF.docked?' efc-docked':''}${EF.phase?' efc-'+EF.phase:''}${c.animations===false?' noanim':''}` : rr ? `${st} roborock` : db ? `${st} deebot${mop}` : cc ? `${st} cc-model${c.animations===false?' noanim':''}${mop}` : sb ? `${st} switchbot${e.state==='docked'?' sb-at-base':''}${c.animations===false?' noanim':''}${mop}` : `${st}${emptying?' emptying':''}${st==='charging'?' docked':''}`);
     if (iRobotPortraits.has(cc)) svg.classList.toggle('ir-at-base', e.state === 'docked');
     const card = r.getElementById('card');
     card.classList.toggle('error', st === 'error');
@@ -1174,13 +1236,13 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
     // Boutons : met en évidence l'action correspondant à l'état
     const active = { cleaning: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
-    r.querySelectorAll('.btn').forEach((b) => { b.classList.toggle('on', b.dataset.a === active); if(sh)b.hidden=!this._nativeControlAllowed(b.dataset.a,e); if(native)b.disabled=!this._nativeControlAllowed(b.dataset.a,e); });
+    r.querySelectorAll('.btn').forEach((b) => { b.classList.toggle('on', b.dataset.a === active); if(direct)b.hidden=!this._nativeControlAllowed(b.dataset.a,e); if(native)b.disabled=!this._nativeControlAllowed(b.dataset.a,e); });
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
     const offline = native && ['unknown','unavailable'].includes(st);
     const batterySensor=native&&c.entity_battery?this._st(c.entity_battery):null,unit=batterySensor?.attributes?.unit_of_measurement;
-    const batt=sh ? sharkBattery(e, c.entity_battery ? this._st(c.entity_battery) || {state:"unavailable"} : null) : native?(offline?null:c.entity_battery?((ef?unit==='%':unit==null||unit==='%')?efPercent(batterySensor?.state):null):efPercent(a.battery_level)):this._num(c.entity_battery)??(a.battery_level??null);
-    if (sh) { const bar = r.getElementById('sh-battery'); if (bar) {
+    const batt=pack ? (offline || unit!=='%' || !String(c.entity_battery).startsWith('sensor.') ? null : directBattery(e,batterySensor)) : direct ? directBattery(e, c.entity_battery ? this._st(c.entity_battery) || {state:"unavailable"} : null) : native?(offline?null:c.entity_battery?((ef?unit==='%':unit==null||unit==='%')?efPercent(batterySensor?.state):null):efPercent(a.battery_level)):this._num(c.entity_battery)??(a.battery_level??null);
+    if (direct && !pack) { const bar = r.getElementById('sh-battery'); if (bar) {
       bar.style.display = batt === null ? 'none' : ''; bar.setAttribute('stroke-dasharray', `${batt ?? 0} 100`);
       bar.setAttribute('stroke', batt < 20 ? '#e53935' : batt < 50 ? '#e58b20' : '#20a477');
     } }
@@ -1198,12 +1260,12 @@ class ApplianceRobotVacuumCard extends HTMLElement {
       r.getElementById('cst').textContent = said;
     }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
-    if (c.show_status && !compact) it.push([this._l('status'), said, sh?c.entity:ef&&EF.phase?(c.entity_dock_status||c.entity_emptying||c.entity):c.entity_status||c.entity]);
-    if (c.show_area && (!sh || area!==null)) it.push([this._l('area'), offline?'—':ef?this._txt(c.entity_area):area===null?'—':`${Math.round(area)} m²`, c.entity_area]);
-    if (c.show_time && (!sh || time!==null)) it.push([this._l('time'), offline?'—':ef?this._txt(c.entity_time):time===null?'—':`${Math.round(time)} min`, c.entity_time]);
+    if (c.show_status && !compact) it.push([this._l('status'), said, direct?c.entity:ef&&EF.phase?(c.entity_dock_status||c.entity_emptying||c.entity):c.entity_status||c.entity]);
+    if (c.show_area && (!direct || area!==null)) it.push([this._l('area'), offline?'—':ef?this._txt(c.entity_area):area===null?'—':`${Math.round(area)} m²`, c.entity_area]);
+    if (c.show_time && (!direct || time!==null)) it.push([this._l('time'), offline?'—':ef?this._txt(c.entity_time):time===null?'—':`${Math.round(time)} min`, c.entity_time]);
     // aspiration : entity_fan (select, number, capteur) remplace la vitesse globale du robot ; un clic ouvre cette entité, ou son menu dans la tuile pour un select (#1067)
-    if ((!sh || !offline) && c.show_fan && c.entity_fan) it.push([this._l('fan'), offline ? '—' : this._txt(c.entity_fan), c.entity_fan]);
-    else if ((!sh || !offline) && c.show_fan && a.fan_speed) it.push([this._l('fan'), offline ? '—' : String(a.fan_speed), c.entity]);
+    if ((!direct || !offline) && c.show_fan && c.entity_fan) it.push([this._l('fan'), offline ? '—' : this._txt(c.entity_fan), c.entity_fan]);
+    else if ((!direct || !offline) && c.show_fan && a.fan_speed) it.push([this._l('fan'), offline ? '—' : String(a.fan_speed), c.entity]);
     if (c.show_consumables) {
       const percent=id=>{const z=this._st(id);return z?.attributes?.unit_of_measurement==='%'?efPercent(z.state):null;};
       const fl=offline?null:ef?percent(c.entity_filter):this._num(c.entity_filter),br=offline?null:ef?percent(c.entity_brush):this._num(c.entity_brush);
@@ -1294,12 +1356,12 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
     const rr = rrModel(this._config), db = dbModel(this._config), cc = cleaningModel(this._config),sb=sbModel(this._config),ef=efModel(this._config);
-    const sh=sharkModel(this._config), native=sharkSelected(this._config)||isIRobot(this._config)||SWITCHBOT_VACUUMS.has(this._config.model)||EUFY_CLEAN.has(this._config.model);
+    const direct=directModel(this._config), native=directSelected(this._config)||isIRobot(this._config)||SWITCHBOT_VACUUMS.has(this._config.model)||EUFY_CLEAN.has(this._config.model);
     this.toggleAttribute('native-vacuum',native);
-    const nativeName=sharkSelected(this._config)?SHARKS.get(this._config.model):isIRobot(this._config)?CLEANING_MODELS.get(this._config.model)?.[0]:SWITCHBOT_VACUUMS.get(this._config.model)||EUFY_CLEAN.get(this._config.model)?.label;
+    const nativeName=directSelected(this._config)?directModels.get(this._config.model):isIRobot(this._config)?CLEANING_MODELS.get(this._config.model)?.[0]:SWITCHBOT_VACUUMS.get(this._config.model)||EUFY_CLEAN.get(this._config.model)?.label;
     const title=this._config.name||(native?nativeName:null)||this._t('name');
     const cardClass=[compact?'compact':'',native?'native-vac-card':'',native&&this._config.animations===false?'native-vac-noanim':''].filter(Boolean).join(' ');
-    const art = sh ? sharkArt(sh, compact, this._config.shark_dock) : rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact, this._config.view) : sb?sbArt(sb,compact,this._config.view):ef?efArt(ef,compact,this._config.view):img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const art = RR_PACKAGES.has(direct) ? rrPackageArt(direct) : direct ? sharkArt(direct, compact, this._config.shark_dock) : rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact, this._config.view) : sb?sbArt(sb,compact,this._config.view):ef?efArt(ef,compact,this._config.view):img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
@@ -1326,7 +1388,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       </svg>`;
     const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"${native?' disabled':''}><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
     this.shadowRoot.innerHTML = `
-    <style>${COMMON_CSS_VAC}${sharkSelected(this._config)?SHARK_CSS:rr?RR_CSS:db?DB_CSS:isIRobot(this._config)?CC_CSS:SWITCHBOT_VACUUMS.has(this._config.model)?SB_CSS:EUFY_CLEAN.has(this._config.model)?EF_CSS:''}
+    <style>${COMMON_CSS_VAC}${directSelected(this._config)?DIRECT_CSS:rr?RR_CSS:db?DB_CSS:isIRobot(this._config)?CC_CSS:SWITCHBOT_VACUUMS.has(this._config.model)?SB_CSS:EUFY_CLEAN.has(this._config.model)?EF_CSS:''}
       .bot { transform-origin:120px 100px; }
       .cleaning .bot { animation:wiggle 2.4s ease-in-out infinite; }
       .returning .bot { animation:wiggle 1.6s ease-in-out infinite; }
@@ -1371,7 +1433,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     super._update();
     if (!this._built || !this._hass) return;
     const e = this._st(this._config.entity); if (!e) return;
-    if(sharkSelected(this._config)||rrModel(this._config)||dbModel(this._config)||isIRobot(this._config)||SWITCHBOT_VACUUMS.has(this._config.model)||EUFY_CLEAN.has(this._config.model))return;
+    if(directSelected(this._config)||rrModel(this._config)||dbModel(this._config)||isIRobot(this._config)||SWITCHBOT_VACUUMS.has(this._config.model)||EUFY_CLEAN.has(this._config.model))return;
     // Anneau lumineux = niveau de batterie
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));

@@ -5844,6 +5844,29 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
 }
 
+// Roborock US packages preserve direct vacuum reports and feature guards.
+{
+ const models=['roborock_q5_max_plus_black','roborock_q8_max_plus_black','roborock_q8_max_plus_white','roborock_s8_maxv_ultra_black','roborock_s8_maxv_ultra_white'];
+ const options=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options;
+ const data=(st,bits=8212,unit='%')=>[mk('vacuum.v',st,{supported_features:bits,status:'charging',battery_level:98}),mk('sensor.b','72',{unit_of_measurement:unit}),mk('binary_sensor.charge','on')];
+ for(const model of models) for(const layout of ['default','compact']){
+   const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.v',entity_battery:'sensor.b',entity_charging:'binary_sensor.charge',entity_emptying:'binary_sensor.charge'},data('idle'),'en');
+   const q=s=>c.sr.querySelector(s),svg=q('#svg'),art=svg.innerHTML,errors=[];
+   if(options.filter(x=>x.value===model).length!==1||q('.rrp-front')?.dataset.model!==model||!q('.rrp-station'))errors.push('selector');
+   for(const [st,services] of Object.entries({idle:'start,return_to_base',cleaning:'pause,return_to_base',returning:'',paused:'start,return_to_base',docked:'start',unknown:'',unavailable:'',error:''})){
+     c.el.hass=hassOf(data(st),'en');
+     if(!svg.matches('.rrp.'+st)||art!==svg.innerHTML||svg.getAnimations({subtree:true}).length)errors.push(st+' art');
+     if(q('#stats').textContent.includes('72')===['unknown','unavailable'].includes(st))errors.push(st+' battery');
+     for(const a of ['start','pause','dock']) c.el._call(a);
+     if(c.el._hass.calls.map(x=>x[1]).join(',')!==services)errors.push(st+' services');
+   }
+   c.el.hass=hassOf(data('idle',0,'V'),'en');
+   c.el._call('start');c.el._call('dock');
+   if(c.el._hass.calls.length||q('#stats').textContent.includes('72')||q('#stats').textContent.includes('98'))errors.push('features or unit');
+   ok('Roborock package '+model+' '+layout,!errors.length,errors.join(', '));c.el.remove();
+ }
+}
+
 // Shark Matrix Plus UK: front illustration, truthful vacuum telemetry, explicit dock artwork and guarded services.
 {
  const model='shark_matrix_rv2620wkuk_black',entity='vacuum.shark',features=8192|4|16;
