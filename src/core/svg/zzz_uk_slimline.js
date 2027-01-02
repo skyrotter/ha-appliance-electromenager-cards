@@ -9,9 +9,17 @@ const UK_SLIM_DISH = new Map([
   const brand=sku.startsWith("SR")?"Siemens":"Bosch";
   return [brand.toLowerCase()+"_"+sku.toLowerCase(),{brand,sku,label,finish,panel}];
 }));
-const freestandingBshReport=model=>BALAY_DISHWASHERS.has(model)||UK_SLIM_DISH.has(model);
+// Fully integrated models have a customer-supplied furniture front.
+for(const sku of ["SPV2HKX39G","SPV2HKX42G","SPV4EMX21G","SPV4EMX25G"]){
+  UK_SLIM_DISH.set("bosch_"+sku.toLowerCase(),{
+    brand:"Bosch",sku,label:"Fully integrated · 45 cm",finish:"cabinet-supplied",
+    panel:sku.startsWith("SPV2")?"dark":"silver"
+  });
+}
+const strictBshDishReport=model=>BALAY_DISHWASHERS.has(model)||UK_SLIM_DISH.has(model);
 
 function ukSlimFront({brand,sku,finish,panel}){
+  if(finish==="cabinet-supplied")return spvFront(sku,panel);
   const white=finish==="white",full=panel==="full",light=panel==="light";
   const top=panel==="raised"?20:22.5;
   const keys=x=>Array.from({length:6},(_,i)=>`
@@ -51,3 +59,33 @@ function ukSlimFront({brand,sku,finish,panel}){
 }
 const beforeUkSlim=SVG.dishwasher;
 SVG.dishwasher=c=>UK_SLIM_DISH.has(c.model)?ukSlimFront(UK_SLIM_DISH.get(c.model)):beforeUkSlim(c);
+
+// Closed elevation with a narrow reveal of the top edge. No projected lights.
+function spvFront(sku,panel){
+  const dark=panel==="dark";
+  return `<defs>${DEFS}
+    <linearGradient id="ID-spv-door" x2=".94" y2=".34">
+      <stop stop-color="#d6d9de"/><stop offset=".12" stop-color="#e9ebee"/>
+      <stop offset=".64" stop-color="#f8f9fa"/><stop offset="1" stop-color="#dfe2e6"/>
+    </linearGradient>
+    <linearGradient id="ID-spv-plinth" x2="0" y2="1">
+      <stop stop-color="#848a91"/><stop offset=".4" stop-color="#c6cbd0"/><stop offset="1" stop-color="#e1e4e7"/>
+    </linearGradient>
+  </defs>
+  <g class="uk-slim-dw spv-dw" data-model="${sku}" data-finish="cabinet-supplied" data-panel="${panel}" data-view="front" role="img" aria-label="Bosch ${sku}">
+    <ellipse cx="60" cy="129.7" rx="33" ry="2" fill="url(#ID-shadow)"/>
+    <g transform="translate(28.117 12) scale(${116/815})">
+      <rect width="448" height="815" fill="url(#ID-spv-plinth)" stroke="#969da4" stroke-width="2"/>
+      <rect x="2" y="1" width="444" height="22" rx="2" fill="${dark?'#25292e':'#c2c5c8'}"/>
+      <g stroke="${dark?'#73787e':'#8c9094'}" stroke-width="5" stroke-dasharray="16 9">
+        <path d="M30 12h148M270 12h148"/>
+      </g>
+      <rect x="201" y="5" width="46" height="13" rx="1" fill="#171a1c"/>
+      <path d="M0 24H448" stroke="#575c62" stroke-width="5"/>
+      <rect x="1" y="28" width="446" height="688" rx="3" fill="url(#ID-spv-door)" stroke="#a2a9b0" stroke-width="2"/>
+      <path d="M5 711V32H443" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none"/>
+      <path d="M1 717H447" stroke="#6f767e" stroke-width="3"/>
+    </g>
+    ${dishReportSymbols}
+  </g>`;
+}

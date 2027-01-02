@@ -1623,6 +1623,22 @@
     {
       "value": "siemens_sr23ei28me",
       "label": "Siemens SR23EI28ME · Brushed steel anti-fingerprint"
+    },
+    {
+      "value": "bosch_spv2hkx39g",
+      "label": "Bosch SPV2HKX39G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv2hkx42g",
+      "label": "Bosch SPV2HKX42G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv4emx21g",
+      "label": "Bosch SPV4EMX21G · Fully integrated · 45 cm"
+    },
+    {
+      "value": "bosch_spv4emx25g",
+      "label": "Bosch SPV4EMX25G · Fully integrated · 45 cm"
     }
   ],
   "fridge": [
