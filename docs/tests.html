@@ -5844,6 +5844,44 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
 }
 
+// Shark Matrix Plus UK: front illustration, truthful vacuum telemetry, explicit dock artwork and guarded services.
+{
+ const model='shark_matrix_rv2620wkuk_black',entity='vacuum.shark',features=8192|4|16;
+ const C={entity,model,entity_battery:'sensor.shark_battery',entity_charging:'binary_sensor.shark_charging',entity_status:'sensor.stale',entity_emptying:'binary_sensor.emptying',entity_mop:'binary_sensor.mop'};
+ const data=(state,charge='off',battery='67',f=features)=>[mk(entity,state,{supported_features:f,battery_level:95}),mk(C.entity_battery,battery,{unit_of_measurement:'%'}),mk(C.entity_charging,charge),mk(C.entity_status,'emptying'),mk(C.entity_emptying,'on'),mk(C.entity_mop,'on')];
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ ok('Shark Matrix exact editor selector and optional dock',schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1&&schema.find(x=>x.name==='shark_dock').selector.select.options.map(x=>x.value).join(',')==='none,standard,autoempty');
+ for(const layout of ['default','compact']) for(const dock of ['none','standard','autoempty']) {
+   const c=card('robot-vacuum-solo',{...C,layout,shark_dock:dock},data('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),errors=[];
+   if(!!q('.sh-station')!==(dock!=='none')||svg.getAttribute('role')!=='img'||!svg.getAttribute('aria-label').includes('RV2620WKUK'))errors.push('visual');
+   const cases=[['idle',data('idle','on')],['cleaning',data('cleaning','on')],['paused',data('paused')],['returning',data('returning','on')],['docked',data('docked')],['charging',data('docked','on')],['error',data('error','on')],['unknown',data('bad','on')],['unavailable',data('unavailable','on')],['unavailable',[]]];
+   for(const [state,values] of cases) {
+     c.el.hass=hassOf(values,'en');
+     const icons=[...svg.querySelectorAll('.sh-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+     if(svg!==q('#svg')||!svg.matches('.shark.'+state)||icons.length!==1||!icons[0].matches('.sh-'+state))errors.push(state+' cue');
+     if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(state))errors.push(state+' label');
+     if((q('#sh-battery').style.display==='none')!==['unknown','unavailable'].includes(state))errors.push(state+' battery');
+     const motion=matchMedia('(prefers-reduced-motion:no-preference)').matches;
+     if((getComputedStyle(q('.sh-clean-track')).animationName!=='none')!==(motion&&state==='cleaning'))errors.push(state+' cleaning motion');
+     if((getComputedStyle(q('.sh-return-track')).animationName!=='none')!==(motion&&state==='returning'))errors.push(state+' returning motion');
+     if([...c.sr.querySelectorAll('.btn')].some(b=>b.hidden!==['unknown','unavailable'].includes(state)))errors.push(state+' actions');
+   }
+   for(const bad of ['unknown','unavailable','NaN','-3','101','20foo','']){c.el.hass=hassOf(data('idle','off',bad),'en');if(q('#sh-battery').style.display!=='none'||q('#stats').textContent.includes('NaN'))errors.push('invalid battery '+bad);}
+   c.el.hass=hassOf(data('idle','off','67',8192),'en');
+   for(const a of ['start','pause','dock']) q('.btn[data-a='+a+']').click();
+   c.el._call('pause');c.el._call('dock');
+   if(c.el._hass.calls.map(x=>x[1]).join(',')!=='start')errors.push('guard');
+   c.el.hass=hassOf(data('idle','off','67',undefined),'en');
+   c.el.hass=hassOf(data('idle','off','67',0),'en');
+   if([...c.sr.querySelectorAll('.btn')].some(b=>!b.hidden))errors.push('feature absent');
+   ok('Shark Matrix '+layout+' '+dock+' truth/controls',!errors.length,errors.join(', '));c.el.remove();
+ }
+ const override=card('robot-vacuum-solo',{...C,image:'/local/shark.png'},data('idle'),'en');
+ ok('Shark custom image takes precedence',!!override.sr.querySelector('image.uimg')&&!override.sr.querySelector('.sh-body'));override.el.remove();
+ const still=card('robot-vacuum-solo',{...C,animations:false},data('cleaning'),'en');
+ ok('Shark animation off',getComputedStyle(still.sr.querySelector('.sh-clean-track')).animationName==='none');still.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];
