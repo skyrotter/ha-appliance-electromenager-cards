@@ -9774,6 +9774,10 @@ SVG.dishwasher = c => NEFF_DW.has(c.model) ? neffDwFront(NEFF_DW.get(c.model)) :
 const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764B1"].map(sku =>
   ["bosch_"+sku.toLowerCase(), {sku, panel:sku==="HBG7764B1"?"plus":"tft"}]));
 
+// German Serie 8 steam-assisted ovens share the cabinet, with Plus or wide Pro fascia.
+HBG_DE.set("bosch_hrg7764b1",{sku:"HRG7764B1",panel:"plus"});
+HBG_DE.set("bosch_hrg7784b1",{sku:"HRG7784B1",panel:"pro"});
+
 const hbgFront = model => {
   const {sku,panel} = HBG_DE.get(model);
   const radius = panel==="plus"?5.9:5.2;
@@ -9792,9 +9796,18 @@ const hbgFront = model => {
     <ellipse cx="60" cy="121" rx="51" ry="3" fill="url(#ID-shadow)"/>
     <rect x="8" y="16" width="104" height="104.18" rx=".6" fill="url(#ID-hbg-black)" stroke="#131416" stroke-width=".55"/>
     <path d="M8 34H112" stroke="#050507" stroke-width="1.1"/>
+    ${sku.startsWith("HRG")?`
+    <path d="M25 33.2h70" stroke="#030304" stroke-width="1.15"/>
+    <g stroke="#68696c" stroke-width=".4" fill="none">
+      <circle cx="30" cy="25" r=".7"/><circle cx="42" cy="25" r=".55"/>
+      <path d="M79 24.3v1.4l1-.7zM90 24.4v1.2"/>
+    </g>
+    ${panel==="pro"?'<rect class="hrg-wide" x="46" y="18.8" width="28" height="12.4" rx=".55" fill="#0c0d10" stroke="#292a2c" stroke-width=".45"/>':''}
+    <circle cx="60" cy="25" r="5.9" fill="#101114" stroke="#46484b" stroke-width=".5"/>
+    <circle cx="60" cy="25" r="5.1" fill="#17191b" stroke="#262729" stroke-width=".4"/>`:`
     <circle cx="60" cy="25" r="${radius}" fill="#111214" stroke="#656669" stroke-width=".8"/>
     <circle cx="60" cy="25" r="${radius-1.3}" fill="#18191c" stroke="#383a3c" stroke-width=".4"/>
-    <path d="M41 25h1m5 0h1m3 0h1m16 0h1m3 0h1m5 0h1" stroke="#828388" stroke-width=".85"/>
+    <path d="M41 25h1m5 0h1m3 0h1m16 0h1m3 0h1m5 0h1" stroke="#828388" stroke-width=".85"/>`}
     <rect x="15" y="41" width="90" height="4.1" rx=".65" fill="#0c0d0e"/>
     <rect x="15" y="40" width="90" height="2.9" rx=".45" fill="url(#ID-hbg-handle)"/>
     <text x="60" y="42.1" text-anchor="middle" font-weight="bold" font-size="1.95" fill="#444441">BOSCH</text>
@@ -12366,6 +12379,11 @@ const hbgReport = (c,m,hass) => {
         domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
         (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
+    if (c.model.startsWith("bosch_hrg")) {
+      const {device_class:dc,unit_of_measurement:unit}=s.attributes||{};
+      if (s.entity_id!==id || ((!key || key==="operation_state" || key==="door") && unit)) return null;
+      if (key && dc && dc!==({operation_state:"enum",door:"enum",oven_current_cavity_temperature:"temperature"})[key]) return null;
+    }
     return s;
   };
   const states={inactive:"off",ready:"idle",delayedstart:"idle",run:"running",pause:"paused",

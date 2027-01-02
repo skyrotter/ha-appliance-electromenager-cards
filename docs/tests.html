@@ -8216,9 +8216,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }}finally{document.documentElement.lang=saved}
 }
 
-// German Bosch HBG Serie 8 ovens, Home Connect reports only.
+// German Bosch HBG and HRG Serie 8 ovens, Home Connect reports only.
 {
- for(const sku of ['HBG7341B1','HBG7721B1','HBG7741B1','HBG7742B1','HBG7764B1'])for(const layout of ['normal','split']){
+ for(const sku of ['HBG7341B1','HBG7721B1','HBG7741B1','HBG7742B1','HBG7764B1','HRG7764B1','HRG7784B1'])for(const layout of ['normal','split']){
   const model='bosch_'+sku.toLowerCase(),name=sku+' '+layout;
   const cfg={model,layout,entity:'sensor.operation',temperature:'sensor.cavity',progress:'sensor.progress',door:'sensor.door',
    online:'binary_sensor.link',power:'sensor.power',switch:'switch.test',estimate:true,extra_controls:['switch.test'],view:'side',cavities:2};
@@ -8229,7 +8229,13 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
   const motion=()=>getComputedStyle(q('.bo-cycle')).animationName!=='none';
   const enabled=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-  ok(name+' black front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='black'&&art.dataset.panel===(sku==='HBG7764B1'?'plus':'tft')&&!q('.bo-door,.haze,.element,.ilight'));
+  if(sku.startsWith('HRG')){
+   ok(name+' Pro fascia',!!q('.hrg-wide')===(sku==='HRG7784B1'));
+   const bad=reports();bad[0].attributes.unit_of_measurement='W';c.el.hass=hassOf(bad,'en');
+   ok(name+' ignores wattage as operation',has(c,'st-unavailable')&&!motion());
+   update('run');
+  }
+  ok(name+' black front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='black'&&art.dataset.panel===(sku==='HRG7784B1'?'pro':sku.endsWith('7764B1')?'plus':'tft')&&!q('.bo-door,.haze,.element,.ilight'));
   for(const [raw,status] of [['inactive','off'],['ready','idle'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['heating','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
    const m=update(raw);
    ok(name+' '+raw,has(c,'st-'+status)&&motion()===(raw==='run'&&enabled)&&m.progress===(raw==='run'?43:null)&&m.tempVal===(status==='unavailable'?null:171),c.wrap.className+' '+m.progress+' '+m.tempVal);

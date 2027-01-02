@@ -539,6 +539,14 @@
     {
       "value": "bosch_hbg7764b1",
       "label": "Bosch HBG7764B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hrg7764b1",
+      "label": "Bosch HRG7764B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hrg7784b1",
+      "label": "Bosch HRG7784B1 · DE · Schwarz"
     }
   ],
   "washer": [

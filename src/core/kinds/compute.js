@@ -142,6 +142,11 @@ const hbgReport = (c,m,hass) => {
         domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
         (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
+    if (c.model.startsWith("bosch_hrg")) {
+      const {device_class:dc,unit_of_measurement:unit}=s.attributes||{};
+      if (s.entity_id!==id || ((!key || key==="operation_state" || key==="door") && unit)) return null;
+      if (key && dc && dc!==({operation_state:"enum",door:"enum",oven_current_cavity_temperature:"temperature"})[key]) return null;
+    }
     return s;
   };
   const states={inactive:"off",ready:"idle",delayedstart:"idle",run:"running",pause:"paused",
