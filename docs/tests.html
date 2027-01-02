@@ -7658,6 +7658,42 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   c.el.remove();
  }
 }
+// IKEA STARKVIND floor and table. Native ZHA fan reports only.
+{
+ const form=customElements.get('appliance-air-purifier-card').getConfigForm(),id='fan.starkvind';
+ for(const suffix of ['black','white','table_dark_brown','table_white']){
+  const model='ikea_starkvind_'+suffix,table=suffix.startsWith('table'),device='STARKVIND Air purifier'+(table?' table':'');
+  const cfg={type:'custom:appliance-air-purifier-card',model,entity:id,layout:'compact',power:'sensor.other',show_controls:true,view:'side'};
+  const c=card('air-purifier',cfg,[],'en'),q=k=>c.sr.querySelector(k);
+  function feed(state,attrs={},platform='zha',name=device){
+   const h=hassOf([mk(id,state,attrs),mk('sensor.other',140,W)],'en');
+   h.entities={[id]:{platform,device_id:'one'}};h.devices={one:{manufacturer:'IKEA of Sweden',model:name}};
+   c.el.hass=h;return h;
+  }
+  feed('on',{percentage:60,preset_mode:'auto',preset_modes:['auto']});
+  ok(model+' picker and reports',JSON.stringify(form.schema).includes(model)&&q('.compact .starkvind-front').dataset.assembly===(table?'table':'floor')&&q('.speed b').textContent==='60 %'&&q('.preset b').textContent==='auto');
+  const art=q('svg').innerHTML;
+  for(const [state,a,platform,name,expected] of [
+   ['on',{percentage:40},'mqtt',device,'unavailable'],['on',{percentage:40},'zha',device+' other','unavailable'],
+   ['on',{assumed_state:true},'zha',device,'unknown'],['on',{restored:true},'zha',device,'unknown'],
+   ...['off','unknown','unavailable'].map(s=>[s,{percentage:70,preset_mode:'auto'},'zha',device,s])]){
+   const h=feed(state,a,platform,name);
+   ok(model+' '+state+' '+expected,q('ha-card').dataset.state===expected&&q('section').hidden&&q('svg').innerHTML===art&&!q('button,input,animate')&&!h.calls.length);
+  }
+  for(const attrs of [{percentage:255},{percentage:22,unit_of_measurement:'rpm'},{percentage:'40'},{preset_mode:'sleep'},{preset_mode:'auto',preset_modes:['quiet']}]){
+   feed('on',attrs);ok(model+' invalid '+JSON.stringify(attrs),q('section').hidden);
+  }
+  feed('on',{preset_mode:'auto'});ok(model+' independent mode',q('.speed').hidden&&!q('.preset').hidden);
+  feed('on',{percentage:0});ok(model+' zero speed',q('.speed b').textContent==='0 %'&&q('.preset').hidden);
+  const ed=document.createElement('appliance-card-editor');
+  ed.hass=c.h;ed.setConfig({...cfg,type:'custom:appliance-card',appliance:'appliance-air-purifier-card'});document.getElementById('g').appendChild(ed);
+  const sub=(ed._impl||ed)._sub;let saved;
+  ed.addEventListener('config-changed',e=>saved=e.detail.config);
+  sub.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...sub.data,model,name:'Study'}}}));
+  ok(model+' editor round trip',saved?.type==='custom:appliance-card'&&saved.appliance==='appliance-air-purifier-card'&&saved.layout==='compact'&&saved.model===model&&saved.name==='Study'&&saved.entity===id);
+  ed.remove();c.el.remove();
+ }
+}
 // Levoit Vital air-purifier EU fronts and VeSync reports.
 {
  const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);

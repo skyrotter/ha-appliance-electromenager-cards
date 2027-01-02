@@ -2,7 +2,7 @@
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
-const purifierMonitor = c => pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
+const purifierMonitor = c => starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -107,7 +107,7 @@ class ApplianceCardBase extends HTMLElement {
     this._clearConfirmation();
     this._cfgIn = { ...config };
     if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
-      // Exact Rabbit Air, Levoit and Philips profiles are monitor-only and never discover or operate actuators.
+      // Exact Rabbit Air, Levoit, IKEA and Philips profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
