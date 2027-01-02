@@ -1130,6 +1130,33 @@ c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','on'
 c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p',style:'dosette'},[mk('switch.cf','on'),mk('sensor.p',70,W)]); ok('coffee pod ready',has(c,'st-ready')&&c.sr.querySelector('.s-dosette'),c.wrap.className);
 c=card('coffee-maker',{power:'sensor.p',style:'espresso'},[mk('sensor.p',1,W)]); ok('coffee espresso idle + svg',has(c,'st-idle')&&c.sr.querySelector('.s-expresso'),c.wrap.className);
 c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','off'),mk('sensor.p',0,W)]); ok('coffee off',has(c,'st-off')&&c.lcd()==='OFF',c.wrap.className+' '+c.lcd());
+// Melitta Barista Smart: State sensor only, including loss and recovery on a single card.
+{
+ const models=['melitta_barista_t_smart_black','melitta_barista_t_smart_silver','melitta_barista_ts_smart_black','melitta_barista_ts_smart_silver','melitta_barista_ts_smart_stainless_steel'];
+ const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
+ const options=flat(customElements.get('appliance-coffee-maker-card').getConfigForm().schema).find(x=>x.name==='style').selector.select.options;
+ const id='sensor.barista_state', data=state=>[mk(id,state),mk('switch.machine','on'),mk('sensor.watts','1500',W)];
+ for(const style of models){
+  ok('Melitta unique style '+style,options.filter(x=>x.value===style).length===1);
+  const cfg={entity:id,style,power:'sensor.watts',switch:'switch.machine',extra_controls:['switch.machine'],tap_action:{action:'toggle'},hold_action:{action:'toggle'}};
+  const e=card('coffee-maker',cfg,data('Ready'),'en'), q=s=>e.sr.querySelector(s), art=q('.melitta-machine');
+  ok('Melitta exact front '+style,art?.dataset.view==='front'&&art.dataset.model===style&&style.endsWith('_'+art.dataset.finish)&&!!q('.melitta-ts-keys')===style.includes('_ts_'));
+  for(const [state,cls] of [['Ready','ready'],['Brewing','running'],['unavailable','unavailable'],['Cleaning','running'],['Descaling','running'],['Easy Clean','running'],['Intensive Clean','running'],['Evaporating','running'],['Filter Insert','attention'],['Filter Replace','attention'],['Filter Remove','attention'],['Busy','idle'],['Off','off'],['unknown','unavailable'],['espresso','unavailable'],['Ready','ready']]){
+   e.el.hass=hassOf(data(state),'en');
+   ok('Melitta '+style+' '+state,has(e,'st-'+cls)&&(cls==='unavailable'?/unavailable/i.test(e.txt()):e.txt().includes(state))&&getComputedStyle(q('.melitta-signal')).animationName===(cls==='running'?'melitta-report':'none'),e.wrap.className+' '+e.txt());
+  }
+  e.el.hass=hassOf(data('Brewing').slice(1),'en');
+  ok('Melitta missing sensor '+style,has(e,'st-unavailable')&&!q('.cf-stream,.cf-level'));
+  let actions=0;e.el.addEventListener('hass-action',()=>actions++);q('.illus').click();
+  ok('Melitta read only '+style,!e.el._sw&&!e.el._config.extra_controls&&!e.el._config.power&&!e.el._config.hold_action&&!e.el._hass.calls.length&&!actions);
+  e.el.remove();
+  for(const entity of [id,'switch.machine']){
+   const c=card('coffee-maker',{...cfg,entity,animations:false},[mk(entity,'Brewing')],'en');
+   ok('Melitta animation off and sensor domain '+style+entity,has(c,entity===id?'st-running':'st-unavailable')&&getComputedStyle(c.sr.querySelector('.melitta-signal')).animationName==='none');c.el.remove();
+  }
+ }
+}
+
 // Jura Connect Wi-Fi, exact hardware-tested profiles: read-only reported status and connectivity.
 {
  const models=['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black', 'jura_z10_inta_aluminium_white', 'jura_z10_inta_diamond_black'];

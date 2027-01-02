@@ -122,3 +122,9 @@
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
+/* External indicator for the reported Barista Smart process. */
+.st-ready .melitta-signal { stroke:#38bc88; }
+.st-attention .melitta-signal { stroke:#edab41; }
+.st-running .melitta-signal { stroke:#4eb9e2; stroke-dasharray:8 6; animation:melitta-report 1.5s linear infinite; }
+@keyframes melitta-report { to { stroke-dashoffset:-28; } }
+@media (prefers-reduced-motion: reduce) { .melitta-signal { animation:none!important; } }

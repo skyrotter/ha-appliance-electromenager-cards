@@ -1795,6 +1795,26 @@
       "label": "JURA Z10 INTA – Diamond Black"
     },
     {
+      "value": "melitta_barista_t_smart_black",
+      "label": "Melitta Barista T Smart – Black"
+    },
+    {
+      "value": "melitta_barista_t_smart_silver",
+      "label": "Melitta Barista T Smart – Silver"
+    },
+    {
+      "value": "melitta_barista_ts_smart_black",
+      "label": "Melitta Barista TS Smart – Black"
+    },
+    {
+      "value": "melitta_barista_ts_smart_silver",
+      "label": "Melitta Barista TS Smart – Silver"
+    },
+    {
+      "value": "melitta_barista_ts_smart_stainless_steel",
+      "label": "Melitta Barista TS Smart – Stainless steel"
+    },
+    {
       "value": "bosch_ctl7181b0",
       "label": "Bosch CTL7181B0 · Black"
     },

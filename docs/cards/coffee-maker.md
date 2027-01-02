@@ -186,6 +186,32 @@ the native Main/steam switches remain accessible via Home Assistant itself.
 No appliance has been physically operated in development; card behaviour is
 tested using simulated native HA entity states.
 
+## Melitta Barista Smart (Bluetooth)
+
+The [Melitta Barista HA integration](https://github.com/dzerik/melitta-barista-ha/blob/775ada2e9889f79a94992f71cb811e9d50c4df90/README.md#supported-brands-and-models) supports Barista T Smart (type 258) and Barista TS Smart (type 259). Select your physical finish manually. The machine type identifies the family and does not identify the colour. These are the manufacturer article numbers used for the front illustrations.
+
+| Style | Machine and finish | Melitta reference |
+|---|---|---|
+| `melitta_barista_t_smart_black` | T Smart Black | [6761412 UK](https://www.melitta.co.uk/bean-to-cup-machines/barista-t-smart-/black) |
+| `melitta_barista_t_smart_silver` | T Smart Silver | [6761413 DE](https://www.melitta.de/kaffeevollautomaten/barista-t-smart-/silber) |
+| `melitta_barista_ts_smart_black` | TS Smart Black | [6761415 DE](https://www.melitta.de/kaffeevollautomaten/barista-ts-smart-/schwarz) and [6764549 UK](https://www.melitta.co.uk/bean-to-cup-machines/barista-ts-smart-/black) |
+| `melitta_barista_ts_smart_silver` | TS Smart Silver | [6761416 DE](https://www.melitta.de/kaffeevollautomaten/barista-ts-smart-/silber) |
+| `melitta_barista_ts_smart_stainless_steel` | TS Smart Stainless steel | [6761417 DE](https://www.melitta.de/kaffeevollautomaten/barista-ts-smart-/edelstahl) |
+
+```yaml
+type: custom:appliance-coffee-maker-card
+style: melitta_barista_ts_smart_silver
+entity: sensor.barista_ts_smart_state
+```
+
+Replace the example ID with the integration's **State** sensor. The [sensor implementation](https://github.com/dzerik/melitta-barista-ha/blob/775ada2e9889f79a94992f71cb811e9d50c4df90/custom_components/melitta_barista/sensor.py#L266-L301) reports a process label and requires a connected machine and a status sample. The card shows the original reported process name. The line beneath the illustration moves for Brewing, Cleaning, Descaling, Easy Clean, Intensive Clean and Evaporating. Ready, Off, Busy and the three filter messages stay still. Unrecognized or missing states and connection loss show unavailable. Reduced motion or `animations: false` stops the line.
+
+The card ignores power, switches, extra controls and configured appliance actions in these styles. The drawing opens entity information only. Neither the drink, volume, temperature, progress nor a heater state can be deduced from the line. No cup, milk level, screen reading or flow is simulated. Support here covers Smart models only. Nivona devices use separate experimental profiles in the integration.
+
+![Five Melitta fronts in the built card with simulated Brewing, Ready, Cleaning and unavailable reports](../melitta-barista-smart.gif)
+
+No physical appliances were tested for these illustrations.
+
 ## JURA Connect Wi-Fi (read-only)
 
 <p align="center"><img src="../jura-connect-coffee.gif" width="760" alt="Three JURA coffee machine fronts; reported heating status has a separate rotating ring"></p>
@@ -251,7 +277,7 @@ See [Gaggenau exact connected coffee models](gaggenau-coffee.md).
 
 <p align="center"><img src="../coffee-maker-verified-category.gif" width="720" alt="Actual card renderer with nine verified connected coffee brands and distinct explicitly reported activity cues"></p>
 
-The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **79 new style options and 85 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 3, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 5, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
+The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **84 new style options and 90 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 3, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 5, Melitta 5, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
 
 The consolidated branch extracts coffee-only portions of existing mixed kitchen branches Bosch #1172 and Siemens/NEFF #1175, and Gaggenau staging. Original branches and unrelated appliances stay unchanged. Do not merge this category alongside redundant coffee sections without semantic reconciliation; if those kitchen PRs land first, reconcile by exact key and preserve every already merged model and unrelated category. The original multi-category Gaggenau evidence and unpublished branch are preserved separately. All images are actual card renderings with simulated reported HA states; no real-device validation. Existing model-specific previews are retained.
 

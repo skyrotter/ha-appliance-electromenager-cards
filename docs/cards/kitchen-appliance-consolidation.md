@@ -18,8 +18,8 @@ The original current five mixed donor PRs #1172, #1175, #1179, #1184, #1185 cont
 
 ## Exact selector inventory
 
-511 total picker keys across ten actual card kinds, including 444 verified native keys and 67 retained generic/legacy choices. The two NEFF Flex models each have four exact trim colours, contributing six additional selectable configurations (450 verified native configurations total). Independent stage inventories and original 197 donor model keys were checked against the combined compiled picker with no missing or duplicate keys.
+516 total picker keys across ten actual card kinds, including 449 verified native keys and 67 retained generic/legacy choices. The two NEFF Flex models each have four exact trim colours, contributing six additional selectable configurations (455 verified native configurations total). Independent stage inventories and original 197 donor model keys were checked against the combined compiled picker with no missing or duplicate keys.
 
 [Model ledger](../kitchen-history/original-model-ledger.json) · [Integrated model inventory](../kitchen-history/integrated-model-inventory.json) · [Original localized labels parity](../kitchen-history/original-locale-parity.json).
 
-The separate BBQ thermometer picker retains nine keys, including six native additions (four INKBIRD finishes, SONOFF BMT01 and Ninja OG901UK). Including those six brings the combined native model and finish count to 456. See the [coffee styles](coffee-maker.md) and [BBQ models](bbq-thermometer.md).
+The separate BBQ thermometer picker retains nine keys, including six native additions (four INKBIRD finishes, SONOFF BMT01 and Ninja OG901UK). Including those six brings the combined native model and finish count to 461. See the [coffee styles](coffee-maker.md) and [BBQ models](bbq-thermometer.md).

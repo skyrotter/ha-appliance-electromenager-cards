@@ -86,11 +86,34 @@ const cfStyle = (c) => ({ bosch_ctl7181b0:"bosch_ctl7181b0", bosch_ctl636es6:"bo
 // Oracle Dual Boiler is a native read-only mode, never the plug-power brewing heuristic.
 const sageCoffeeStyle = (c) => ["sage_oracle_dual_boiler_bss", "sage_oracle_dual_boiler_btr"].includes(cfStyle(c));
 const SAGE_FIELDS = ["sage_brew_temperature", "sage_brew_target", "sage_steam_temperature", "sage_steam_target", "sage_grind_size", "sage_water_fault"];
-const sageCoffeeConfig = (c) => {
-  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...SAGE_FIELDS,
+const MELITTA_STYLES = new Map([
+  [
+    "melitta_barista_t_smart_black",
+    "Melitta Barista T Smart – Black"
+  ],
+  [
+    "melitta_barista_t_smart_silver",
+    "Melitta Barista T Smart – Silver"
+  ],
+  [
+    "melitta_barista_ts_smart_black",
+    "Melitta Barista TS Smart – Black"
+  ],
+  [
+    "melitta_barista_ts_smart_silver",
+    "Melitta Barista TS Smart – Silver"
+  ],
+  [
+    "melitta_barista_ts_smart_stainless_steel",
+    "Melitta Barista TS Smart – Stainless steel"
+  ]
+]);
+const melittaCoffee = c => MELITTA_STYLES.has(c?.style);
+const readOnlyCoffeeConfig = (c, fields) => {
+  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...fields,
     "layout", "transparent", "illustration_size", "illustration_width", "illustration_only", "illustration_background", "illustration_transparent", "illustration_position", "tiles_position", "tile_background", "tile_color", "tile_transparent", "tile_order", "tile_sort", "tile_size", "title_size", "title_bold", "title_layout", "text_color", "label_color", "show_tiles", "show_state", "animations", "show_sparklines", "color", "hide_when_inactive", "hide_delay", "vertical_align", "grid_options"];
   const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k, c[k]]));
-  for (const k of ["entity", ...SAGE_FIELDS]) {
+  for (const k of ["entity", ...fields]) {
     const domain = k === "sage_water_fault" ? "binary_sensor" : "sensor";
     if (typeof cfg[k] !== "string" || !new RegExp("^" + domain + "\\.[a-z0-9_]+$").test(cfg[k])) delete cfg[k];
   }

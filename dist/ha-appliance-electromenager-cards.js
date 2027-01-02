@@ -195,11 +195,34 @@ const cfStyle = (c) => ({ bosch_ctl7181b0:"bosch_ctl7181b0", bosch_ctl636es6:"bo
 // Oracle Dual Boiler is a native read-only mode, never the plug-power brewing heuristic.
 const sageCoffeeStyle = (c) => ["sage_oracle_dual_boiler_bss", "sage_oracle_dual_boiler_btr"].includes(cfStyle(c));
 const SAGE_FIELDS = ["sage_brew_temperature", "sage_brew_target", "sage_steam_temperature", "sage_steam_target", "sage_grind_size", "sage_water_fault"];
-const sageCoffeeConfig = (c) => {
-  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...SAGE_FIELDS,
+const MELITTA_STYLES = new Map([
+  [
+    "melitta_barista_t_smart_black",
+    "Melitta Barista T Smart – Black"
+  ],
+  [
+    "melitta_barista_t_smart_silver",
+    "Melitta Barista T Smart – Silver"
+  ],
+  [
+    "melitta_barista_ts_smart_black",
+    "Melitta Barista TS Smart – Black"
+  ],
+  [
+    "melitta_barista_ts_smart_silver",
+    "Melitta Barista TS Smart – Silver"
+  ],
+  [
+    "melitta_barista_ts_smart_stainless_steel",
+    "Melitta Barista TS Smart – Stainless steel"
+  ]
+]);
+const melittaCoffee = c => MELITTA_STYLES.has(c?.style);
+const readOnlyCoffeeConfig = (c, fields) => {
+  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...fields,
     "layout", "transparent", "illustration_size", "illustration_width", "illustration_only", "illustration_background", "illustration_transparent", "illustration_position", "tiles_position", "tile_background", "tile_color", "tile_transparent", "tile_order", "tile_sort", "tile_size", "title_size", "title_bold", "title_layout", "text_color", "label_color", "show_tiles", "show_state", "animations", "show_sparklines", "color", "hide_when_inactive", "hide_delay", "vertical_align", "grid_options"];
   const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k, c[k]]));
-  for (const k of ["entity", ...SAGE_FIELDS]) {
+  for (const k of ["entity", ...fields]) {
     const domain = k === "sage_water_fault" ? "binary_sensor" : "sensor";
     if (typeof cfg[k] !== "string" || !new RegExp("^" + domain + "\\.[a-z0-9_]+$").test(cfg[k])) delete cfg[k];
   }
@@ -1978,6 +2001,53 @@ SVG.coffee_maker = c => {
   <g class="lm-tank"><rect x="4" y="94" width="13" height="13" rx="3" fill="#ac6c16"/><path d="M10.5 96v6m0 2v1" stroke="white" stroke-width="1.2"/></g>
   <g class="lm-steam"><rect x="4" y="109" width="13" height="13" rx="3" fill="#536e83"/><path d="M8 118q3-2 0-5m4 5q3-2 0-5" fill="none" stroke="white" stroke-width=".9"/></g>
   <g class="lm-backflush"><rect x="103" y="109" width="13" height="13" rx="3" fill="#6762a0"/><path d="M106 115a4 4 0 0 1 7-2l1-2v4h-4m3 1a4 4 0 0 1-7 2l-1 2v-4h4" fill="none" stroke="white" stroke-width=".8"/></g></g>`;
+};
+
+// Melitta Barista Smart front elevation. The optional external milk container
+// is omitted. Neither the screen nor the outlets simulate a drink.
+const CF_BEFORE_MELITTA = SVG.coffee_maker;
+SVG.coffee_maker = c => {
+  if (!melittaCoffee(c)) return CF_BEFORE_MELITTA(c);
+  const ts = c.style.startsWith("melitta_barista_ts_");
+  const finish = c.style.endsWith("_black") ? "black" : c.style.endsWith("_silver") ? "silver" : "stainless_steel";
+  const colors = {
+    black: ["#19191e", "#393a42", "#111116", "#202026"],
+    silver: ["#b8b9be", "#f3f3f6", "#c0c1c7", "#e7e8ec"],
+    stainless_steel: ["#888480", "#d2cec8", "#a6a29e", "#dedad4"]
+  }[finish];
+  const icon = (x, y) => `<path d="M${x} ${y}h3l-.4 2h-2.2z m3 .3q1.6 .6-.2 1.2m-3 1.4h3.4" stroke="#dfe2e4" fill="none" stroke-width=".45"/>`;
+  return `<svg viewBox="0 0 120 140" class="melitta-machine" data-model="${c.style}" data-view="front" data-finish="${finish}">
+    <defs>
+      <linearGradient id="ID-mel-body" x2="1" y2=".05">${colors.map((color,i)=>`<stop offset="${i/3}" stop-color="${color}"/>`).join("")}</linearGradient>
+      <linearGradient id="ID-mel-trim"><stop stop-color="#7b7c80"/><stop offset=".18" stop-color="#f4f5f6"/><stop offset=".55" stop-color="#a1a3a9"/><stop offset=".87" stop-color="#f2f2f2"/><stop offset="1" stop-color="#85878c"/></linearGradient>
+      <linearGradient id="ID-mel-touch" x2="1" y2=".5"><stop stop-color="#565660"/><stop offset=".38" stop-color="#292932"/><stop offset="1" stop-color="#15151a"/></linearGradient>
+      <linearGradient id="ID-mel-outlet"><stop stop-color="#c8c9ca"/><stop offset=".28" stop-color="#fafafa"/><stop offset=".8" stop-color="#e9eaeb"/><stop offset="1" stop-color="#b7b9ba"/></linearGradient>
+    </defs>
+    <ellipse cx="60" cy="124" rx="42" ry="3" fill="#000" opacity=".18"/>
+    <path d="M48 8V4H86V8" fill="#151519"/>
+    <rect x="18" y="6" width="84" height="118" rx="10" fill="url(#ID-mel-trim)" stroke="#66676d" stroke-width=".5"/>
+    <rect x="20" y="8" width="80" height="115" rx="9" fill="url(#ID-mel-body)"/>
+    <path d="M20 58V17Q20 8 29 8H91Q100 8 100 17V58Z" fill="url(#ID-mel-touch)"/>
+    <path d="M20 27H100M20 58H100M46 8V57" stroke="#989aa4" stroke-opacity=".36" stroke-width=".5"/>
+    <rect x="25" y="28" width="17" height="12" rx="1" fill="#17191f" stroke="#7a808b" stroke-width=".45"/>
+    <path d="M27 30H39L27 37Z" fill="#464953"/>
+    ${[28,37,52,62,72,82,91].map(x=>icon(x,17)).join("")}
+    <path d="M27 44h3l-1.5 2zM37 46h3l-1.5-2z" fill="#ccc"/>
+    <path d="M50 32H68M77 32H95" stroke="#91939a" stroke-width=".5"/>
+    ${ts ? `<g class="melitta-ts-keys">${icon(81,40)}${icon(91,40)}<path d="M80 45h5m4 0h6" stroke="#a7a7af" stroke-width=".45"/></g>` : icon(90,40)}
+    <rect x="44" y="47" width="32" height="15" rx="2" fill="#101012"/>
+    <path d="M50 69V38Q50 36 52 36H68Q70 36 70 38V69Z" fill="#0b0c10" opacity=".3"/>
+    <rect x="51" y="36" width="18" height="31" rx="1.5" fill="url(#ID-mel-outlet)" stroke="#777a80" stroke-width=".45"/>
+    <path d="M56 61H64V65L60 64.4 56 65Z" fill="#c22725"/>
+    <text x="60" y="63.7" text-anchor="middle" font-size="2.35" font-style="italic" fill="#fff">Melitta</text>
+    <path d="M55 67v2h2v-2m6 0v2h2v-2" fill="#16171c"/>
+    <text x="24" y="84" font-size="3.1" fill="${finish==="black"?"#eee":"#333"}">SMART ${ts?"TS":"T"}</text>
+    <path d="M21 87Q60 85 99 87" fill="none" stroke="#16171a" stroke-width=".7"/>
+    <path d="M20 111Q60 107 100 111V115Q99 123 91 123H29Q21 123 20 115Z" fill="#18181c"/>
+    <path d="M21 111Q60 106 99 111L96 116H24Z" fill="url(#ID-mel-trim)"/>
+    <ellipse cx="60" cy="111" rx="4" ry="1" fill="#303238"/>
+    <path class="melitta-signal" d="M39 132H81" fill="none" stroke="#848d96" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
 };
 
 /* Sage Oracle Dual Boiler SES995, UK BSS and BTR front elevation.
@@ -10535,7 +10605,9 @@ class ApplianceCardBase extends HTMLElement {
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
-    if (sage) config = sageCoffeeConfig(config);
+    const melitta = this.constructor.kind === "coffee_maker" && melittaCoffee(config);
+    if (sage || melitta) config = readOnlyCoffeeConfig(config, sage ? SAGE_FIELDS : []);
+    if (melitta) config = { ...config, tap_action: { action: "more-info" }, hold_action: false };
     // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
     if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
       config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
@@ -10557,7 +10629,7 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!(this.constructor.kind==="hob"&&nativeHob(config)) && !(this.constructor.kind==="range_hood"&&nativeHood(config)) && !nativeLaundry && !nativeDish && !sage && !gag && !(this.constructor.kind === "coffee_maker" && (neffCoffeeModel(config)||siemensCoffeeModel(config)||mieleCoffeeModel(config)) && config.online) && !(this.constructor.kind==="drawer_freezer"&&(siemensFreezerModel(config,"drawer_freezer")||config.model===BOSCH_FREEZER_MODEL)&&["online","door","target_temperature"].some(f=>config[f])) && !(this.constructor.kind==="oven"&&categoryOvenModel(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind==="fridge"&&lgExactFridge(config)&&["door","target_temperature","freezer_target_temperature"].some(k=>config[k])) && !(this.constructor.kind==="fridge"&&(samsungFridgeModel(config)||eluxFridgeModel(config)||honFridgeModel(config)||siemensCoolingModel(config,"fridge")||Object.hasOwn(BOSCH_FRIDGES,config.model))&&["online","door","freezer_door","fridge_door_2","freezer_door_2","door_left","door_right","freezer_operation","flex_operation","flex_door","freezer_temperature","target_temperature","freezer_target_temperature","flex_target_temperature","freezer_quick_mode","samsung_power_cool","samsung_power_freeze"].some(k=>config[k]))) {
+    if (!(this.constructor.kind==="hob"&&nativeHob(config)) && !(this.constructor.kind==="range_hood"&&nativeHood(config)) && !nativeLaundry && !nativeDish && !sage && !melitta && !gag && !(this.constructor.kind === "coffee_maker" && (neffCoffeeModel(config)||siemensCoffeeModel(config)||mieleCoffeeModel(config)) && config.online) && !(this.constructor.kind==="drawer_freezer"&&(siemensFreezerModel(config,"drawer_freezer")||config.model===BOSCH_FREEZER_MODEL)&&["online","door","target_temperature"].some(f=>config[f])) && !(this.constructor.kind==="oven"&&categoryOvenModel(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind==="fridge"&&lgExactFridge(config)&&["door","target_temperature","freezer_target_temperature"].some(k=>config[k])) && !(this.constructor.kind==="fridge"&&(samsungFridgeModel(config)||eluxFridgeModel(config)||honFridgeModel(config)||siemensCoolingModel(config,"fridge")||Object.hasOwn(BOSCH_FRIDGES,config.model))&&["online","door","freezer_door","fridge_door_2","freezer_door_2","door_left","door_right","freezer_operation","flex_operation","flex_door","freezer_temperature","target_temperature","freezer_target_temperature","flex_target_temperature","freezer_quick_mode","samsung_power_cool","samsung_power_freeze"].some(k=>config[k]))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
@@ -11867,6 +11939,19 @@ ApplianceCardBase.prototype._compute = function () {
   if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);
   if (kind === "coffee_maker" && lmModel(c)) return lmRead(hass, this._cfgIn, m);
+  if (kind === "coffee_maker" && melittaCoffee(c)) {
+    // Melitta Barista State (PROCESS_LABELS). Busy alone says nothing about the process.
+    const raw = domainOf(c.entity) === "sensor" ? main?.state : null;
+    const states = {
+      Ready: "ready", Brewing: "running", Cleaning: "running", Descaling: "running",
+      "Easy Clean": "running", "Intensive Clean": "running", Evaporating: "running",
+      "Filter Insert": "attention", "Filter Replace": "attention", "Filter Remove": "attention",
+      Busy: "idle", Off: "off"
+    };
+    m.status = typeof raw === "string" && Object.hasOwn(states, raw) ? states[raw] : "unavailable";
+    if (m.status !== "unavailable") m.phaseText = raw;
+    return m;
+  }
   if (kind === "coffee_maker" && sageCoffeeStyle(c)) {
     const raw = String(main?.state ?? "").trim().toLowerCase();
     m.status = raw === "asleep" ? "standby" : raw === "warming" ? "preheating" : raw === "ready" ? "ready" : "unavailable";
@@ -15942,7 +16027,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, ...Array.from(MELITTA_STYLES, ([value, label]) => ({ value, label })), { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
             { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },
@@ -17614,6 +17699,11 @@ max-width: calc(100% - 8px);
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
+.st-ready .melitta-signal { stroke:#38bc88; }
+.st-attention .melitta-signal { stroke:#edab41; }
+.st-running .melitta-signal { stroke:#4eb9e2; stroke-dasharray:8 6; animation:melitta-report 1.5s linear infinite; }
+@keyframes melitta-report { to { stroke-dashoffset:-28; } }
+@media (prefers-reduced-motion: reduce) { .melitta-signal { animation:none!important; } }
 .k-tv svg { overflow: visible; }
 .tv-content { opacity: 0; transition: opacity .5s; }
 .k-tv.st-screen_on .tv-content { opacity: 1; }

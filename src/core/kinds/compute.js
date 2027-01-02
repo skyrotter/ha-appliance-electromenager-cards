@@ -363,6 +363,19 @@ ApplianceCardBase.prototype._compute = function () {
   if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);
   if (kind === "coffee_maker" && lmModel(c)) return lmRead(hass, this._cfgIn, m);
+  if (kind === "coffee_maker" && melittaCoffee(c)) {
+    // Melitta Barista State (PROCESS_LABELS). Busy alone says nothing about the process.
+    const raw = domainOf(c.entity) === "sensor" ? main?.state : null;
+    const states = {
+      Ready: "ready", Brewing: "running", Cleaning: "running", Descaling: "running",
+      "Easy Clean": "running", "Intensive Clean": "running", Evaporating: "running",
+      "Filter Insert": "attention", "Filter Replace": "attention", "Filter Remove": "attention",
+      Busy: "idle", Off: "off"
+    };
+    m.status = typeof raw === "string" && Object.hasOwn(states, raw) ? states[raw] : "unavailable";
+    if (m.status !== "unavailable") m.phaseText = raw;
+    return m;
+  }
   if (kind === "coffee_maker" && sageCoffeeStyle(c)) {
     const raw = String(main?.state ?? "").trim().toLowerCase();
     m.status = raw === "asleep" ? "standby" : raw === "warming" ? "preheating" : raw === "ready" ? "ready" : "unavailable";
