@@ -205,6 +205,7 @@
 @media(prefers-reduced-motion:no-preference){
   .k-tv.st-screen_on:not(.no-anim) .x90-halo { animation:x90-power 2.6s ease-in-out infinite alternate }
 }
+:host([no-animation]) .a90j .x90-halo,
 :host([no-animation]) .x95k .x90-halo,
 :host([no-animation]) .x90k .x90-halo { animation:none!important }
 @keyframes x90-power { from{opacity:.15} to{opacity:.88} }
