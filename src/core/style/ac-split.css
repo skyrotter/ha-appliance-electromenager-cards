@@ -72,12 +72,19 @@
 
 /* Keep the long horizontal cabinet and temperature labels legible in narrow tiles. */
 @container (max-width: 320px) {
-  .k-ac_split:not(.layout-split) .illus:has(.dm-art[data-profile="shorai_edge"]) {
+  .k-ac_split:not(.layout-split) .illus:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) {
     width: min(100%, calc(150px * var(--illus-scale, 1)));
     max-width: calc(100% - 8px);
   }
 }
 @container (max-width: 220px) {
-  .k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .stats { grid-template-columns: minmax(0, 1fr); }
-  .k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+  .k-ac_split:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) .stats { grid-template-columns: minmax(0, 1fr); }
+  .k-ac_split:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Only the mode colour changes. The bridge may estimate activity. */
+@media (prefers-reduced-motion: no-preference) {
+  .wrap:not(.no-anim):not(.st-unavailable):not(.st-off) .dm-art:is([data-profile="etherea_xke"],[data-profile="kmcc"]) .dm-track {
+    transition: fill .32s ease-in-out;
+  }
 }

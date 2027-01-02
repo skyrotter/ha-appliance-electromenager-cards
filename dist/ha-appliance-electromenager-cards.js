@@ -293,6 +293,12 @@ const CLIMATE_MODELS = Object.freeze({
   "toshiba_ras_b13g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B13G3KVSG-E","code":"RAS-B13G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
   "toshiba_ras_b16g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B16G3KVSG-E","code":"RAS-B16G3KVSG-E","profile":"shorai_edge","w":800,"h":293,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
   "toshiba_ras_b24g3kvsg_e": {"label":"Toshiba SHORAI Edge RAS-B24G3KVSG-E","code":"RAS-B24G3KVSG-E","profile":"shorai_edge","w":1053,"h":320,"finish":"white","kind":"ac_split","route":"Toshiba Home AC Control via h4de5/toshiba_ac, manual climate entity"},
+  "panasonic_cs_z20xkew": {"label":"Panasonic Etherea CS-Z20XKEW","code":"CS-Z20XKEW","profile":"etherea_xke","w":870,"h":295,"finish":"pure_white_matt","kind":"ac_split","modeOnly":true,"route":"Panasonic Comfort Cloud via panasonic_cc"},
+  "panasonic_cs_z35xkew": {"label":"Panasonic Etherea CS-Z35XKEW","code":"CS-Z35XKEW","profile":"etherea_xke","w":870,"h":295,"finish":"pure_white_matt","kind":"ac_split","modeOnly":true,"route":"Panasonic Comfort Cloud via panasonic_cc"},
+  "fujitsu_asyg07kmcc": {"label":"Fujitsu ASYG07KMCC","code":"ASYG07KMCC","profile":"kmcc","w":834,"h":270,"finish":"white","kind":"ac_split","modeOnly":true,"route":"faircon FujitsuAC via HA MQTT discovery"},
+  "fujitsu_asyg09kmcc": {"label":"Fujitsu ASYG09KMCC","code":"ASYG09KMCC","profile":"kmcc","w":834,"h":270,"finish":"white","kind":"ac_split","modeOnly":true,"route":"faircon FujitsuAC via HA MQTT discovery"},
+  "fujitsu_asyg12kmcc": {"label":"Fujitsu ASYG12KMCC","code":"ASYG12KMCC","profile":"kmcc","w":834,"h":270,"finish":"white","kind":"ac_split","modeOnly":true,"route":"faircon FujitsuAC via HA MQTT discovery"},
+  "fujitsu_asyg14kmcc": {"label":"Fujitsu ASYG14KMCC","code":"ASYG14KMCC","profile":"kmcc","w":834,"h":270,"finish":"white","kind":"ac_split","modeOnly":true,"route":"faircon FujitsuAC via HA MQTT discovery"},
 });
 // Model key identifies the marketed finish; case-insensitive exact OEM codes are explicit aliases.
 const CLIMATE_CODES=Object.fromEntries(Object.entries(CLIMATE_MODELS).map(([key,m])=>[m.code.toLowerCase(),key]));
@@ -306,11 +312,14 @@ const climateModelOf = (kind,c) => {
 const climateModelsFor = kind => Object.entries(CLIMATE_MODELS).filter(([,m])=>m.kind===kind).map(([value,m])=>({value,label:m.label+' ('+m.finish.replaceAll('_',' ')+')'}));
 // App status cue reflects reported climate action or selected mode. No guessed mechanical state, season, fan, wattage or physical LCD.
 const climateModelState = (kind,c,main) => {
-  if(!climateModelOf(kind,c))return null;
+  const model=climateModelOf(kind,c);
+  if(!model)return null;
   const raw=typeof main?.entity_id==='string'&&main.entity_id.startsWith('climate.')?String(main.state||'').toLowerCase():'';
   const modes=['off','heat','cool','heat_cool','auto','dry','fan_only'];
   if(!modes.includes(raw))return {status:'unavailable',acMode:null,dmUnknown:raw==='unknown'};
   if(raw==='off')return {status:'off',acMode:null,dmUnknown:false};
+  // panasonic_cc and faircon derive action from mode or temperature comparisons.
+  if(model.modeOnly)return {status:'on',acMode:raw,dmUnknown:false};
   const reported=String(main.attributes?.hvac_action||'').toLowerCase();
   const status={off:'off',cooling:'cooling',heating:'heating',preheating:'preheating',drying:'ac_dry',fan:'ac_fan',idle:'idle',defrosting:'defrost'}[reported]||'on';
   return {status,acMode:raw,dmUnknown:false};
@@ -323,14 +332,14 @@ const climateMeasured = (m,c,S) => {
   }
 };
 const climateArt = (m,view) => {
-  const palettes={white:['#f5f7f8','#d6dadd','#bac0c6'],natural_white:['#f0f0eb','#dcded9','#c0c4c1'],pearl_white:['#f5f7fc','#ccd5e0','#abb6c5'],ruby_red:['#a3262b','#660b14','#34080c'],onyx_black:['#25252c','#101116','#09090b'],black:['#34363a','#111317','#0f1013'],silver:['#b4b8bd','#868e97','#6c747e'],cream:['#f3f1e7','#cbc8bd','#aaa99f'],galvanised:['#c8cdd0','#90999f','#747e85']};
+  const palettes={pure_white_matt:['#fffefd','#e7e5e3','#c7c4c2'],white:['#f5f7f8','#d6dadd','#bac0c6'],natural_white:['#f0f0eb','#dcded9','#c0c4c1'],pearl_white:['#f5f7fc','#ccd5e0','#abb6c5'],ruby_red:['#a3262b','#660b14','#34080c'],onyx_black:['#25252c','#101116','#09090b'],black:['#34363a','#111317','#0f1013'],silver:['#b4b8bd','#868e97','#6c747e'],cream:['#f3f1e7','#cbc8bd','#aaa99f'],galvanised:['#c8cdd0','#90999f','#747e85']};
   const [top,bottom,edge]=palettes[m.finish],dark=['ruby_red','onyx_black','black'].includes(m.finish),out=m.kind==='heat_pump',cass=m.profile.startsWith('cassette'),duct=m.profile==='ducted';
   const w=Math.min(106,100*m.w/m.h),h=w*m.h/m.w,x=(120-w)/2,y=61-h/2,rr=(v)=>Math.round(v*100)/100, n=(v)=>rr(v), box=(a,b,c,d,r,f,s='none')=>'<rect x="'+n(a)+'" y="'+n(b)+'" width="'+n(c)+'" height="'+n(d)+'" rx="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width=".38"/>';
   let art='';
   const bx=x+w*.045,by=y+h*.08,bw=w*.91,bh=h*.84,body='url(#ID-dmcase)',line=dark?'#08090b':'#929da6',logo=dark?'#b8bbc0':'#737b80';
   const brand=(a,b,t,sz=2.5)=>'<text x="'+n(a)+'" y="'+n(b)+'" font-size="'+sz+'" text-anchor="middle" fill="'+logo+'">'+t+'</text>';
   const grills=(a,b,c,d,count)=>Array.from({length:count},(_,i)=>'<path d="M'+n(a)+' '+n(b+d*(i+1)/(count+1))+'h'+n(c)+'" stroke="#767f85" stroke-width=".35"/>').join('');
-  const angled=m.profile==='shorai_edge' && view==='angled';
+  const angled=['shorai_edge','kmcc','etherea_xke'].includes(m.profile) && view==='angled';
   if(m.profile==='shorai_edge'){
     // The lower bevel exposes the closed outlet and the unlit receiver strip.
     // The low viewpoint shows more of the underside. Neither moves with mode.
@@ -345,6 +354,26 @@ const climateArt = (m,view) => {
       <path d="M91 91 h1 m.6 0 h1 m-3 2 h1" stroke="#eff2f3" stroke-width=".85"/>
       <ellipse cx="95" cy="93" rx="1" ry="1.15" fill="#929ca4"/>
     </g>`+brand(x+6,y+h*(seam-5)/100,'TOSHIBA',1.95);
+  }else if(m.profile==='etherea_xke'){
+    // Smooth face wrapping around both ends, recessed full-width lower panel.
+    const seam=angled?70:79, inset=angled?3:1.6;
+    art=`<g transform="translate(${n(x)} ${n(y)}) scale(${w/100} ${h/100})">
+      <path d="M.3 1 Q50 -1 99.7 1 V${seam+3} Q100 89 ${100-inset} 99 H${inset} Q0 90 .3 ${seam+3}Z" fill="${body}" stroke="#b6b7ba" stroke-width=".45"/>
+      <path d="M1 ${seam+7} Q.8 ${seam} 3 ${seam} H97 Q99 ${seam} 99 ${seam+7} L${100-inset} 99 H${inset}Z" fill="#cbc9c8" stroke="#9e9a99" stroke-width=".5"/>
+      <path d="M1.6 ${seam+5} H98.4 L${99-inset} 98 H${1+inset}Z" fill="#dedbd9"/>
+      <path d="M2 ${seam+5} H98 M3 93 H97" stroke="#9b9999" stroke-width=".6"/>
+      <path d="M80 ${seam+2}h2 m1 0h2 m1 0h1 m4 0h4" stroke="#777c81" stroke-width=".85"/>
+    </g>`+brand(x+7,y+h*(seam-5)/100,'Panasonic',2.05);
+  }else if(m.profile==='kmcc'){
+    // Rounded bottom corners and short outlet ending before the right receiver.
+    const seam=angled?73:85, inset=angled?3:0.8;
+    art=`<g transform="translate(${n(x)} ${n(y)}) scale(${w/100} ${h/100})">
+      <rect x=".2" y=".6" width="99.6" height="98.8" rx="2.2" ry="8" fill="${body}" stroke="#aab2b7" stroke-width=".5"/>
+      <path d="M.6 ${seam-5} Q1 ${seam+3} 6 ${seam+3} H94 Q99 ${seam+3} 99.4 ${seam-5} L${100-inset} 96 Q98 100 95 100 H5 Q2 100 ${inset} 96Z" fill="#c3c9cd" stroke="#9ba5ac" stroke-width=".45"/>
+      <path d="M5 ${seam+4}H84V99H5Z" fill="#626c72"/>
+      <path d="M5.5 ${seam+5}H83.6L82.8 97H6Z" fill="#e2e6e9"/>
+      <path d="M6 94H83 M88 ${seam+7}h1 m.6 0h1 m.6 0h1" stroke="#929ba0" stroke-width="1"/>
+    </g>`+brand(x+w/2,y+h*.62,'FUJITSU',2.05);
   }else if(out){
     const ec=m.profile==='ecodan',fx=x+w*(ec?.38:.40),fy=y+h*.51,rad=Math.min(w*(ec?.32:.32),h*.40);
     art+=box(x,y,w,h,1.5,body,edge)+box(x+w*.025,y+h*.025,w*.95,h*.035,.8,top);
@@ -381,7 +410,7 @@ const climateArt = (m,view) => {
   }
   // Separate application cue. Nothing here purports to be a physical LED or screen.
   const cueY=Math.min(127,y+h+15),labelY=Math.min(137,cueY+7);
-  const flow=out?'':'<g class="dm-flow" aria-hidden="true">'+[-18,0,18].map(dx=>'<path d="M'+(60+dx)+' '+n(y+h+2)+'q-2 3 0 6t0 5"/>').join('')+'</g>';
+  const flow=out||m.modeOnly?'':'<g class="dm-flow" aria-hidden="true">'+[-18,0,18].map(dx=>'<path d="M'+(60+dx)+' '+n(y+h+2)+'q-2 3 0 6t0 5"/>').join('')+'</g>';
   return '<defs><linearGradient id="ID-dmcase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset=".72" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient></defs>'+
     '<g class="dm-art" data-view="'+(angled?'angled':'front')+'" data-model="'+m.code+'" data-finish="'+m.finish+'" data-profile="'+m.profile+'"><title>'+m.label+' — '+m.finish+'</title>'+art+flow+
     '<g class="dm-cue" aria-hidden="true" transform="translate(60 '+n(cueY)+')"><rect class="dm-track" x="-27" y="-1.8" width="54" height="3.6" rx="1.8"/><rect class="dm-pulse" x="-26" y="-1.05" width="12" height="2.1" rx="1.05"/></g>'+
@@ -14122,14 +14151,19 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .wrap.no-anim .dm-art .dm-flow path{animation:none!important}
 @media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-flow path{animation:none!important}}
 @container (max-width: 320px) {
-.k-ac_split:not(.layout-split) .illus:has(.dm-art[data-profile="shorai_edge"]) {
+.k-ac_split:not(.layout-split) .illus:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) {
 width: min(100%, calc(150px * var(--illus-scale, 1)));
 max-width: calc(100% - 8px);
 }
 }
 @container (max-width: 220px) {
-.k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .stats { grid-template-columns: minmax(0, 1fr); }
-.k-ac_split:has(.dm-art[data-profile="shorai_edge"]) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+.k-ac_split:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) .stats { grid-template-columns: minmax(0, 1fr); }
+.k-ac_split:has(.dm-art:is([data-profile="shorai_edge"],[data-profile="etherea_xke"],[data-profile="kmcc"])) .tile .lbl { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: no-preference) {
+.wrap:not(.no-anim):not(.st-unavailable):not(.st-off) .dm-art:is([data-profile="etherea_xke"],[data-profile="kmcc"]) .dm-track {
+transition: fill .32s ease-in-out;
+}
 }
 .hp-fan { transform-box: view-box; transform-origin: 46px 75px; }
 .k-heat_pump.st-cooling .hp-fan, .k-heat_pump.st-heating .hp-fan, .k-heat_pump.st-ac_dry .hp-fan { animation: ac-rot .45s linear infinite; }
