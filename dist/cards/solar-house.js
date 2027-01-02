@@ -447,8 +447,43 @@
         <path d="M96 136V203M48 161H146M48 168H90M48 174H90M48 180H90M48 186H90M48 192H87M103 168H146M103 174H146M103 180H140M103 186H146M103 192H139" stroke="#87888a" stroke-width="1.5"/>
       </g><path class="fronius-ac-symbol" d="M112 193h16q6-13 12 0t12 0h16" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>`;
   }
+  const HOYMILES=Object.freeze(Object.fromEntries([600,700,800,900,1000].map(w=>[
+    'hoymiles_hms_'+w+'_2t',{name:'Hoymiles HMS-'+w+'-2T'}
+  ])));
+  function hmsTelemetry(h,c){
+    const id=c.entity_opendtu_inverter_power;
+    const s=typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)?h.states[id]:null;
+    const r=h.entities?.[id],a=s?.attributes;
+    // OpenDTU assigns channel 0 to inverter AC and channels 1 and 2 to DC inputs.
+    const valid=s&&(!r?.platform||r.platform==='mqtt')
+      &&(!r?.unique_id||/^(114[43a6]|1410)[0-9a-f]{8}_ch0_Power$/i.test(r.unique_id))
+      &&a?.device_class==='power'&&(!a.state_class||a.state_class==='measurement');
+    const watts=valid?goodwePower(h.states,id,true):null;
+    return {watts,state:valid&&s.state==='unavailable'?'unavailable':'unknown',active:watts>0,measurementOnly:true};
+  }
+  function hmsPortrait(model){
+    const leads=(x,dir)=>`<g transform="translate(${x} 121) scale(${dir} 1)">
+      <path d="M0 0H33M0 7H33" stroke="#222325" stroke-width="4"/>
+      <path d="M24-4h15v2h6v5h-6v1H24zM27 3h15v2h6v5h-6v1H27z" fill="#18191c"/>
+      <path d="M28-3v6m4-6v6m0 1v6m4-6v6" stroke="#56585c"/></g>`;
+    const screws=[[66,50],[95,44],[140,44],[185,44],[214,50],[66,86],[214,86],[66,120],[214,120],[66,148],[95,154],[140,154],[185,154],[214,148]];
+    return `<svg class="fronius-svg" viewBox="0 0 280 210" aria-hidden="true">
+      <defs><linearGradient id="hms-face" x2=".8" y2="1"><stop stop-color="#bfc2c6"/><stop offset=".46" stop-color="#ececec"/><stop offset="1" stop-color="#b7babc"/></linearGradient></defs>
+      <g class="hms-portrait fronius-portrait" data-model="${model}" data-view="front" data-finish="silver-black">
+        <path fill="#222328" fill-rule="evenodd" d="M76 43V13Q76 9 80 9H90V24H96V9H184V24H190V9H200Q204 9 204 13V43ZM112 17H168Q172 17 172 21V35H108V21Q108 17 112 17Z"/>
+        <path d="M82 12V39M198 12V39M101 12H179" stroke="#515254" fill="none" stroke-width="2"/>
+        ${leads(62,-1)}${leads(218,1)}
+        <path d="M216 58H242M218 90H244" stroke="#26272a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M219 51h8v14h-8zM237 52l15-3h18v18h-18l-15-3z" fill="#191a1e"/>
+        <path d="M248 51v14m4-15v16m4-16v16m4-16v16" stroke="#4b4c50" stroke-width="2"/>
+        <rect x="60" y="38" width="160" height="122" rx="9" fill="#27282a"/>
+        <rect x="62" y="40" width="156" height="118" rx="7" fill="url(#hms-face)" stroke="#9ea0a3"/>
+        <circle cx="197" cy="56" r="9" fill="#c0c1c2"/><circle cx="80" cy="142" r="6" fill="#bfc1c3"/>
+        ${screws.map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="2.2" fill="#e4e5e6" stroke="#929599"/><path d="M-1.4 0h2.8M0-1.4v2.8" stroke="#696c71" stroke-width=".7"/></g>`).join('')}
+      </g><path class="fronius-ac-symbol" d="M112 187h16q6-13 12 0t12 0h16" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  }
   const BASE_INVERTERS={...FRONIUS,...SOLAREDGE,...GOODWE,...SMA,...SOLAX};
-  const INVERTER_MODELS=Object.freeze({...BASE_INVERTERS,...KOSTAL,...ENPHASE});
+  const INVERTER_MODELS=Object.freeze({...BASE_INVERTERS,...KOSTAL,...ENPHASE,...HOYMILES});
   const SOLAREDGE_STATUS_ALIASES=Object.freeze({i_status_off:'off',i_status_sleeping:'sleeping',i_status_starting:'starting',i_status_mppt:'producing',i_status_throttled:'throttled',i_status_shutting_down:'shutting_down',i_status_fault:'fault',i_status_standby:'standby'});
   const SOLAREDGE_STATUS=new Set(['fault','off','producing','shutting_down','sleeping','standby','starting','throttled']);
   function solarEdgeTelemetry(states,c){
@@ -538,8 +573,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
  * A wrapping native report must never move the physical device portrait. */
 .goodwe-card .gw-badge-size{visibility:hidden;pointer-events:none}
 .goodwe-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
-.envoy-card .title,.kostal-card .title,.solaredge-card .title,.sma-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
-.envoy-card .badge,.kostal-card .badge,.sma-card .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.hms-card .title,.envoy-card .title,.kostal-card .title,.solaredge-card .title,.sma-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
+.hms-card .badge,.envoy-card .badge,.kostal-card .badge,.sma-card .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
 .solax-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
 .fronius-svg{max-width:calc(280px * var(--illus-scale,1));overflow:visible}
 .fronius-card .fronius-ac-symbol{color:#9aa1a9;opacity:.3}
@@ -710,8 +745,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       c=vicConfig(c);
       this._c = { max_power: 6000, show_tiles: true, ...c };
       if(Object.hasOwn(INVERTER_MODELS,this._c.model)){
-        if(Object.hasOwn(ENPHASE,c.model)){
-          this._c.entity_inverter_ac_power=c.entity_envoy_inverter_power;
+        if(Object.hasOwn(ENPHASE,c.model)||Object.hasOwn(HOYMILES,c.model)){
+          this._c.entity_inverter_ac_power=Object.hasOwn(HOYMILES,c.model)?c.entity_opendtu_inverter_power:c.entity_envoy_inverter_power;
           this._c.entity_inverter_status=undefined;
         }
         // Only explicit monitor entities and display settings. Never let an old site config add controls.
@@ -812,15 +847,15 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         ? [...new Set([...Object.keys(GW_MODES[gw.protocol]).flatMap(v=>[v,v.toUpperCase(),v.replace(/\b\w/g,ch=>ch.toUpperCase())]),...['unknown','unavailable','fault','standby','running'].map(v=>this._t('inverter_'+v))])]
         : [];
       const gwReserve=gwLabels.map(label=>`<span class="badge gw-badge-size" aria-hidden="true">${esc(label)}</span>`).join('');
-      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div>${gwReserve}</div>${Object.hasOwn(ENPHASE,model)?envoyPortrait(model):Object.hasOwn(KOSTAL,model)?kostalPortrait(model):sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
+      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div>${gwReserve}</div>${Object.hasOwn(HOYMILES,model)?hmsPortrait(model):Object.hasOwn(ENPHASE,model)?envoyPortrait(model):Object.hasOwn(KOSTAL,model)?kostalPortrait(model):sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
       const sensorId=id=>typeof id==='string'&&id.startsWith('sensor.');
       root.querySelector('svg').addEventListener('click',()=>this._more([...keys.map(k=>this._c['entity_'+k]),this._c.entity_inverter_status].find(sensorId)));
       root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>{const id=this._c['entity_'+el.dataset.k];if(sensorId(id))this._more(id);}));
       this._root=root;this._card=root.querySelector('ha-card');this._built=true;
     }
     _renderFronius() {
-      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(ENPHASE,c.model)?envoyTelemetry(this._hass,c):Object.hasOwn(KOSTAL,c.model)?kostalTelemetry(this._hass,c):Object.hasOwn(SOLAX,c.model)?solaxTelemetry(this._hass.states,c):Object.hasOwn(GOODWE,c.model)?goodweTelemetry(this._hass.states,c):Object.hasOwn(SMA,c.model)?smaTelemetry(this._hass.states,c):Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
-      this._card.className=`fronius-card${Object.hasOwn(ENPHASE,c.model)?' envoy-card':Object.hasOwn(KOSTAL,c.model)?' kostal-card':Object.hasOwn(SOLAX,c.model)?' solax-card':Object.hasOwn(GOODWE,c.model)?' goodwe-card':Object.hasOwn(SMA,c.model)?' sma-card':Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
+      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(HOYMILES,c.model)?hmsTelemetry(this._hass,c):Object.hasOwn(ENPHASE,c.model)?envoyTelemetry(this._hass,c):Object.hasOwn(KOSTAL,c.model)?kostalTelemetry(this._hass,c):Object.hasOwn(SOLAX,c.model)?solaxTelemetry(this._hass.states,c):Object.hasOwn(GOODWE,c.model)?goodweTelemetry(this._hass.states,c):Object.hasOwn(SMA,c.model)?smaTelemetry(this._hass.states,c):Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
+      this._card.className=`fronius-card${Object.hasOwn(HOYMILES,c.model)?' hms-card':Object.hasOwn(ENPHASE,c.model)?' envoy-card':Object.hasOwn(KOSTAL,c.model)?' kostal-card':Object.hasOwn(SOLAX,c.model)?' solax-card':Object.hasOwn(GOODWE,c.model)?' goodwe-card':Object.hasOwn(SMA,c.model)?' sma-card':Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
       r.getElementById('shtitle').textContent=c.name||INVERTER_MODELS[c.model].name;
       const badge=r.getElementById('shbadge');badge.textContent=Object.hasOwn(SMA,c.model)&&t.reported?`${this._t('inverter_reported_status')}: ${t.reported}`:t.label||this._t('inverter_'+t.state);badge.style.display=c.show_status===false||(t.measurementOnly&&t.state!=='unavailable')?'none':'';
       const tiles=r.getElementById('shtiles');tiles.classList.toggle('hide',c.show_tiles===false);
@@ -958,7 +993,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(BASE_INVERTERS).map(([value,m])=>({value,label:m.name})),...Object.entries(VIC_MODELS).map(([value,m])=>({value,label:m.name})),...Object.entries({...KOSTAL,...ENPHASE}).map(([value,m])=>({value,label:m.name}))]}}};
+      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(BASE_INVERTERS).map(([value,m])=>({value,label:m.name})),...Object.entries(VIC_MODELS).map(([value,m])=>({value,label:m.name})),...Object.entries({...KOSTAL,...ENPHASE,...HOYMILES}).map(([value,m])=>({value,label:m.name}))]}}};
       const vic=vicModel(this._c?.model);
       if(vic)this._form.schema=[
         {name:'name',selector:{text:{}}},model,...VIC_FIELDS[vic.group].map(([k])=>({name:'entity_victron_'+k,selector:{entity:{domain:'sensor'}}})),
@@ -966,7 +1001,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         {name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
         {type:'grid',name:'',schema:[bool('show_status'),bool('show_tiles'),bool('animations')]}
       ]; else if(Object.hasOwn(INVERTER_MODELS,this._c?.model)) this._form.schema=[
-        {name:'name',selector:{text:{}}},model,...(Object.hasOwn(ENPHASE,this._c?.model)?[pw('entity_envoy_inverter_power')]:Object.hasOwn(SOLAX,this._c?.model)?[...sxFields(SOLAX[this._c.model]).map(k=>pw('entity_'+k)),...(SOLAX[this._c.model].status?[{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]:[])]:[pw('entity_inverter_ac_power'),...(Object.hasOwn(GOODWE,this._c?.model)?[pw('entity_inverter_pv_power')]:[]),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]),
+        {name:'name',selector:{text:{}}},model,...(Object.hasOwn(HOYMILES,this._c?.model)?[pw('entity_opendtu_inverter_power')]:Object.hasOwn(ENPHASE,this._c?.model)?[pw('entity_envoy_inverter_power')]:Object.hasOwn(SOLAX,this._c?.model)?[...sxFields(SOLAX[this._c.model]).map(k=>pw('entity_'+k)),...(SOLAX[this._c.model].status?[{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]:[])]:[pw('entity_inverter_ac_power'),...(Object.hasOwn(GOODWE,this._c?.model)?[pw('entity_inverter_pv_power')]:[]),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]),
         {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
         {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),window.applianceLanguageField(T),
         {type:'grid',name:'',schema:[bool('show_status'),bool('show_tiles'),bool('animations')]},
@@ -995,7 +1030,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_tiles'), bool('animations')] },
       ];
       const vt=VIC_T[window.applianceLang(VIC_T,this._c,this._hass)]||VIC_T.en;
-      this._form.computeLabel = (s) => s.name==='entity_envoy_inverter_power'?'Enphase · '+tr.f_entity_inverter_ac_power:String(s.name||'').startsWith('entity_victron_')?vt[s.name.slice(15)]:tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='entity_opendtu_inverter_power'?'OpenDTU · '+tr.f_entity_inverter_ac_power:s.name==='entity_envoy_inverter_power'?'Enphase · '+tr.f_entity_inverter_ac_power:String(s.name||'').startsWith('entity_victron_')?vt[s.name.slice(15)]:tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceSolarHouseCardEditor);
