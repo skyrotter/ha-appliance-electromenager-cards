@@ -1459,6 +1459,46 @@
     {
       "value": "bosch_smi6zds16e",
       "label": "Bosch SMI6ZDS16E · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es02ae",
+      "label": "Siemens SN53ES02AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es06ve",
+      "label": "Siemens SN53ES06VE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es14ve",
+      "label": "Siemens SN53ES14VE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53es22ce",
+      "label": "Siemens SN53ES22CE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs00bd",
+      "label": "Siemens SN53HS00BD · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs01ae",
+      "label": "Siemens SN53HS01AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs10te",
+      "label": "Siemens SN53HS10TE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs41te",
+      "label": "Siemens SN53HS41TE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs60ae",
+      "label": "Siemens SN53HS60AE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "siemens_sn53hs60ce",
+      "label": "Siemens SN53HS60CE · 598 mm · Gebürsteter Stahl"
     }
   ],
   "fridge": [

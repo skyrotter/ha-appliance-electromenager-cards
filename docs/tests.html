@@ -7704,20 +7704,21 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   }
  }
 }
-// Bosch SMI4 and Bosch SMI6 Home Connect: reports only, never activate an appliance.
+// Bosch SMI4, Bosch SMI6 and Siemens SN53 Home Connect: reports only, never activate an appliance.
 {
  const models=['SMI4HBS00D', 'SMI4HBS02D', 'SMI4HBS19E', 'SMI4HUS00D', 'SMI4HVS32E',
-   'SMI6ECS57E', 'SMI6ZBS01D', 'SMI6ZBS02D', 'SMI6ZCS00E', 'SMI6ZCS13E', 'SMI6ZCS16E', 'SMI6ZCS49E', 'SMI6ZDS16E'];
+   'SMI6ECS57E', 'SMI6ZBS01D', 'SMI6ZBS02D', 'SMI6ZCS00E', 'SMI6ZCS13E', 'SMI6ZCS16E', 'SMI6ZCS49E', 'SMI6ZDS16E',
+   'SN53ES02AE', 'SN53ES06VE', 'SN53ES14VE', 'SN53ES22CE', 'SN53HS00BD', 'SN53HS01AE', 'SN53HS10TE', 'SN53HS41TE', 'SN53HS60AE', 'SN53HS60CE'];
  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
  const opts=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
  const cfg={entity:'sensor.neff_operation',door:'sensor.neff_door',online:'binary_sensor.neff_link',progress:'sensor.neff_progress',
    power:'sensor.watts',switch:'switch.neff',extra_controls:['switch.neff'],tap_action:{action:'toggle'},estimate:true};
  const states=(op='run',door='closed',link='on',pct='42',unit='%')=>[mk(cfg.entity,op),mk(cfg.door,door),mk(cfg.online,link),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,2200,W),mk(cfg.switch,'on')];
  for(const sku of models){
-  const model='bosch_'+sku.toLowerCase();
+  const model=(sku.startsWith('SN53')?'siemens_':'bosch_')+sku.toLowerCase();
   ok(sku+' unique model',opts.filter(o=>o.value===model).length===1);
   const c=card('dishwasher',{...cfg,model},states(),'en'),q=s=>c.sr.querySelector(s);
-  const art=q(sku.startsWith('SMI6')?'.smi6-dw':'.smi4-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
+  const art=q(sku.startsWith('SN53')?'.sn53-dw':sku.startsWith('SMI6')?'.smi6-dw':'.smi4-dw'),cue=()=>getComputedStyle(q('.ndw-cycle')).animationName;
   ok(sku+' steel fascia, static front',art?.dataset.model===sku&&art.dataset.view==='front'&&art.dataset.finish===(['SMI4HVS32E','SMI6ZBS02D'].includes(sku)?'stainless-steel':'brushed-steel')&&!q('.arm,.jets,.drops,.steam-in,.lcd'));
   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
   for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
