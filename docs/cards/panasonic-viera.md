@@ -1,5 +1,7 @@
 # Panasonic VIERA verified reference fronts
 
+See the [US ST50 plasma guide](panasonic-st50.md) for the three Crystal Frame fronts and their registry requirements.
+
 See the separate [UK TX-49DX650B guide](panasonic-dx650b.md) for a read-only silver front with reversible feet and a wall option. The following twelve profiles retain their existing behavior.
 
 Choose `custom:appliance-tv-card`, select the exact `model` and manually choose the existing paired VIERA `media_player` entity. [Home Assistant's VIERA integration](https://www.home-assistant.io/integrations/panasonic_viera/) provides local-network media player and remote entities; enable the television's supported network wake settings if needed. The official tested-device list is not an exhaustive promise of physical operation. HA names eleven of the following exact model numbers; it names HZ1500 without a market suffix, so the HZ1500B drawing is a sourced UK physical reference rather than an assertion of independently tested regional pairing. All art is original vector schematic geometry; black/silver references are fixed to the actual documented finish. Actual panel dimensions are listed, while visible foot span approximations are inferred from exact model photos/manual illustrations where exact dimensions aren't published. No photograph is embedded.

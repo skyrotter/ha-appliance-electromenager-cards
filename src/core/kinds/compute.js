@@ -53,8 +53,15 @@ const HISENSE_STATE = Object.freeze({ off:"off", standby:"standby", on:"screen_o
 const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE",playing:"PLAY",paused:"PAUSE",buffering:"WAIT"});
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
-  const x90=x90Model(c), dx650=dx650Model(c);
-  if(dx650){
+  const x90=x90Model(c), vieraPower=vieraPowerModel(c);
+  if(vieraPower){
+    const plasma=st50Model(c);
+    if(plasma){
+      const deviceId=hass.entities?.[c.entity]?.device_id;
+      const device=deviceId&&hass.devices?.[deviceId];
+      if(!device||!["Panasonic","Panasonic Corporation"].includes(device.manufacturer)||
+          (device.model_id||device.model)!==plasma[0])raw="";
+    }
     const a=m.main?.attributes;
     if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||
        hass.entities?.[c.entity]?.platform!=="panasonic_viera"||a?.assumed_state||a?.restored||
@@ -73,8 +80,8 @@ function readOnlyTvReport(m,c,hass) {
   const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
   const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
   const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
-  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:x90||dx650?null:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
-  if (!x90&&!dx650&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
+  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:x90||vieraPower?null:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  if (!x90&&!vieraPower&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
   // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
   m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
   return m;

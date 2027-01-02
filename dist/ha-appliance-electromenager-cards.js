@@ -2891,7 +2891,7 @@ const LG_WEBOS_TV = Object.freeze({
 function lgExactTvModel(c) {
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
-function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || dx650Model(c); }
+function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
@@ -3232,10 +3232,52 @@ ${K.poly(14, 118, 106, 126, 'fill="#000" opacity=".12"')}`;
 };
 SVG.oven = (c) => (c && c.view === "side" ? OVEN_SIDE(Number(c.cavities) === 2) : OVEN_FRONT(c));
 
+// US VIERA ST50 plasma. Cabinet, mounted height and active area (mm), TQB2AA0646 p. 19.
+const VIERA_ST50=Object.freeze({
+  panasonic_tcp50st50:["TC-P50ST50",1180,709,757,1105,622],
+  panasonic_tcp55st50:["TC-P55ST50",1295,774,823,1221,686],
+  panasonic_tcp60st50:["TC-P60ST50",1405,836,885,1330,748]
+});
+const st50Model=c=>Object.hasOwn(VIERA_ST50,c?.model)?VIERA_ST50[c.model]:null;
+function st50Front(c,[sku,w,h,total,panelW,panelH]){
+  const mount=["wall","mural"].includes(c.style)?"wall":"stand";
+  const scale=112/w,H=h*scale,rise=(total-h)*scale,W=panelW*scale,P=panelH*scale;
+  const y=(H-P)*.42;
+  return `<defs>
+    <linearGradient id="ID-st50-rim" x2=".1" y2="1"><stop stop-color="#c1c5ca"/><stop offset=".38" stop-color="#757a80"/><stop offset=".93" stop-color="#585b62"/><stop offset="1" stop-color="#b6bbc1"/></linearGradient>
+    <linearGradient id="ID-st50-pane" x2="1" y2=".5"><stop stop-color="#14232c"/><stop offset=".5" stop-color="#21454c"/><stop offset="1" stop-color="#10202c"/></linearGradient>
+  </defs>
+  <g class="lgfit st50" data-model="${sku}" data-mount="${mount}" data-finish="crystal_frame">
+   <title>Panasonic VIERA ${sku} · Crystal Frame</title>
+   <g transform="translate(60 35)">
+    ${mount==="wall"?"":`<g class="st50-base" transform="translate(0 ${H}) scale(1 ${rise/5})">
+     <rect x="-3.4" width="6.8" height="4" fill="#36383e"/>
+     <path d="M-20 2.3H20L22 4.4V5H-22V4.4Z" fill="#45464d"/>
+     <path d="M-22 4.45H22V5H-22Z" fill="url(#ID-st50-rim)"/>
+    </g>`}
+    <rect x="-56" width="112" height="${H}" rx=".8" fill="url(#ID-st50-rim)"/>
+    <rect x="-55.45" y=".55" width="110.9" height="${H-1.1}" rx=".45" fill="#28292e"/>
+    <rect class="st50-panel" x="${-W/2}" y="${y}" width="${W}" height="${P}" fill="#090b10"/>
+    <g class="dx650-power">
+      <rect x="${-W/2}" y="${y}" width="${W}" height="${P}" fill="url(#ID-st50-pane)"/>
+      <g transform="translate(0 ${y+P/2})" stroke="#a9ebde" fill="none" stroke-linecap="round">
+        <circle class="dx650-ring" r="10" stroke-width="1"/>
+        <path d="M-3 -4a5 5 0 1 0 6 0M0 -6V0" stroke-width="1.3"/>
+      </g>
+    </g>
+    <path d="M-55 1H11L-31 ${H-1}H-55Z" fill="#ebf6ff" opacity=".032"/>
+    <path d="M-55 ${H-1.3}H55" stroke="#15161b" stroke-width="1.3"/>
+    <path d="M-2.3 ${H-2.48}h4.6" stroke="#acafb3" stroke-width=".48"/>
+   </g>
+  </g>`;
+}
+
 // UK TX-49DX650B, Panasonic TQB0E2654U pp. 7–9, 19 and 21.
 // The same pair of feet reverses at fixed attachment points.
-const dx650Model=c=>c?.model==="panasonic_tx49dx650b";
-function dx650Front(c) {
+const vieraPowerModel=c=>c?.model==="panasonic_tx49dx650b"||!!st50Model(c);
+function vieraPowerFront(c) {
+  const plasma=st50Model(c);
+  if(plasma)return st50Front(c,plasma);
   const mount=["wall","mural"].includes(c.style)?"wall":c.style==="feet_narrow"?"feet_narrow":"feet";
   const h=112*646/1106, rise=112*53/1106;
   const foot=mount==="feet_narrow"?"M-1 -.3H1L3 2.5Q4 3.7 16 4.5L17 5.35H1Q-1 5 -1 -.3Z":"M-1 -.3H1L4 4.6L3 5.35H-13L-12 4.4Q-2 3 -1 -.3Z";
@@ -9265,10 +9307,10 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||dx650Model(config))) {
+    if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||vieraPowerModel(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (dx650Model(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
+      if (vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -9451,7 +9493,7 @@ class ApplianceCardBase extends HTMLElement {
     const exactLg = this._kind === "tv" && lgExactTvModel(this._config);
     const hisense = this._kind === "tv" && hisenseTvModel(this._config);
     const x90 = this._kind === "tv" && x90Model(this._config);
-    const svg = (this._kind==="tv" && dx650Model(this._config) ? dx650Front(this._config) : x90 ? x90Front(this._config,x90) : exactLg ? lgExactFront(this._config,exactLg) : hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const svg = (this._kind==="tv" && vieraPowerModel(this._config) ? vieraPowerFront(this._config) : x90 ? x90Front(this._config,x90) : exactLg ? lgExactFront(this._config,exactLg) : hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -9843,13 +9885,13 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const bravia=this._kind==="tv"&&x90Model(this._config);
-    const player=bravia&&hass.entities?.[this._config.entity];
+    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config));
+    const player=exactDevice&&hass.entities?.[this._config.entity];
     const tvDevice=player&&hass.devices?.[player.device_id];
-    const scopedRegistry=bravia
+    const scopedRegistry=exactDevice
       ? JSON.stringify([player?.platform,player?.device_id,tvDevice?.manufacturer,tvDevice?.model_id,tvDevice?.model,
           hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
-      : this._kind==="tv"&&dx650Model(this._config)
+      : this._kind==="tv"&&vieraPowerModel(this._config)
       ? JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.states[this._config.entity]?.entity_id,hass.states[this._config.entity]?.attributes?.restored,hass.states[this._config.entity]?.attributes?.assumed_state])
       : this._kind==="tv"&&reportedTvBrand(this._config)?JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.entities?.[this._config.entity_remote]?.platform,hass.states[this._config.entity]?.attributes?.assumed_state]):"";
     const key = this._ids().map((i) => {
@@ -10310,8 +10352,15 @@ const HISENSE_STATE = Object.freeze({ off:"off", standby:"standby", on:"screen_o
 const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE",playing:"PLAY",paused:"PAUSE",buffering:"WAIT"});
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
-  const x90=x90Model(c), dx650=dx650Model(c);
-  if(dx650){
+  const x90=x90Model(c), vieraPower=vieraPowerModel(c);
+  if(vieraPower){
+    const plasma=st50Model(c);
+    if(plasma){
+      const deviceId=hass.entities?.[c.entity]?.device_id;
+      const device=deviceId&&hass.devices?.[deviceId];
+      if(!device||!["Panasonic","Panasonic Corporation"].includes(device.manufacturer)||
+          (device.model_id||device.model)!==plasma[0])raw="";
+    }
     const a=m.main?.attributes;
     if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||
        hass.entities?.[c.entity]?.platform!=="panasonic_viera"||a?.assumed_state||a?.restored||
@@ -10330,8 +10379,8 @@ function readOnlyTvReport(m,c,hass) {
   const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
   const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
   const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
-  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:x90||dx650?null:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
-  if (!x90&&!dx650&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
+  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:x90||vieraPower?null:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  if (!x90&&!vieraPower&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
   // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
   m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
   return m;
@@ -13568,7 +13617,7 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`}))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`}))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }, { value: "brown", label: "Brown" }, { value: "teak", label: "Teak" }, { value: "sand_gold", label: "Sand Gold" }, { value: "ivy_green", label: "Ivy Green" }, { value: "navy_blue", label: "Navy Blue" }, { value: "cotton_blue", label: "Cotton Blue" }, { value: "serif_dark_blue", label: "Serif Dark Blue" }, { value: "burgundy_red", label: "Burgundy Red" }, { value: "silver", label: "Carbon Silver" }, { value: "vivid_lemon", label: "Vivid Lemon (32-inch)" }, { value: "natural_pink", label: "Natural Pink (32-inch)" }, { value: "serif_red", label: "Serif Red" }, { value: "titan_black_hairline", label: "Titan Black (Hairline)" }, { value: "platinum_silver", label: "Platinum Silver" }, { value: "brick_red", label: "Brick Red (bevelled)" }, { value: "white_beveled", label: "Bevelled White" }, { value: "legacy_red", label: "Legacy Red" }, { value: "beige_wood", label: "Beige Wood" }, { value: "oak", label: "Oak" }] } } }, // Exact models limit their own palettes
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
