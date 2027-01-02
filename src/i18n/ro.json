@@ -1549,6 +1549,7 @@
     "handle_white": "Alb",
     "handle_grey": "Gri",
     "shape": "Formă",
+    "segment_entities": "Lumini de segment (2–8, doar citire)",
     "color2": "A doua culoare (bare luminoase TV)",
     "shape_strip": "Bandă flexibilă",
     "shape_bars": "Bare luminoase TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Afișează avertizarea roșie „Ușă deschisă”"
   },
   "light": {
+    "unknown": "Necunoscut",
     "white_warm": "Alb cald",
     "white_neutral": "Alb neutru",
     "white_cold": "Alb rece",
@@ -4070,6 +4072,7 @@
     "low": "Scăzută"
   },
   "led_strip": {
+    "unknown": "Necunoscut",
     "color": "Culoare",
     "white_warm": "Alb cald",
     "white_neutral": "Alb neutru",

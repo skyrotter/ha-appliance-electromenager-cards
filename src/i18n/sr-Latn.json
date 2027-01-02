@@ -1549,6 +1549,7 @@
     "handle_white": "Bela",
     "handle_grey": "Siva",
     "shape": "Oblik",
+    "segment_entities": "Svetla segmenata (2–8, samo za čitanje)",
     "color2": "Druga boja (svetlosne trake za TV)",
     "shape_strip": "Savitljiva traka",
     "shape_bars": "Svetlosne trake za TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“"
   },
   "light": {
+    "unknown": "Nepoznato",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",
     "white_cold": "Hladna bela",
@@ -3269,6 +3271,7 @@
     "low": "Slabo"
   },
   "led_strip": {
+    "unknown": "Nepoznato",
     "color": "Boja",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",

@@ -1549,6 +1549,7 @@
     "handle_white": "Hvit",
     "handle_grey": "Grå",
     "shape": "Form",
+    "segment_entities": "Segmentlys (2–8, skrivebeskyttet)",
     "color2": "Andre farge (TV-lysstaver)",
     "shape_strip": "Fleksibel stripe",
     "shape_bars": "TV-lysstaver",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Vis det røde varselet «Døren er åpen»"
   },
   "light": {
+    "unknown": "Ukjent",
     "white_warm": "Varmhvit",
     "white_neutral": "Nøytralhvit",
     "white_cold": "Kaldhvit",
@@ -4108,6 +4110,7 @@
     "cycle_kwh": "Syklusenergi"
   },
   "led_strip": {
+    "unknown": "Ukjent",
     "color": "Farge",
     "white_warm": "Varmhvit",
     "white_neutral": "Nøytralhvit",

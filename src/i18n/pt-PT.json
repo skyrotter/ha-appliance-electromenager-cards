@@ -1503,6 +1503,7 @@
     "handle_white": "Branco",
     "handle_grey": "Cinzento",
     "shape": "Forma",
+    "segment_entities": "Luzes dos segmentos (2–8, só de leitura)",
     "color2": "Segunda cor (barras de luz para TV)",
     "shape_strip": "Fita flexível",
     "shape_bars": "Barras de luz para TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Mostrar o aviso vermelho «Porta aberta»"
   },
   "light": {
+    "unknown": "Desconhecido",
     "ceiling_globe": "Candeeiro de teto globo",
     "white_warm": "Branco quente",
     "white_neutral": "Branco neutro",
@@ -3241,6 +3243,7 @@
     "low": "Baixo"
   },
   "led_strip": {
+    "unknown": "Desconhecido",
     "color": "Cor",
     "white_warm": "Branco quente",
     "white_neutral": "Branco neutro",

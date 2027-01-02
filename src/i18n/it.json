@@ -1549,6 +1549,7 @@
     "handle_white": "Bianco",
     "handle_grey": "Grigio",
     "shape": "Forma",
+    "segment_entities": "Luci dei segmenti (2–8, sola lettura)",
     "color2": "Secondo colore (barre luminose TV)",
     "shape_strip": "Striscia flessibile",
     "shape_bars": "Barre luminose TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
   },
   "light": {
+    "unknown": "Sconosciuto",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",
     "white_cold": "Bianco freddo",
@@ -4162,6 +4164,7 @@
     "cycle_kwh": "Energia del ciclo"
   },
   "led_strip": {
+    "unknown": "Sconosciuto",
     "color": "Colore",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",

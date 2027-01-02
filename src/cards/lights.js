@@ -179,6 +179,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .spot .lit{transition-delay:var(--d,0s)}
 .noanim *{animation:none!important}
 .noanim .lit{transition:none}
+.shelly-light .shLit-em {opacity:0;transition:opacity .35s}
+.on .shelly-light .shLit-em {opacity:var(--shLit-br,0)}
+.shelly-light .shLit-indicator {opacity:0}
+.on .shelly-light .shLit-indicator {opacity:1}
+.shLit-level {transform-origin:69px 163px;transform:scaleX(var(--shLit-br,0));transition:transform .35s}
+.noanim .shelly-light *,.unavailable .shelly-light *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.shelly-light *{transition:none!important}}
+.wave-dimmer .wvDim-em {opacity:0;transition:opacity .35s}
+.on .wave-dimmer .wvDim-em {opacity:var(--wvDim-br,0)}
+.wave-dimmer .wvDim-indicator {opacity:0}
+.on .wave-dimmer .wvDim-indicator {opacity:1}
+.wvDim-level {transform-origin:69px 163px;transform:scaleX(var(--wvDim-br,0));transition:transform .35s}
+.noanim .wave-dimmer *,.unavailable .wave-dimmer *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.wave-dimmer *{transition:none!important}}
+.sonoff-light .sf-em {opacity:0;transition:opacity .35s}
+.on .sonoff-light .sf-em {opacity:var(--sf-br,0)}
+.sonoff-light .sf-indicator {opacity:0}
+.on.sf-br-real .sonoff-light .sf-indicator {opacity:1}
+.sf-level {transform-origin:69px 163px;transform:scaleX(var(--sf-br,0));transition:transform .35s}
+.noanim .sonoff-light *,.unavailable .sonoff-light *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.sonoff-light *{transition:none!important}}
+
 `;
 
   // ---- dessins (viewBox 0 0 200 180), gradients préfixés par la sorte pour rester uniques ----
@@ -479,6 +501,179 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const GLOBE_IMG = 'data:image/webp;base64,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';
 
   // couleur par défaut de chaque luminaire (blanc chaud, sauf les cas particuliers)
+  // Exact Shelly front elevations. OEM product references in docs/cards/lights.md.
+  const SHELLY_LIGHTS=Object.freeze({
+    shelly_vintage_a60:{label:'Vintage A60',kind:'filament_bulb',mode:'fixed',body:'clear',w:60,h:117,cap:'E27'},
+    shelly_vintage_st64:{label:'Vintage ST64',kind:'filament_bulb',mode:'fixed',body:'tall',w:64,h:160,cap:'E27'},
+    shelly_vintage_g125:{label:'Vintage G125',kind:'filament_bulb',mode:'fixed',body:'amber',w:125,h:155,cap:'E27'},
+    shelly_duo_e27:{label:'Duo E27',kind:'light_bulb',mode:'ct',body:'frost',w:60,h:122,cap:'E27'},
+    shelly_duo_rgbw:{label:'Duo RGBW E27',kind:'color_bulb',mode:'rgb',body:'frost',w:60,h:122,cap:'E27'},
+    shelly_duo_gu10:{label:'Duo GU10',kind:'light_bulb',mode:'ct',body:'gu10',w:50,h:73,cap:'GU10'},
+    shelly_duo_rgbw_gu10:{label:'Duo RGBW GU10',kind:'color_bulb',mode:'rgbct',body:'gu10',w:50,h:73,cap:'GU10',minK:3000},
+    shelly_bulb_gen1:{label:'Bulb (SHBLB-1)',kind:'color_bulb',mode:'rgbct',body:'legacy_ribbed',w:60,h:125,cap:'E27',minK:3000},
+    shelly_duo_gen3:{label:'Duo Bulb E27 Gen3',kind:'light_bulb',mode:'ct',body:'frost',w:60,h:110,cap:'E27'},
+    shelly_multicolor_gen3:{label:'Multicolor Bulb E27 Gen3',kind:'color_bulb',mode:'rgbct',body:'frost',w:60,h:110,cap:'E27'},
+    shelly_dimmer2:{label:'Dimmer 2',kind:'light_bulb',mode:'dim',body:'compact',w:42,h:36,case:'#17ac28',term:'#2869cc',n:7},
+    shelly_plus_0_10v:{label:'Plus 0-10V Dimmer',kind:'light_bulb',mode:'dim',body:'compact',w:37,h:42,case:'#e2e3e8',term:'#278add',n:6},
+    shelly_plus_wall_dimmer:{label:'Plus Wall Dimmer (US)',kind:'light_bulb',mode:'dim',body:'wall',w:70,h:120,case:'#e5e4e1'},
+    shelly_dimmer_gen3:{label:'Dimmer Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:42.5,h:38,case:'#7cbd23',term:'#33373a',n:6},
+    shelly_dimmer_010_gen3:{label:'Dimmer 0/1-10V PM Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#285fb3',term:'#31363d',n:7},
+    shelly_dali_dimmer_gen3:{label:'DALI Dimmer Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:37,h:42,case:'#86bd2a',term:'#31363d',n:6},
+    shelly_dimmer_gen4:{label:'Dimmer Gen4',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#8ac52a',term:'#303839',n:6},
+    shelly_dimmer_gen4_us:{label:'Dimmer Gen4 US',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#8ac52a',term:'#303839',n:6},
+    shelly_dimmer_010_gen4:{label:'Dimmer 0/1-10V PM Gen4',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#4925b8',term:'#383a41',n:7},
+    shelly_pro_dimmer_1pm:{label:'Pro Dimmer 1PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#76ba35',term:'#37a45a',n:3},
+    shelly_pro_dimmer_2pm:{label:'Pro Dimmer 2PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#76ba35',term:'#37a45a',n:3},
+    shelly_pro_dimmer_010:{label:'Pro Dimmer 0/1-10V PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#1d5fbb',term:'#1c9aa1',n:3},
+    shelly_rgbw2:{label:'RGBW2',kind:'color_bulb',mode:'rgb',body:'compact',w:43,h:38,case:'#e5b82d',term:'#2459ba',n:7},
+    shelly_plus_rgbw_pm:{label:'Plus RGBW PM',kind:'color_bulb',mode:'rgb',body:'compact',w:37,h:42,case:'#e9c94b',term:'#31ad92',n:8},
+    shelly_pro_rgbww_pm:{label:'Pro RGBWW PM',kind:'color_bulb',mode:'rgbct',body:'pro',w:19,h:94,case:'#e8bd3d',term:'#369bbb',n:3},
+  });
+  const shLitModel=(kind,c)=>{const k=String(c?.model||'').toLowerCase();return Object.hasOwn(SHELLY_LIGHTS,k)&&SHELLY_LIGHTS[k].kind===kind?SHELLY_LIGHTS[k]:null;};
+  const shLitValid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const shLitAvailable=s=>!!s&&/^(on|off)$/.test(s.state);
+  const shLitCaps=(m,s)=>{
+    const a=s?.attributes||{},ok=shLitAvailable(s)&&String(s.entity_id||'').startsWith('light.'), modes=ok&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];
+    return {ok,dim:modes.some(x=>['brightness','color_temp','hs','xy','rgb','rgbw','rgbww','white'].includes(x)),ct:['ct','rgbct'].includes(m.mode)&&modes.includes('color_temp'),rgb:['rgb','rgbct'].includes(m.mode)&&modes.some(x=>['hs','xy','rgb','rgbw','rgbww'].includes(x))};
+  };
+  const shLitColor=(m,s)=>{
+    const neutral='#d4d8dd';if(!shLitAvailable(s)||s.state!=='on'||m.mode==='dim')return neutral;
+    if(m.mode==='fixed'&&String(s.entity_id||'').startsWith('light.'))return kelvin(2700);
+    const a=s.attributes||{},c=shLitCaps(m,s),mode=a.color_mode;
+    const minK=m.minK||2700,k=shLitValid(a.color_temp_kelvin,minK,6500)?a.color_temp_kelvin:shLitValid(a.color_temp,1e6/6500,1e6/minK)?1e6/a.color_temp:null;
+    if(c.ct&&mode==='color_temp'&&k!==null)return kelvin(k);
+    if(['Duo RGBW E27','Duo RGBW GU10'].includes(m.label)&&mode==='white'&&c.ok)return kelvin(4000);
+    if(c.rgb&&['hs','xy','rgb','rgbw','rgbww'].includes(mode)&&Array.isArray(a.rgb_color)&&a.rgb_color.length===3&&a.rgb_color.every(x=>shLitValid(x,0,255)))return 'rgb('+a.rgb_color.map(Math.round).join(',')+')';
+    return neutral;
+  };
+  const shLitOptions=kind=>Object.entries(SHELLY_LIGHTS).filter(([,m])=>m.kind===kind).map(([value,m])=>({value,label:'Shelly '+m.label}));
+  const shLitArt=m=>{
+    const defs='<defs><linearGradient id="shmetal"><stop stop-color="#858b94"/><stop offset=".25" stop-color="#e5e7eb"/><stop offset=".6" stop-color="#a2a8b1"/><stop offset="1" stop-color="#747d87"/></linearGradient><linearGradient id="shwhite"><stop stop-color="#b6bdc4"/><stop offset=".4" stop-color="#f5f6f5"/><stop offset="1" stop-color="#b7bdc5"/></linearGradient></defs>';
+    const isController=['compact','wall','pro'].includes(m.body);
+    const start='<g class="shelly-light" data-model="'+m.label+'" data-view="front">';
+    if(m.body==='gu10')return defs+start.replace('data-view=', 'data-cap="GU10" data-projection="face-and-elevation" data-view=')+
+      '<g aria-label="Straight-on emitting face"><circle cx="57" cy="77" r="38" fill="url(#shwhite)" stroke="#a1a8ae"/><circle cx="57" cy="77" r="33" fill="#cbd0d2" stroke="#939ba2"/><circle cx="57" cy="77" r="30" fill="#e1e4e4"/><circle class="shLit-em" cx="57" cy="77" r="30" fill="var(--lc)"/></g>'+
+      '<g aria-label="Orthographic cap elevation" transform="translate(114 30)"><path d="M0 0H60V11L45 37L42 70H18L15 37L0 11Z" fill="url(#shwhite)" stroke="#a4a9af"/><rect x="0" y="0" width="60" height="8" rx="2" fill="#e3e6e7"/><rect class="shLit-em" x="1" y="1" width="58" height="6" rx="2" fill="var(--lc)"/><path d="M17 40H43" stroke="#c5c9cd"/><text x="30" y="57" text-anchor="middle" font-size="5" fill="#888e92">Shelly</text><path d="M22 70V81M38 70V81" stroke="#9a9da2" stroke-width="3"/><path d="M18 80H26V84H18ZM34 80H42V84H34Z" fill="url(#shmetal)" stroke="#848a90"/></g></g>';
+    if(m.body==='legacy_ribbed')return defs+start.replace('data-view=', 'data-cap="E27" data-view=')+
+      '<g transform="translate(66 10)"><path d="M1 32V24C1 7 15 0 34 0S67 7 67 24V32Z" fill="url(#shwhite)" stroke="#a1a8ae"/><path class="shLit-em" d="M2 31V24C2 7 15 1 34 1S66 7 66 24V31Z" fill="var(--lc)"/><path d="M1 32H67L53 91L48 111H20L15 91Z" fill="#a4a8ab" stroke="#747b82"/>'+
+      [8,16,24,32,40,48,56].map(x=>'<path d="M'+x+' 34L'+(21+x*.39)+' 108" stroke="#68727a" stroke-width="2" stroke-linecap="round"/>').join('')+
+      '<path d="M20 110H48V130H20Z" fill="url(#shmetal)" stroke="#787e84"/>'+[114,119,124].map(y=>'<path d="M20 '+y+'l28 2" stroke="#727980"/>').join('')+'<path d="M21 130H47L43 135H25Z" fill="#4d5359"/><circle cx="34" cy="135" r="3" fill="#a5a9ad"/></g></g>';
+    if(isController){
+      const h=Math.min(134,112*m.h/m.w),w=h*m.w/m.h,x=100-w/2,y=12+(134-h)/2;
+      let art;
+      if(m.body==='wall')art='<rect width="100" height="100" rx="1.5" fill="#e7e5e2" stroke="#c8c7c3"/><rect x="24" y="19" width="52" height="63" rx="1" fill="#e5e4e2" stroke="#b1b1af"/><rect x="31" y="26" width="38" height="49" fill="#efedeb" stroke="#ccc"/><circle cx="50" cy="68" r="3" fill="none" stroke="#83adc2"/>';
+      else if(m.body==='pro')art='<rect width="100" height="100" rx="1" fill="'+m.case+'" stroke="#777"/><rect width="100" height="13" fill="'+m.term+'"/><rect y="88" width="100" height="12" fill="'+m.term+'"/><rect x="8" y="31" width="84" height="38" rx="2" fill="#ffffff" opacity=".15"/><text x="50" y="45" fill="#fff" text-anchor="middle" font-size="12" textLength="82">Shelly</text><text x="50" y="55" fill="#fff" text-anchor="middle" font-size="8">'+(m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('RGBWW')?'RGBWW':'0/1-10V')+'</text>';
+      else art='<path d="M0 0H100V77L79 100H21L0 77Z" fill="'+m.case+'" stroke="#657178"/><rect width="100" height="19" rx="2" fill="'+m.term+'"/><text x="50" y="44" text-anchor="middle" fill="#263135" font-size="5.4">'+m.label+'</text><text x="50" y="79" text-anchor="middle" fill="#263135" font-size="10" font-style="italic">Shelly</text>';
+      if(m.body!=='wall')art+=Array.from({length:m.n},(_,i)=>'<circle cx="'+((i+.5)*100/m.n)+'" cy="8.5" r="'+(m.body==='pro'?4:4.3)+'" fill="#c4c7c9" stroke="#5c5e63"/>').join('');
+      return defs+start+'<g transform="translate('+x+' '+y+') scale('+w/100+' '+h/100+')">'+art+'</g><g class="shLit-indicator"><rect x="69" y="161" width="62" height="4" rx="2" fill="#69717c" opacity=".35"/><rect class="shLit-level" x="69" y="161" width="62" height="4" rx="2" fill="var(--lc)"/></g></g>';
+    }
+    const w=Math.min(116,145*m.w/m.h), h=145, x=100-w/2;
+    const g=m.body==='amber'?'M10 80C0 66 -2 45 2 31C7 12 21 1 30 1C44 1 60 15 60 40C60 63 49 78 42 85V96H18V87Z':m.body==='tall'?'M18 96V83C12 71 3 55 3 30C3 10 15 2 30 0C45 2 57 10 57 30C57 55 48 71 42 83V96Z':'M18 96V84C18 67 0 58 0 35C0 13 14 1 30 1S60 13 60 35C60 58 42 67 42 84V96Z';
+    const frost=m.body==='frost', amber=m.body==='amber', base=amber?'#b59a4c':'url(#shmetal)';
+    const fil=amber?'M26 24C11 30 49 33 32 38S12 43 30 48S48 54 26 61S15 66 33 73':'M18 24L20 72M27 24L27 72M36 24L36 72M42 24L40 72';
+    const neck=frost?'<path d="M3 44H57C55 63 43 77 42 96H18C17 77 5 63 3 44Z" fill="url(#shwhite)"/><text x="30" y="73" text-anchor="middle" fill="#8a9098" font-size="5">Shelly</text>':'<path d="M18 73L27 83V94M40 73L33 83V94" fill="none" stroke="#90949b" stroke-width=".8"/>';
+    return defs+start.replace('data-view=', 'data-cap="'+m.cap+'" data-view=')+'<g transform="translate('+x+' 8) scale('+w/60+' '+h/118+')"><path d="'+g+'" fill="'+(frost?'url(#shwhite)':amber?'#b58c36':'#b9c4ce')+'" fill-opacity="'+(frost?1:amber?.32:.19)+'" stroke="#a6acb4" stroke-width=".7"/>'+(frost?'<path class="shLit-em" d="M1 38C1 12 14 2 30 2S59 12 59 38L57 44H3Z" fill="var(--lc)"/>':'<path d="'+fil+'" fill="none" stroke="#b58d43" stroke-width="1.8"/><path class="shLit-em" d="'+fil+'" fill="none" stroke="var(--lc)" stroke-width="2.5"/>')+neck+'<rect x="18" y="96" width="24" height="15" rx="1" fill="'+base+'" stroke="#777b80"/>'+[98,102,106].map(z=>'<path d="M18 '+z+'l24 2" stroke="#777b80" stroke-width=".65"/>').join('')+'<path d="M19 111H41L37 115H23Z" fill="#555" /><circle cx="30" cy="115" r="3" fill="#a4a5a6"/></g></g>';
+  };
+
+  const WAVE_DIMMERS=Object.freeze({"shelly_wave_dimmer_anz":{"label":"Wave Dimmer ANZ","type":"dimmer","shape":"compact","case":"#37a35f","n":6,"channels":1,"codes":["QNDM-0A101AUL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_dimmer_eu_lr":{"label":"Wave Dimmer EU LR","type":"dimmer","shape":"compact","case":"#37a35f","n":6,"channels":1,"codes":["QLDM-0A101EUL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_dimmer_us_lr":{"label":"Wave Dimmer US LR","type":"dimmer","shape":"compact","case":"#81b72c","n":6,"channels":1,"codes":["QNDM-0A101USL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_pro_dimmer_1pm":{"label":"Wave PRO Dimmer 1PM","type":"dimmer","shape":"pro","case":"#289d4b","n":6,"channels":1,"codes":["QPDM-0A1P01EU","QPDM-0A1P01US","QPDM-0A1P01AU","QUDM-0A1P01EU","QUDM-0A1P01US"],"kind":"light_bulb","mode":"dim"},"shelly_wave_pro_dimmer_2pm":{"label":"Wave PRO Dimmer 2PM","type":"dimmer","shape":"pro","case":"#289d4b","n":6,"channels":2,"codes":["QPDM-0A2P01EU","QPDM-0A2P01US","QPDM-0A2P01AU","QUDM-0A2P01EU","QUDM-0A2P01US"],"kind":"light_bulb","mode":"dim"}});
+  // Physically front-on, not an electrical diagram. The surrounding indicator is card telemetry,
+  // not the printed LEDs or relay contacts. Regional aliases are documented separately.
+  const wdModuleArt=(m,cx=84,cy=75,maxH=112)=>{
+    const mini=m.shape==='mini',pro=m.shape==='pro'||m.shape==='pro3',wide=m.shape==='pro3',compact=m.shape==='compact',h=pro?maxH:mini?maxH*.71:maxH*.81,w=pro?h*(wide?53/96:19/94):h*(mini?35/29:42/37),x=cx-w/2,y=cy-h/2;
+    const color=m.case,dark=color==='#222426'||color==='#282b2d'||color==='#4a4d50';
+    const rect=(x,y,w,h,r,fill,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".55"/>';
+    const text=(x,y,t,sz,fill)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" text-anchor="middle" font-size="'+sz+'">'+t+'</text>';
+    const screws=(start,yy,ww,n)=>Array.from({length:n},(_,i)=>{const sx=start+(i+.5)*ww/n,r=Math.min(3.7,ww/n*.32);return '<circle cx="'+sx+'" cy="'+yy+'" r="'+r+'" fill="#d5d8d9" stroke="#73787c" stroke-width=".5"/><path d="M'+(sx-r*.65)+' '+(yy-r*.45)+'l'+(r*1.3)+' '+(r*.9)+'" stroke="#7a7f82" stroke-width=".65"/>';}).join('');
+    let art='';
+    if(pro){
+      const n=wide?6:2,terminalW=w*.86;
+      if(m.lr)art+='<path d="M'+x+' '+(y+h*.36)+'q-8 -3 -9 -11v-23" fill="none" stroke="#383c41" stroke-width="1.7" stroke-linecap="round"/>';
+      art+=rect(x,y,w,h,1.7,color,'#64696d')+rect(x+w*.07,y+1,terminalW,h*.14,1,'#38945e','#3c4b45')+screws(x+w*.07,y+h*.07,terminalW,n)+rect(x+w*.07,y+h*.86,terminalW,h*.13,1,'#2f8856','#535d55')+screws(x+w*.07,y+h*.92,terminalW,wide?6:2)+rect(x+w*.05,y+h*.23,w*.9,h*.58,1,dark?'#24272a':color,'#60656b');
+      art+=text(cx,y+h*.53,'Shelly',wide?10:6.3,'#e5e8ea')+text(cx,y+h*.60,m.label.includes('3')?'Pro 3':m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('Shutter')?'Shutter':m.label.includes('Pro 2')?'Pro 2':'Pro 1',wide?6:4,'#e2e6e7');
+      art+=Array.from({length:m.channels||1},(_,i)=>'<circle cx="'+(cx+(i-(Math.max(m.channels,1)-1)/2)*Math.min(10,w*.2))+'" cy="'+(y+h*.34)+'" r="1.0" fill="#5e6368"/>').join('');
+      art+='<circle cx="'+cx+'" cy="'+(y+h*.72)+'" r="'+(wide?3.5:2.8)+'" fill="#555a5e" stroke="#777c80" stroke-width=".5"/>';
+    }else{
+      art=(compact?'<path d="M'+x+' '+y+'H'+(x+w)+'V'+(y+h*.76)+'L'+(x+w*.78)+' '+(y+h)+'H'+(x+w*.22)+'L'+x+' '+(y+h*.76)+'Z" fill="'+color+'" stroke="#626c74" stroke-width=".8"/>':rect(x,y,w,h,4,color,'#7a848d'));
+      art+=rect(x+3,y+3,w-6,h*.20,2,'#e9ebeb','#a1a7ab')+screws(x+5,y+3+h*.1,w-10,m.n);
+      art+=text(cx,y+h*.46,m.label.replace(/^Wave /,'').replace(/ \(mesh\/LR\)/,''),Math.min(7,w*.082),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+=text(cx,y+h*.72,'Shelly',Math.min(13,w*.15),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+='<path d="M'+(x+4)+' '+(y+h*.29)+'H'+(x+w-4)+'" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width=".7"/>';
+    }
+    return art;
+  };
+
+  const wvDimModel=(kind,c)=>{const k=String(c?.model||'').toLowerCase();return kind==='light_bulb'?(Object.hasOwn(WAVE_DIMMERS,k)?WAVE_DIMMERS[k]:Object.values(WAVE_DIMMERS).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null):null;};
+  const wvDimValid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const wvDimAvailable=s=>!!s&&String(s.entity_id||'').startsWith('light.')&&['on','off'].includes(s.state);
+  const wvDimCaps=(m,s)=>{const ok=wvDimAvailable(s),a=s?.attributes||{},modes=ok&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];return{ok,dim:modes.includes('brightness'),ct:false,rgb:false};};
+  const wvDimColor=()=> '#d4d8dd';
+  const wvDimOptions=kind=>kind==='light_bulb'?Object.entries(WAVE_DIMMERS).map(([value,m])=>({value,label:'Shelly '+m.label})):[];
+  const wvDimArt=m=>'<g class="wave-dimmer" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'">'+wdModuleArt(m,100,81,130)+'<g class="wvDim-indicator"><rect x="69" y="161" width="62" height="4" rx="2" fill="#68717c" opacity=".35"/><rect class="wvDim-level" x="69" y="161" width="62" height="4" rx="2" fill="#91c773"/></g></g>';
+
+  // SONOFF exact legacy bulb / dimmer models. Body/cap measurements come from OEM manuals.
+  const SONOFF_LIGHTS = Object.freeze({
+    sonoff_b02_b_a60: { label:'B02-B-A60', kind:'light_bulb', mode:'ct', body:'frost', w:60,h:118,cap:'E27',minK:2700,maxK:6500 },
+    sonoff_b05_b_a60: { label:'B05-B-A60', kind:'color_bulb', mode:'rgb', body:'frost', w:60,h:118,cap:'E27',minK:2700,maxK:6500 },
+    sonoff_b02_bl_a60: { label:'B02-BL-A60', kind:'light_bulb', mode:'ct', body:'frost', w:60,h:112,cap:'E27',minK:2700,maxK:6500 },
+    sonoff_b02_bl_a19: { label:'B02-BL-A19', kind:'light_bulb', mode:'ct', body:'frost', w:60,h:112,cap:'E26',minK:2700,maxK:6500 },
+    sonoff_b05_bl_a60: { label:'B05-BL-A60', kind:'color_bulb', mode:'rgb', body:'frost', w:60,h:112,cap:'E27',minK:2700,maxK:6500 },
+    sonoff_b05_bl_a19: { label:'B05-BL-A19', kind:'color_bulb', mode:'rgb', body:'frost', w:60,h:112,cap:'E26',minK:2700,maxK:6500 },
+    sonoff_b02_f_a19: { label:'B02-F-A19', kind:'filament_bulb', mode:'ct', body:'filament', tint:'cream',w:60,h:110,cap:'E26',minK:2700,maxK:5000 },
+    sonoff_b02_f_a60: { label:'B02-F-A60', kind:'filament_bulb', mode:'ct', body:'filament', tint:'cyan',w:60,h:104,cap:'E27',minK:2200,maxK:6500 },
+    sonoff_b02_f_st64: { label:'B02-F-ST64', kind:'filament_bulb', mode:'ct', body:'tall', tint:'amber',w:64,h:138,cap:'E27',minK:1800,maxK:5000 },
+    sonoff_d1: { label:'D1', kind:'light_bulb', mode:'dim', body:'d1',w:47,h:62 },
+    sonoff_mini_dim: { label:'MINI-DIM', kind:'light_bulb', mode:'dim', body:'mini',w:45,h:39.4,color:'#315cb0' },
+    sonoff_mini_zbdim: { label:'MINI-ZBDIM', kind:'light_bulb', mode:'dim',body:'mini',w:45,h:39.4,color:'#25a2d5' },
+    sonoff_mini_dim_e: { label:'Orb-DIM (MINI-DIM-E)', kind:'light_bulb',mode:'dim',body:'orb',w:86,h:86 },
+    sonoff_mini_zbdim_e: { label:'Orb-ZBDIM (MINI-ZBDIM-E)', kind:'light_bulb',mode:'dim',body:'orb',w:86,h:86 },
+  });
+  const sfModel = (kind,c) => { const k=String(c?.model||'').toLowerCase();return Object.hasOwn(SONOFF_LIGHTS,k)&&SONOFF_LIGHTS[k].kind===kind?SONOFF_LIGHTS[k]:null; };
+  const sfValid = (v,min,max) => typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const sfAvailable = (s) => !!s && /^(on|off)$/.test(s.state);
+  const sfCaps = (m,s) => {
+    const a=s?.attributes||{}, valid=sfAvailable(s)&&String(s.entity_id||'').startsWith('light.'), modes=valid&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];
+    const lo=Math.max(m.minK??1000,sfValid(a.min_color_temp_kelvin,1000,40000)?a.min_color_temp_kelvin:1000),hi=Math.min(m.maxK??40000,sfValid(a.max_color_temp_kelvin,1000,40000)?a.max_color_temp_kelvin:40000);
+    return { ok:valid,lo,hi,dim:modes.some(x=>['brightness','color_temp','hs','xy','rgb','rgbw','rgbww','white'].includes(x)),
+      ct:m.mode!=='dim'&&lo<=hi&&modes.some(x=>['color_temp','rgbw','rgbww'].includes(x)),
+      rgb:m.mode==='rgb'&&modes.some(x=>['hs','xy','rgb','rgbw','rgbww'].includes(x)) };
+  };
+  const sfRgb = (v) => Array.isArray(v)&&v.length===3&&v.every(x=>sfValid(x,0,255))?v.map(Math.round):null;
+  const sfColor = (m,s) => {
+    if (!sfAvailable(s)||s.state!=='on'||m.mode==='dim') return '#d4d8dd';
+    const a=s.attributes||{}, c=sfCaps(m,s), mode=a.color_mode;
+    const k=sfValid(a.color_temp_kelvin,1000,40000)?a.color_temp_kelvin:sfValid(a.color_temp,25,1000)?1e6/a.color_temp:null;
+    if(c.ct&&(mode==='color_temp'||!mode)&&k!==null&&k>=c.lo&&k<=c.hi)return kelvin(k);
+    const rgb=sfRgb(a.rgb_color);
+    if(c.rgb&&(!mode||['hs','xy','rgb','rgbw','rgbww'].includes(mode))){
+      if(rgb)return `rgb(${rgb.join(',')})`;
+      if(Array.isArray(a.hs_color)&&a.hs_color.length===2&&sfValid(a.hs_color[0],0,360)&&sfValid(a.hs_color[1],0,100)){
+        const [h,sv]=a.hs_color,sat=sv/100,f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-sat*Math.max(0,Math.min(k,4-k,1))));};return `rgb(${[f(5),f(3),f(1)].join(',')})`;
+      }
+    }
+    return '#d4d8dd'; // neutral when the entity has no current colour, not a claimed colour
+  };
+  const sfOptions = kind => Object.entries(SONOFF_LIGHTS).filter(([,m])=>m.kind===kind).map(([value,m])=>({value,label:'SONOFF '+m.label}));
+  const sfArt = (m) => {
+    // Straight-on orthographic elevation; dimensions are scaled to a common maximum height.
+    const controls = m.mode==='dim';
+    const w=controls?Math.min(104,126*m.w/m.h):Math.min(96,145*m.w/m.h), h=controls?Math.min(118,102*m.h/m.w):145;
+    const x=100-w/2, y=12+(145-h)/2;
+    const defs='<defs><linearGradient id="sfmetal" x1="0" x2="1"><stop stop-color="#777c84"/><stop offset=".25" stop-color="#e2e5e8"/><stop offset=".55" stop-color="#a3a8b0"/><stop offset=".84" stop-color="#eef0f3"/><stop offset="1" stop-color="#777c84"/></linearGradient><linearGradient id="sfwhite"><stop stop-color="#b9bec6"/><stop offset=".38" stop-color="#f5f5f4"/><stop offset=".75" stop-color="#e1e2e3"/><stop offset="1" stop-color="#a6adb7"/></linearGradient><linearGradient id="sfglass"><stop stop-color="#a5c7d5" stop-opacity=".34"/><stop offset=".4" stop-color="#f6fcff" stop-opacity=".13"/><stop offset=".75" stop-color="#cadde8" stop-opacity=".20"/><stop offset="1" stop-color="#99bac9" stop-opacity=".47"/></linearGradient><linearGradient id="sfamber"><stop stop-color="#be8c40" stop-opacity=".52"/><stop offset=".35" stop-color="#ffe0a2" stop-opacity=".25"/><stop offset=".75" stop-color="#e8b56c" stop-opacity=".28"/><stop offset="1" stop-color="#a97632" stop-opacity=".53"/></linearGradient><linearGradient id="sfcream"><stop stop-color="#cfc8b4"/><stop offset=".35" stop-color="#f5f0e0"/><stop offset=".75" stop-color="#e8e0cb"/><stop offset="1" stop-color="#c6beaa"/></linearGradient></defs>';
+    let body='';
+    if(controls){
+      if(m.body==='d1')body=`<rect width="100" height="100" rx="17" fill="#292b2f" stroke="#666b74" stroke-width=".9"/>${Array.from({length:22},(_,i)=>`<path d="M${11+i*3.6} 13v74" stroke="#404247" stroke-width=".6"/>`).join('')}<circle cx="50" cy="38" r="5.5" fill="#181a1e" stroke="#5d6066"/><text x="50" y="74" fill="#61646a" font-size="7" text-anchor="middle">SONOFF</text>`;
+      else if(m.body==='orb') body='<rect width="100" height="100" rx="3" fill="url(#sfwhite)" stroke="#a7adb5" stroke-width=".8"/><circle cx="50" cy="50" r="29" fill="#e7e8e9" stroke="#a1a6ae" stroke-width="1"/><circle cx="50" cy="50" r="25" fill="url(#sfwhite)"/><circle cx="50" cy="50" r="2.1" fill="#b0b4b9"/>';
+      else body=`<rect width="100" height="100" rx="13" fill="url(#sfwhite)" stroke="#c0c3c8"/><rect y="79" width="100" height="21" rx="2" fill="${m.color}"/><circle cx="40" cy="14" r="5" fill="#f4f4f3" stroke="#b8bbc2"/><rect x="49" y="9" width="15" height="10" rx="5" fill="#e4e5e7" stroke="#d0d3d7"/><text x="50" y="52" text-anchor="middle" fill="#70767e" font-size="8.5">SONOFF</text>${Array.from({length:6},(_,i)=>`<circle cx="${11+15.6*i}" cy="88" r="4.3" fill="#28303b" stroke="#87a4b9"/><path d="M${8.6+15.6*i} 88h4.8" stroke="#bdc2c7" stroke-width="1"/>`).join('')}`;
+      return `${defs}<g class="sonoff-light" data-model="${m.label}" data-view="front"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${body}</g><g class="sf-indicator"><rect x="69" y="161" width="62" height="4" rx="2" fill="#68717c" opacity=".35"/><rect class="sf-level" x="69" y="161" width="62" height="4" rx="2" fill="#efc57c"/></g></g>`;
+    }
+    const fil=m.body!=='frost', tall=m.body==='tall';
+    const globe=tall?'M18 96C18 83 3 57 3 35C3 11 20 2 27 2Q30 -2 33 2C41 2 57 12 57 35C57 56 42 84 42 96Z':'M18 96V85C18 70 0 53 0 35C0 13 13 1 30 1C47 1 60 13 60 35C60 53 42 70 42 85V96Z';
+    const neck=fil?'<rect x="21" y="80" width="18" height="16" fill="#b5bcc6" stroke="#747b84" stroke-width=".6"/>':'<path d="M3 43C5 62 16 72 18 85V96H42V85C44 72 55 62 57 43Z" fill="url(#sfwhite)" stroke="#bac0c7" stroke-width=".6"/><text x="30" y="77" text-anchor="middle" fill="#888e96" font-size="4.5">SONOFF</text>';
+    const screw=`<rect x="17.2" y="96" width="25.6" height="14.6" rx="1" fill="url(#sfmetal)" stroke="#737b86" stroke-width=".75"/>${[98,101,104,107].map(z=>`<path d="M18 ${z}l24 2" stroke="#737986" stroke-width=".65"/>`).join('')}<path d="M19 111H41L37 115H23Z" fill="#454b54"/><circle cx="30" cy="115" r="3.6" fill="#a8a9a9"/>`;
+    const filaments=fil&&m.tint!=='cream'?`<g stroke="#b79344" stroke-width="1.55" stroke-linecap="round"><path d="M21 30L18 70M27 29L25 70M33 29L35 70M39 30L42 70"/></g><g class="sf-em" stroke="var(--lc)" stroke-width="2.3" stroke-linecap="round"><path d="M21 30L18 70M27 29L25 70M33 29L35 70M39 30L42 70"/></g><path d="M18 70L25 82M42 70L35 82M25 70V82M35 70V82" stroke="#88909a" stroke-width=".7"/>`:'';
+    return `${defs}<g class="sonoff-light" data-model="${m.label}" data-view="front" data-cap="${m.cap}" data-finish="${m.tint||'white'}"><g transform="translate(${x} 10) scale(${w/60} ${h/118})"><path d="${globe}" fill="${fil?(m.tint==='amber'?'url(#sfamber)':m.tint==='cream'?'url(#sfcream)':'url(#sfglass)'):'url(#sfwhite)'}" stroke="#aaaeb7" stroke-width=".7"/>${(!fil||m.tint==='cream')?`<path class="sf-em" d="${m.tint==='cream'?globe:'M3 32C3 13 15 2 30 2S57 13 57 32L57 43H3Z'}" fill="var(--lc)"/>`:filaments}${neck}<path d="M12 17C6 24 5 35 7 43" stroke="#fff" opacity=".5" stroke-width="1.1" fill="none"/>${screw}</g></g>`;
+  };
+
   const KINDS = {
     light_bulb: { color: '#ffc46b', re: /ampoule|bulb|lampe|lamp/i, icon: 'mdi:lightbulb' },
     color_bulb: { color: '#ff7ad9', re: /ampoule|bulb|rgb|couleur|color|hue/i, icon: 'mdi:lightbulb-variant' },
@@ -652,6 +847,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass.states[id]; }
     // entity_bulb : ampoule qui règle la luminosité et la couleur quand `entity` (relais, interrupteur) allume et éteint
     _lt() { return this._c.entity_bulb || this._c.entity; }
+    _shLit() { return shLitModel(this.kind,this._c); }
+    _shLitControl() { const m=this._shLit();return m?shLitCaps(m,this._st(this._lt())):null; }
+    _wvDim() { return wvDimModel(this.kind,this._c); }
+    _wvDimControl() { const m=this._wvDim();return m?wvDimCaps(m,(this._dvIn&&this._dvIn.entity!==this._c.entity)||(this._c.entity_bulb&&this._c.entity_bulb!==this._c.entity)?null:this._st(this._lt())):null; }
+    _nativeLightAvailable(){const c=this._c,primary=this._st(c.entity),bulb=c.entity_bulb&&this._st(c.entity_bulb);return shLitAvailable(primary)&&['light','switch','input_boolean'].includes(String(c.entity||'').split('.')[0])&&(!c.entity_bulb||(String(c.entity_bulb).startsWith('light.')&&shLitAvailable(bulb)));}
+    _auxLightControl(){const cap=this._wvDim()?this._wvDimControl():this._shLitControl()||this._sfControl();return cap&&!this._nativeLightAvailable()?{...cap,ok:false,dim:false,ct:false,rgb:false}:cap;}
+    _sf() { return sfModel(this.kind,this._c); }
+    _sfControl() { const m=this._sf();return m?sfCaps(m,this._st(this._lt())):null; }
+
     _num(id) { return window.applianceNum(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
@@ -665,13 +869,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const color = this.kind === 'color_bulb', cfgImg = String(this._c.image || '').trim(), imgOn = String(this._c.image_on || '').trim(), imgOff = String(this._c.image_off || '').trim();
       // image_on / image_off : deux photos distinctes ; la photo « allumée » apparaît en fondu selon la luminosité (l'une des deux peut retomber sur `image`)
       const lamp = LAMPS.find((m) => m.kind === this.kind && m.value === this._c.model);
+      const shelly = this._shLit(), waveDim=this._wvDim();
+      const sonoff = this._sf();
       const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? (Object.hasOwn(HUE, this._c.model) && HUE[this._c.model]) : null;
       const ring = !imgOn && !imgOff && !cfgImg && RINGS[this._c.model] && RINGS[this._c.model].kind === this.kind ? RINGS[this._c.model] : null; this._ring = ring;
       const img = pair ? (imgOff || cfgImg || imgOn) : cfgImg || (hue ? hue.off : this.kind === 'ceiling_globe' ? GLOBE_IMG : '');
       const usp = this._floodlight();
       root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${usp ? USP.css + '.stage{max-width:calc(320px * var(--illus-scale,1));background:none}.stage svg.usp{margin:0 auto}' : ''}</style><ha-card>
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
-        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
+        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${shelly ? shLitArt(shelly) : waveDim ? wvDimArt(waveDim) : sonoff ? sfArt(sonoff) : lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
           ${this._c.power_toggle === true ? '<button data-a="toggle"><ha-icon icon="mdi:power"></ha-icon><span></span></button>' : '<button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>'}
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
@@ -714,7 +920,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.getElementById('ltpal').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._lt()) return;
         const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
-        if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
+        const shLit=this._auxLightControl(); if(shLit&&(!shLit.ok||(kind==='k'?!shLit.ct:(!shLit.rgb||!sfRgb(v.split(',').map(Number))))))return;
+        const sf=this._sfControl(); if(sf&&(!sf.ok||(kind==='k'?(!sf.ct||!sfValid(Number(v),sf.lo,sf.hi)):(!sf.rgb||!sfRgb(v.split(',').map(Number))))))return;
+        if (kind === 'k') {
+          const minimum=this._shLit()?.minK;
+          if(minimum&&!shLitValid(Number(v),minimum,6500))return;
+          data.color_temp_kelvin = Number(v);
+        } else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
         // la palette reste ouverte pour essayer plusieurs couleurs ; seul le bouton Couleur la ferme (#1150)
       });
@@ -728,6 +940,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const v = Number(bs.value), h = this._hass, id = this._lt();
         this._sliding = false;
         if (!h || !id) return;
+        const shLit=this._auxLightControl();if(shLit&&(!shLit.ok||!shLit.dim||!shLitValid(v,0,100)))return;
         h.callService('light', v > 0 ? 'turn_on' : 'turn_off', v > 0 ? { entity_id: id, brightness_pct: v } : { entity_id: id });
       });
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -747,6 +960,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!type || type === 'none' || !this._hass) return;
       if (type === 'more-info') { this._more((a && a.entity) || c.entity); return; }
       if (type === 'toggle' && c.entity) {
+        if(this._wvDim()&&(!this._wvDimControl()?.ok||!wvDimAvailable(this._st(c.entity))||(c.entity_bulb&&c.entity_bulb!==c.entity)))return;
+        if(this._shLit()&&!this._nativeLightAvailable())return;
+        if(this._sf()&&!this._nativeLightAvailable())return;
         // service adapté au domaine (verrou, scène, script, bouton, cover…), défini dans editor-labels
         if (window.applianceToggle) { window.applianceToggle(this._hass, c.entity); return; }
         const d = c.entity.split('.')[0];
@@ -758,6 +974,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _action(a) {
       const c = this._c, h = this._hass; if (!h || !c.entity) return;
+      const shLit=this._auxLightControl();if(this._wvDim()&&(!shLit?.ok||!wvDimAvailable(this._st(c.entity))||(c.entity_bulb&&c.entity_bulb!==c.entity)))return;
+      if(this._shLit()&&!this._nativeLightAvailable())return;
+      if(this._sf()&&!this._nativeLightAvailable())return;
+      if(shLit&&a==='color'&&(!shLit.ok||!(c.color_palette===true?(shLit.rgb||shLit.ct):shLit.rgb)))return;
       if (a === 'toggle') a = this._lit ? 'off' : 'on'; // bouton unique (power_toggle) : l'inverse de l'état affiché
       const d = c.entity.split('.')[0];
       if (a === 'color' && c.color_palette === true) { this._palOpen = !this._palOpen; this._render(); return; } // ouvre ou ferme la palette
@@ -771,7 +991,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (d === 'light') {
         const data = { entity_id: c.entity };
         // allumage avec la couleur choisie dans la carte, si la carte ne suit pas la couleur de l'ampoule
-        if (a === 'on' && c.follow_light_color === false && Array.isArray(c.color)) data.rgb_color = c.color;
+        if (a === 'on' && c.follow_light_color === false && Array.isArray(c.color) && (!shLit||(shLit.rgb&&sfRgb(c.color)))) data.rgb_color = c.color;
         h.callService('light', a === 'on' ? 'turn_on' : 'turn_off', data);
       } else h.callService('homeassistant', a === 'on' ? 'turn_on' : 'turn_off', { entity_id: c.entity });
     }
@@ -783,11 +1003,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // couleur, luminosité et modes viennent de l'ampoule (entity_bulb) si elle est configurée, sinon de l'entité principale
       const bs0 = c.entity_bulb && this._st(c.entity_bulb), la = bs0 ? bs0.attributes || {} : a, dl = (this._lt() || '').split('.')[0];
       const raw = s ? String(s.state) : '';
+      const waveDimM=this._wvDim(), sfM=this._sf(), shLitM=this._shLit()||waveDimM||sfM, shLitS=this._st(this._lt()), shLitC=shLitM?this._auxLightControl():null;
+      const shLitB=shLitM&&shLitC?.ok&&shLitAvailable(shLitS)&&shLitS.state==='on'&&shLitValid(la.brightness,0,255)?la.brightness/255:null;
       const pw = this._num(c.entity_power);
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s) st = /^(on|true|1|home|open)$/i.test(raw) ? 'on' : 'off';
       else st = !isNaN(pw) ? (pw > Number(c.threshold ?? 1) ? 'on' : 'off') : 'unavailable';
+      if(waveDimM)st=shLitC.ok&&wvDimAvailable(s)&&(!c.entity_bulb||c.entity_bulb===c.entity)?(s.state==='on'&&(!c.entity_bulb||shLitS.state==='on')?'on':'off'):'unavailable';
+      else if(shLitM)st=this._nativeLightAvailable()?(s.state==='on'&&(!c.entity_bulb||shLitS.state==='on')?'on':'off'):'unavailable';
 
       // couleur : celle de l'ampoule (RVB ou kelvins) si on la suit, sinon l'option color, sinon celle du luminaire
       let col = '';
@@ -801,11 +1025,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         // éteinte : on garde la dernière couleur connue de l'ampoule pour le fondu
         if (col) this._lastLc = col; else if (st !== 'on') col = this._lastLc || '';
       }
-      col = col || cfgColor(c.color) || K.color;
+      col = waveDimM ? wvDimColor(waveDimM,shLitS) : sfM ? sfColor(sfM,shLitS) : shLitM ? shLitColor(shLitM,shLitS) : col || cfgColor(c.color) || K.color;
       // luminosité réelle (tuile) ; plancher de 15 % seulement pour la lueur, pour qu'une lampe très tamisée reste visible
       const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
-      const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
+      const cycle = !shLitM && (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
       card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}${this._side ? ' side' : ''}${this._sbOut ? ' sbx' : ''}`;
       if (this._ring) {
         const mv = this._st(c.entity_motion), seen = !!mv && /^(on|detected|true)$/i.test(String(mv.state));
@@ -813,14 +1037,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceMarks(r.querySelector('.marks'), this._hass, [['lamp', c.entity], ['motion', c.entity_motion], ['timer', c.entity_duration], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
       }
       card.style.setProperty('--lc', col);
-      card.style.setProperty('--b', (st === 'on' ? bri : 0).toFixed(3));
+      if(shLitM)card.style.setProperty(waveDimM?'--wvDim-br':sfM?'--sf-br':'--shLit-br',st==='on'&&shLitB!==null?shLitB.toFixed(3):'0');
+      if(sfM)card.classList.toggle('sf-br-real',shLitB!==null);
+      card.style.setProperty('--b', (st === 'on' ? (shLitM?(shLitB??0):bri) : 0).toFixed(3));
       // photo perso : plafond de l'éclairage de la photo (image_max), plancher de l'éclairage de la photo allumée (image_min) et plafond de la lueur (glow_max), en % de la luminosité de la lampe
       const cap = (v) => (isFinite(Number(v)) && v !== '' && v !== null ? Math.max(0, Math.min(100, Number(v))) / 100 : 1);
       // ampoule Hue (model) : plancher par défaut plus clair, pour qu'une ampoule éteinte reste reconnaissable
       const imin = isFinite(Number(c.image_min)) && c.image_min !== '' && c.image_min !== null ? Math.max(0, Math.min(100, Number(c.image_min))) / 100 : HUE[String(c.model || '')] && !String(c.image || '').trim() ? 0.6 : 0;
       // image_min : plancher de l'éclairage de la photo, lampe allumée (même dimmée très bas) ET éteinte, pour qu'on la reconnaisse toujours
-      card.style.setProperty('--pb', (st === 'on' ? Math.max(bri * cap(c.image_max), imin) : imin).toFixed(3));
-      card.style.setProperty('--gb', (st === 'on' ? bri * cap(c.glow_max) : 0).toFixed(3));
+      card.style.setProperty('--pb', (st === 'on' ? Math.max((shLitM?(shLitB??0):bri) * cap(c.image_max), imin) : imin).toFixed(3));
+      card.style.setProperty('--gb', (st === 'on' ? (shLitM?(shLitB??0):bri) * cap(c.glow_max) : 0).toFixed(3));
       // sapin : guirlande d'une seule couleur si multicolor: false
       if (this.kind === 'christmas_tree') r.querySelectorAll('.xb').forEach((el, i) => {
         const multi = c.multicolor !== false, cc = multi ? el.getAttribute('fill') : col;
@@ -830,7 +1056,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const usp = this._floodlight();
       r.getElementById('lttitle').textContent = c.name || (usp ? USP.title(usp) : this._t(this.kind));
       if (usp) USP.draw(this, [[c.entity, 'light'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])], undefined, st === 'on' ? briReal : 1);
-      const badge = r.getElementById('ltbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('ltbadge'); badge.textContent = this._t(sfM && s?.state==='unknown'?'unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
       const d = (c.entity || '').split('.')[0];
       const ctl = r.getElementById('ltctl');
       ctl.classList.toggle('hide', c.show_controls === false || !['light', 'switch', 'input_boolean'].includes(d));
@@ -851,9 +1077,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         if (k === 'color') {
           const m = modesOf(la), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || la.min_color_temp_kelvin != null;
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
-          b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
+          b.classList.toggle('hide', dl !== 'light' || !(shLitC?(shLitC.ok&&(c.color_palette===true?(shLitC.rgb||shLitC.ct):shLitC.rgb)):(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot'))));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
-        } else b.classList.toggle('hide', c.show_power_buttons === false); // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
+        } else {b.classList.toggle('hide', c.show_power_buttons === false);if(shLitM)b.disabled=st==='unavailable';} // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
       });
       // plus aucun bouton visible : la rangée disparaît aussi
       if (![...ctl.querySelectorAll('button')].some((b) => !b.classList.contains('hide'))) ctl.classList.add('hide');
@@ -861,13 +1087,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
-      const rgbOk = modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
+      const rgbOk = shLitC?shLitC.rgb:modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = shLitC?shLitC.ct:modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
       const showPal = c.color_palette === true && dl === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
       pal.classList.toggle('on', showPal);
       if (showPal) {
         const list = presetsOf(c);
-        const lo = Number(la.min_color_temp_kelvin) || 2000, hi = Number(la.max_color_temp_kelvin) || 6500;
-        const WHITES = [[Math.max(lo, 2700), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.min(hi, 6500), 'cold', 'rgb(206,224,255)']];
+        const sfC=sfM?shLitC:null,lo = sfC?sfC.lo:Math.max(Number(la.min_color_temp_kelvin)||2000,this._shLit()?.minK||2000), hi = sfC?sfC.hi:Number(la.max_color_temp_kelvin) || 6500;
+        const WHITES = [[Math.min(hi,Math.max(lo,2700)), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.max(lo,Math.min(hi,6500)), 'cold', 'rgb(206,224,255)']];
         const grp = (h) => (h ? `<div class="pg">${h}</div>` : '');
         const html = grp(ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
           + grp(rgbOk ? list.map((rgb) => `<button type="button" style="--sw:rgb(${rgb.join(',')})" data-sw="c:${rgb.join(',')}" aria-label="rgb(${rgb.join(',')})"></button>`).join('') : '');
@@ -879,13 +1105,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const energy = this._num(c.entity_energy);
       // curseur : option brightness_slider (par défaut sur les spots encastrés), entité light réglable en intensité
       const modes = Array.isArray(la.supported_color_modes) ? la.supported_color_modes : [];
-      const dimmable = dl === 'light' && (st !== 'unavailable' || this._ring) && (modes.some((m) => m !== 'onoff') || la.brightness != null);
+      const dimmable = shLitC?(shLitC.dim&&shLitC.ok&&st!=='unavailable'&&(st==='off'||shLitB!==null)):dl === 'light' && (st !== 'unavailable' || this._ring) && (modes.some((m) => m !== 'onoff') || la.brightness != null);
       const slider = dimmable && (c.brightness_slider ?? this.kind === 'ceiling_spot') !== false;
-      const pct = st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
+      const pct = shLitM?(st==='on'&&shLitB!==null?Math.round(shLitB*100):0):st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
       const fx = this._effects(la, dl, st);
       const V = {
         // a Ring light keeps its tile when it is off, so that the drawing does not move in a compact card
-        brightness: [!slider && (this._ring ? dimmable : st === 'on' && isFinite(Number(la.brightness))), !this._ring || st === 'on' ? Math.round(briReal * 100) : st === 'off' ? 0 : '–', '%', 'show_brightness'],
+        brightness: [!slider && (shLitM?st==='on'&&shLitB!==null:this._ring ? dimmable : st === 'on' && isFinite(Number(la.brightness))), shLitM?(shLitB===null?'–':Math.round(shLitB*100)):!this._ring || st === 'on' ? Math.round(briReal * 100) : st === 'off' ? 0 : '–', '%', 'show_brightness'],
         effect: [fx.show, fx.text, '', 'show_effect'],
         power: [c.entity_power, this._fmt(pw, pw < 10 ? 1 : 0), this._unit(c.entity_power, 'W'), 'show_power'],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh'), 'show_energy'],
@@ -919,7 +1145,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const tile = this._root.querySelector('.tile[data-k="effect"]'), id = this._lt(), sig = fx.show ? JSON.stringify([fx.list.map((v) => [v, fx.fmt(v)]), fx.cur, fx.shown, this._l('effect')]) : '';
       if (tile._sig === sig) return;
       tile._sig = sig; tile.querySelectorAll('.ac-dd,.ac-dd-arrow').forEach((x) => x.remove());
-      if (fx.show && window.applianceTileMenu) window.applianceTileMenu(this, tile, id, this._hass, this._l('effect'), null, { key: 'effect', list: fx.list, cur: fx.cur, fmt: fx.fmt, call: (v, h) => h.callService('light', 'turn_on', { entity_id: id, effect: v }) });
+      if (fx.show && window.applianceTileMenu) window.applianceTileMenu(this, tile, id, this._hass, this._l('effect'), null, { key: 'effect', list: fx.list, cur: fx.cur, fmt: fx.fmt, call: (v, h) => {const s=this._st(id);if(!(this._sf()||this._shLit()||this._wvDim())||(this._auxLightControl()?.ok&&String(id||'').startsWith('light.')&&sfAvailable(s)&&Array.isArray(s.attributes?.effect_list)&&s.attributes.effect_list.includes(v)))h.callService('light', 'turn_on', { entity_id: id, effect: v });} });
     }
   }
 
@@ -932,7 +1158,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const changed=this._c.model!==e.detail.value.model; this._c = e.detail.value; if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -951,7 +1177,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
             ({ value, label: label + ' · ' + window.applianceEditorLabel('finish_' + finish, this._hass) })),
           ...(this.kind === 'desk_lamp' ? [{ value: 'ikea_varmblixt', label: 'IKEA VARMBLIXT' }] : []),
         ] } } }] : []),
-        ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })).concat(RK.models(OWN(this.kind))) } } }] : []),
+        ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })).concat(RK.models(OWN(this.kind)),shLitOptions(this.kind),wvDimOptions(this.kind),sfOptions(this.kind)) } } }] : []),
+        ...(this.kind==='filament_bulb'?[{name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...shLitOptions(this.kind),...sfOptions(this.kind)]}}}]:[]),
         ...(this.kind === 'garden_spotlight' ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) }, ...USP.options('unifi_floodlight'), ...RK.models(OWN(this.kind))] } } }, ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : [])] : []),
         ...RK.finish(OWN(this.kind), this._c),
         ...(OWN(this.kind)[this._c.model] ? [...RK.fields('motion duration'), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),

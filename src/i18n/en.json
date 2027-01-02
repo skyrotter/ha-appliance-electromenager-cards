@@ -1549,6 +1549,7 @@
     "handle_white": "White",
     "handle_grey": "Grey",
     "shape": "Shape",
+    "segment_entities": "Segment lights (2–8, read-only)",
     "color2": "Second colour (TV light bars)",
     "shape_strip": "Flexible strip",
     "shape_bars": "TV light bars",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Show the red “Door open” warning"
   },
   "light": {
+    "unknown": "Unknown",
     "white_warm": "Warm white",
     "white_neutral": "Neutral white",
     "white_cold": "Cold white",
@@ -3269,6 +3271,7 @@
     "low": "Low"
   },
   "led_strip": {
+    "unknown": "Unknown",
     "color": "Colour",
     "white_warm": "Warm white",
     "white_neutral": "Neutral white",

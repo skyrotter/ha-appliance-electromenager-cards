@@ -1549,6 +1549,7 @@
     "handle_white": "Blanco",
     "handle_grey": "Gris",
     "shape": "Forma",
+    "segment_entities": "Luces de segmentos (2–8, solo lectura)",
     "color2": "Segundo color (barras de luz de TV)",
     "shape_strip": "Tira flexible",
     "shape_bars": "Barras de luz de TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»"
   },
   "light": {
+    "unknown": "Desconocido",
     "ceiling_globe": "Plafón globo",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",
@@ -3269,6 +3271,7 @@
     "low": "Baja"
   },
   "led_strip": {
+    "unknown": "Desconocido",
     "color": "Color",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",

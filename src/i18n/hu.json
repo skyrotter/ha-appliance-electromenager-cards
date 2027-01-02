@@ -1148,6 +1148,7 @@
     "water_hot": "Víz túl forró"
   },
   "light": {
+    "unknown": "Ismeretlen",
     "white_warm": "Melegfehér",
     "white_neutral": "Semleges fehér",
     "white_cold": "Hidegfehér",
@@ -2412,6 +2413,7 @@
     "handle_white": "Fehér",
     "handle_grey": "Szürke",
     "shape": "Forma",
+    "segment_entities": "Szegmensfények (2–8, csak olvasható)",
     "color2": "Második szín (TV fénysávok)",
     "shape_strip": "Rugalmas szalag",
     "shape_bars": "TV fénysávok",
@@ -3997,6 +3999,7 @@
     "model_face": "Animált arc (alapértelmezett)"
   },
   "led_strip": {
+    "unknown": "Ismeretlen",
     "color": "Szín",
     "white_warm": "Melegfehér",
     "white_neutral": "Semleges fehér",

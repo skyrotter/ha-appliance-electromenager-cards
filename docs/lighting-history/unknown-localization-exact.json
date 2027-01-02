@@ -1,0 +1,85 @@
+{
+  "source": "9d6b3c7dfdd44cef079c22e00fbee525265a5dec",
+  "40_exact_leaves": {
+    "cs": {
+      "light": "Neznámé",
+      "led_strip": "Neznámé"
+    },
+    "da": {
+      "light": "Ukendt",
+      "led_strip": "Ukendt"
+    },
+    "de": {
+      "light": "Unbekannt",
+      "led_strip": "Unbekannt"
+    },
+    "en": {
+      "light": "Unknown",
+      "led_strip": "Unknown"
+    },
+    "es": {
+      "light": "Desconocido",
+      "led_strip": "Desconocido"
+    },
+    "fr": {
+      "light": "Inconnu",
+      "led_strip": "Inconnu"
+    },
+    "hu": {
+      "light": "Ismeretlen",
+      "led_strip": "Ismeretlen"
+    },
+    "it": {
+      "light": "Sconosciuto",
+      "led_strip": "Sconosciuto"
+    },
+    "nb": {
+      "light": "Ukjent",
+      "led_strip": "Ukjent"
+    },
+    "nl": {
+      "light": "Onbekend",
+      "led_strip": "Onbekend"
+    },
+    "pl": {
+      "light": "Nieznany",
+      "led_strip": "Nieznany"
+    },
+    "pt-BR": {
+      "light": "Desconhecido",
+      "led_strip": "Desconhecido"
+    },
+    "pt-PT": {
+      "light": "Desconhecido",
+      "led_strip": "Desconhecido"
+    },
+    "ro": {
+      "light": "Necunoscut",
+      "led_strip": "Necunoscut"
+    },
+    "ru": {
+      "light": "Неизвестно",
+      "led_strip": "Неизвестно"
+    },
+    "sr-Latn": {
+      "light": "Nepoznato",
+      "led_strip": "Nepoznato"
+    },
+    "sr": {
+      "light": "Непознато",
+      "led_strip": "Непознато"
+    },
+    "sv": {
+      "light": "Okänd",
+      "led_strip": "Okänd"
+    },
+    "tr": {
+      "light": "Bilinmiyor",
+      "led_strip": "Bilinmiyor"
+    },
+    "uk": {
+      "light": "Невідомо",
+      "led_strip": "Невідомо"
+    }
+  }
+}

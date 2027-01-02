@@ -1549,6 +1549,7 @@
     "handle_white": "Hvid",
     "handle_grey": "Grå",
     "shape": "Form",
+    "segment_entities": "Segmentlys (2–8, skrivebeskyttet)",
     "color2": "Anden farve (TV-lysbjælker)",
     "shape_strip": "Fleksibel strimmel",
     "shape_bars": "TV-lysbjælker",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Vis den røde advarsel »Dør åben«"
   },
   "light": {
+    "unknown": "Ukendt",
     "white_warm": "Varm hvid",
     "white_neutral": "Neutral hvid",
     "white_cold": "Kold hvid",
@@ -4112,6 +4114,7 @@
     "model_face": "Animeret ansigt (standard)"
   },
   "led_strip": {
+    "unknown": "Ukendt",
     "color": "Farve",
     "white_warm": "Varm hvid",
     "white_neutral": "Neutral hvid",

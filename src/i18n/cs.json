@@ -1549,6 +1549,7 @@
     "handle_white": "Bílá",
     "handle_grey": "Šedá",
     "shape": "Tvar",
+    "segment_entities": "Světla segmentů (2–8, pouze čtení)",
     "color2": "Druhá barva (světelné lišty TV)",
     "shape_strip": "Flexibilní pásek",
     "shape_bars": "Světelné lišty TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“"
   },
   "light": {
+    "unknown": "Neznámé",
     "white_warm": "Teplá bílá",
     "white_neutral": "Neutrální bílá",
     "white_cold": "Studená bílá",
@@ -3959,6 +3961,7 @@
     "low": "Slabá"
   },
   "led_strip": {
+    "unknown": "Neznámé",
     "color": "Barva",
     "white_warm": "Teplá bílá",
     "white_neutral": "Neutrální bílá",

@@ -2,6 +2,29 @@
 
 `custom:appliance-led-strip-card`
 
+See [LIFX Neon Flex](lifx-neon.md) for three matte silicone rope kits and local controller reporting.
+
+See [Govee Floor Lamp Basic](govee-floor.md) for H6076 LAN light setup and three UK finishes.
+
+See [Tapo Wi-Fi light strips](tapo-strips.md) for four read-only TP-Link kits and foreground colour reporting.
+
+See [Hue Play gradient lightstrips for PC](hue-pc-strips.md) for the 24–27 inch single and triple monitor kits.
+
+See [Hue Play gradient TV lightstrips](hue-tv-strips.md) for 65-inch and 75-inch models and Hue V2 point mapping.
+
+See [Hue Play gradient light tubes](hue-tubes.md) for four UK size and finish combinations with optional Hue V2 point reports.
+
+See [reported segment colours](segment-samples.md) for optional read-only WLED and Hue V2 light mappings.
+
+See [Nanoleaf Lines](nanoleaf-lines.md) for the white 60° kits with 9 and 15 bars.
+
+See [Nanoleaf Triangles and Mini Triangles](nanoleaf-triangles.md) for three nine-panel starter kits.
+See [Nanoleaf Shapes Hexagons](nanoleaf-shapes.md) for two read-only NL42 nine-panel kits.
+
+See [Hue Play single bars](hue-play-bars.md) for read-only Hue Bridge light reports.
+
+See [Govee light bars](govee-bars.md) for five exact finish choices on the existing LED strip card.
+
 <p align="center"><img src="../led-strip.gif" width="520" alt="LED strip card: on / off module, color, brightness, effect"></p>
 
 An LED strip with **generic entities** (no brand): a `light` (WLED, Hue, Zigbee, Tuya, Govee…) or a simple `switch` / `input_boolean` (on / off module). The glow takes the **real color** of the light (`rgb_color`, `hs_color` or `color_temp_kelvin`, warm white otherwise) and follows its **brightness**; the dots of the strip blink while an effect runs.
@@ -43,3 +66,16 @@ entity_power: sensor.roof_led_strip_power
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### Shelly Nolu Gen4
+
+See [Shelly lighting scope and sources](shelly-nolu-strip-models.md). Seven distinct Nolu kits have front drawings with actual kit quantities; modular layouts are representative example arrangements. Native Shelly HA reports a foreground RGB only for certain effects, plus a separate background entity for some effects; it does not supply per-pixel colours. Drawings show only actual foreground RGB, or a neutral unknown-colour annotation. No synthetic rainbow, animated effect, second colour or inferred layout is shown.
+## SONOFF lighting models
+
+See [SONOFF lighting model range](sonoff-strip-models.md) for exact model choices and real HA capability requirements.
+
+[Consolidated native actual rendered lights / reported-state transition preview](../led-strip-verified-category.gif) (simulated HA entity data; not real hardware testing).
+
+### Native compact geometry
+
+Shelly Nolu and SONOFF exact native profiles use their intrinsic viewBox height in compact auto-height cards instead of a fixed 40px flex slot. At a 160px card the 148px-wide native SVG is now at least 54.8px high (68.5px for the taller floor model); the controls can shrink/wrap without clipping. The generic legacy strip is unchanged. [Actual 160px native gallery](../led-strip-native-compact-160.png) uses simulated reported HA state.

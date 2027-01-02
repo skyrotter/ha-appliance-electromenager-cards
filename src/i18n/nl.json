@@ -1549,6 +1549,7 @@
     "handle_white": "Wit",
     "handle_grey": "Grijs",
     "shape": "Vorm",
+    "segment_entities": "Segmentlampen (2–8, alleen-lezen)",
     "color2": "Tweede kleur (TV-lichtbalken)",
     "shape_strip": "Flexibele strip",
     "shape_bars": "TV-lichtbalken",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
   },
   "light": {
+    "unknown": "Onbekend",
     "white_warm": "Warmwit",
     "white_neutral": "Neutraalwit",
     "white_cold": "Koudwit",
@@ -4190,6 +4192,7 @@
     "cycle_kwh": "Cyclusenergie"
   },
   "led_strip": {
+    "unknown": "Onbekend",
     "color": "Kleur",
     "white_warm": "Warmwit",
     "white_neutral": "Neutraalwit",

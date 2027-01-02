@@ -1549,6 +1549,7 @@
     "handle_white": "Blanc",
     "handle_grey": "Gris",
     "shape": "Forme",
+    "segment_entities": "Lumières des segments (2–8, lecture seule)",
     "color2": "Seconde couleur (barres TV)",
     "shape_strip": "Ruban souple",
     "shape_bars": "Barres lumineuses TV",
@@ -2180,6 +2181,7 @@
     "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »"
   },
   "light": {
+    "unknown": "Inconnu",
     "white_warm": "Blanc chaud",
     "white_neutral": "Blanc neutre",
     "white_cold": "Blanc froid",
@@ -3269,6 +3271,7 @@
     "low": "Faible"
   },
   "led_strip": {
+    "unknown": "Inconnu",
     "color": "Couleur",
     "white_warm": "Blanc chaud",
     "white_neutral": "Blanc neutre",
