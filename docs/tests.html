@@ -7362,9 +7362,32 @@ for(const [model,platform] of [['aqara_p2_white','matter'],['aqara_mccgq11lm_whi
  }
  c.el.remove();
 }
+// Tapo T110 manual contact, registry checks and editor round trip.
+{
+ const model='tapo_t110_white',id='binary_sensor.hall',cfg={model,type:'custom:appliance-door-sensor-card',entity:id,compact:true,layout:'stack',grid_options:{columns:6},name:'Entry'};
+ const c=card('door-sensor',cfg,[mk(id,'on',{device_class:'door'})],'en'),q=k=>c.sr.querySelector(k);
+ const shell=q('.t110-shell').innerHTML;
+ for(const [state,attrs,entry,product,expected] of [
+  ['on',{},{},'T110','open'],['off',{},{},'T110','closed'],['unknown',{},{},'T110','unknown'],
+  ['unavailable',{},{},'T110','unavailable'],['on',{assumed_state:true}],['on',{restored:true}],
+  ['on',{unit_of_measurement:'%'}],['on',{device_class:'motion'}],['on',{}, {platform:'mqtt'}],
+  ['on',{}, {translation_key:'motion'}],['on',{},{},'T100'],['open',{}]
+ ]){
+  const h=hassOf([mk(id,state,{device_class:'door',...attrs})],'en');
+  h.entities={[id]:{platform:'tplink',device_id:'a',translation_key:'is_open',...entry}};h.devices={a:{model:product}};c.el.hass=h;
+  ok('T110 '+state+' '+JSON.stringify([attrs,entry,product]),q('ha-card').classList.contains(expected||'unavailable')&&q('.t110-shell').innerHTML===shell&&!h.calls.length&&!q('button,input,animate'));
+ }
+ c.el.setConfig({...cfg,device:'b'});c.el.hass={...hassOf([mk(id,'on',{device_class:'door'})],'en'),entities:{[id]:{device_id:'a',platform:'tplink'}}};
+ ok('T110 rejects another hub child',!!q('ha-card.unavailable'));
+ c.el.remove();
+ const editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig(cfg);
+ let saved;editor.addEventListener('config-changed',e=>saved=e.detail.config);
+ const form=editor.querySelector('ha-form');form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...form.data,name:'Porch'}}}));
+ ok('T110 manual editor preserves type, layout and binding',saved?.name==='Porch'&&saved.type===cfg.type&&saved.grid_options?.columns===6&&saved.layout===cfg.layout&&saved.entity===id&&saved.model===model&&saved.compact===true);
+}
 // Door-sensor category union: all exact native models/aliases with strict manual mapping.
-{const expected=['aqara_p2_white','aqara_mccgq11lm_white','eufy_entry_t8900','eufy_entry_e20_t90e0','shelly_door_window_1','shelly_door_window_2','shelly_blu_door_window_white','shelly_blu_door_window_black','shelly_blu_door_window_brown','shelly_blu_door_window_zb_white','shelly_blu_door_window_zb_black','shelly_blu_door_window_zb_brown','shelly_blu_door_window_mini_zb_white','shelly_blu_door_window_mini_zb_black','shelly_blu_door_window_outdoor_zb_ivory','shelly_blu_door_window_outdoor_zb_black','shelly_blu_door_window_outdoor_zb_mocha','shelly_wave_door_window','sonoff_snzb_04p','sonoff_snzb_04pr2','sonoff_snzt_04p','sonoff_dw2_wi_fi','simplisafe_sses3','hue_soc001_white','hue_soc001_black','abode_mini_door_window'];
-const editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:'front_door',entity:'binary_sensor.a'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('Door-sensor exact 26 options plus every legacy model',expected.every(m=>opts.filter(o=>o===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('front_door')&&opts.some(m=>m.startsWith('ring_'))&&opts.some(m=>m.startsWith('unifi_')));
+{const expected=['aqara_p2_white','aqara_mccgq11lm_white','eufy_entry_t8900','eufy_entry_e20_t90e0','shelly_door_window_1','shelly_door_window_2','shelly_blu_door_window_white','shelly_blu_door_window_black','shelly_blu_door_window_brown','shelly_blu_door_window_zb_white','shelly_blu_door_window_zb_black','shelly_blu_door_window_zb_brown','shelly_blu_door_window_mini_zb_white','shelly_blu_door_window_mini_zb_black','shelly_blu_door_window_outdoor_zb_ivory','shelly_blu_door_window_outdoor_zb_black','shelly_blu_door_window_outdoor_zb_mocha','shelly_wave_door_window','sonoff_snzb_04p','sonoff_snzb_04pr2','sonoff_snzt_04p','sonoff_dw2_wi_fi','simplisafe_sses3','hue_soc001_white','hue_soc001_black','abode_mini_door_window','tapo_t110_white'];
+const editor=document.createElement('appliance-door-sensor-card-editor');editor.hass=hassOf([],'en');editor.setConfig({model:'front_door',entity:'binary_sensor.a'});const opts=editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);ok('Door-sensor exact 27 options plus every legacy model',expected.every(m=>opts.filter(o=>o===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('front_door')&&opts.some(m=>m.startsWith('ring_'))&&opts.some(m=>m.startsWith('unifi_')));
 for(const model of expected){const cfg={model,entity:'binary_sensor.a',entity_battery:'sensor.b',entities:['binary_sensor.decoy'],tap_action:{action:'toggle'},extra_controls:[{entity:'switch.s'}],animations:false},data=[mk('binary_sensor.a','off',{device_class:'door',device_type:'Door Contact',battery_low:false,no_response:false}),mk('binary_sensor.decoy','on',{device_class:'opening'}),mk('sensor.b','-1',{device_class:'battery',unit_of_measurement:'%'})];const c=card('door-sensor',cfg,data,'en'),q=s=>c.sr.querySelector(s),state=q('ha-card').dataset.state||q('ha-card').className;ok(model+' one closed mapped contact, no decoy or control',state.includes('closed')&&!c.el._c.extra_controls&&!c.el._c.tap_action&&!c.el._c.entities);q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no direct command',c.h.calls.length===0);
 editor.setConfig(cfg);const schema=editor.querySelector('ha-form').schema;ok(model+' editor exact choices and no actions',schema.find(x=>x.name==='model').selector.select.options.length===opts.length&&!schema.some(f=>['tap_action','hold_action','extra_controls','entities'].includes(f.name)));c.el.remove();}
 for(const alias of ['QNDW-002CEU','QLDW-002CUS','QLDW-002CEU']){const c=card('door-sensor',{model:alias,entity:'binary_sensor.a'},[mk('binary_sensor.a','on',{device_class:'door'})],'en');ok(alias+' exact Wave front alias',!!c.sr.querySelector('.wave-door')&&c.sr.querySelector('ha-card').classList.contains('open'));c.el.remove();}

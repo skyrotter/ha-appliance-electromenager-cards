@@ -2,6 +2,7 @@
 
 `custom:appliance-door-sensor-card`
 See [Aqara EU contact sensors](aqara-contacts.md) for the white MCCGQ11LM and P2 fronts.
+See [Tapo T110](tapo-t110.md) for the white TP-Link contact sensor.
 
 <p align="center"><img src="../door-sensor.gif" width="320" alt="Door sensor card"></p>
 
