@@ -525,6 +525,7 @@ States on the same line mean the same thing for the printer. The display of the 
 
 ## Verified native read-only front collections
 
+- [Creality K1, K1C and K1 Max with Moonraker](creality-k1-moonraker.md)
 - [Anycubic Kobra and Elegoo Neptune Max exact front models](anycubic-neptune-verified-fronts.md)
 - [QIDI Moonraker models](qidi-moonraker-models.md)
 - [Sovol and Voron Moonraker models](sovol-voron-moonraker-models.md)

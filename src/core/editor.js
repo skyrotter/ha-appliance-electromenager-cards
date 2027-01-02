@@ -324,7 +324,8 @@ function buildForm(kind) {
               { value: "coreoneplus_svg", label: "Prusa CORE One+ Gen 2 (SVG)" }, { value: "coreoneplus_indx_svg", label: "Prusa CORE One+ INDX, 8 tools (SVG)" }, { value: "coreoneplus_indx4_svg", label: "Prusa CORE One+ INDX, 4 tools (SVG)" },
               { value: "coreonelplus_svg", label: "Prusa CORE One L+ (SVG)" }, { value: "coreonelplus_indx_svg", label: "Prusa CORE One L+ INDX, 8 tools (SVG)" }, { value: "coreonelplus_indx4_svg", label: "Prusa CORE One L+ INDX, 4 tools (SVG)" },
               { value: "xl_svg", label: "Prusa XL (SVG)" }, { value: "xl2_svg", label: "Prusa XL, 2 toolheads (SVG)" }, { value: "xl5_svg", label: "Prusa XL, 5 toolheads (SVG)" },
-              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" }] } } },
+              { value: "xlplus_svg", label: "Prusa XL+ (SVG)" }, { value: "xlplus2_svg", label: "Prusa XL+, 2 toolheads (SVG)" }, { value: "xlplus5_svg", label: "Prusa XL+, 5 toolheads (SVG)" },
+              ...Object.entries(K1_MODELS).map(([value,p])=>({value,label:p.name+" (SVG)"}))] } } },
             { name: "nozzle_temperatures", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "filament_color", selector: { text: {} } },
             { name: "ams", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "camera", selector: { entity: { domain: "camera" } } },
@@ -632,12 +633,21 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => unitLabel(/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+    computeLabel: (s) => kind==="printer_3d" && s.name==="print_duration" ? edLabel("duration")+" (Moonraker)" : unitLabel(/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
   }, kind==="printer_3d" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
   // The single-card picker asks for schemaFor directly, without calling assertConfig.
   if(kind==="printer_3d"){
-    const schemaFor=form.schemaFor;
-    form.schemaFor=(c,e)=>{syncUnit(c);return schemaFor(c,e);};
+    const schemaFor=form.schemaFor, assert=form.assertConfig;
+    form.schemaFor=(c,e)=>{
+      syncUnit(c);
+      const fields=schemaFor(c,e);
+      if(!k1Model(c?.model))return fields;
+      return [...fields,{name:"print_duration",selector:{entity:{domain:"sensor",device_class:"duration"}}}];
+    };
+    form.assertConfig=function(c){
+      if(!k1Model(c?.model))return assert.call(this,c);
+      if(this)this.schema=form.schemaFor(c,this);
+    };
   }
   return form;
 }

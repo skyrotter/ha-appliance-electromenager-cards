@@ -23,7 +23,14 @@ const SVV_MODELS = {
 };
 const svvModel = model => Object.hasOwn(SVV_MODELS, model) ? SVV_MODELS[model] : null;
 
-const p3MoonModel = model => qidiModel(model)||svvModel(model);
+// Original K1 series with an existing Moonraker host. Dimensions in mm, W × D × H.
+const K1_MODELS = {
+  creality_k1_svg: {name:"Creality K1", w:355, depth:355, h:480, finish:"graphite", front:"k1"},
+  creality_k1c_svg: {name:"Creality K1C", w:355, depth:355, h:482, finish:"silver-graphite", front:"k1c"},
+  creality_k1_max_svg: {name:"Creality K1 Max", w:435, depth:462, h:526, finish:"graphite", front:"k1max"},
+};
+const k1Model = model => Object.hasOwn(K1_MODELS,model) ? K1_MODELS[model] : null;
+const p3MoonModel = model => qidiModel(model)||svvModel(model)||k1Model(model);
 const p3MoonFields = ["entity", "progress", "temperature", "bed_temperature"];
 const p3MoonRules = { entity: "moonraker.sensor:print_state+one", progress: "moonraker.sensor:progress+one", temperature: "moonraker.sensor:heater_temperature+one", bed_temperature: "moonraker.sensor:bed_temperature+one" };
 const p3MoonConfig = (kind, c) => {
@@ -52,11 +59,37 @@ const p3MoonState = (main, id) => {
   const map = { standby: "standby", printing: "printing", paused: "paused", complete: "finished", cancelled: "stopped", error: "failed", unavailable: "unavailable" };
   return Object.hasOwn(map, word) ? map[word] : "unknown";
 };
-const p3MoonCompute = (c, m, S) => {
+const k1Duration = st => {
+  const a=st?.attributes, unit=a?.unit_of_measurement, factors={s:1,min:60,h:3600};
+  if (!Object.hasOwn(factors,unit) || (a.device_class && a.device_class!=="duration") ||
+      !/^\d+(?:\.\d+)?$/.test(st.state)) return null;
+  const seconds=Math.round(Number(st.state)*factors[unit]);
+  return Number.isSafeInteger(seconds) ? seconds : null;
+};
+const p3MoonCompute = (c, m, S, hass) => {
+  const k1=k1Model(c.model);
+  if(k1){
+    const read=S, registry=hass.entities||{}, device=registry[c.entity]?.device_id;
+    const roles={entity:"print_state",progress:"progress",temperature:"heater_temperature",bed_temperature:"bed_temperature",print_duration:"print_duration"};
+    S=id=>{
+      const st=read(id), entry=registry[id], fields=Object.keys(roles).filter(k=>c[k]===id);
+      if (fields[0]==="print_duration" && /remaining|estimate|time_left|total_duration/.test(id)) return undefined;
+      if (!st || !/^sensor\./.test(id) || fields.length!==1 || st.attributes?.restored || st.attributes?.assumed_state ||
+          (entry?.platform && entry.platform!=="moonraker") || (entry?.translation_key && entry.translation_key!==roles[fields[0]]) ||
+          (device && entry?.device_id && device!==entry.device_id)) return undefined;
+      return st;
+    };
+    m.main=S(c.entity);
+  }
   m.status = p3MoonState(m.main, c.entity);
   m.progress = ["standby", "unavailable", "unknown"].includes(m.status) ? null : p3MoonNumber(S(c.progress), c.progress, false);
   m.tempVal = p3MoonNumber(S(c.temperature), c.temperature, true);
   m.bedTemp = p3MoonNumber(S(c.bed_temperature), c.bed_temperature, true);
+  if(k1){
+    const valid=!["unavailable","unknown"].includes(m.status);
+    if(!valid) m.tempVal=m.bedTemp=null;
+    m.printSeconds=valid && m.status!=="standby" ? k1Duration(S(c.print_duration)) : null;
+  }
   m.tempUnit = "°C";
   m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = m.energy = m.energyS = m.cost = m.remaining = null;
   m.nozzles = []; m.ams = []; m.fans = []; m.amsHum = [];
@@ -70,6 +103,11 @@ const p3MoonRender = (sr, m) => {
   const pct = g.querySelector("."+p+"-progress-value"), text = g.querySelector("."+p+"-lcd");
   const word = { standby:"STBY", printing:"PRINT", paused:"PAUSE", finished:"DONE", stopped:"STOP", failed:"ERROR", unavailable:"—", unknown:"?" }[m.status] || "?";
   text.textContent = word;
+  const clock=g.querySelector(".k1-duration");
+  if(clock){
+    const n=m.printSeconds, pad=x=>String(x).padStart(2,"0");
+    clock.textContent=n==null?"—":pad(Math.floor(n/3600))+":"+pad(Math.floor(n/60)%60)+":"+pad(n%60);
+  }
   pct.textContent = m.progress == null ? "—" : `${Math.round(m.progress)} %`;
   g.querySelectorAll("."+p+"-progress").forEach(el=>el.style.setProperty("--"+p+"-progress", m.progress == null ? "0" : String(m.progress / 100)));
   g.classList.toggle(p+"-no-progress", m.progress == null);
