@@ -135,6 +135,38 @@ const siemensCoolingReport=(c,m,hass,kind)=>{
 };
 const ovCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 const ovCat_badBoschSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && ovCat_boschDecimal(st.state)===null;
+const hbgReport = (c,m,hass) => {
+  const sensor=(id,key)=>{
+    const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
+    if (!id || !s || (!key && s.attributes?.device_class && s.attributes.device_class!=="connectivity") ||
+        domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
+        (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
+        (device && reg?.device_id && device!==reg.device_id)) return null;
+    return s;
+  };
+  const states={inactive:"off",ready:"idle",delayedstart:"idle",run:"running",pause:"paused",
+    actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+  const raw=sensor(c.entity,"operation_state")?.state;
+  const valid=(!c.online || sensor(c.online)?.state==="on") && Object.hasOwn(states,raw);
+  m.boschReport=true;
+  m.boschRaw=raw;
+  m.status=valid?states[raw]:"unavailable";
+  const door=valid?sensor(c.door,"door")?.state:null;
+  m.door=null;
+  m.boschDoor=door==="open";
+  m.boschLocked=door==="locked";
+  m.boschCycle=m.status==="running" && !m.boschDoor;
+  if(m.boschDoor && c.show_door_alert!==false)m.alerts.push("door_open");
+  if(m.status==="error" || m.status==="attention")m.alerts.push(m.status);
+  const p=sensor(c.progress,"program_progress"), pct=ovCat_boschDecimal(p?.state);
+  m.progress=m.boschCycle && p?.attributes?.unit_of_measurement==="%" && pct!==null && pct>=0 && pct<=100 ? pct : null;
+  const t=valid?sensor(c.temperature,"oven_current_cavity_temperature"):null;
+  m.tempVal=["°C","°F"].includes(t?.attributes?.unit_of_measurement)?ovCat_boschDecimal(t.state):null;
+  m.temp=m.tempVal===null?null:t;
+  m.targetVal=m.program=m.remaining=m.sw=null;
+  return m;
+};
+
 const ovCat_siemensOvenReport = (c,m,hass) => {
   const S=id=>id?hass.states[id]:undefined;
   const raw=String(m.main?.state??"unknown").trim().toLowerCase();
@@ -574,6 +606,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
+  if(kind==="oven" && HBG_DE.has(c.model))return hbgReport(c,m,hass);
   if(kind==="oven"&&ovCat_siemensOvenModel(c))return ovCat_siemensOvenReport(c,m,hass);
   if (kind === "oven" && ovCat_eluxOvenModel(c)) {
     m.eluxOven = ovCat_eluxOvenState(c, main);

@@ -9433,9 +9433,15 @@ function ovCat_whirlpoolSvg(kind,c){
 }
 
 const categoryOvenLegacy=c=>c?.model==="bosch_hbg7741b1b"&&!c.entity&&!c.device;
-const categoryOvenModel=c=>!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
+const categoryOvenModel=c=>HBG_DE.has(c?.model)||!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
 const categoryOvenConfig=c=>{
  if(!categoryOvenModel(c))return c;
+ if(HBG_DE.has(c.model)){
+   const fields=["type","entity","model","name","temperature","progress","door","online","show_door_alert",
+     "language","labels","layout","animations","transparent","illustration_size","illustration_only",
+     "illustration_background","illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
+   c=Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]]));
+ }
  let n=ovCat_samsungBespokeOven(c)?ovCat_samsungBespokeConfig(c):ovCat_gagModel("oven",c)?ovCat_gagConfig("oven",c):{...c};
  // This category is read-only. Retain manually bound switch only as status.
  if(!["bosch_hbg7741b1b","siemens_hb776g1b1b"].includes(c?.model)){n.view="front";n.cavities=c.model===ovCat_BOSCH_DOUBLE_MODEL?2:Object.hasOwn(ovCat_SIEMENS_OVENS,c.model)&&Number(c.cavities)===2?2:ovCat_samsungBespokeOven(c)?.dual&&Number(c.cavities)!==1?2:1;}
@@ -9693,6 +9699,47 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
 };
 const BEFORE_NEFF_DW = SVG.dishwasher;
 SVG.dishwasher = c => NEFF_DW.has(c.model) ? neffDwFront(NEFF_DW.get(c.model)) : BEFORE_NEFF_DW(c);
+
+// German E-Nrs. The circular fascia stays dark. Reported states appear below the door.
+const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764B1"].map(sku =>
+  ["bosch_"+sku.toLowerCase(), {sku, panel:sku==="HBG7764B1"?"plus":"tft"}]));
+
+const hbgFront = model => {
+  const {sku,panel} = HBG_DE.get(model);
+  const radius = panel==="plus"?5.9:5.2;
+  return `<defs>${DEFS}
+    <linearGradient id="ID-hbg-black" x2="1" y2=".45">
+      <stop stop-color="#070809"/><stop offset=".52" stop-color="#303134"/><stop offset="1" stop-color="#0c0d0e"/>
+    </linearGradient>
+    <linearGradient id="ID-hbg-handle" x2="0" y2="1">
+      <stop stop-color="#ebeae3"/><stop offset=".45" stop-color="#a7a49f"/><stop offset="1" stop-color="#535251"/>
+    </linearGradient>
+    <pattern id="ID-hbg-mesh" width="1.4" height="1.4" patternUnits="userSpaceOnUse">
+      <circle cx=".7" cy=".7" r=".32" fill="#595959"/>
+    </pattern>
+  </defs>
+  <g class="bosch-oven hbg-de" data-model="${model}" data-panel="${panel}" data-view="front" data-finish="black" role="img" aria-label="Bosch ${sku}">
+    <ellipse cx="60" cy="121" rx="51" ry="3" fill="url(#ID-shadow)"/>
+    <rect x="8" y="16" width="104" height="104.18" rx=".6" fill="url(#ID-hbg-black)" stroke="#131416" stroke-width=".55"/>
+    <path d="M8 34H112" stroke="#050507" stroke-width="1.1"/>
+    <circle cx="60" cy="25" r="${radius}" fill="#111214" stroke="#656669" stroke-width=".8"/>
+    <circle cx="60" cy="25" r="${radius-1.3}" fill="#18191c" stroke="#383a3c" stroke-width=".4"/>
+    <path d="M41 25h1m5 0h1m3 0h1m16 0h1m3 0h1m5 0h1" stroke="#828388" stroke-width=".85"/>
+    <rect x="15" y="41" width="90" height="4.1" rx=".65" fill="#0c0d0e"/>
+    <rect x="15" y="40" width="90" height="2.9" rx=".45" fill="url(#ID-hbg-handle)"/>
+    <text x="60" y="42.1" text-anchor="middle" font-weight="bold" font-size="1.95" fill="#444441">BOSCH</text>
+    <rect x="22.5" y="51" width="75" height="46" rx=".5" fill="#08090b" opacity=".48"/>
+    <circle cx="60" cy="76" r="11" fill="url(#ID-hbg-mesh)" opacity=".45"/>
+    <path d="M26 88H94" stroke="#303031" stroke-width=".55"/>
+    <path class="bo-cycle" d="M33 129H82" stroke="#45afe4" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3"/>
+    <g class="bo-lock" transform="translate(92 129)" stroke="#58b6e2" stroke-width="1.2" fill="none">
+      <rect x="-3" width="6" height="5" rx=".7"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
+    </g>
+    <path class="hbg-open" d="M89 125h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#e5a244" stroke-width="1.2" fill="none"/>
+  </g>`;
+};
+const beforeHbg = SVG.oven;
+SVG.oven = c => HBG_DE.has(c.model) ? hbgFront(c.model) : beforeHbg(c);
 
 // Bosch Serie 4, semi-integrated. The centre display stays unlit.
 const BOSCH_SMI4 = new Map([
@@ -10697,6 +10744,7 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    if (this.constructor.kind==="oven" && HBG_DE.has(config.model)) config=categoryOvenConfig(config);
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
@@ -10769,6 +10817,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
+      if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
       if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
       let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
@@ -11321,6 +11370,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._config.model)) ATTRS.push("restored","assumed_state");
+    if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -11814,6 +11864,38 @@ const siemensCoolingReport=(c,m,hass,kind)=>{
 };
 const ovCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 const ovCat_badBoschSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && ovCat_boschDecimal(st.state)===null;
+const hbgReport = (c,m,hass) => {
+  const sensor=(id,key)=>{
+    const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
+    if (!id || !s || (!key && s.attributes?.device_class && s.attributes.device_class!=="connectivity") ||
+        domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
+        (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
+        (device && reg?.device_id && device!==reg.device_id)) return null;
+    return s;
+  };
+  const states={inactive:"off",ready:"idle",delayedstart:"idle",run:"running",pause:"paused",
+    actionrequired:"attention",finished:"finished",error:"error",aborting:"idle"};
+  const raw=sensor(c.entity,"operation_state")?.state;
+  const valid=(!c.online || sensor(c.online)?.state==="on") && Object.hasOwn(states,raw);
+  m.boschReport=true;
+  m.boschRaw=raw;
+  m.status=valid?states[raw]:"unavailable";
+  const door=valid?sensor(c.door,"door")?.state:null;
+  m.door=null;
+  m.boschDoor=door==="open";
+  m.boschLocked=door==="locked";
+  m.boschCycle=m.status==="running" && !m.boschDoor;
+  if(m.boschDoor && c.show_door_alert!==false)m.alerts.push("door_open");
+  if(m.status==="error" || m.status==="attention")m.alerts.push(m.status);
+  const p=sensor(c.progress,"program_progress"), pct=ovCat_boschDecimal(p?.state);
+  m.progress=m.boschCycle && p?.attributes?.unit_of_measurement==="%" && pct!==null && pct>=0 && pct<=100 ? pct : null;
+  const t=valid?sensor(c.temperature,"oven_current_cavity_temperature"):null;
+  m.tempVal=["°C","°F"].includes(t?.attributes?.unit_of_measurement)?ovCat_boschDecimal(t.state):null;
+  m.temp=m.tempVal===null?null:t;
+  m.targetVal=m.program=m.remaining=m.sw=null;
+  return m;
+};
+
 const ovCat_siemensOvenReport = (c,m,hass) => {
   const S=id=>id?hass.states[id]:undefined;
   const raw=String(m.main?.state??"unknown").trim().toLowerCase();
@@ -12253,6 +12335,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
+  if(kind==="oven" && HBG_DE.has(c.model))return hbgReport(c,m,hass);
   if(kind==="oven"&&ovCat_siemensOvenModel(c))return ovCat_siemensOvenReport(c,m,hass);
   if (kind === "oven" && ovCat_eluxOvenModel(c)) {
     m.eluxOven = ovCat_eluxOvenState(c, main);
@@ -15906,6 +15989,7 @@ function buildForm(kind) {
               ...ovCat_gagOptions("oven"),...ovCat_whirlpoolOptions("oven"),
               { value:"siemens_hb776g1b1b",label:"Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+              ...Array.from(HBG_DE,([value,{sku}])=>({value,label:`Bosch ${sku} · DE · Schwarz`})),
             ] } } },
             ...ovCat_gagFields("oven").map(name=>({name,selector:{entity:{domain:ovCat_gagDomains(name)}}})),
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
@@ -17120,6 +17204,8 @@ margin-top: 1.5px !important;
 .wrap.layout-split.ovcat-native .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
 .wrap.layout-split.ovcat-native .right-col {min-width:0!important;}
 }
+.hbg-de .hbg-open {opacity:0;}
+.bo-open .hbg-de .hbg-open {opacity:1;}
 .k-radiator { --heat: 0; }
 .rglow { opacity: 0; transition: opacity 1.2s; }
 .k-radiator.st-heating .rglow { opacity: calc(var(--heat) * .55); animation: ac-hob 3s ease-in-out infinite; --lvl: calc(var(--heat) * .55); }

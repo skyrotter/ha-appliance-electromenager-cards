@@ -8013,6 +8013,39 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }}finally{document.documentElement.lang=saved}
 }
 
+// German Bosch HBG Serie 8 ovens, Home Connect reports only.
+{
+ for(const sku of ['HBG7341B1','HBG7721B1','HBG7741B1','HBG7742B1','HBG7764B1'])for(const layout of ['normal','split']){
+  const model='bosch_'+sku.toLowerCase(),name=sku+' '+layout;
+  const cfg={model,layout,entity:'sensor.operation',temperature:'sensor.cavity',progress:'sensor.progress',door:'sensor.door',
+   online:'binary_sensor.link',power:'sensor.power',switch:'switch.test',estimate:true,extra_controls:['switch.test'],view:'side',cavities:2};
+  const reports=(op='run',door='closed',link='on',pct='43',unit='%',temp='171',tu='°C')=>[
+   mk(cfg.entity,op),mk(cfg.door,door),mk(cfg.online,link),mk(cfg.progress,pct,{unit_of_measurement:unit}),
+   mk(cfg.temperature,temp,{unit_of_measurement:tu}),mk(cfg.power,2000,W),mk(cfg.switch,'on')];
+  const c=card('oven',cfg,reports(),'en'),q=s=>c.sr.querySelector(s),art=q('.hbg-de');
+  const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
+  const motion=()=>getComputedStyle(q('.bo-cycle')).animationName!=='none';
+  const enabled=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  ok(name+' black front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='black'&&art.dataset.panel===(sku==='HBG7764B1'?'plus':'tft')&&!q('.bo-door,.haze,.element,.ilight'));
+  for(const [raw,status] of [['inactive','off'],['ready','idle'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['heating','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+   const m=update(raw);
+   ok(name+' '+raw,has(c,'st-'+status)&&motion()===(raw==='run'&&enabled)&&m.progress===(raw==='run'?43:null)&&m.tempVal===(status==='unavailable'?null:171),c.wrap.className+' '+m.progress+' '+m.tempVal);
+  }
+  ok(name+' open',update('run','open').progress===null&&has(c,'bo-open')&&!motion());
+  ok(name+' locked',update('run','locked').boschLocked&&has(c,'bo-locked')&&motion()===enabled);
+  ok(name+' offline',update('run','locked','off').status==='unavailable'&&!has(c,'bo-locked')&&!motion());
+  for(const [pct,u] of [['43','W'],['-1','%'],['101','%'],['4x','%']]){
+   const m=update('run','closed','on',pct,u,'165','W');
+   ok(name+' invalid measurements '+pct+u,m.progress===null&&m.tempVal===null);
+  }
+  const h=hassOf(reports(),'en');h.entities={[cfg.entity]:{platform:'mqtt'}};c.el.hass=h;
+  ok(name+' unrelated platform',has(c,'st-unavailable')&&!motion());
+  update();q('.illus').click();
+  ok(name+' read only',!c.el._hass.calls.length&&!c.el._config.switch&&!c.el._config.power&&!c.el._config.extra_controls.length&&motion()===enabled);
+  c.el.remove();
+ }
+}
+
 // Bosch Series 8 Home Connect exact UK model fronts and operation reporting.
 {
  const full=['hbg7341b1b','hbg7741b1b','hbg7764b1b','hbg7784b1','hmg7764b1b','hrg7764b1b','hsg7364b1b','hsg7584b1'];

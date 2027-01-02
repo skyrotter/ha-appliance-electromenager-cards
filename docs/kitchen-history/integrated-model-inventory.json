@@ -519,6 +519,26 @@
     {
       "value": "neff_b54cr71n0b",
       "label": "NEFF B54CR71N0B"
+    },
+    {
+      "value": "bosch_hbg7341b1",
+      "label": "Bosch HBG7341B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7721b1",
+      "label": "Bosch HBG7721B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7741b1",
+      "label": "Bosch HBG7741B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7742b1",
+      "label": "Bosch HBG7742B1 · DE · Schwarz"
+    },
+    {
+      "value": "bosch_hbg7764b1",
+      "label": "Bosch HBG7764B1 · DE · Schwarz"
     }
   ],
   "washer": [

@@ -1,5 +1,7 @@
 # Bosch Series 8 connected ovens (UK)
 
+See also the [five German HBG models](bosch-hbg-de.md), including HBG7341B1 and HBG7764B1. The regional exclusions below refer to UK verification only.
+
 Fourteen exact UK E-Nr models with manufacturer-declared `Home Connect: Yes` in the Bosch product specifications. These are manually selected front portraits; pairing is via the separate [Home Connect integration](https://www.home-assistant.io/integrations/home_connect/). Six distinct chassis/display geometries reflect the manufacturer's portrait references: 455 mm compact or 595 mm full-height oven, with TFT, Plus or Pro controls. Distinct models sharing the same physical front reuse art intentionally. No physical appliance or actual Home Assistant instance was connected.
 
 | `model` | OEM product | Dimensions H×W×D (mm) | Finish | Front panel | Product reference |

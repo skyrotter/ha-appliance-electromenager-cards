@@ -142,3 +142,6 @@
   .wrap.layout-split.ovcat-native .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
   .wrap.layout-split.ovcat-native .right-col {min-width:0!important;}
 }
+
+.hbg-de .hbg-open {opacity:0;}
+.bo-open .hbg-de .hbg-open {opacity:1;}

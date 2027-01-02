@@ -488,9 +488,15 @@ function ovCat_whirlpoolSvg(kind,c){
 }
 
 const categoryOvenLegacy=c=>c?.model==="bosch_hbg7741b1b"&&!c.entity&&!c.device;
-const categoryOvenModel=c=>!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
+const categoryOvenModel=c=>HBG_DE.has(c?.model)||!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
 const categoryOvenConfig=c=>{
  if(!categoryOvenModel(c))return c;
+ if(HBG_DE.has(c.model)){
+   const fields=["type","entity","model","name","temperature","progress","door","online","show_door_alert",
+     "language","labels","layout","animations","transparent","illustration_size","illustration_only",
+     "illustration_background","illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
+   c=Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]]));
+ }
  let n=ovCat_samsungBespokeOven(c)?ovCat_samsungBespokeConfig(c):ovCat_gagModel("oven",c)?ovCat_gagConfig("oven",c):{...c};
  // This category is read-only. Retain manually bound switch only as status.
  if(!["bosch_hbg7741b1b","siemens_hb776g1b1b"].includes(c?.model)){n.view="front";n.cavities=c.model===ovCat_BOSCH_DOUBLE_MODEL?2:Object.hasOwn(ovCat_SIEMENS_OVENS,c.model)&&Number(c.cavities)===2?2:ovCat_samsungBespokeOven(c)?.dual&&Number(c.cavities)!==1?2:1;}

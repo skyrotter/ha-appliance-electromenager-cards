@@ -282,6 +282,7 @@ function buildForm(kind) {
               ...ovCat_gagOptions("oven"),...ovCat_whirlpoolOptions("oven"),
               { value:"siemens_hb776g1b1b",label:"Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+              ...Array.from(HBG_DE,([value,{sku}])=>({value,label:`Bosch ${sku} · DE · Schwarz`})),
             ] } } },
             ...ovCat_gagFields("oven").map(name=>({name,selector:{entity:{domain:ovCat_gagDomains(name)}}})),
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
