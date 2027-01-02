@@ -4015,6 +4015,7 @@
   },
   "door_sensor": {
     "name": "Dørsensor",
+    "tilted": "På klem",
     "name_service_door": "Sensor til bagdør",
     "name_window": "Vinduessensor",
     "name_roof_window": "Ovenlyssensor",
