@@ -96,7 +96,7 @@ const sageCoffeeConfig = (c) => {
   }
   return cfg;
 };
-const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", "jura_giga10_ea_diamond_black"].includes(c?.style);
+const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", "jura_giga10_ea_diamond_black", "jura_z10_inta_aluminium_white", "jura_z10_inta_diamond_black"].includes(c?.style);
 // Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
 // The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
 // only where the specification photos have the same visible geometry.

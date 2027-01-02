@@ -129,7 +129,7 @@ sage_grind_size: sensor.oracle_dual_boiler_grind_size
 sage_water_fault: binary_sensor.oracle_dual_boiler_water_fault_reported
 ```
 
-The above entity IDs are examples. Oracle Jet BES985/SES985 is explicitly unsupported by this integration; other Sage coffee machines are not represented as native connected models.
+The above entity IDs are examples. The [SageHA support notes](https://github.com/simonjgreen/sageha#oracle-jet-bes985) exclude Oracle Jet BES985/SES985. App pairing and grind settings do not establish readiness or extraction, and [proposed read-only support](https://github.com/simonjgreen/sageha/pull/65) is not an installed state entity. Both verified UK SES995 finishes are already listed above. No additional Sage style has been inferred from the app. Currently, other Sage coffee machines are not represented as native connected models.
 
 <p align="center"><img src="../sage-oracle-dual-boiler.gif" width="450" alt="Sage Oracle Dual Boiler front in its two UK finishes, with simulated HA warming, ready, asleep and unavailable states."></p>
 
@@ -201,6 +201,15 @@ manual entity mapping and has not been tested against a live machine.
 | `jura_s8_eb_piano_black` | S8 EB, Piano Black, 15482 | 28 × 34.8 cm | [Product](https://uk.jura.com/en/homeproducts/factory-service-machines/s8-piano-black-eb-s1-15482) |
 | `jura_giga6_ea_aluminium` | GIGA 6 EA, Aluminium, 15394 | 32 × 41.5 cm | [Product](https://uk.jura.com/en/homeproducts/automatic-coffee-machines/giga-6-aluminium-ea-15394) |
 | `jura_giga10_ea_diamond_black` | GIGA 10 EA, Diamond Black, 15478 | 32 × 41.5 cm | [Product](https://uk.jura.com/en/homeproducts/automatic-coffee-machines/giga-10-diamond-black-ea-15478) |
+| `jura_z10_inta_aluminium_white` | Z10 INTA, Aluminium White, 15360 | 32 × 36.3 cm | [JURA UK](https://uk.jura.com/en/homeproducts/automatic-coffee-machines/z10-aluminium-white-inta-15360) |
+| `jura_z10_inta_diamond_black` | Z10 INTA, Diamond Black, 15423 (factory service listing 15423_S1) | 32 × 36.3 cm | [JURA UK](https://uk.jura.com/en/homeproducts/factory-service-machines/z10diamond-black-inta-15423-s1) |
+
+![Z10 INTA in Aluminium White and Diamond Black, showing simulated HA status changes](../jura-z10-inta.gif)
+
+For a Z10 with Wi-Fi Connect, select the finish manually and map the integration's [Status sensor](https://github.com/makefu/jura-connect-hass/blob/1ded1654cb93fc985f2d232453c0fa013c472802/custom_components/jura/sensor.py) and [Connectivity binary sensor](https://github.com/makefu/jura-connect-hass/blob/1ded1654cb93fc985f2d232453c0fa013c472802/custom_components/jura/binary_sensor.py). The [integration's tested machines](https://github.com/makefu/jura-connect-hass/blob/1ded1654cb93fc985f2d232453c0fa013c472802/README.md#tested-machines) include a Z10 with a Wi-Fi dongle. The report does not identify its finish or EF code. The two UK listings establish the appearance only. Confirm that your particular machine reports these entities before choosing this style.
+
+The faceted tank, display and outlet stay static. The separate ring below the tray follows reported cycles. A failed poll or lost connection clears the active state. The GIF uses simulated entity changes in the built card.
+
 
 ```yaml
 type: custom:appliance-coffee-maker-card
@@ -223,7 +232,7 @@ the last brew progress frame, counters, power and alerts are not interpreted as
 dispensing. No invented coffee stream, cup fill, temperature, bean/water level,
 or display state. No switch, remote start, heating or brew commands; the
 illustration only opens the selected entity information. This is not a claim
-of support for other firmware, the unqualified Z10 generation, simulator-only
+of support for other firmware, other Z10 generations, simulator-only
 profiles, or the separate [JURA BLE integration](https://github.com/AlexxIT/Jura).
 
 [← All cards](../../README.md#the-cards)
@@ -242,7 +251,7 @@ See [Gaggenau exact connected coffee models](gaggenau-coffee.md).
 
 <p align="center"><img src="../coffee-maker-verified-category.gif" width="720" alt="Actual card renderer with nine verified connected coffee brands and distinct explicitly reported activity cues"></p>
 
-The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **77 new style options and 83 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 3, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 3, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
+The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **79 new style options and 85 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 3, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 5, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
 
 The consolidated branch extracts coffee-only portions of existing mixed kitchen branches Bosch #1172 and Siemens/NEFF #1175, and Gaggenau staging. Original branches and unrelated appliances stay unchanged. Do not merge this category alongside redundant coffee sections without semantic reconciliation; if those kitchen PRs land first, reconcile by exact key and preserve every already merged model and unrelated category. The original multi-category Gaggenau evidence and unpublished branch are preserved separately. All images are actual card renderings with simulated reported HA states; no real-device validation. Existing model-specific previews are retained.
 

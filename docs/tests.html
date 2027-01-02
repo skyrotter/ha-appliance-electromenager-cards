@@ -1132,18 +1132,19 @@ c=card('coffee-maker',{power:'sensor.p',style:'espresso'},[mk('sensor.p',1,W)]);
 c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','off'),mk('sensor.p',0,W)]); ok('coffee off',has(c,'st-off')&&c.lcd()==='OFF',c.wrap.className+' '+c.lcd());
 // Jura Connect Wi-Fi, exact hardware-tested profiles: read-only reported status and connectivity.
 {
- const models=['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black'];
- const finishes=['piano-black','aluminium','diamond-black'];
+ const models=['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black', 'jura_z10_inta_aluminium_white', 'jura_z10_inta_diamond_black'];
+ const finishes=['piano-black','aluminium','diamond-black','aluminium-white','diamond-black'];
  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]), fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema);
  const opts=fields.find(f=>f.name==='style').selector.select.options;
  const cfg={entity:'sensor.jura_status',online:'binary_sensor.jura_connectivity',power:'sensor.jura_power',switch:'switch.jura',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
  for (const [i,style] of models.entries()) {
    const mkCard=(status,online='on',attrs={},extra={})=>card('coffee-maker',{...cfg,style,...extra},[mk('sensor.jura_status',status,attrs),...(online===null?[]:[mk('binary_sensor.jura_connectivity',online)]),mk('sensor.jura_power',1200,W),mk('switch.jura','on')],'en');
-   ok('Jura selector '+style,opts.some(x=>x.value===style));
+   ok('Jura selector '+style,opts.filter(x=>x.value===style).length===1);
    for (const [status,cls] of [['idle','idle'],['coffee_ready','ready'],['enjoy_product','finished'],['energy_safe','standby'],['heating_up','running'],['coffee_rinsing','running'],['system_filling','running'],['system_emptying','running'],['fill_water','attention'],['empty_grounds','attention'],['descale_alert','attention'],['error_status','error'],['please_wait','idle'],['brew','unavailable'],['unknown','unavailable']]) {
      const e=mkCard(status,'on',{brewing:true,last_poll_success:true});
      const art=e.sr.querySelector('.jura-machine'),ring=e.sr.querySelector('.jura-cycle'), anim=getComputedStyle(ring);
      ok('Jura '+style+' '+status,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===style&&art.dataset.finish===finishes[i],e.wrap.className);
+     if(style.startsWith('jura_z10_'))ok('Z10 reservoir and spout '+style+' '+status,art.querySelector('.z10-tank')&&art.querySelector('.z10-spout'));
      ok('Jura '+style+' status label '+status,cls==='unavailable'?/unavailable/i.test(e.txt()):e.txt().includes(status.replaceAll('_',' ')),e.txt());
      ok('Jura '+style+' no inferred brew '+status,!has(e,'st-brewing')&&!e.sr.querySelector('.cf-stream,.cf-level')&&(cls==='running'?anim.animationName==='jura-cycle':anim.animationName==='none'),anim.animationName);
      e.el.remove();
@@ -1168,7 +1169,7 @@ c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','off
  const statusId='sensor.jura_status',onlineId='binary_sensor.jura_connectivity';
  const tick=Date.now, frozen=tick();Date.now=()=>frozen;
  try{
- for(const style of ['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black']){
+ for(const style of ['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black', 'jura_z10_inta_aluminium_white', 'jura_z10_inta_diamond_black']){
    for(const layout of ['default','compact']){
      const status=mk(statusId,'heating_up',{last_poll_success:true});
      const e=card('coffee-maker',{entity:statusId,online:onlineId,style,layout},[status,mk(onlineId,'on')],'en');

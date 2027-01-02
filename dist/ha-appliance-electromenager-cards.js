@@ -205,7 +205,7 @@ const sageCoffeeConfig = (c) => {
   }
   return cfg;
 };
-const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", "jura_giga10_ea_diamond_black"].includes(c?.style);
+const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", "jura_giga10_ea_diamond_black", "jura_z10_inta_aluminium_white", "jura_z10_inta_diamond_black"].includes(c?.style);
 // Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
 // The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
 // only where the specification photos have the same visible geometry.
@@ -1648,17 +1648,57 @@ SVG.coffee_maker = (c) => {
 </g>`;
 };
 
-/* Front views of the three hardware-tested Jura Connect Wi-Fi profiles.
+/* Front views of hardware-tested Jura Connect Wi-Fi profiles.
    Original vector artwork; no copy of the appliance UI or invented sensor readings. */
 const CF_JURA_DRAW = SVG.coffee_maker;
 SVG.coffee_maker = (c) => {
   if (!juraCoffee(c)) return CF_JURA_DRAW(c);
   const s8 = c.style === "jura_s8_eb_piano_black", g6 = c.style === "jura_giga6_ea_aluminium";
-  const finish = s8 ? "piano-black" : g6 ? "aluminium" : "diamond-black";
+  const zWhite = c.style === "jura_z10_inta_aluminium_white", zBlack = c.style === "jura_z10_inta_diamond_black";
+  const z10 = zWhite || zBlack;
+  const finish = zWhite ? "aluminium-white" : zBlack ? "diamond-black" : s8 ? "piano-black" : g6 ? "aluminium" : "diamond-black";
   const y = s8 ? 12 : 26, bottom = 124, left = s8 ? 16 : 12, right = 120-left;
   const metal = (x, y, w, h, r=1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#ID-jura-metal)" stroke="#727b83" stroke-width=".55"/>`;
   const outlet = (x, y, w=6, h=17) => `<g>${metal(x,y,w,h,1.6)}<rect x="${x+1.4}" y="${y+h-1}" width="${w-2.8}" height="2" rx=".7" fill="#16191c"/></g>`;
   const hopper = (x) => `<g><path d="M${x} 9 h43 l-5 11 q-1 5 -7 6 h-19 q-7-1-8-6z" fill="url(#ID-jura-hopper)" stroke="#5b6268" stroke-width=".6"/><rect x="${x-1}" y="7" width="45" height="4" rx="2" fill="url(#ID-jura-dark)"/><path d="M${x+2} 9 h38" stroke="#b6babd" stroke-width=".8" opacity=".6"/></g>`;
+  // Z10 INTA: faceted left reservoir, curved fascia and a single central dual spout.
+  const zFront = () => `
+    <defs>
+      <linearGradient id="ID-z-face" x1="0" x2=".14" y2="1">
+        ${(zWhite ? ["#fafbfc","#bdc2c7","#f4f5f6","#959ca1","#edeff1","#b1b6bc"] :
+          ["#60676b","#15181b","#06080a","#32373b","#090b0d","#1c1f21"]).map((color,i)=>`<stop offset="${i/5}" stop-color="${color}"/>`).join("")}
+      </linearGradient>
+      <linearGradient id="ID-z-glass">
+        <stop stop-color="#566168"/><stop offset=".2" stop-color="#eff6fa"/><stop offset=".6" stop-color="#9baebd"/><stop offset="1" stop-color="#38414a"/>
+      </linearGradient>
+      <pattern id="ID-z-prism" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0 0L2.5 2.5 5 0M0 5L2.5 2.5 5 5" fill="none" stroke="#fff" stroke-opacity=".68" stroke-width=".65"/>
+        <path d="M0 0V5L2.5 2.5Z" fill="#273744" opacity=".35"/>
+      </pattern>
+    </defs>
+    <g class="z10-tank">
+      <rect x="10" y="18" width="16" height="96" rx="2" fill="url(#ID-z-glass)" stroke="#596169" stroke-width=".6"/>
+      <rect x="10" y="21" width="15" height="89" fill="url(#ID-z-prism)"/>
+      <path d="M11 18H25M11 111H25" stroke="#25292f" stroke-width="2"/>
+    </g>
+    <path d="M25 10Q23 47 25 82V116H106V82Q108 47 106 10Z" fill="url(#ID-z-face)" stroke="#747b80" stroke-width=".6"/>
+    <rect x="46" y="10" width="39" height="71" rx="1.5" fill="#101316"/>
+    <rect x="49" y="13" width="33" height="19" rx=".9" fill="url(#ID-jura-screen)" stroke="#4a5259" stroke-width=".5"/>
+    <path d="M50 14H73L56 30H50Z" fill="white" opacity=".055"/>
+    <circle cx="65.5" cy="35" r=".9" fill="#747d81"/>
+    <rect x="50" y="38" width="31" height="43" fill="url(#ID-z-face)"/>
+    <g class="z10-spout">
+      ${outlet(49,64,4,13)}${outlet(59,64,5,15)}${outlet(67,64,5,15)}
+      <path d="M47 51Q65.5 49 84 51V71Q65.5 73 47 71Z" fill="url(#ID-jura-metal)" stroke="#6b7174" stroke-width=".55"/>
+      <circle cx="65.5" cy="61" r="6.5" fill="#191c20" stroke="#edf1f4" stroke-width="1"/>
+      <text x="65.5" y="62.4" text-anchor="middle" fill="#fff" font-size="4.5" font-style="italic">jura</text>
+      <path d="M77 72V78" stroke="#3b4044" stroke-width="3"/>
+    </g>
+    <path d="M25 82H106M25 107H106" stroke="#15191d" stroke-width=".7"/>
+    ${metal(24,108,83,10,1)}
+    <path d="M31 118H100L98 123H33Z" fill="#14191d"/>
+    <path d="M47 108H84L87 111H44Z" fill="#454b50"/>
+    ${Array.from({length:16},(_,i)=>`<path d="M${47+i*2.45} 108v2.5" stroke="#c3c8cc" stroke-width=".8"/>`).join("")}`;
   return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" class="jura-machine" data-view="front" data-finish="${finish}" data-model="${c.style}">
     <defs>
       <linearGradient id="ID-jura-dark" x1="0" x2="1" y2=".15"><stop stop-color="#15191c"/><stop offset=".2" stop-color="#42484c"/><stop offset=".58" stop-color="#272b2e"/><stop offset="1" stop-color="#111416"/></linearGradient>
@@ -1668,6 +1708,7 @@ SVG.coffee_maker = (c) => {
       <linearGradient id="ID-jura-hopper" x1="0" x2="1"><stop stop-color="#858181"/><stop offset=".35" stop-color="#333034"/><stop offset=".7" stop-color="#514748"/><stop offset="1" stop-color="#19191c"/></linearGradient>
     </defs>
     <ellipse cx="60" cy="130" rx="48" ry="4" fill="#000" opacity=".15"/>
+    ${z10 ? zFront() : `
     ${s8 ? `<path d="M38 12 v-3 q0-2 3-2 h38 q3 0 3 2 v3" fill="url(#ID-jura-dark)" stroke="#54595d" stroke-width=".6"/>` : hopper(14)+hopper(63)}
     <rect x="${left}" y="${y}" width="${right-left}" height="${bottom-y}" rx="${s8?7:3}" fill="${s8?'url(#ID-jura-piano)':g6?'url(#ID-jura-metal)':'url(#ID-jura-dark)'}" stroke="#24292c" stroke-width=".8"/>
     <path d="M${left+2} ${y+5} v${bottom-y-11} M${right-2} ${y+5} v${bottom-y-11}" stroke="#c1c6c9" stroke-opacity=".22" fill="none"/>
@@ -1678,6 +1719,7 @@ SVG.coffee_maker = (c) => {
     <rect x="${left+6}" y="113" width="${right-left-12}" height="6" rx="1.3" fill="#454d52"/>
     ${Array.from({length:12},(_,i)=>`<path d="M${left+9+i*(right-left-18)/11} 114 v4" stroke="#c8ccce" stroke-width=".8" stroke-linecap="round"/>`).join("")}
     <path d="M${left+7} 123 l4 5 h${right-left-22} l4-5" fill="#171c1f"/>
+    `}
     <g class="jura-report" transform="translate(60 133.5)" aria-hidden="true">
       <circle r="4.6" fill="#27313a" stroke="#8a969e" stroke-width=".8"/><circle class="jura-signal" r="3" fill="#8a969e"/>
       <circle class="jura-cycle" r="5.1" fill="none" stroke="#49caff" stroke-width="1.1" stroke-dasharray="11 21" stroke-linecap="round"/>
@@ -15900,7 +15942,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value: "jura_z10_inta_aluminium_white", label: "JURA Z10 INTA – Aluminium White" }, { value: "jura_z10_inta_diamond_black", label: "JURA Z10 INTA – Diamond Black" }, { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
             { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },
