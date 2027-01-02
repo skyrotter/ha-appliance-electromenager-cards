@@ -6,7 +6,11 @@ const ctx=vm.createContext({window:w,HTMLElement:class{},console,document:{docum
 vm.runInContext(src.slice(start,end)+'\nwindow.K={SVG,DEF,buildForm,deviceRules,deviceFill,EPSON_OFFICE,epsonOfficeConfig,epsonOfficeCompute,ApplianceCardBase};})();',ctx);
 const K=w.K;let n=0;const ck=(a,b)=>{assert(a,b);n++};
 const flatten=l=>l.flatMap(x=>Array.isArray(x.schema)?[x,...flatten(x.schema)]:[x]);const options=flatten(K.buildForm("printer").schema).find(x=>x.name==="model").selector.select.options.map(x=>x.value);
-const keys=Object.keys(K.EPSON_OFFICE);ck(keys.length===8,"eight models");
+const keys=Object.keys(K.EPSON_OFFICE);
+assert.deepEqual([...keys].sort(),["epson_et2860_svg", "epson_et2870_svg", "epson_et2876_svg", "epson_et3850_svg", "epson_et4800_svg", "epson_et4850_svg", "epson_et4856_svg", "epson_et5800_svg", "epson_et5850_svg"],"exact selector list");
+const manual=["epson_et2876_svg"];
+assert.deepEqual(keys.filter(k=>K.EPSON_OFFICE[k].manual).sort(),manual.slice().sort());
+ck(keys.filter(k=>!manual.includes(k)).length===8,"eight models");
 const st=(entity_id,state,unit)=>({entity_id,state:String(state),attributes:unit?{unit_of_measurement:unit}:{}});
 for(const model of keys){
  const def=K.EPSON_OFFICE[model],c=K.epsonOfficeConfig("printer",{model,entity:"sensor.job",power:"sensor.power",ink_black:"sensor.black",ink_cyan:"sensor.cyan",ink_magenta:"sensor.magenta",ink_yellow:"sensor.yellow",counter:"sensor.pages",switch:"switch.printer",extra_controls:[{entity:"switch.printer"}],status_message:"sensor.message"});
@@ -15,7 +19,8 @@ for(const model of keys){
  ck(a.includes('data-finish="'+def.finish+'"')&&a.includes('data-physical-width="'+def.w+'"')&&!a.includes('pr-sheet')&&!a.includes('pr-led'),model+" true geometry/no physical motion");
  ck(c.switch===null&&c.extra_controls.length===0,"no commands");
  ck(!!c.ink_cyan,"colour channel validity");
- ck(!!K.deviceRules("printer",c).ink_cyan,"discovery colour validity");
+ if(manual.includes(model))ck(Object.keys(K.deviceRules("printer",c)).length===0,"explicit mapping only");
+ else ck(!!K.deviceRules("printer",c).ink_cyan,"discovery colour validity");
  for(const [raw,expected] of [["idle","standby"],["printing","printing"],["processing","running"],["warmup","running"],["scanning","scanning"],["stopped","failed"],["offline","unavailable"],["unknown","unavailable"],["unavailable","unavailable"],["other","unavailable"],["weird","unavailable"]]){
   const data=[st("sensor.job",raw),st("sensor.power",2000,"W"),st("sensor.black",42,"%"),st("sensor.cyan",99,"%"),st("sensor.magenta",70,"%"),st("sensor.yellow",0,"%"),st("sensor.pages",1234),st("sensor.message","ready")],h={states:Object.fromEntries(data.map(x=>[x.entity_id,x]))};
   const m=K.ApplianceCardBase.prototype._compute.call({_hass:h,_config:c,_def:K.DEF.printer,_kind:"printer"});

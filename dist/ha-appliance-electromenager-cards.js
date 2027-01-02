@@ -4915,6 +4915,12 @@ Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "
    The detached status dot is card telemetry, not a printer LED. No invented
    paper output, physical LCD, scanner light or internal movement. */
 const BROTHER_OFFICE=Object.freeze({
+  brother_hll3215cw_svg:{sku:"HL-L3215CW",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
+  brother_hll3220cw_svg:{sku:"HL-L3220CW",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
+  brother_hll3220cwe_svg:{sku:"HL-L3220CWE",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
+  brother_hll3240cdw_svg:{sku:"HL-L3240CDW",w:399,h:239,finish:"white-grey",shape:"single",colour:true,manual:true},
+  brother_hll8230cdw_svg:{sku:"HL-L8230CDW",w:399,h:274,finish:"white-grey",shape:"single",colour:true,manual:true},
+  brother_hll8240cdw_svg:{sku:"HL-L8240CDW",w:399,h:274,finish:"white-grey",shape:"single",colour:true,manual:true,usb:true},
   brother_hll2460dw_svg:{sku:"HL-L2460DW",w:356,h:183,finish:"charcoal",shape:"single",recessedGrip:true,manual:true},
   brother_hll2400dw_svg:{sku:"HL-L2400DW",w:356,h:183,finish:"charcoal",shape:"single"},
   brother_hll2865dw_svg:{sku:"HL-L2865DW",w:356,h:183,finish:"white",shape:"single"},
@@ -4927,6 +4933,26 @@ const BROTHER_OFFICE=Object.freeze({
 });
 const brotherOfficeModel=c=>c&&Object.hasOwn(BROTHER_OFFICE,c.model)?BROTHER_OFFICE[c.model]:null;
 const broOfficeRect=(x,y,w,h,fill,r=.8,stroke="none")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".65"/>`;
+// UK/EU colour HL series. The taller pair use an angled touchscreen.
+// The rendered panel, top output recess and drawer never imply a job or toner level.
+const brotherColourHL=(m,r)=>{
+ const touch=m.h===274,face=touch?19:13;
+ const rim="#adb1b4",body="#e3e4e4",recess="#838688";
+ return `<g class="bro-hl-front">
+   <defs><linearGradient id="ID-hl-panel"><stop stop-color="#c5c8c9"/><stop offset=".1" stop-color="#efefee"/><stop offset=".86" stop-color="#e4e5e4"/><stop offset="1" stop-color="#c8cbcc"/></linearGradient></defs>
+   ${r(0,2,100,97,"url(#ID-hl-panel)",3,rim)}
+   ${r(2,1,96,face,body,2,rim)}
+   ${touch?r(31,2,61,5,"#bcbdbe",1)+r(4,1,22,15,"#818588",1.4)+r(5,2,20,12,"#34373a",1)+r(7,3,13,9,"#646d72",.6)+r(22,5,1.2,4,"#888",.3):
+     r(5,1,90,5,"#373b3e",1)+r(7,2,18,3,"#23272a",.7)+r(35,4,30,2,"#515456",.4)}
+   ${r(6,face,88,52,body,.8,rim)}
+   <path d="M34 ${face}h32v8H34Z" fill="#c6c8c9"/><path d="M35 ${face+1}h30v2H35Z" fill="${recess}"/>
+   <text x="50" y="${face+27}" font-size="6.5" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="#5c6064">brother</text>
+   ${m.usb?r(1.4,face+11,3,10,"#b6b9bb",.4)+r(2.1,face+12,1.6,7,"#25292b",.2):""}
+   <g transform="translate(87 59) rotate(45)"><path d="M-2-2h4v4h-4Z" fill="#3296bd"/><path d="M0-2h2v2H0Z" fill="#d64a81"/><path d="M0 0h2v2H0Z" fill="#f4c348"/></g>
+   ${r(6,65,88,34,"#d8dadb",.8,rim)}
+   <path d="M33 99L35 91H65L67 99Z" fill="#b8bbbd"/><path d="M35 92H65" stroke="${recess}" stroke-width="1.5"/>
+ </g>`;
+};
 const brotherOfficeArt=c=>{
   const m=brotherOfficeModel(c);if(!m)return null;
   const w=m.w*(103/410),h=m.h*(103/410), x=(120-w)/2,y=70-h/2;
@@ -4952,7 +4978,7 @@ const brotherOfficeArt=c=>{
   }
   if(m.recessedGrip)top+=r(36,10,28,5,black,.5)+r(1,50,98,1.4,black,0)
     +'<path d="M36 100L37 87H63L64 100Z" fill="#242628"/>'+r(38,89,24,4,"#18191a",.5);
-  return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${shell}${drawer}${top}</g><circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
+  return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${m.shape==="single"&&m.colour?brotherColourHL(m,r):shell+drawer+top}</g><circle class="bro-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
 };
 const SVG_PRINTER_BEFORE_BROTHER_OFFICE=SVG.printer;
 SVG.printer=c=>brotherOfficeArt(c)||SVG_PRINTER_BEFORE_BROTHER_OFFICE(c);
@@ -14789,6 +14815,10 @@ fill: var(--ac-alert, #ff3b30) !important;
 @keyframes hp-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
 .no-anim .hp-office-cue { animation:none!important; }
 @media (prefers-reduced-motion:reduce) { .hp-office-cue { animation:none!important; } }
+.wrap.layout-split.k-printer .illus svg:has(.bro-hl-front) { transform:scale(1.08); }
+@container (max-width: 200px) {
+.wrap.layout-split.k-printer:has(.bro-hl-front) .name { font-size:var(--ac-title-size,11px)!important; }
+}
 .vx text { font-family: system-ui, sans-serif; }
 .vx-disp text { font-size: 9px; font-weight: 700; fill: #2b3138; opacity: 0; }
 .vx-disp { fill: #c8cdd2; }

@@ -1,6 +1,6 @@
 # Printer / scanner
 
-For a network printer, see the [41 read-only profiles](printer-category-models.md) and [eleven additional fronts with explicit sensor mapping](office-printer-ipp-fronts.md). The smart-plug examples below apply to the legacy options.
+For a network printer, see the [47 read-only profiles](printer-category-models.md), [six Brother HL colour printers](brother-hl-colour.md) and [eleven additional fronts with explicit sensor mapping](office-printer-ipp-fronts.md). The smart-plug examples below apply to the legacy options.
 
 <p align="center"><img src="../printer.gif" width="600" alt="Animated printer / scanner card: off, standby, printing, scanning"></p>
 

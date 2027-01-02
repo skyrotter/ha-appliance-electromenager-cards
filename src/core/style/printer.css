@@ -98,3 +98,9 @@
 @keyframes hp-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
 .no-anim .hp-office-cue { animation:none!important; }
 @media (prefers-reduced-motion:reduce) { .hp-office-cue { animation:none!important; } }
+
+/* Keep the single-function colour HL front and detached activity cue inside the split frame. */
+.wrap.layout-split.k-printer .illus svg:has(.bro-hl-front) { transform:scale(1.08); }
+@container (max-width: 200px) {
+  .wrap.layout-split.k-printer:has(.bro-hl-front) .name { font-size:var(--ac-title-size,11px)!important; }
+}
