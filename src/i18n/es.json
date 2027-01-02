@@ -3,6 +3,8 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "galaxy_foldable_cover": "Vista exterior",
+    "galaxy_foldable_unfolded": "Vista desplegada",
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",
     "wm_draining": "Desaguando",

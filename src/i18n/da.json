@@ -3,6 +3,8 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "galaxy_foldable_cover": "Yderskærm",
+    "galaxy_foldable_unfolded": "Udfoldet",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",

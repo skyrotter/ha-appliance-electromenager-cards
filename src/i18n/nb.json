@@ -3,6 +3,8 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "galaxy_foldable_cover": "Ytre skjerm",
+    "galaxy_foldable_unfolded": "Utfoldet",
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",
     "wm_draining": "Tømmer ut vann",

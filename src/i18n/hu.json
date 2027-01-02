@@ -3,6 +3,8 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "galaxy_foldable_cover": "Külső nézet",
+    "galaxy_foldable_unfolded": "Kihajtott nézet",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",

@@ -3,6 +3,8 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "galaxy_foldable_cover": "Vista externa",
+    "galaxy_foldable_unfolded": "Vista desdobrada",
     "wm_weighing": "Pesando a carga",
     "wm_detergent": "Medindo o detergente",
     "wm_draining": "Drenando",

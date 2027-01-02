@@ -55,6 +55,21 @@
 .k-phone_charger.aod .phn-aod { opacity: .85; }
 .phn-aico { transition: opacity .3s; }
 @keyframes phn-seq { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+/* Exact phone models: telemetry diagram, not a replica of the actual lock screen. */
+.k-phone_charger:has(.iph-native) .name { white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip; }
+.k-phone_charger:has(.iph-native) .illus { width: min(calc(108px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 64 / 124; }
+@container (max-width: 280px) {
+  .k-phone_charger:has(.iph-native) .illus { width: min(calc(76px * var(--illus-scale,1)),calc(100% - 8px)); }
+  .k-phone_charger:has(.iph-native) .stats { grid-template-columns: minmax(0,1fr); }
+}
+.iph-meter { transition: width .4s ease, fill .3s ease; }
+.iph-charge { opacity: 0; }
+.k-phone_charger.st-charging .iph-charge { opacity: 1; animation: ac-pulse 1.2s ease-in-out infinite; }
+.k-phone_charger.st-charged .iph-telemetry > rect:first-child { stroke: #43c07a; }
+.k-phone_charger.st-idle .iph-telemetry > rect:first-child { stroke: #afbeca; }
+.k-phone_charger.st-unknown .iph-telemetry > rect:first-child,.k-phone_charger.st-unavailable .iph-telemetry > rect:first-child { stroke-dasharray: 2 2; stroke: #8d969d; }
+.no-anim .iph-meter { transition: none!important; }
+@media (prefers-reduced-motion: reduce) { .iph-charge { animation: none!important; } .iph-meter { transition: none!important; } }
 /* ---------- piano ---------- */
 .pn-scr { fill: #10161c; transition: fill .3s; }
 .k-piano.st-powered .pn-scr { fill: #1aa3ff; filter: drop-shadow(0 0 2px #1aa3ff); }
@@ -85,3 +100,112 @@
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+
+/* Pixel unfolded fronts are manually selected, not inferred fold/dock/display state. */
+.k-phone_charger:has(.px-open) .illus { width: min(calc(164px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 124; }
+@container (max-width: 180px) {
+  .k-phone_charger:has(.px-open) .illus { width: min(calc(100px * var(--illus-scale,1)),calc(100% - 8px)); }
+}
+
+.k-phone_charger:has(.ipad-native) .illus { width: min(calc(186px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 120 / 140; }
+@container (max-width: 280px) {
+  .k-phone_charger:has(.ipad-native) .illus { width: min(calc(130px * var(--illus-scale,1)),calc(100% - 8px)); }
+}
+
+
+/* Galaxy battery charge activity is a symbolic, stationary-device telemetry cue. */
+.st-charging .galaxy-bolt { animation: galaxy-charge-pulse 2s ease-in-out infinite; }
+@keyframes galaxy-charge-pulse { 0%,100% { opacity:.65; } 50% { opacity:1; } }
+.no-anim .galaxy-bolt { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .galaxy-bolt { animation:none !important; } }
+
+
+/* Exact Galaxy A/XCover handset fronts use the narrow physical aspect and legible model title. */
+.k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .name {white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+.k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .illus {width:min(calc(112px * var(--illus-scale,1)),calc(100% - 8px));aspect-ratio:70 / 136}
+@container(max-width:280px){
+ .k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .illus{width:min(calc(76px * var(--illus-scale,1)),calc(100% - 8px))}
+ .k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .stats{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* HONOR battery charge activity is a symbolic, stationary-device telemetry cue. */
+.st-charging .honor-bolt { animation: honor-charge-pulse 2s ease-in-out infinite; }
+@keyframes honor-charge-pulse { 0%,100% { opacity:.65; } 50% { opacity:1; } }
+.no-anim .honor-bolt { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .honor-bolt { animation:none !important; } }
+
+
+/* OPPO front battery telemetry: no animation when full, discharging or unavailable. */
+.st-charging .oppo-bolt { animation: oppo-charge-pulse 2s ease-in-out infinite; }
+@keyframes oppo-charge-pulse { 0%,100% { opacity:.58; } 50% { opacity:1; } }
+.no-anim .oppo-bolt { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .oppo-bolt { animation:none !important; } }
+
+
+/* Xperia battery charge activity is a symbolic, stationary-device telemetry cue. */
+.st-charging .xperia-bolt { animation: xperia-charge-pulse 2s ease-in-out infinite; }
+@keyframes xperia-charge-pulse { 0%,100% { opacity:.65; } 50% { opacity:1; } }
+.no-anim .xperia-bolt { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .xperia-bolt { animation:none !important; } }
+
+/* Exact phone/tablet fronts: preserve readable names and fit the entire physical front
+   at narrow dashboard widths. Legacy charger/watch layouts are unaffected. */
+.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .name {
+  white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip;
+}
+/* Match the normal-card visual scale across OEM families while preserving each SVG viewBox. */
+.wrap:not(.layout-split).k-phone_charger:has(:is(.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .illus {
+  width: min(calc(112px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 70 / 136;
+}
+.wrap:not(.layout-split).k-phone_charger:has(.galaxy-front[data-model^="Tab"]) .illus {
+  width: min(calc(186px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 120 / 94;
+}
+.wrap:not(.layout-split).k-phone_charger:has(:is(.galaxy-front[data-view="unfolded"],.honor-front[data-view="unfolded"])) .illus {
+  width: min(calc(164px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 120 / 140;
+}
+.wrap:not(.layout-split).k-phone_charger:has(.oppo-front[data-view="cover"]) .illus {
+  width: min(calc(132px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 88 / 100;
+}
+@container (max-width: 180px) {
+  .wrap.layout-split.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .top {
+    grid-template-columns: minmax(0,1fr) !important; grid-template-areas: "illus" "right" !important;
+    row-gap: 6px !important; column-gap: 0 !important; justify-items: center;
+  }
+  .wrap.layout-split.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .illus {
+    width: 100% !important; height: 112px !important; min-height: 0 !important; max-height: 112px !important;
+  }
+  .wrap.layout-split.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .illus svg {
+    transform: none !important; max-height: 112px !important;
+  }
+  .wrap.layout-split.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .right-col {
+    width: 100%; min-width: 0 !important;
+  }
+  .wrap.layout-split.k-phone_charger:has(:is(.iph-native,.ipad-native,.px-native,.nothing-native,.cmf-native,.op-native,.galaxy-front,.honor-front,.oppo-front,.xperia-front)) .stats {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+.wrap.k-phone_charger:has(.oppo-front.oppo-pad) .illus {
+  width:min(calc(200px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 92;
+}
+/* Tab A9 portrait and A9+ and S9 landscape. Keep stacked headings clear of the picture. */
+.k-phone_charger:has(.galaxy-front[data-sku^="SM-X110"][data-view]) .illus {
+  width:min(calc(104px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:80 / 130;
+}
+.k-phone_charger:has(.galaxy-front[data-sku^="SM-X"]:not([data-sku^="SM-X110"])) .illus {
+  width:min(calc(212px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 86;
+}
+@container (max-width: 460px) {
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .top {
+    grid-template-columns:minmax(0,1fr); grid-template-areas:"illus" "head" "stats"; justify-items:center;
+  }
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { align-items:center; text-align:center; }
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .stats { width:100%; grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width: 280px) {
+  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info .name {
+    flex-basis:100%; text-align:center;
+  }
+  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { justify-content:center; }
+}

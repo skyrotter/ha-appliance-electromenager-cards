@@ -68,6 +68,29 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  // Exact phone models use reported Companion app battery entities, never watts as proxy.
+  if (kind === "phone_charger" && nativePhoneModel(c)) {
+    let state=main, level=S(c.battery_level);
+    if (companionTablet(c.model)) {
+      const device=hass.entities?.[c.entity]?.device_id;
+      const reported=(id,s,key)=>{
+        const reg=hass.entities?.[id], a=s?.attributes;
+        return s && (!s.entity_id || s.entity_id===id) && !a?.assumed_state && !a?.restored &&
+          (!reg?.platform || reg.platform==="mobile_app") && (!reg?.translation_key || reg.translation_key===key) &&
+          (!device || !reg?.device_id || device===reg.device_id);
+      };
+      if (!reported(c.entity,state,"battery_state") || state.attributes?.unit_of_measurement ||
+          (state.attributes?.device_class && state.attributes.device_class!=="enum") ||
+          !["charging","full","not_charging","discharging"].includes(state.state)) state=null;
+      if (!reported(c.battery_level,level,"battery_level") || level.attributes?.unit_of_measurement!=="%" ||
+          !/^\d{1,3}$/.test(level.state)) level=null;
+    }
+    m.status = nativePhoneState(c,state);
+    m.batt = nativePhoneBattery(c,level);
+    m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = null;
+    m.energy = m.energyS = m.cost = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

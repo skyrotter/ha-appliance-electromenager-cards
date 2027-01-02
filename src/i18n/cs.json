@@ -3,6 +3,8 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "galaxy_foldable_cover": "Kryt",
+    "galaxy_foldable_unfolded": "Rozložený",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",

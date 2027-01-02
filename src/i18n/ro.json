@@ -3,6 +3,8 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "galaxy_foldable_cover": "Vedere exterioară",
+    "galaxy_foldable_unfolded": "Vedere desfăcută",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",

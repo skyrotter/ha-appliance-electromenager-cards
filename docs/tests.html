@@ -1431,6 +1431,19 @@ c=card('phone-charger',{power:'sensor.p',battery_level:'sensor.b'},[mk('sensor.p
 ok('phone charging 68 %',has(c,'st-charging')&&c.wrap.style.getPropertyValue('--batt')==='0.68'&&c.sr.querySelector('.phn-pct').textContent==='68 %',c.wrap.className+' '+c.wrap.style.getPropertyValue('--batt'));
 c=card('phone-charger',{power:'sensor.p',battery_level:'sensor.b'},[mk('sensor.p',0.5,W),mk('sensor.b',100,{unit_of_measurement:'%'})]); ok('phone charged',has(c,'st-charged'),c.wrap.className);
 c=card('phone-charger',{power:'sensor.p'},[mk('sensor.p',0,W)]); ok('phone charger idle',has(c,'st-standby'),c.wrap.className);
+// Exact iPhone fronts report Companion charging state independently of power and avoid fabricated chargers.
+{const rows=[["iphone_13_mini_red","notch"],["iphone_13_mini_starlight","notch"],["iphone_13_mini_midnight","notch"],["iphone_13_mini_blue","notch"],["iphone_13_mini_pink","notch"],["iphone_13_mini_green","notch"],["iphone_13_red","notch"],["iphone_13_starlight","notch"],["iphone_13_midnight","notch"],["iphone_13_blue","notch"],["iphone_13_pink","notch"],["iphone_13_green","notch"],["iphone_13_pro_graphite","notch"],["iphone_13_pro_gold","notch"],["iphone_13_pro_silver","notch"],["iphone_13_pro_sierra_blue","notch"],["iphone_13_pro_alpine_green","notch"],["iphone_13_pro_max_graphite","notch"],["iphone_13_pro_max_gold","notch"],["iphone_13_pro_max_silver","notch"],["iphone_13_pro_max_sierra_blue","notch"],["iphone_13_pro_max_alpine_green","notch"],["iphone_14_midnight","notch"],["iphone_14_starlight","notch"],["iphone_14_red","notch"],["iphone_14_blue","notch"],["iphone_14_purple","notch"],["iphone_14_yellow","notch"],["iphone_14_plus_midnight","notch"],["iphone_14_plus_starlight","notch"],["iphone_14_plus_red","notch"],["iphone_14_plus_blue","notch"],["iphone_14_plus_purple","notch"],["iphone_14_plus_yellow","notch"],["iphone_14_pro_silver","island"],["iphone_14_pro_gold","island"],["iphone_14_pro_space_black","island"],["iphone_14_pro_deep_purple","island"],["iphone_14_pro_max_silver","island"],["iphone_14_pro_max_gold","island"],["iphone_14_pro_max_space_black","island"],["iphone_14_pro_max_deep_purple","island"],["iphone_15_black","island"],["iphone_15_light_blue","island"],["iphone_15_light_green","island"],["iphone_15_light_yellow","island"],["iphone_15_light_pink","island"],["iphone_15_plus_black","island"],["iphone_15_plus_light_blue","island"],["iphone_15_plus_light_green","island"],["iphone_15_plus_light_yellow","island"],["iphone_15_plus_light_pink","island"],["iphone_15_pro_black_titanium","island"],["iphone_15_pro_white_titanium","island"],["iphone_15_pro_blue_titanium","island"],["iphone_15_pro_natural_titanium","island"],["iphone_15_pro_max_black_titanium","island"],["iphone_15_pro_max_white_titanium","island"],["iphone_15_pro_max_blue_titanium","island"],["iphone_15_pro_max_natural_titanium","island"],["iphone_16_black","island"],["iphone_16_white","island"],["iphone_16_pink","island"],["iphone_16_teal","island"],["iphone_16_ultramarine","island"],["iphone_16_plus_black","island"],["iphone_16_plus_white","island"],["iphone_16_plus_pink","island"],["iphone_16_plus_teal","island"],["iphone_16_plus_ultramarine","island"],["iphone_16_pro_black_titanium","island"],["iphone_16_pro_white_titanium","island"],["iphone_16_pro_natural_titanium","island"],["iphone_16_pro_desert_titanium","island"],["iphone_16_pro_max_black_titanium","island"],["iphone_16_pro_max_white_titanium","island"],["iphone_16_pro_max_natural_titanium","island"],["iphone_16_pro_max_desert_titanium","island"],["iphone_16e_black","notch"],["iphone_16e_white","notch"],["iphone_17_black","island"],["iphone_17_white","island"],["iphone_17_mist_blue","island"],["iphone_17_sage","island"],["iphone_17_lavender","island"],["iphone_17_pro_silver","island"],["iphone_17_pro_cosmic_orange","island"],["iphone_17_pro_deep_blue","island"],["iphone_17_pro_max_silver","island"],["iphone_17_pro_max_cosmic_orange","island"],["iphone_17_pro_max_deep_blue","island"],["iphone_air_space_black_air","island"],["iphone_air_cloud_white","island"],["iphone_air_light_gold","island"],["iphone_air_sky_blue","island"],["iphone_17e_black","notch"],["iphone_17e_white","notch"],["iphone_17e_soft_pink","notch"]];
+ for(const [model,cut] of rows){
+ const states=[mk('sensor.phone_state','Charging'),mk('sensor.phone_battery',62,{unit_of_measurement:'%'}),mk('sensor.p',40,W),mk('switch.charger','on'),mk('device_tracker.person','home')];
+ const f=card('phone-charger',{model,entity:'sensor.phone_state',battery_level:'sensor.phone_battery',power:'sensor.p',switch:'switch.charger',entity_presence:'device_tracker.person'},states,'en');
+ ok(model+' exact standalone front',f.sr.querySelector('.iph-native')?.dataset.cutout===cut&&!f.sr.querySelector('.phn-ring')&&!f.sr.querySelector('.toggle'));
+ ok(model+' known charging percentage',has(f,'st-charging')&&f.sr.querySelector('.iph-pct').textContent==='62 %'&&Math.abs(Number(f.sr.querySelector('.iph-meter').getAttribute('width'))-28*.62)<.001);
+ for(const [state,batt,want,expected] of [['Not Charging',0,'idle',0],['Full',100,'charged',28],['unknown',62,'unknown',28*.62],['unavailable','unavailable','unavailable',0],['__proto__',101,'unknown',0],['Charging','4x','charging',0]]){
+ f.el.hass=hassOf([mk('sensor.phone_state',state),mk('sensor.phone_battery',batt,{unit_of_measurement:'%'}),mk('sensor.p',40,W)],'en');
+ ok(model+' '+state+'/'+batt,has(f,'st-'+want)&&Math.abs(Number(f.sr.querySelector('.iph-meter').getAttribute('width'))-expected)<.001&&(!has(f,'aod')));
+ }f.el.remove();
+ }
+}
 c=card('piano',{power:'sensor.p'},[mk('sensor.p',14,W)]); ok('piano on',has(c,'st-powered')&&/En marche/.test(c.txt()),c.wrap.className+' '+c.txt());
 c=card('piano',{power:'sensor.p'},[mk('sensor.p',0.4,W)]); ok('piano standby',has(c,'st-standby'),c.wrap.className);
 c=card('garland',{entity:'light.g'},[mk('light.g','on',{brightness:128,effect:'Rainbow'})]);
@@ -3924,6 +3937,20 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   // #882 : typical_duration remplace la médiane, et marche sans capteur de puissance (départ = dernier changement d'état de l'entité)
   ok('estimate: typical_duration overrides the history median',/≈ 1 h 10/.test(all(e4))&&!/Bientôt fini/.test(all(e4)),all(e4));
   ok('estimate: typical_duration without power sensor, start from the entity state',/≈ 2 h/.test(all(e5))&&parseFloat(e5.sr.getElementById('barfill').style.width)>15,all(e5)+e5.sr.getElementById('barfill').style.width);
+  // The history timestamp is fixed, but heavy browser sections can delay this callback.
+  // Check the actual elapsed time, then render and verify the exact rounded duration.
+  const dur=min=>{const m=Math.round(min),h=Math.floor(m/60),r=m%60;return m<60?m+' min':h+' h'+(r?' '+String(r).padStart(2,'0'):'');};
+  const shown=text=>{const z=/≈\s*(?:(\d+) h(?: (\d{2}))?|(\d+) min)/.exec(text);return z?(z[3]?Number(z[3]):60*Number(z[1])+Number(z[2]||0)):NaN;};
+  const snapshot=(c)=>{const before=all(c),elapsed=(Date.now()-now)/60000,m=c.el._compute();c.el._render(m);return {m,elapsed,before,text:all(c),bar:parseFloat(c.sr.getElementById('barfill').style.width)};};
+  const verifies=(q,ref,ago)=>q.m.estimated===true&&Math.abs(q.m.remaining-(ref-ago-q.elapsed))<.05&&shown(q.before)>=Math.round(ref-ago-q.elapsed)&&shown(q.before)<=ref-ago&&/Fin estimée à/.test(q.before)&&q.text.includes('≈ '+dur(q.m.remaining))&&/Fin estimée à/.test(q.text);
+  const a=snapshot(e1), b=snapshot(e2), c=snapshot(e3), d=snapshot(e4), e=snapshot(e5);
+  ok('estimate elapsed: remaining from median (120 min) - 30',Math.abs(e1.el._refDur-120*60000)<1&&verifies(a,120,30),a.text);
+  ok('estimate elapsed: progress bar',Math.abs(a.bar-(30+a.elapsed)/120*100)<1,a.bar);
+  ok('estimate elapsed: over the median -> almost done',b.m.soon===true&&/Bientôt fini/.test(b.text)&&!/≈/.test(b.text),b.text);
+  ok('estimate elapsed: remaining sensor wins',c.m.remaining===10&&!c.m.estimated&&!/≈/.test(c.text)&&/Fin à/.test(c.text),c.text);
+  // #882 : typical_duration remplace la médiane, et marche sans capteur de puissance (départ = dernier changement d'état de l'entité)
+  ok('estimate elapsed: typical_duration overrides the history median',verifies(d,200,130)&&!/Bientôt fini/.test(d.text),d.text);
+  ok('estimate elapsed: typical_duration without power sensor, start from the entity state',verifies(e,150,30)&&Math.abs(e.bar-(30+e.elapsed)/150*100)<1,e.text+e.bar);
 }
 // PlayStation 5: plug decides off / rest / on / gaming, PSN media_player adds the game
 {const ps=(w,ms,extra={})=>card('ps5',{entity:'media_player.ps5',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.ps5',ms,{media_title:'Astro Bot'})]);
@@ -7015,6 +7042,379 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact Google Pixel Android Companion fronts and fold-art selections: only actual battery state and percentage.
+{
+ const rows={
+ "6":["stormy_black","kinda_coral","sorta_seafoam"],"6_pro":["stormy_black","cloudy_white","sorta_sunny"],"6a":["chalk","charcoal","sage"],
+ "7":["obsidian","snow","lemongrass"],"7_pro":["obsidian","snow","hazel"],"7a":["charcoal","snow","sea","coral"],"fold":["obsidian","porcelain"],"fold_open":["obsidian","porcelain"],
+ "8":["obsidian","hazel","rose","mint"],"8_pro":["obsidian","porcelain","bay","mint"],"8a":["obsidian","porcelain","bay","aloe"],
+ "9":["obsidian","porcelain","wintergreen","peony"],"9_pro":["obsidian","porcelain","hazel","rose_quartz"],"9_pro_xl":["obsidian","porcelain","hazel","rose_quartz"],"9_pro_fold":["obsidian","porcelain"],"9_pro_fold_open":["obsidian","porcelain"],"9a":["obsidian","porcelain","iris","peony"],
+ "10":["indigo","frost","lemongrass","obsidian"],"10_pro":["moonstone","jade","porcelain","obsidian"],"10_pro_xl":["moonstone","jade","porcelain","obsidian"],"10_pro_fold":["moonstone","jade"],"10_pro_fold_open":["moonstone","jade"],"10a":["lavender","berry","fog","obsidian"]};
+ const conf={entity:"sensor.px_state",battery_level:"sensor.px_level",power:"sensor.px_watts",switch:"switch.px_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.px_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,colors] of Object.entries(rows))for(const finish of colors){
+  const model="pixel_"+id+"_"+finish;
+  ok("Google Pixel exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".px-native"),body=c.sr.querySelector(".px-body"),vb=c.sr.querySelector("svg").getAttribute("viewBox");
+   ok("Google Pixel exact front profile "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&!!body&&!c.sr.querySelector(".phn-ring")&&!c.sr.querySelector(".phn-aico"));
+   ok("Google Pixel fold artwork explicit "+model+" "+layout,id.endsWith("_open")?(g.classList.contains("px-open")&&vb==="0 8 120 124"):(vb==="28 8 64 124"&&!g.classList.contains("px-open")));
+   ok("Google Pixel actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("Google Pixel no inferred power or plug control "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   c.el.hass=hassOf(samples("discharging",100),"en");
+   ok("Google Pixel discharging 100 not full/charging "+model+" "+layout,has(c,"st-idle")&&!has(c,"st-charged")&&c.sr.querySelector(".iph-pct").textContent==="100 %"&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   c.el.hass=hassOf(samples("not_charging",0),"en");
+   ok("Google Pixel not_charging actual zero "+model+" "+layout,has(c,"st-idle")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0"&&c.sr.querySelector(".iph-pct").textContent==="0 %");
+   c.el.hass=hassOf(samples("full",100),"en");
+   ok("Google Pixel explicit full "+model+" "+layout,has(c,"st-charged")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="28");
+   c.el.hass=hassOf(samples("unknown",55),"en");
+   ok("Google Pixel unknown status independent valid battery "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="55 %"&&!has(c,"st-charging"));
+   c.el.hass=hassOf(samples("unavailable","unknown"),"en");
+   ok("Google Pixel unavailable unknown level neutral "+model+" "+layout,has(c,"st-unavailable")&&c.sr.querySelector(".iph-pct").textContent==="—"&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0");
+   c.el.hass=hassOf(samples("powered",120),"en");
+   ok("Google Pixel invalid state/percentage no inference "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="—"&&!has(c,"st-charging"));
+   c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"pixel_10_pro_fold_open_jade",animations:false},samples("charging",55),"en");
+ ok("Google Pixel animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"pixel_6_stormy_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
+ ok("Google Pixel invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
+// Exact Nothing phone models: Android Companion battery telemetry only; no rear Glyph or inferred charger.
+{const models=[["1", "black", 75.8, 159.2, "left"], ["1", "white", 75.8, 159.2, "left"], ["2", "dark_grey", 76.4, 162.1, "centre"], ["2", "white", 76.4, 162.1, "centre"], ["2a", "black", 76.32, 161.74, "centre"], ["2a", "white", 76.32, 161.74, "centre"], ["2a", "milk", 76.32, 161.74, "centre"], ["2a", "special_edition", 76.32, 161.74, "centre"], ["2a_plus", "black", 76.32, 161.74, "centre"], ["2a_plus", "grey", 76.32, 161.74, "centre"], ["2a_plus", "community_edition_green", 76.32, 161.74, "centre"], ["3", "black", 75.59, 160.6, "centre"], ["3", "white", 75.59, 160.6, "centre"], ["3a", "black", 77.5, 163.52, "centre"], ["3a", "white", 77.5, 163.52, "centre"], ["3a", "blue", 77.5, 163.52, "centre"], ["3a", "community_edition_2025", 77.5, 163.52, "centre"], ["3a_pro", "black", 77.5, 163.52, "centre"], ["3a_pro", "grey", 77.5, 163.52, "centre"], ["3a_lite", "black", 78.08, 164.1, "centre"], ["3a_lite", "white", 78.08, 164.1, "centre"], ["4a", "white", 77.5, 163.9, "centre"], ["4a", "black", 77.5, 163.9, "centre"], ["4a", "blue", 77.5, 163.9, "centre"], ["4a", "pink", 77.5, 163.9, "centre"], ["4a_pro", "silver", 76.6, 163.6, "centre"], ["4a_pro", "black", 76.6, 163.6, "centre"], ["4a_pro", "pink", 76.6, 163.6, "centre"], ["4b", "white", 78.2, 164.4, "centre"], ["4b", "black", 78.2, 164.4, "centre"], ["4b", "blue", 78.2, 164.4, "centre"]];
+ const conf={entity:"sensor.nothing_state",battery_level:"sensor.nothing_level",power:"sensor.nothing_watts",switch:"switch.nothing_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.nothing_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,finish,w,h,hole] of models){
+  const model="nothing_phone_"+id+"_"+finish; ok("Nothing exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".nothing-native"),body=c.sr.querySelector(".nothing-body"),cx=Number(g?.querySelector(".nothing-camera")?.getAttribute("cx"));
+   ok("Nothing exact front model "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&Number(g?.dataset.bodyWidth)===w&&Number(g?.dataset.bodyHeight)===h&&g?.dataset.camera===hole&&!!body&&(hole==="left"?cx<50:cx===60)&&!c.sr.querySelector(".phn-ring,.phn-aico,.glyph"));
+   ok("Nothing actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("Nothing no plug control or inferred presence/power "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   for(const [state,level,want,label,fill] of [["discharging",100,"idle","100 %",28],["not_charging",0,"idle","0 %",0],["full",100,"charged","100 %",28],["unknown",55,"unknown","55 %",15.4],["unavailable","unknown","unavailable","—",0],["powered",120,"unknown","—",0]]){
+    c.el.hass=hassOf(samples(state,level),"en");
+    ok("Nothing "+model+" "+state+"/"+level,has(c,"st-"+want)&&c.sr.querySelector(".iph-pct").textContent===label&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-fill)<.001&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   }c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"nothing_phone_4a_pro_silver",animations:false},samples("charging",55),"en");ok("Nothing animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"nothing_phone_1_black",entity:"switch.nothing_plug",battery_level:"sensor.nothing_watts"},samples("charging",20),"en");ok("Nothing invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
+// Exact CMF phone models: Android Companion battery telemetry only; no physical screen or inferred charger.
+{const models=[["1", "black", 77, 164, "centre"], ["1", "light_green", 77, 164, "centre"], ["1", "orange", 77, 164, "centre"], ["2_pro", "black", 78, 164, "centre"], ["2_pro", "light_green", 78, 164, "centre"], ["2_pro", "orange", 78, 164, "centre"], ["2_pro", "white", 78, 164, "centre"]];
+ const conf={entity:"sensor.cmf_state",battery_level:"sensor.cmf_level",power:"sensor.cmf_watts",switch:"switch.cmf_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.cmf_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,finish,w,h,hole] of models){
+  const model="cmf_phone_"+id+"_"+finish; ok("CMF exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".cmf-native"),body=c.sr.querySelector(".cmf-body"),cx=Number(g?.querySelector(".cmf-camera")?.getAttribute("cx"));
+   ok("CMF exact front model "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&Number(g?.dataset.bodyWidth)===w&&Number(g?.dataset.bodyHeight)===h&&g?.dataset.camera===hole&&g.dataset.view==="front"&&!!g.querySelector(".cmf-essential")===(id==="2_pro")&&!!body&&(hole==="left"?cx<50:cx===60)&&!c.sr.querySelector(".phn-ring,.phn-aico,.glyph"));
+   ok("CMF physical screen aspect "+model+" "+layout,Math.abs(g.querySelector(".cmf-display").getBBox().height/g.querySelector(".cmf-display").getBBox().width-(id==="1"?2400/1080:2392/1080))<.00001);
+   ok("CMF actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   c.el._action1({action:"toggle"});
+   ok("CMF no plug control or inferred presence/power "+model+" "+layout,!c.el._sw&&c.h.calls.length===0&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   for(const [state,level,want,label,fill] of [["discharging",100,"idle","100 %",28],["not_charging",0,"idle","0 %",0],["full",100,"charged","100 %",28],["unknown",55,"unknown","55 %",15.4],["unavailable","unknown","unavailable","—",0],["powered",120,"unknown","—",0]]){
+    c.el.hass=hassOf(samples(state,level),"en");
+    ok("CMF "+model+" "+state+"/"+level,has(c,"st-"+want)&&c.sr.querySelector(".iph-pct").textContent===label&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-fill)<.001&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   }c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"cmf_phone_2_pro_white",animations:false},samples("charging",55),"en");ok("CMF animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"cmf_phone_1_black",entity:"switch.cmf_plug",battery_level:"sensor.cmf_watts"},samples("charging",20),"en");ok("CMF invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
+// Exact iPad models: Companion battery state and percentage; no accessory, real screen or presence inference.
+{const models=[["ipad_pro_13_m5_silver", "side", "pro", 215.5, 281.6, "silver"], ["ipad_pro_13_m5_space_black", "side", "pro", 215.5, 281.6, "space_black"], ["ipad_pro_11_m5_silver", "side", "pro", 177.5, 249.7, "silver"], ["ipad_pro_11_m5_space_black", "side", "pro", 177.5, 249.7, "space_black"], ["ipad_pro_13_m4_silver", "side", "pro", 215.5, 281.6, "silver"], ["ipad_pro_13_m4_space_black", "side", "pro", 215.5, 281.6, "space_black"], ["ipad_pro_11_m4_silver", "side", "pro", 177.5, 249.7, "silver"], ["ipad_pro_11_m4_space_black", "side", "pro", 177.5, 249.7, "space_black"], ["ipad_pro_129_6_silver", "top", "pro", 214.9, 280.6, "silver"], ["ipad_pro_129_6_space_grey", "top", "pro", 214.9, 280.6, "space_grey"], ["ipad_pro_11_4_silver", "top", "pro", 178.5, 247.6, "silver"], ["ipad_pro_11_4_space_grey", "top", "pro", 178.5, 247.6, "space_grey"], ["ipad_pro_129_5_silver", "top", "pro", 214.9, 280.6, "silver"], ["ipad_pro_129_5_space_grey", "top", "pro", 214.9, 280.6, "space_grey"], ["ipad_pro_11_3_silver", "top", "pro", 178.5, 247.6, "silver"], ["ipad_pro_11_3_space_grey", "top", "pro", 178.5, 247.6, "space_grey"], ["ipad_air_13_m4_blue", "side", "air", 214.9, 280.6, "blue"], ["ipad_air_13_m4_purple", "side", "air", 214.9, 280.6, "purple"], ["ipad_air_13_m4_starlight", "side", "air", 214.9, 280.6, "starlight"], ["ipad_air_13_m4_space_grey", "side", "air", 214.9, 280.6, "space_grey"], ["ipad_air_11_m4_blue", "side", "air", 178.5, 247.6, "blue"], ["ipad_air_11_m4_purple", "side", "air", 178.5, 247.6, "purple"], ["ipad_air_11_m4_starlight", "side", "air", 178.5, 247.6, "starlight"], ["ipad_air_11_m4_space_grey", "side", "air", 178.5, 247.6, "space_grey"], ["ipad_air_13_m3_blue", "side", "air", 214.9, 280.6, "blue"], ["ipad_air_13_m3_purple", "side", "air", 214.9, 280.6, "purple"], ["ipad_air_13_m3_starlight", "side", "air", 214.9, 280.6, "starlight"], ["ipad_air_13_m3_space_grey", "side", "air", 214.9, 280.6, "space_grey"], ["ipad_air_11_m3_blue", "side", "air", 178.5, 247.6, "blue"], ["ipad_air_11_m3_purple", "side", "air", 178.5, 247.6, "purple"], ["ipad_air_11_m3_starlight", "side", "air", 178.5, 247.6, "starlight"], ["ipad_air_11_m3_space_grey", "side", "air", 178.5, 247.6, "space_grey"], ["ipad_air_13_m2_blue", "side", "air", 214.9, 280.6, "blue"], ["ipad_air_13_m2_purple", "side", "air", 214.9, 280.6, "purple"], ["ipad_air_13_m2_starlight", "side", "air", 214.9, 280.6, "starlight"], ["ipad_air_13_m2_space_grey", "side", "air", 214.9, 280.6, "space_grey"], ["ipad_air_11_m2_blue", "side", "air", 178.5, 247.6, "blue"], ["ipad_air_11_m2_purple", "side", "air", 178.5, 247.6, "purple"], ["ipad_air_11_m2_starlight", "side", "air", 178.5, 247.6, "starlight"], ["ipad_air_11_m2_space_grey", "side", "air", 178.5, 247.6, "space_grey"], ["ipad_air_5_space_grey", "top", "air", 178.5, 247.6, "space_grey"], ["ipad_air_5_starlight", "top", "air", 178.5, 247.6, "starlight"], ["ipad_air_5_pink", "top", "air", 178.5, 247.6, "pink"], ["ipad_air_5_purple", "top", "air", 178.5, 247.6, "purple"], ["ipad_air_5_blue", "top", "air", 178.5, 247.6, "blue"], ["ipad_air_4_silver", "top", "air", 178.5, 247.6, "silver"], ["ipad_air_4_space_grey", "top", "air", 178.5, 247.6, "space_grey"], ["ipad_air_4_rose_gold", "top", "air", 178.5, 247.6, "rose_gold"], ["ipad_air_4_green", "top", "air", 178.5, 247.6, "green"], ["ipad_air_4_sky_blue", "top", "air", 178.5, 247.6, "sky_blue"], ["ipad_mini_a20_pro_midnight", "side", "mini", 132.6, 195.3, "midnight"], ["ipad_mini_a20_pro_starlight", "side", "mini", 132.6, 195.3, "starlight"], ["ipad_mini_a17_pro_blue", "top", "mini", 134.8, 195.4, "blue"], ["ipad_mini_a17_pro_purple", "top", "mini", 134.8, 195.4, "purple"], ["ipad_mini_a17_pro_starlight", "top", "mini", 134.8, 195.4, "starlight"], ["ipad_mini_a17_pro_space_grey", "top", "mini", 134.8, 195.4, "space_grey"], ["ipad_mini_6_space_grey", "top", "mini", 134.8, 195.4, "space_grey"], ["ipad_mini_6_pink", "top", "mini", 134.8, 195.4, "pink"], ["ipad_mini_6_purple", "top", "mini", 134.8, 195.4, "purple"], ["ipad_mini_6_starlight", "top", "mini", 134.8, 195.4, "starlight"], ["ipad_a16_silver", "side", "standard", 179.5, 248.6, "silver"], ["ipad_a16_blue", "side", "standard", 179.5, 248.6, "blue"], ["ipad_a16_pink", "side", "standard", 179.5, 248.6, "pink"], ["ipad_a16_yellow", "side", "standard", 179.5, 248.6, "yellow"], ["ipad_10_silver", "side", "standard", 179.5, 248.6, "silver"], ["ipad_10_blue", "side", "standard", 179.5, 248.6, "blue"], ["ipad_10_pink", "side", "standard", 179.5, 248.6, "pink"], ["ipad_10_yellow", "side", "standard", 179.5, 248.6, "yellow"], ["ipad_9_silver", "home", "classic", 174.1, 250.6, "silver"], ["ipad_9_space_grey", "home", "classic", 174.1, 250.6, "space_grey"]];
+ for(const [model,cut,profile,w,h,finish] of models){
+ const cfg={model,entity:'sensor.ipad_state',battery_level:'sensor.ipad_battery',power:'sensor.p',switch:'switch.charger',entity_presence:'device_tracker.person'};
+ const f=card('phone-charger',cfg,[mk('sensor.ipad_state','Charging'),mk('sensor.ipad_battery',62,{unit_of_measurement:'%'}),mk('sensor.p',40,W),mk('switch.charger','on'),mk('device_tracker.person','home')],'en');
+ const art=f.sr.querySelector('.ipad-native');
+ ok(model+' exact iPad front geometry and finish',art?.dataset.cutout===cut&&art.dataset.profile===profile&&art.dataset.finish===finish&&Number(art.dataset.bodyWidth)===w&&Number(art.dataset.bodyHeight)===h&&!!art.querySelector('.ipad-home')===(cut==='home')&&!f.sr.querySelector('.phn-ring')&&!f.sr.querySelector('.toggle'));
+ ok(model+' actual iPad charging percentage',has(f,'st-charging')&&f.sr.querySelector('.iph-pct').textContent==='62 %'&&Math.abs(Number(f.sr.querySelector('.iph-meter').getAttribute('width'))-28*.62)<.001);
+ for(const [state,batt,want,expected] of [['Not Charging',0,'idle',0],['Full',100,'charged',28],['unknown',62,'unknown',28*.62],['unavailable','unavailable','unavailable',0],['__proto__',101,'unknown',0],['Charging','4x','charging',0]]){
+ f.el.hass=hassOf([mk('sensor.ipad_state',state),mk('sensor.ipad_battery',batt,{unit_of_measurement:'%'}),mk('sensor.p',40,W)],'en');
+ ok(model+' iPad '+state+'/'+batt,has(f,'st-'+want)&&Math.abs(Number(f.sr.querySelector('.iph-meter').getAttribute('width'))-expected)<.001&&!has(f,'aod'));
+ }f.el.remove();
+ }
+ const bad=card('phone-charger',{model:models[0][0],entity:'device_tracker.person',battery_level:'number.fake',power:'sensor.p'},[mk('device_tracker.person','home'),mk('number.fake',90,{unit_of_measurement:'%'}),mk('sensor.p',32,W)],'en');
+ ok('iPad explicit sensor contract: no presence/number/power inference',has(bad,'st-unknown')&&bad.sr.querySelector('.iph-pct').textContent==='—'&&!bad.sr.querySelector('.toggle'));
+ const generic=card('phone-charger',{model:'ipad',power:'sensor.p'},[mk('sensor.p',40,W)],'en');ok('iPad generic legacy drawing remains',!!generic.sr.querySelector('.phn-ring')&&!generic.sr.querySelector('.ipad-native'));
+ const editor=customElements.get('appliance-phone-charger-card').getConfigForm();const flatten=s=>s.flatMap(x=>[x,...(Array.isArray(x.schema)?flatten(x.schema):[])]);const options=flatten(editor.schema).find(s=>s.name==='model').selector.select.options.map(x=>x.value);
+ ok('iPad editor includes every exact finish plus legacy and iPhone',models.every(x=>options.includes(x[0]))&&options.includes('ipad')&&options.includes('iphone_13_mini_red'));
+}
+
+
+// Exact OnePlus Android Companion fronts and fold-art selections: only actual battery state and percentage.
+{
+ const rows={"10_pro":["volcanic_black","emerald_forest"],"10t":["moonstone_black","jade_green"],"11":["titan_black","eternal_green"],"12":["silky_black","flowy_emerald"],"12r":["cool_blue","iron_gray","electro_violet"],"13":["midnight_ocean","arctic_dawn","black_eclipse"],"13r":["astral_trail","nebula_noir"],"15":["infinite_black","sand_storm","ultra_violet"],"15r":["charcoal_black","mint_breeze"],"nord_3":["misty_green","tempest_gray"],"nord_4":["obsidian_midnight","mercurial_silver","oasis_green"],"nord_5":["marble_sands","dry_ice","phantom_grey"],"nord_ce4_lite":["mega_blue","super_silver"],"nord_ce5":["marble_mist","black_infinity"],"open":["voyager_black","emerald_dusk","crimson_shadow"],"open_open":["voyager_black","emerald_dusk","crimson_shadow"]};
+ const conf={entity:"sensor.px_state",battery_level:"sensor.px_level",power:"sensor.px_watts",switch:"switch.px_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.px_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,colors] of Object.entries(rows))for(const finish of colors){
+  const model="oneplus_"+id+"_"+finish;
+  ok("OnePlus exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".op-native"),body=c.sr.querySelector(".op-body"),vb=c.sr.querySelector("svg").getAttribute("viewBox");
+   ok("OnePlus exact front profile "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&!!body&&!c.sr.querySelector(".phn-ring")&&!c.sr.querySelector(".phn-aico"));
+   ok("OnePlus fold artwork explicit "+model+" "+layout,id.endsWith("_open")?(g.classList.contains("px-open")&&vb==="0 8 120 124"):(vb==="28 8 64 124"&&!g.classList.contains("px-open")));
+   ok("OnePlus actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("OnePlus no inferred power or plug control "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   c.el.hass=hassOf(samples("discharging",100),"en");
+   ok("OnePlus discharging 100 not full/charging "+model+" "+layout,has(c,"st-idle")&&!has(c,"st-charged")&&c.sr.querySelector(".iph-pct").textContent==="100 %"&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   c.el.hass=hassOf(samples("not_charging",0),"en");
+   ok("OnePlus not_charging actual zero "+model+" "+layout,has(c,"st-idle")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0"&&c.sr.querySelector(".iph-pct").textContent==="0 %");
+   c.el.hass=hassOf(samples("full",100),"en");
+   ok("OnePlus explicit full "+model+" "+layout,has(c,"st-charged")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="28");
+   c.el.hass=hassOf(samples("unknown",55),"en");
+   ok("OnePlus unknown status independent valid battery "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="55 %"&&!has(c,"st-charging"));
+   c.el.hass=hassOf(samples("unavailable","unknown"),"en");
+   ok("OnePlus unavailable unknown level neutral "+model+" "+layout,has(c,"st-unavailable")&&c.sr.querySelector(".iph-pct").textContent==="—"&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0");
+   c.el.hass=hassOf(samples("powered",120),"en");
+   ok("OnePlus invalid state/percentage no inference "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="—"&&!has(c,"st-charging"));
+   c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"oneplus_open_open_emerald_dusk",animations:false},samples("charging",55),"en");
+ ok("OnePlus animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"oneplus_15_infinite_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
+ ok("OnePlus invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
+
+// Samsung Galaxy Companion: exact front models, real battery state/percentage, no guessed dock or control.
+{
+ const model='galaxy_s26_ultra_cobalt_violet', E='sensor.galaxy_battery_state', B='sensor.galaxy_battery_level';
+ const scenes=[['charging',68,'charging',68],['Charging',100,'charging',100],['Full',100,'charged',100],['Full','unavailable','charged',null],['not_charging',100,'standby',100],['Not Charging',0,'standby',0],['discharging',37,'standby',37],['unavailable',50,'unavailable',50],['unknown','unknown','unavailable',null],['on',101,'unavailable',null],['online',-1,'unavailable',null],['','', 'unavailable',null],['charging','0x10','charging',null]];
+ for(const [raw,pct,status,expected] of scenes){
+   const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false, power:'sensor.power',switch:'switch.fake',entity_presence:'device_tracker.galaxy'},[mk(E,raw,{device_class:'enum'}),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.fake','on'),mk('device_tracker.galaxy','home')],'en');
+   const m=a.el._compute(),front=a.sr.querySelector('.galaxy-front'),bolt=a.sr.querySelector('.galaxy-bolt');
+   ok('Galaxy phone-charger state '+raw+' / '+pct,front.dataset.model==='S26 Ultra'&&front.dataset.finish==='Cobalt Violet'&&front.dataset.view==='front'&&m.status===status&&m.batt===expected&&m.watts===null&& !m.presenceKnown&&Number(a.sr.querySelector('.galaxy-batt-fill').getAttribute('width'))===(expected===null?0:27*expected/100)&&bolt.getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);
+   a.el.remove();
+ }
+ const q=card('phone-charger',{model:'galaxy_tab_s12_ultra_silver',battery_level:B},[mk(B,0,{device_class:'battery',unit_of_measurement:'%'})],'en');
+ ok('Galaxy phone-charger tablet battery-only',q.sr.querySelector('.galaxy-front').dataset.model==='Tab S12 Ultra'&&q.el._compute().status==='unavailable'&&q.el._compute().batt===0,q.wrap.className);
+ q.el.remove();
+ const d=card('phone-charger',{model,entity:'binary_sensor.charging',battery_level:'input_number.bat'},[mk('binary_sensor.charging','charging'),mk('input_number.bat',60)],'en');
+ ok('Galaxy phone-charger rejects wrong-domain telemetry',d.el._compute().status==='unavailable'&&d.el._compute().batt===null);d.el.remove();
+}
+
+// Galaxy A and XCover exact front: UK OEM finish/SKU, actual Android Companion battery only.
+{const models=[["a15_4g", "A15 4G", "SM-A155F", "Blue Black", "notch", false], ["a15_4g", "A15 4G", "SM-A155F", "Blue", "notch", false], ["a15_4g", "A15 4G", "SM-A155F", "Yellow", "notch", false], ["a15_5g", "A15 5G", "SM-A156B", "Blue Black", "notch", false], ["a15_5g", "A15 5G", "SM-A156B", "Blue", "notch", false], ["a15_5g", "A15 5G", "SM-A156B", "Yellow", "notch", false], ["a16_4g", "A16 4G", "SM-A165F", "Black", "notch", false], ["a16_4g", "A16 4G", "SM-A165F", "Light Green", "notch", false], ["a16_4g", "A16 4G", "SM-A165F", "Grey", "notch", false], ["a16_5g", "A16 5G", "SM-A166B", "Blue Black", "notch", false], ["a16_5g", "A16 5G", "SM-A166B", "Light Grey", "notch", false], ["a16_5g", "A16 5G", "SM-A166B", "Light Green", "notch", false], ["a17_4g", "A17 4G", "SM-A175F", "Black", "notch", false], ["a17_4g", "A17 4G", "SM-A175F", "Grey", "notch", false], ["a17_4g", "A17 4G", "SM-A175F", "Light Blue", "notch", false], ["a17_5g", "A17 5G", "SM-A176B", "Black", "notch", false], ["a17_5g", "A17 5G", "SM-A176B", "Grey", "notch", false], ["a17_5g", "A17 5G", "SM-A176B", "Blue", "notch", false], ["a18_4g", "A18 4G", "SM-A185F", "Black", "notch", false], ["a18_4g", "A18 4G", "SM-A185F", "Silver", "notch", false], ["a18_4g", "A18 4G", "SM-A185F", "Light Blue", "notch", false], ["a25_5g", "A25 5G", "SM-A256B", "Blue Black", "notch", false], ["a25_5g", "A25 5G", "SM-A256B", "Blue", "notch", false], ["a25_5g", "A25 5G", "SM-A256B", "Yellow", "notch", false], ["a26_5g", "A26 5G", "SM-A266B", "Black", "notch", false], ["a26_5g", "A26 5G", "SM-A266B", "White", "notch", false], ["a26_5g", "A26 5G", "SM-A266B", "Mint", "notch", false], ["a27_5g", "A27 5G", "SM-A276B", "Black", "hole", false], ["a27_5g", "A27 5G", "SM-A276B", "Blue", "hole", false], ["a27_5g", "A27 5G", "SM-A276B", "Light Pink", "hole", false], ["a34_5g", "A34 5G", "SM-A346B", "Awesome Lime", "notch", false], ["a34_5g", "A34 5G", "SM-A346B", "Awesome Graphite", "notch", false], ["a34_5g", "A34 5G", "SM-A346B", "Awesome Violet", "notch", false], ["a34_5g", "A34 5G", "SM-A346B", "Awesome Silver", "notch", false], ["a35_5g", "A35 5G", "SM-A356B", "Awesome Ice Blue", "hole", false], ["a35_5g", "A35 5G", "SM-A356B", "Awesome Lemon", "hole", false], ["a35_5g", "A35 5G", "SM-A356B", "Awesome Lilac", "hole", false], ["a35_5g", "A35 5G", "SM-A356B", "Awesome Navy", "hole", false], ["a36_5g", "A36 5G", "SM-A366B", "Awesome Lavender", "hole", false], ["a36_5g", "A36 5G", "SM-A366B", "Awesome Black", "hole", false], ["a36_5g", "A36 5G", "SM-A366B", "Awesome White", "hole", false], ["a36_5g", "A36 5G", "SM-A366B", "Awesome Lime", "hole", false], ["a37_5g", "A37 5G", "SM-A376B", "Awesome Lavender", "hole", false], ["a37_5g", "A37 5G", "SM-A376B", "Awesome Charcoal", "hole", false], ["a37_5g", "A37 5G", "SM-A376B", "Awesome Greygreen", "hole", false], ["a37_5g", "A37 5G", "SM-A376B", "Awesome White", "hole", false], ["a54_5g", "A54 5G", "SM-A546B", "Awesome Lime", "hole", false], ["a54_5g", "A54 5G", "SM-A546B", "Awesome Graphite", "hole", false], ["a54_5g", "A54 5G", "SM-A546B", "Awesome Violet", "hole", false], ["a54_5g", "A54 5G", "SM-A546B", "Awesome White", "hole", false], ["a55_5g", "A55 5G", "SM-A556B", "Awesome Ice Blue", "hole", false], ["a55_5g", "A55 5G", "SM-A556B", "Awesome Lemon", "hole", false], ["a55_5g", "A55 5G", "SM-A556B", "Awesome Lilac", "hole", false], ["a55_5g", "A55 5G", "SM-A556B", "Awesome Navy", "hole", false], ["a56_5g", "A56 5G", "SM-A566B", "Awesome Lightgrey", "hole", false], ["a56_5g", "A56 5G", "SM-A566B", "Awesome Graphite", "hole", false], ["a56_5g", "A56 5G", "SM-A566B", "Awesome Olive", "hole", false], ["a56_5g", "A56 5G", "SM-A566B", "Awesome Pink", "hole", false], ["a57_5g", "A57 5G", "SM-A576B", "Awesome Navy", "hole", false], ["a57_5g", "A57 5G", "SM-A576B", "Awesome Grey", "hole", false], ["a57_5g", "A57 5G", "SM-A576B", "Awesome Icyblue", "hole", false], ["a57_5g", "A57 5G", "SM-A576B", "Awesome Lilac", "hole", false], ["xcover6_pro", "XCover6 Pro", "SM-G736B", "Black", "notch", true], ["xcover7", "XCover7", "SM-G556B", "Black", "notch", true], ["xcover7_pro", "XCover7 Pro", "SM-G766B", "Black", "notch", true]],E='sensor.ga_state',B='sensor.ga_level';
+ const form=JSON.stringify(customElements.get('appliance-phone-charger-card').getConfigForm().schema);
+ const states=(st,level,unit='%')=>[mk(E,st,{device_class:'enum'}),mk(B,level,{device_class:'battery',unit_of_measurement:unit}),mk('sensor.fake_power',500,W),mk('switch.fake','on'),mk('device_tracker.phone','home')];
+ for(const [key,name,sku,finish,cam,rugged] of models){
+  const model='galaxy_'+key+'_'+finish.toLowerCase().replaceAll(' ','_');ok('Galaxy A exact finish picker '+model,form.includes('"value":"'+model+'"'));
+  const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false,power:'sensor.fake_power',switch:'switch.fake',entity_presence:'device_tracker.phone',tap_action:{action:'toggle'}},states('charging',41),'en');
+  const m=a.el._compute(),g=a.sr.querySelector('.galaxy-front'),bolt=a.sr.querySelector('.galaxy-bolt');
+  ok('Galaxy A exact front '+model,g?.dataset.model===name&&g.dataset.finish===finish&&g.dataset.sku===sku&&g.dataset.camera===cam&&!!g.querySelector('.galaxy-rugged-frame')===rugged&&!a.sr.querySelector('.phn-ring,.toggle'));
+  ok('Galaxy A genuine charging '+model,m.status==='charging'&&m.batt===41&&m.watts===null&&!m.presenceKnown&&bolt.getAttribute('opacity')==='1'&&Math.abs(Number(a.sr.querySelector('.galaxy-batt-fill').getAttribute('width'))-27*.41)<.001&&a.h.calls.length===0);
+  for(const [state,level,want,pct,unit] of [['full',100,'charged',100,'%'],['discharging',100,'standby',100,'%'],['not_charging',0,'standby',0,'%'],['unknown',45,'unavailable',45,'%'],['unavailable','unknown','unavailable',null,'%'],['on',140,'unavailable',null,'%'],['charging',75,'charging',null,'W']]){
+   a.el.hass=hassOf(states(state,level,unit),'en');const q=a.el._compute();
+   ok('Galaxy A '+model+' '+state+'/'+level+'/'+unit,q.status===want&&q.batt===pct&&Math.abs(Number(a.sr.querySelector('.galaxy-batt-fill').getAttribute('width'))-(pct===null?0:27*pct/100))<.001&&bolt.getAttribute('opacity')===(want==='charging'?'1':'0')&&getComputedStyle(bolt).animationName==='none');
+  }a.el.remove();
+ }
+ const z=card('phone-charger',{model:'galaxy_a57_5g_awesome_navy',entity:'device_tracker.phone',battery_level:'input_number.bat'},[mk('device_tracker.phone','home'),mk('input_number.bat',60,{unit_of_measurement:'%'})],'en');ok('Galaxy A presence and wrong-domain battery rejected',z.el._compute().status==='unavailable'&&z.el._compute().batt===null);z.el.remove();
+}
+
+// Galaxy Z foldable front options: manual cover/unfolded selection, actual Companion battery only.
+{
+ const Z=[["galaxy_z_fold3_phantom_black_cover", "Z Fold3 5G", "Phantom Black", "cover", 67.1, 158.2], ["galaxy_z_fold3_phantom_black_unfolded", "Z Fold3 5G", "Phantom Black", "unfolded", 128.1, 158.2], ["galaxy_z_fold3_phantom_green_cover", "Z Fold3 5G", "Phantom Green", "cover", 67.1, 158.2], ["galaxy_z_fold3_phantom_green_unfolded", "Z Fold3 5G", "Phantom Green", "unfolded", 128.1, 158.2], ["galaxy_z_fold3_phantom_silver_cover", "Z Fold3 5G", "Phantom Silver", "cover", 67.1, 158.2], ["galaxy_z_fold3_phantom_silver_unfolded", "Z Fold3 5G", "Phantom Silver", "unfolded", 128.1, 158.2], ["galaxy_z_flip3_cream_cover", "Z Flip3 5G", "Cream", "cover", 72.2, 86.4], ["galaxy_z_flip3_cream_unfolded", "Z Flip3 5G", "Cream", "unfolded", 72.2, 166], ["galaxy_z_flip3_lavender_cover", "Z Flip3 5G", "Lavender", "cover", 72.2, 86.4], ["galaxy_z_flip3_lavender_unfolded", "Z Flip3 5G", "Lavender", "unfolded", 72.2, 166], ["galaxy_z_flip3_green_cover", "Z Flip3 5G", "Green", "cover", 72.2, 86.4], ["galaxy_z_flip3_green_unfolded", "Z Flip3 5G", "Green", "unfolded", 72.2, 166], ["galaxy_z_flip3_phantom_black_cover", "Z Flip3 5G", "Phantom Black", "cover", 72.2, 86.4], ["galaxy_z_flip3_phantom_black_unfolded", "Z Flip3 5G", "Phantom Black", "unfolded", 72.2, 166], ["galaxy_z_flip3_grey_cover", "Z Flip3 5G", "Grey", "cover", 72.2, 86.4], ["galaxy_z_flip3_grey_unfolded", "Z Flip3 5G", "Grey", "unfolded", 72.2, 166], ["galaxy_z_flip3_white_cover", "Z Flip3 5G", "White", "cover", 72.2, 86.4], ["galaxy_z_flip3_white_unfolded", "Z Flip3 5G", "White", "unfolded", 72.2, 166], ["galaxy_z_flip3_light_pink_cover", "Z Flip3 5G", "Light Pink", "cover", 72.2, 86.4], ["galaxy_z_flip3_light_pink_unfolded", "Z Flip3 5G", "Light Pink", "unfolded", 72.2, 166], ["galaxy_z_fold4_greygreen_cover", "Z Fold4", "Greygreen", "cover", 67.1, 155.1], ["galaxy_z_fold4_greygreen_unfolded", "Z Fold4", "Greygreen", "unfolded", 130.1, 155.1], ["galaxy_z_fold4_phantom_black_cover", "Z Fold4", "Phantom Black", "cover", 67.1, 155.1], ["galaxy_z_fold4_phantom_black_unfolded", "Z Fold4", "Phantom Black", "unfolded", 130.1, 155.1], ["galaxy_z_fold4_beige_cover", "Z Fold4", "Beige", "cover", 67.1, 155.1], ["galaxy_z_fold4_beige_unfolded", "Z Fold4", "Beige", "unfolded", 130.1, 155.1], ["galaxy_z_fold4_burgundy_cover", "Z Fold4", "Burgundy", "cover", 67.1, 155.1], ["galaxy_z_fold4_burgundy_unfolded", "Z Fold4", "Burgundy", "unfolded", 130.1, 155.1], ["galaxy_z_flip4_bora_purple_cover", "Z Flip4", "Bora Purple", "cover", 71.9, 84.9], ["galaxy_z_flip4_bora_purple_unfolded", "Z Flip4", "Bora Purple", "unfolded", 71.9, 165.2], ["galaxy_z_flip4_graphite_cover", "Z Flip4", "Graphite", "cover", 71.9, 84.9], ["galaxy_z_flip4_graphite_unfolded", "Z Flip4", "Graphite", "unfolded", 71.9, 165.2], ["galaxy_z_flip4_pink_gold_cover", "Z Flip4", "Pink Gold", "cover", 71.9, 84.9], ["galaxy_z_flip4_pink_gold_unfolded", "Z Flip4", "Pink Gold", "unfolded", 71.9, 165.2], ["galaxy_z_flip4_blue_cover", "Z Flip4", "Blue", "cover", 71.9, 84.9], ["galaxy_z_flip4_blue_unfolded", "Z Flip4", "Blue", "unfolded", 71.9, 165.2], ["galaxy_z_fold5_icy_blue_cover", "Z Fold5", "Icy Blue", "cover", 67.1, 154.9], ["galaxy_z_fold5_icy_blue_unfolded", "Z Fold5", "Icy Blue", "unfolded", 129.9, 154.9], ["galaxy_z_fold5_phantom_black_cover", "Z Fold5", "Phantom Black", "cover", 67.1, 154.9], ["galaxy_z_fold5_phantom_black_unfolded", "Z Fold5", "Phantom Black", "unfolded", 129.9, 154.9], ["galaxy_z_fold5_cream_cover", "Z Fold5", "Cream", "cover", 67.1, 154.9], ["galaxy_z_fold5_cream_unfolded", "Z Fold5", "Cream", "unfolded", 129.9, 154.9], ["galaxy_z_fold5_grey_cover", "Z Fold5", "Grey", "cover", 67.1, 154.9], ["galaxy_z_fold5_grey_unfolded", "Z Fold5", "Grey", "unfolded", 129.9, 154.9], ["galaxy_z_fold5_blue_cover", "Z Fold5", "Blue", "cover", 67.1, 154.9], ["galaxy_z_fold5_blue_unfolded", "Z Fold5", "Blue", "unfolded", 129.9, 154.9], ["galaxy_z_flip5_mint_cover", "Z Flip5", "Mint", "cover", 71.9, 85.1], ["galaxy_z_flip5_mint_unfolded", "Z Flip5", "Mint", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_graphite_cover", "Z Flip5", "Graphite", "cover", 71.9, 85.1], ["galaxy_z_flip5_graphite_unfolded", "Z Flip5", "Graphite", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_cream_cover", "Z Flip5", "Cream", "cover", 71.9, 85.1], ["galaxy_z_flip5_cream_unfolded", "Z Flip5", "Cream", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_lavender_cover", "Z Flip5", "Lavender", "cover", 71.9, 85.1], ["galaxy_z_flip5_lavender_unfolded", "Z Flip5", "Lavender", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_grey_cover", "Z Flip5", "Grey", "cover", 71.9, 85.1], ["galaxy_z_flip5_grey_unfolded", "Z Flip5", "Grey", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_blue_cover", "Z Flip5", "Blue", "cover", 71.9, 85.1], ["galaxy_z_flip5_blue_unfolded", "Z Flip5", "Blue", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_green_cover", "Z Flip5", "Green", "cover", 71.9, 85.1], ["galaxy_z_flip5_green_unfolded", "Z Flip5", "Green", "unfolded", 71.9, 165.1], ["galaxy_z_flip5_yellow_cover", "Z Flip5", "Yellow", "cover", 71.9, 85.1], ["galaxy_z_flip5_yellow_unfolded", "Z Flip5", "Yellow", "unfolded", 71.9, 165.1], ["galaxy_z_fold6_silver_shadow_cover", "Z Fold6", "Silver Shadow", "cover", 68.1, 153.5], ["galaxy_z_fold6_silver_shadow_unfolded", "Z Fold6", "Silver Shadow", "unfolded", 132.6, 153.5], ["galaxy_z_fold6_pink_cover", "Z Fold6", "Pink", "cover", 68.1, 153.5], ["galaxy_z_fold6_pink_unfolded", "Z Fold6", "Pink", "unfolded", 132.6, 153.5], ["galaxy_z_fold6_navy_cover", "Z Fold6", "Navy", "cover", 68.1, 153.5], ["galaxy_z_fold6_navy_unfolded", "Z Fold6", "Navy", "unfolded", 132.6, 153.5], ["galaxy_z_fold6_crafted_black_cover", "Z Fold6", "Crafted Black", "cover", 68.1, 153.5], ["galaxy_z_fold6_crafted_black_unfolded", "Z Fold6", "Crafted Black", "unfolded", 132.6, 153.5], ["galaxy_z_fold6_white_cover", "Z Fold6", "White", "cover", 68.1, 153.5], ["galaxy_z_fold6_white_unfolded", "Z Fold6", "White", "unfolded", 132.6, 153.5], ["galaxy_z_flip6_silver_shadow_cover", "Z Flip6", "Silver Shadow", "cover", 71.9, 85.1], ["galaxy_z_flip6_silver_shadow_unfolded", "Z Flip6", "Silver Shadow", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_yellow_cover", "Z Flip6", "Yellow", "cover", 71.9, 85.1], ["galaxy_z_flip6_yellow_unfolded", "Z Flip6", "Yellow", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_blue_cover", "Z Flip6", "Blue", "cover", 71.9, 85.1], ["galaxy_z_flip6_blue_unfolded", "Z Flip6", "Blue", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_mint_cover", "Z Flip6", "Mint", "cover", 71.9, 85.1], ["galaxy_z_flip6_mint_unfolded", "Z Flip6", "Mint", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_crafted_black_cover", "Z Flip6", "Crafted Black", "cover", 71.9, 85.1], ["galaxy_z_flip6_crafted_black_unfolded", "Z Flip6", "Crafted Black", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_white_cover", "Z Flip6", "White", "cover", 71.9, 85.1], ["galaxy_z_flip6_white_unfolded", "Z Flip6", "White", "unfolded", 71.9, 165.1], ["galaxy_z_flip6_peach_cover", "Z Flip6", "Peach", "cover", 71.9, 85.1], ["galaxy_z_flip6_peach_unfolded", "Z Flip6", "Peach", "unfolded", 71.9, 165.1], ["galaxy_z_fold7_blue_shadow_cover", "Z Fold7", "Blue Shadow", "cover", 72.8, 158.4], ["galaxy_z_fold7_blue_shadow_unfolded", "Z Fold7", "Blue Shadow", "unfolded", 143.2, 158.4], ["galaxy_z_fold7_silver_shadow_cover", "Z Fold7", "Silver Shadow", "cover", 72.8, 158.4], ["galaxy_z_fold7_silver_shadow_unfolded", "Z Fold7", "Silver Shadow", "unfolded", 143.2, 158.4], ["galaxy_z_fold7_jetblack_cover", "Z Fold7", "Jetblack", "cover", 72.8, 158.4], ["galaxy_z_fold7_jetblack_unfolded", "Z Fold7", "Jetblack", "unfolded", 143.2, 158.4], ["galaxy_z_fold7_mint_cover", "Z Fold7", "Mint", "cover", 72.8, 158.4], ["galaxy_z_fold7_mint_unfolded", "Z Fold7", "Mint", "unfolded", 143.2, 158.4], ["galaxy_z_flip7_blue_shadow_cover", "Z Flip7", "Blue Shadow", "cover", 75.2, 85.5], ["galaxy_z_flip7_blue_shadow_unfolded", "Z Flip7", "Blue Shadow", "unfolded", 75.2, 166.7], ["galaxy_z_flip7_jetblack_cover", "Z Flip7", "Jetblack", "cover", 75.2, 85.5], ["galaxy_z_flip7_jetblack_unfolded", "Z Flip7", "Jetblack", "unfolded", 75.2, 166.7], ["galaxy_z_flip7_coralred_cover", "Z Flip7", "Coralred", "cover", 75.2, 85.5], ["galaxy_z_flip7_coralred_unfolded", "Z Flip7", "Coralred", "unfolded", 75.2, 166.7], ["galaxy_z_flip7_mint_cover", "Z Flip7", "Mint", "cover", 75.2, 85.5], ["galaxy_z_flip7_mint_unfolded", "Z Flip7", "Mint", "unfolded", 75.2, 166.7], ["galaxy_z_flip7_fe_black_cover", "Z Flip7 FE", "Black", "cover", 71.9, 85.1], ["galaxy_z_flip7_fe_black_unfolded", "Z Flip7 FE", "Black", "unfolded", 71.9, 165.1], ["galaxy_z_flip7_fe_white_cover", "Z Flip7 FE", "White", "cover", 71.9, 85.1], ["galaxy_z_flip7_fe_white_unfolded", "Z Flip7 FE", "White", "unfolded", 71.9, 165.1], ["galaxy_z_fold8_graphite_cover", "Z Fold8", "Graphite", "cover", 81.9, 123.9], ["galaxy_z_fold8_graphite_unfolded", "Z Fold8", "Graphite", "unfolded", 161.4, 123.9], ["galaxy_z_fold8_cream_cover", "Z Fold8", "Cream", "cover", 81.9, 123.9], ["galaxy_z_fold8_cream_unfolded", "Z Fold8", "Cream", "unfolded", 161.4, 123.9], ["galaxy_z_fold8_lavender_cover", "Z Fold8", "Lavender", "cover", 81.9, 123.9], ["galaxy_z_fold8_lavender_unfolded", "Z Fold8", "Lavender", "unfolded", 161.4, 123.9], ["galaxy_z_fold8_pistachio_cover", "Z Fold8", "Pistachio", "cover", 81.9, 123.9], ["galaxy_z_fold8_pistachio_unfolded", "Z Fold8", "Pistachio", "unfolded", 161.4, 123.9], ["galaxy_z_fold8_ultra_graphite_cover", "Z Fold8 Ultra", "Graphite", "cover", 72.8, 158.4], ["galaxy_z_fold8_ultra_graphite_unfolded", "Z Fold8 Ultra", "Graphite", "unfolded", 143.2, 158.4], ["galaxy_z_fold8_ultra_cream_cover", "Z Fold8 Ultra", "Cream", "cover", 72.8, 158.4], ["galaxy_z_fold8_ultra_cream_unfolded", "Z Fold8 Ultra", "Cream", "unfolded", 143.2, 158.4], ["galaxy_z_fold8_ultra_violet_shadow_cover", "Z Fold8 Ultra", "Violet Shadow", "cover", 72.8, 158.4], ["galaxy_z_fold8_ultra_violet_shadow_unfolded", "Z Fold8 Ultra", "Violet Shadow", "unfolded", 143.2, 158.4], ["galaxy_z_fold8_ultra_green_shadow_cover", "Z Fold8 Ultra", "Green Shadow", "cover", 72.8, 158.4], ["galaxy_z_fold8_ultra_green_shadow_unfolded", "Z Fold8 Ultra", "Green Shadow", "unfolded", 143.2, 158.4], ["galaxy_z_flip8_graphite_cover", "Z Flip8", "Graphite", "cover", 75.4, 85.7], ["galaxy_z_flip8_graphite_unfolded", "Z Flip8", "Graphite", "unfolded", 75.4, 166.9], ["galaxy_z_flip8_cream_cover", "Z Flip8", "Cream", "cover", 75.4, 85.7], ["galaxy_z_flip8_cream_unfolded", "Z Flip8", "Cream", "unfolded", 75.4, 166.9], ["galaxy_z_flip8_pink_cover", "Z Flip8", "Pink", "cover", 75.4, 85.7], ["galaxy_z_flip8_pink_unfolded", "Z Flip8", "Pink", "unfolded", 75.4, 166.9], ["galaxy_z_flip8_mint_cover", "Z Flip8", "Mint", "cover", 75.4, 85.7], ["galaxy_z_flip8_mint_unfolded", "Z Flip8", "Mint", "unfolded", 75.4, 166.9]];
+ const E='sensor.fold_battery_state',B='sensor.fold_level';
+ for(const [model,name,finish,view,w,h] of Z){
+   for(const [raw,pct,status,batt] of [['charging',64,'charging',64],['full',100,'charged',100],['discharging',0,'standby',0],['unavailable','unknown','unavailable',null]]){
+     const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false,power:'sensor.p',switch:'switch.fake'},[mk(E,raw),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.p',500,W),mk('switch.fake','on')],'en');
+     const f=a.sr.querySelector('.galaxy-foldable'),m=a.el._compute(),shell=f?.querySelector('.galaxy-shell'),vb=f.ownerSVGElement.viewBox.baseVal,box=shell.getBBox();
+     ok('Galaxy Z foldable '+model+' '+raw, f.dataset.model===name&&f.dataset.finish===finish&&f.dataset.view===view&&Math.abs(box.width/box.height-w/h)<.001&&box.x>=vb.x&&box.y>=vb.y&&box.x+box.width<=vb.x+vb.width&&box.y+box.height<=vb.y+vb.height&&m.status===status&&m.batt===batt&&m.watts===null&&!m.presenceKnown&&Number(a.sr.querySelector('.galaxy-batt-fill').getAttribute('width'))===(batt===null?0:27*batt/100)&&a.sr.querySelector('.galaxy-bolt').getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);a.el.remove();
+   }
+ }
+}
+
+// HONOR Companion: exact front models, real battery state/percentage, no guessed dock or control.
+{
+ const model='honor_magic9_pro_max_moss_green', E='sensor.honor_battery_state', B='sensor.honor_battery_level';
+ const scenes=[['charging',68,'charging',68],['Charging',100,'charging',100],['Full',100,'charged',100],['Full','unavailable','charged',null],['not_charging',100,'standby',100],['Not Charging',0,'standby',0],['discharging',37,'standby',37],['unavailable',50,'unavailable',50],['unknown','unknown','unavailable',null],['on',101,'unavailable',null],['online',-1,'unavailable',null],['','', 'unavailable',null],['charging','0x10','charging',null]];
+ for(const [raw,pct,status,expected] of scenes){
+   const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false, power:'sensor.power',switch:'switch.fake',entity_presence:'device_tracker.honor'},[mk(E,raw,{device_class:'enum'}),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.fake','on'),mk('device_tracker.honor','home')],'en');
+   const m=a.el._compute(),front=a.sr.querySelector('.honor-front'),bolt=a.sr.querySelector('.honor-bolt');
+   ok('HONOR phone-charger state '+raw+' / '+pct,front.dataset.model==='Magic9 Pro Max'&&front.dataset.finish==='Moss Green'&&front.dataset.view==='front'&&front.dataset.camera==='pill'&&m.status===status&&m.batt===expected&&m.watts===null&& !m.presenceKnown&&Number(a.sr.querySelector('.honor-batt-fill').getAttribute('width'))===(expected===null?0:27*expected/100)&&bolt.getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);
+   a.el.remove();
+ }
+ const q=card('phone-charger',{model:'honor_magic_v6_red_unfolded',battery_level:B},[mk(B,0,{device_class:'battery',unit_of_measurement:'%'})],'en');
+ ok('HONOR phone-charger battery-only',q.sr.querySelector('.honor-front').dataset.model==='Magic V6'&&q.sr.querySelector('.honor-front').dataset.view==='unfolded'&&q.el._compute().status==='unavailable'&&q.el._compute().batt===0,q.wrap.className);
+ q.el.remove();
+ const cover=card('phone-charger',{model:'honor_magic_v6_red_cover',entity:E,battery_level:B},[mk(E,'charging'),mk(B,50),mk('sensor.hinge_status','unfolded')],'en');
+ ok('HONOR phone-charger cover remains manual front on despite hinge sensor',cover.sr.querySelector('.honor-front').dataset.view==='cover'&&cover.el._compute().status==='charging');cover.el.remove();
+ const drop=card('phone-charger',{model:'honor_x6_ocean_blue',entity:E},[mk(E,'not_charging')],'en');
+ ok('HONOR phone-charger X6 waterdrop front',drop.sr.querySelector('.honor-front').dataset.camera==='drop');drop.el.remove();
+ const left=card('phone-charger',{model:'honor_magic4_pro_cyan',entity:E},[mk(E,'not_charging')],'en');
+ ok('HONOR phone-charger Magic4 Pro left pill',left.sr.querySelector('.honor-front').dataset.camera==='pill_left');left.el.remove();
+ const d=card('phone-charger',{model,entity:'binary_sensor.charging',battery_level:'input_number.bat'},[mk('binary_sensor.charging','charging'),mk('input_number.bat',60)],'en');
+ ok('HONOR phone-charger rejects wrong-domain telemetry',d.el._compute().status==='unavailable'&&d.el._compute().batt===null);d.el.remove();
+}
+
+// OPPO Android Companion: verified phone-charger fronts, battery-only telemetry and no actuator side effects
+{
+ const models=[["oppo_a40_sparkle_black", "OPPO A40", "Sparkle Black", "front", "center", "CPH2669"], ["oppo_a40_starry_purple", "OPPO A40", "Starry Purple", "front", "center", "CPH2669"], ["oppo_a5_5g_black_green", "OPPO A5 5G", "Black Green", "front", "center", "CPH2735"], ["oppo_a5_5g_mist_white", "OPPO A5 5G", "Mist White", "front", "center", "CPH2735"], ["oppo_a5_pro_5g_black_brown", "OPPO A5 Pro 5G", "Black Brown", "front", "center", "CPH2695"], ["oppo_a5_pro_5g_olive_green", "OPPO A5 Pro 5G", "Olive Green", "front", "center", "CPH2695"], ["oppo_a5_mist_white", "OPPO A5", "Mist White", "front", "center", "CPH2727"], ["oppo_a5_midnight_purple", "OPPO A5", "Midnight Purple", "front", "center", "CPH2727"], ["oppo_a6_5g_sapphire_black", "OPPO A6 5G", "Sapphire Black", "front", "center", "CPH2831"], ["oppo_a6_5g_aurora_gold", "OPPO A6 5G", "Aurora Gold", "front", "center", "CPH2831"], ["oppo_a6_pro_5g_stellar_black", "OPPO A6 Pro 5G", "Stellar Black", "front", "center", "CPH2781"], ["oppo_a6_pro_5g_lunar_titanium", "OPPO A6 Pro 5G", "Lunar Titanium", "front", "center", "CPH2781"], ["oppo_a60_5g_black_red", "OPPO A60 5G", "Black Red", "front", "center", "CPH2683"], ["oppo_a6x_black_purple", "OPPO A6x", "Black Purple", "front", "center", "CPH2819"], ["oppo_a6x_ice_blue", "OPPO A6x", "Ice Blue", "front", "center", "CPH2819"], ["oppo_a80_5g_starry_black", "OPPO A80 5G", "Starry Black", "front", "center", "CPH2639"], ["oppo_a80_5g_moonlight_purple", "OPPO A80 5G", "Moonlight Purple", "front", "center", "CPH2639"], ["oppo_find_n2_flip_astral_black", "OPPO Find N2 Flip", "Astral Black", "front", "center", "CPH2437"], ["oppo_find_n2_flip_astral_black_cover", "OPPO Find N2 Flip", "Astral Black", "cover", "cover_dual", "CPH2437"], ["oppo_find_n2_flip_moonlit_purple", "OPPO Find N2 Flip", "Moonlit Purple", "front", "center", "CPH2437"], ["oppo_find_n2_flip_moonlit_purple_cover", "OPPO Find N2 Flip", "Moonlit Purple", "cover", "cover_dual", "CPH2437"], ["oppo_find_x10_pro_max_titanium_grey", "OPPO Find X10 Pro Max", "Titanium Grey", "front", "center", "CPH2913"], ["oppo_find_x10_pro_max_luna_white", "OPPO Find X10 Pro Max", "Luna White", "front", "center", "CPH2913"], ["oppo_find_x10_glow_coral", "OPPO Find X10", "Glow Coral", "front", "center", "CPH2911"], ["oppo_find_x10_mist_grey", "OPPO Find X10", "Mist Grey", "front", "center", "CPH2911"], ["oppo_find_x10_glacier_blue", "OPPO Find X10", "Glacier Blue", "front", "center", "CPH2911"], ["oppo_find_x10_olive_green", "OPPO Find X10", "Olive Green", "front", "center", "CPH2911"], ["oppo_find_x8_pro_space_black", "OPPO Find X8 Pro", "Space Black", "front", "center", "CPH2659"], ["oppo_find_x8_pro_pearl_white", "OPPO Find X8 Pro", "Pearl White", "front", "center", "CPH2659"], ["oppo_find_x9_pro_titanium_charcoal", "OPPO Find X9 Pro", "Titanium Charcoal", "front", "center", "CPH2791"], ["oppo_find_x9_pro_silk_white", "OPPO Find X9 Pro", "Silk White", "front", "center", "CPH2791"], ["oppo_find_x9_ultra_canyon_orange", "OPPO Find X9 Ultra", "Canyon Orange", "front", "center", "CPH2841"], ["oppo_find_x9_ultra_tundra_umber", "OPPO Find X9 Ultra", "Tundra Umber", "front", "center", "CPH2841"], ["oppo_find_x9_space_black", "OPPO Find X9", "Space Black", "front", "center", "CPH2797"], ["oppo_find_x9_titanium_grey", "OPPO Find X9", "Titanium Grey", "front", "center", "CPH2797"], ["oppo_reno12_f_black_green", "OPPO Reno12 F 5G", "Black Green", "front", "center", "CPH2637"], ["oppo_reno12_fs_black_green", "OPPO Reno12 FS 5G", "Black Green", "front", "center", "CPH2637"], ["oppo_reno12_matte_brown", "OPPO Reno12 5G", "Matte Brown", "front", "center", "CPH2625"], ["oppo_reno12_astro_silver", "OPPO Reno12 5G", "Astro Silver", "front", "center", "CPH2625"], ["oppo_reno13_f_graphite_grey", "OPPO Reno13 F 5G", "Graphite Grey", "front", "center", "CPH2699"], ["oppo_reno13_f_luminous_blue", "OPPO Reno13 F 5G", "Luminous Blue", "front", "center", "CPH2699"], ["oppo_reno13_fs_graphite_grey", "OPPO Reno13 FS 5G", "Graphite Grey", "front", "center", "CPH2699"], ["oppo_reno13_fs_luminous_blue", "OPPO Reno13 FS 5G", "Luminous Blue", "front", "center", "CPH2699"], ["oppo_reno13_pro_graphite_grey", "OPPO Reno13 Pro 5G", "Graphite Grey", "front", "center", "CPH2697"], ["oppo_reno13_pro_plume_purple", "OPPO Reno13 Pro 5G", "Plume Purple", "front", "center", "CPH2697"], ["oppo_reno13_plume_white", "OPPO Reno13 5G", "Plume White", "front", "center", "CPH2689"], ["oppo_reno13_luminous_blue", "OPPO Reno13 5G", "Luminous Blue", "front", "center", "CPH2689"], ["oppo_reno15_f_twilight_black", "OPPO Reno15 F 5G", "Twilight Black", "front", "center", "CPH2801"], ["oppo_reno15_f_aurora_blue", "OPPO Reno15 F 5G", "Aurora Blue", "front", "center", "CPH2801"], ["oppo_reno15_fs_twilight_black", "OPPO Reno15 FS 5G", "Twilight Black", "front", "center", "CPH2801"], ["oppo_reno15_fs_aurora_blue", "OPPO Reno15 FS 5G", "Aurora Blue", "front", "center", "CPH2801"], ["oppo_reno15_twilight_black", "OPPO Reno15 5G", "Twilight Black", "front", "center", "CPH2825"], ["oppo_reno15_aurora_white", "OPPO Reno15 5G", "Aurora White", "front", "center", "CPH2825"], ["oppo_reno16_f_purple_black", "OPPO Reno16 F 5G", "Purple Black", "front", "center", "CPH2859"], ["oppo_reno16_f_pop_white", "OPPO Reno16 F 5G", "Pop White", "front", "center", "CPH2859"], ["oppo_reno16_fs_purple_black", "OPPO Reno16 FS 5G", "Purple Black", "front", "center", "CPH2859"], ["oppo_reno16_fs_pop_white", "OPPO Reno16 FS 5G", "Pop White", "front", "center", "CPH2859"], ["oppo_reno16_pro_starlight_black", "OPPO Reno16 Pro 5G", "Starlight Black", "front", "center", "CPH2863"], ["oppo_reno16_pro_pop_white", "OPPO Reno16 Pro 5G", "Pop White", "front", "center", "CPH2863"], ["oppo_reno16_purple_black", "OPPO Reno16 5G", "Purple Black", "front", "center", "CPH2865"], ["oppo_reno16_pop_white", "OPPO Reno16 5G", "Pop White", "front", "center", "CPH2865"]], E='sensor.oppo_battery_state',B='sensor.oppo_battery_level';
+ const form=JSON.stringify(customElements.get('appliance-phone-charger-card').getConfigForm().schema);
+ for(const [model,expected,finish,view,camera,sku] of models) {
+  ok('OPPO phone-charger picker '+model,form.includes('"value":"'+model+'"'));
+  const c=card('phone-charger',{model,entity:E,battery_level:B,animations:false},[mk(E,'charging',{device_class:'enum'}),mk(B,68,{device_class:'battery',unit_of_measurement:'%'})],'en');
+  const g=c.sr.querySelector('.oppo-front'),m=c.el._compute();
+  ok('OPPO phone-charger '+model+' drawing',g?.dataset.model===expected&&g.dataset.finish===finish&&g.dataset.view===view&&g.dataset.camera===camera&&g.dataset.sku===sku&&m.status==='charging'&&m.batt===68);
+  ok('OPPO phone-charger '+model+' actual state',c.sr.querySelector('.oppo-bolt')?.getAttribute('opacity')==='1'&&Number(c.sr.querySelector('.oppo-batt-fill').getAttribute('width'))===27*68/100&&!c.sr.querySelector('.toggle')&&c.h.calls.length===0);c.el.remove();
+ }
+ const model=models[0][0], scenes=[['charging',68,'charging',68],['Charging',100,'charging',100],['Full',100,'charged',100],['Full','unavailable','charged',null],['not_charging',100,'standby',100],['Not Charging',0,'standby',0],['discharging',37,'standby',37],['unavailable',50,'unavailable',50],['unknown','unknown','unavailable',null],['on',101,'unavailable',null],['online',-1,'unavailable',null],['','','unavailable',null],['charging','0x10','charging',null],['charging','NaN','charging',null]];
+ for(const [raw,pct,status,expected] of scenes){
+   const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false,power:'sensor.power',switch:'switch.fake',entity_presence:'device_tracker.oppo',tap_action:{action:'toggle'},hold_action:{action:'call-service',service:'switch.turn_on'},extra_controls:['switch.fake']},[mk(E,raw,{device_class:'enum'}),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.fake','on'),mk('device_tracker.oppo','home')],'en');
+   const m=a.el._compute(),bolt=a.sr.querySelector('.oppo-bolt');
+   a.el._action1({action:'toggle'});
+   ok('OPPO phone-charger state '+raw+' / '+pct,m.status===status&&m.batt===expected&&m.watts===null&&!m.presenceKnown&&Number(a.sr.querySelector('.oppo-batt-fill').getAttribute('width'))===(expected===null?0:27*expected/100)&&bolt.getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);
+   a.el.remove();
+ }
+ const q=card('phone-charger',{model,battery_level:B},[mk(B,0,{device_class:'battery',unit_of_measurement:'%'})],'en');
+ ok('OPPO phone-charger battery-only',q.el._compute().status==='unavailable'&&q.el._compute().batt===0,q.wrap.className);q.el.remove();
+ const d=card('phone-charger',{model,entity:'binary_sensor.charging',battery_level:'input_number.bat'},[mk('binary_sensor.charging','charging'),mk('input_number.bat',60)],'en');
+ ok('OPPO phone-charger rejects wrong-domain telemetry',d.el._compute().status==='unavailable'&&d.el._compute().batt===null);d.el.remove();
+ const registryH=hassOf([mk(E,'charging'),mk(B,53,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.other_battery_level',94,{device_class:'battery',unit_of_measurement:'%'}),mk('device_tracker.oppo','home')],'en');
+ registryH.devices={mine:{name:'OPPO'},other:{name:'Other phone'}};
+ registryH.entities={[E]:{entity_id:E,device_id:'mine',platform:'mobile_app',translation_key:'battery_state'},[B]:{entity_id:B,device_id:'mine',platform:'mobile_app',translation_key:'battery_level'},'sensor.other_battery_level':{entity_id:'sensor.other_battery_level',device_id:'other',platform:'mobile_app',translation_key:'battery_level'},'device_tracker.oppo':{entity_id:'device_tracker.oppo',device_id:'mine',platform:'mobile_app'}};
+ const e=document.createElement('appliance-phone-charger-card');e.hass=registryH;e.setConfig({model,device:'mine'});document.getElementById('g').appendChild(e);e.hass=registryH;
+ ok('OPPO phone-charger registry scoped to one Companion phone',e._config.entity===E&&e._config.battery_level===B&&!e._config.entity_presence&&e._compute().batt===53);e.remove();
+ const amb=document.createElement('appliance-phone-charger-card');amb.hass=registryH;amb.setConfig({model,device:['mine','other']});document.getElementById('g').appendChild(amb);amb.hass=registryH;
+ ok('OPPO phone-charger multi-device no inferred telemetry',!amb._config.entity&&!amb._config.battery_level&&amb._compute().status==='unavailable');amb.remove();
+ const w=card('phone-charger',{model,entity:E,battery_level:B},[mk(E,'charging'),mk(B,45,{unit_of_measurement:'W',device_class:'power'})],'en');
+ ok('OPPO phone-charger rejects watt sensor',w.el._compute().status==='charging'&&w.el._compute().batt===null);w.el.remove();
+}
+
+
+// Sony Xperia Companion: exact front models, real battery state/percentage, no guessed dock or control.
+{
+ const model='sony_xperia_1_viii_garnet_red', E='sensor.xperia_battery_state', B='sensor.xperia_battery_level';
+ const scenes=[['charging',68,'charging',68],['Charging',100,'charging',100],['Full',100,'charged',100],['Full','unavailable','charged',null],['not_charging',100,'standby',100],['Not Charging',0,'standby',0],['discharging',37,'standby',37],['unavailable',50,'unavailable',50],['unknown','unknown','unavailable',null],['on',101,'unavailable',null],['online',-1,'unavailable',null],['','', 'unavailable',null],['charging','0x10','charging',null]];
+ for(const [raw,pct,status,expected] of scenes){
+   const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false, power:'sensor.power',switch:'switch.fake',entity_presence:'device_tracker.xperia'},[mk(E,raw,{device_class:'enum'}),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.fake','on'),mk('device_tracker.xperia','home')],'en');
+   const m=a.el._compute(),front=a.sr.querySelector('.xperia-front'),bolt=a.sr.querySelector('.xperia-bolt');
+   ok('Xperia phone-charger state '+raw+' / '+pct,front.dataset.model==='1 VIII'&&front.dataset.finish==='Garnet Red'&&front.dataset.view==='front'&&front.dataset.camera==='left-bezel'&&front.dataset.keys==='shutter'&&m.status===status&&m.batt===expected&&m.watts===null&& !m.presenceKnown&&Number(a.sr.querySelector('.xperia-batt-fill').getAttribute('width'))===(expected===null?0:27*expected/100)&&bolt.getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);
+   a.el.remove();
+ }
+ const q=card('phone-charger',{model:'sony_xperia_10_viii_frozen_white',battery_level:B},[mk(B,0,{device_class:'battery',unit_of_measurement:'%'})],'en');
+ ok('Xperia phone-charger battery-only',q.sr.querySelector('.xperia-front').dataset.model==='10 VIII'&&q.el._compute().status==='unavailable'&&q.el._compute().batt===0,q.wrap.className);
+ q.el.remove();
+ const d=card('phone-charger',{model,entity:'binary_sensor.charging',battery_level:'input_number.bat'},[mk('binary_sensor.charging','charging'),mk('input_number.bat',60)],'en');
+ ok('Xperia phone-charger rejects wrong-domain telemetry',d.el._compute().status==='unavailable'&&d.el._compute().batt===null);d.el.remove();
+}
+
+
+// OPPO Pad and Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB and Galaxy Tab S9 UK Wi-Fi 256 GB and Galaxy Tab S9 FE Wi-Fi 128 GB, Companion only.
+{
+ const entity='sensor.tab_state',battery_level='sensor.tab_level';
+ const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
+ const opts=flat(customElements.get('appliance-phone-charger-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+ ok('OPPO Pad and Galaxy tablet picker preserves all choices',opts.length===921&&new Set(opts.map(x=>x.value)).size===921);
+ const fe=[['Grey','ZA'],['Silver','ZS'],['Mint','LG']];
+ const a9=[['Graphite','ZA'],['Mystic Silver','ZS'],['Mystic Navy','DB']],s9=[['Graphite','ZA'],['Beige','ZE']];
+ for(const [key,code,ratio,colours,end] of [
+  ['tab_a9','X110',124.7/211,a9,'AEUA'],['tab_a9_plus','X210',257.1/168.7,a9,'AEUA'],
+  ['tab_s9','X710',254.3/165.8,s9,'EEUB'],['tab_s9_plus','X810',285.4/185.4,s9,'AEUB'],['tab_s9_ultra','X910',326.4/208.6,s9,'AEUB'],
+  ['tab_s9_fe','X510',254.3/165.8,fe,'AEUB'],['tab_s9_fe_plus','X610',285.4/185.4,fe,'AEUB']
+ ]){
+  for(const [finish,suffix] of colours){
+   const model='galaxy_'+key+'_'+finish.toLowerCase().replaceAll(' ','_'),sku='SM-'+code+'N'+suffix+end;
+   checkTablet(model,sku,finish,ratio,'galaxy',(front,q)=>{
+    const shell=q('.galaxy-shell');
+    ok(sku+' front camera and frame',(colours!==s9||q('svg').getAttribute('viewBox')==='0 27 120 86')&&!!q('.tab-notch')===(code==='X910')&&front.dataset.camera===(code==='X910'?'dual_notch':'bezel')&&
+       (colours!==s9||shell.getAttribute('fill')===(finish==='Beige'?'#dad6ca':'#545356')));
+    if(colours===fe){
+     const expected={Grey:'#808080',Silver:'#c0c0c0',Mint:code==='X510'?'#c4ded7':'#c1d1a6'};
+     ok(sku+' UK FE frame and landscape',shell.getAttribute('fill')===expected[finish]&&q('svg').getAttribute('viewBox')==='0 27 120 86');
+     ok(sku+' FE bezel',Math.abs((q('.galaxy-display').x.baseVal.value-shell.x.baseVal.value)/shell.width.baseVal.value-(code==='X510' ? .037 : .033))<.001);
+    }
+   });
+  }
+ }
+ const pads=[
+  ['neo_wifi','OPD2302','Space Grey',255.12,188.04,2408/1720],
+  ['neo_lte','OPD2303','Space Grey',255.12,188.04,2408/1720],
+  ['3_pro','OPD2402','Starlit Blue',268.66,195.06,3000/2120],
+  ['se_wifi','OPD2419','Twilight Blue',254.91,166.46,1920/1200],
+  ['se_lte','OPD2420','Twilight Blue',254.91,166.46,1920/1200],
+  ['5_wifi','OPD2502','Starlight Black',266.01,192.77,2800/1980]
+ ];
+ for(const [key,sku,finish,w,h,panelRatio] of pads){
+  const model='oppo_pad_'+key+'_'+finish.toLowerCase().replaceAll(' ','_');
+  checkTablet(model,sku,finish,w/h,'oppo',front=>{
+   const panel=front.querySelector('.oppo-panel');
+   ok(sku+' centred long-edge camera and panel',front.dataset.camera==='long-edge'&&Math.abs(panel.width.baseVal.value/panel.height.baseVal.value-panelRatio)<.001);
+  });
+ }
+ function checkTablet(model,sku,finish,ratio,brand,checkArt){
+   const cfg={model,entity,battery_level,layout:'split',power:'sensor.w',switch:'switch.fake',entity_presence:'device_tracker.tab',tap_action:{action:'toggle'}};
+   const inputs=(state='charging',value='64',unit='%')=>[mk(entity,state,{device_class:'enum'}),mk(battery_level,value,{device_class:'battery',unit_of_measurement:unit}),mk('sensor.w',90,W),mk('device_tracker.tab','home'),mk('switch.fake','on')];
+   const a=card('phone-charger',cfg,inputs(),'en'),q=s=>a.sr.querySelector(s),front=q('.'+brand+'-front'),shell=q('.'+brand+'-shell');
+   const pulse=()=>getComputedStyle(q('.'+brand+'-bolt')).animationName;
+   ok(sku+' exact front',front.dataset.sku===sku&&front.dataset.view==='front'&&front.dataset.finish===finish&&Math.abs(shell.width.baseVal.value/shell.height.baseVal.value-ratio)<.001);
+   checkArt(front,q);
+   const wrong=card('phone-charger',{model,entity:'binary_sensor.plug',battery_level:'input_number.percent'},[mk('binary_sensor.plug','charging'),mk('input_number.percent','88',{unit_of_measurement:'%'})],'en');
+   ok(sku+' rejects unrelated domains',has(wrong,'st-unavailable')&&wrong.el._compute().batt===null);
+   wrong.el.remove();
+   ok(sku+' ignores presence and power',!a.el._config.entity_presence&&!a.el._config.power&&!a.el._compute().presenceKnown);
+   ok(sku+' unique option',opts.filter(o=>o.value===model&&o.label.endsWith(' — '+finish)).length===1);
+   for(const [raw,status] of [['charging','charging'],['full','charged'],['discharging','standby'],['not_charging','standby'],['unknown','unavailable'],['powered','unavailable'],['unavailable','unavailable']]){
+    a.el.hass=hassOf(inputs(raw,'100'),'en');
+    ok(sku+' '+raw,has(a,'st-'+status)&&q('.'+brand+'-pct').textContent==='100 %'&&pulse()===(raw==='charging'?brand+'-charge-pulse':'none'));
+   }
+   for(const [n,u] of [['101','%'],['-1','%'],['55.5','%'],['unknown','%'],['64','W'],['64',null]]){
+    a.el.hass=hassOf(inputs('charging',n,u),'en');
+    ok(sku+' invalid level '+n+u,q('.'+brand+'-pct').textContent==='— %'&&pulse()===brand+'-charge-pulse');
+   }
+   const feed=(state={},level={},attrs={})=>{
+    const h=hassOf(inputs('charging','0'),'en');
+    h.entities={[entity]:{platform:'mobile_app',device_id:'a',...state},[battery_level]:{platform:'mobile_app',device_id:'a',...level}};
+    Object.assign(h.states[entity].attributes,attrs);a.el.hass=h;
+   };
+   feed();ok(sku+' zero',q('.'+brand+'-pct').textContent==='0 %');
+   for(const bad of [{device_id:'b'},{platform:'mqtt'},{translation_key:'temperature'}]){
+    feed({},bad);ok(sku+' unrelated '+JSON.stringify(bad),q('.'+brand+'-pct').textContent==='— %'&&has(a,'st-charging'));
+   }
+   for(const bad of [{assumed_state:true},{restored:true},{unit_of_measurement:'W'},{device_class:'power'}]){
+    feed({},{},bad);ok(sku+' invalid state '+JSON.stringify(bad),has(a,'st-unavailable')&&pulse()==='none'&&q('.'+brand+'-pct').textContent==='0 %');
+   }
+   feed({platform:'mqtt'});ok(sku+' wrong platform',pulse()==='none');
+   feed();a.el._action1({action:'toggle'});
+   ok(sku+' recovery and no commands',has(a,'st-charging')&&!a.el._sw&&!a.el._hass.calls.length&&a.el._compute().watts===null&&!q('.phn-ring,.phn-aico,.toggle'));
+   const ed=document.createElement('appliance-card-editor');ed.hass=a.h;ed.setConfig({...cfg,type:'custom:appliance-card',appliance:'appliance-phone-charger-card'});document.getElementById('g').appendChild(ed);
+   const sub=(ed._impl||ed)._sub;let saved;ed.addEventListener('config-changed',ev=>saved=ev.detail.config);
+   sub.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...sub.data,model,name:'Tablet'}}}));
+   ok(sku+' editor',saved?.name==='Tablet'&&saved.model===model&&saved.layout==='split'&&saved.entity===entity&&saved.battery_level===battery_level&&saved.appliance==='appliance-phone-charger-card');
+   ed.remove();a.el.remove();
+   for(const width of [160,320]){
+    const b=card('phone-charger',{model,entity,battery_level,title_layout:'stacked',animations:false},inputs(),'en');
+    b.el.style.cssText='display:block;width:'+width+'px;flex:none';
+    const hc=b.sr.querySelector('ha-card'),title=b.sr.querySelector('.name');
+    ok(sku+' readable stacked title '+width,hc.clientWidth===width&&hc.scrollWidth<=width+1&&title.clientWidth>100&&getComputedStyle(b.sr.querySelector('.'+brand+'-bolt')).animationName==='none',hc.clientWidth+' '+hc.scrollWidth+' '+title.clientWidth);
+    b.el.remove();
+   }
+ }
+}
+
+// Consolidated phone-charger families: one collision-free picker, mixed native front states, narrow layouts and action guards.
+{
+ const ff=customElements.get('appliance-phone-charger-card').getConfigForm().schema;
+ const opts=[];const scan=e=>{if(Array.isArray(e))e.forEach(scan);else if(e&&typeof e==='object'){if(e.name==='model'&&e.selector?.select?.options)opts.push(...e.selector.select.options);Object.values(e).forEach(scan)}};scan(ff);
+ const vals=opts.map(x=>x.value);ok('phone-charger combined picker has every existing unique option plus legacy selections',vals.length>=897&&new Set(vals).size===vals.length&&['','ipad','apple_watch'].every(v=>vals.includes(v)));
+ const mm=['iphone_17_pro_silver','ipad_pro_13_m5_silver','pixel_10_pro_fold_open_moonstone','nothing_phone_3_black','cmf_phone_2_pro_black','oneplus_open_open_emerald_dusk','galaxy_s26_ultra_cobalt_violet','galaxy_tab_s12_ultra_grey','galaxy_a57_5g_awesome_navy','galaxy_z_fold3_phantom_black_unfolded','honor_magic_v6_red_unfolded','oppo_find_n2_flip_astral_black_cover','sony_xperia_1_vii_slate_black'];
+ const live=mm.map(model=>{const a=card('phone-charger',{model,entity:'sensor.unified_state',battery_level:'sensor.unified_pct',layout:'split',power:'sensor.w',switch:'switch.plug',tap_action:{action:'call-service',service:'switch.turn_on'},hold_action:{action:'toggle'},extra_controls:['switch.plug'],entity_presence:'device_tracker.phone'},[mk('sensor.unified_state','charging'),mk('sensor.unified_pct',64,{unit_of_measurement:'%',device_class:'battery'}),mk('sensor.w',500,W),mk('switch.plug','on'),mk('device_tracker.phone','home')],'en');a.el.style.cssText='width:116px;min-width:116px;max-width:116px';return {model,a}});
+ await new Promise(requestAnimationFrame);
+ for(const {model,a} of live){
+   const hc=a.sr.querySelector('ha-card'),m=a.el._compute();let events=0;a.el.addEventListener('hass-action',()=>events++);a.el._action1({action:'toggle'});a.el._action1({action:'call-service',service:'switch.turn_on'});
+   ok('phone-charger combined exact front narrow layout and read-only action '+model,hc.scrollWidth<=hc.clientWidth+1&&m.status==='charging'&&m.batt===64&&m.watts===null&&!a.el._sw&&!a.sr.querySelector('.toggle,.ac-xc,.phn-ring')&&events===0&&a.h.calls.length===0);
+   a.el.hass=hassOf([mk('sensor.unified_state','not_charging'),mk('sensor.unified_pct',0,{unit_of_measurement:'%',device_class:'battery'})],'en');
+   const q=a.el._compute(),standby=/^(galaxy|honor|oppo|sony)_/.test(model);ok('phone-charger combined family state isolation '+model,q.status===(standby?'standby':'idle')&&q.batt===0);a.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

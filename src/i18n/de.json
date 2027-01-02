@@ -3,6 +3,8 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "galaxy_foldable_cover": "Außendisplay",
+    "galaxy_foldable_unfolded": "Aufgeklappt",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",

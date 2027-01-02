@@ -3,6 +3,8 @@
     "retry": "Caricamento non riuscito. Riprova"
   },
   "common": {
+    "galaxy_foldable_cover": "Vista esterna",
+    "galaxy_foldable_unfolded": "Vista aperta",
     "wm_weighing": "Pesatura del carico",
     "wm_detergent": "Dosaggio del detersivo",
     "wm_draining": "Scarico dell'acqua",

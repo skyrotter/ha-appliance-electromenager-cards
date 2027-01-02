@@ -3,6 +3,8 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "galaxy_foldable_cover": "Widok zewnętrzny",
+    "galaxy_foldable_unfolded": "Widok po rozłożeniu",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",

@@ -3,6 +3,8 @@
     "retry": "Ошибка загрузки. Повторить"
   },
   "common": {
+    "galaxy_foldable_cover": "Внешний экран",
+    "galaxy_foldable_unfolded": "Развёрнутый вид",
     "wm_weighing": "Взвешивание белья",
     "wm_detergent": "Отмеривание моющего средства",
     "wm_draining": "Слив воды",
