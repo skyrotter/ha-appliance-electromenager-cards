@@ -8595,6 +8595,18 @@ for(const m of models){const c=card('electric-meter',{model:m.value,compact:true
    el.remove();
  }
 }
+// Irrigation legacy blank model selects the generic drawing in editor data only.
+{
+ const ed=document.createElement('appliance-irrigation-card-editor');
+ ed.hass=hassOf([],'en');
+ for(const model of ['',undefined,'default','rainmachine_mini8','sonoff_swv_bsp']){
+  const cfg=Object.freeze(model===undefined?{}:{model});
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),choices=form.schema.find(f=>f.name==='model').selector.select.options;
+  ok('Irrigation legacy model selection '+String(model),form.data.model===(model||'default')&&choices.some(o=>o.value===form.data.model)&&cfg.model===model);
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

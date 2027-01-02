@@ -542,6 +542,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
+      if (this._c.model === "" || this._c.model === undefined) this._form.data.model = "default";
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
