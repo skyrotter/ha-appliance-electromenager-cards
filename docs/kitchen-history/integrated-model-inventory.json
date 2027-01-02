@@ -2359,6 +2359,14 @@
     {
       "value": "siemens_ex675hxc1e",
       "label": "Siemens EX675HXC1E · 602 mm"
+    },
+    {
+      "value": "bosch_piv831hc1e",
+      "label": "Bosch PIV831HC1E · 802 mm"
+    },
+    {
+      "value": "bosch_piv931hc1e",
+      "label": "Bosch PIV931HC1E · 918 mm"
     }
   ],
   "range_hood": [

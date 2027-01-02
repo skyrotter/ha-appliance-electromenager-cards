@@ -8720,16 +8720,17 @@ for(const [kind,model] of [["washer","beko_cm10121s"],["dishwasher","beko_bm4044
  ok(model+' registry change',has(c,'st-unavailable')&&!motion());
  c.el.remove();
 }
-// NEFF TTX and Siemens UK hobs. Local control is independent of zone and heating state.
-for(const [sku,width,banks,depth] of [['T66TTX4L0',610,2],['T69TTX4L0',930,3],['ED651HSB1E',592,0,522],['EX675HXC1E',602,2,520]])for(const layout of ['stack','split']){
- const model=(depth?'siemens_':'neff_')+sku.toLowerCase(),tag=sku+' '+layout;
+// NEFF TTX, Siemens UK and Bosch PIV HC1E hobs. Local control is independent of zone and heating state.
+for(const [sku,width,banks,depth] of [['T66TTX4L0',610,2],['T69TTX4L0',930,3],['ED651HSB1E',592,0,522],['EX675HXC1E',602,2,520],['PIV831HC1E',802,0,522],['PIV931HC1E',918,0,522]])for(const layout of ['stack','split']){
+ const piv=sku.startsWith('PIV'),model=(piv?'bosch_':depth?'siemens_':'neff_')+sku.toLowerCase(),tag=sku+' '+layout;
  const cfg={model,layout,type:'custom:appliance-hob-card',entity:'binary_sensor.local',online:'binary_sensor.link',switch:'switch.test',power:'sensor.watts',zone_1:'sensor.level',extra_controls:['switch.test'],tap_action:{action:'toggle'}};
  const rows=(state,link='on',a={})=>[mk(cfg.entity,state,a),mk(cfg.online,link,{device_class:'connectivity'}),mk(cfg.power,3000,W),mk(cfg.zone_1,9),mk(cfg.switch,'on')];
- const c=card('hob',cfg,rows('off'),'en'),art=c.sr.querySelector(depth?'.siemens-hob':'.ttx-hob'),cue=art.querySelector('.ttx-local');
+ const c=card('hob',cfg,rows('off'),'en'),art=c.sr.querySelector(piv?'.piv-hob':depth?'.siemens-hob':'.ttx-hob'),cue=art.querySelector('.ttx-local');
  const motion=()=>getComputedStyle(cue).animationName!=='none';
  const update=(...args)=>{c.el.hass=hassOf(rows(...args),'en')};
  ok(tag+' front',art.dataset.model===sku&&art.dataset.view==='top'&&+art.dataset.width===width&&art.querySelectorAll(depth?'.sh-flex':'.ttx-bank').length===banks);
- if(depth)ok(tag+' glass and markings',+art.dataset.depth===depth&&art.querySelectorAll('.sh-cross').length===(banks?0:2)&&!!art.querySelector('.sh-combi')===!banks);
+ if(piv)ok(tag+' five marked zones',+art.dataset.depth===depth&&art.querySelectorAll('.piv-zone').length===5&&art.querySelectorAll('.piv-zone circle').length===(width===918?7:5));
+ else if(depth)ok(tag+' glass and markings',+art.dataset.depth===depth&&art.querySelectorAll('.sh-cross').length===(banks?0:2)&&!!art.querySelector('.sh-combi')===!banks);
  ok(tag+' read only',!c.el._config.zone_1&&!c.el._config.power&&!c.el._config.switch&&!c.el._config.extra_controls.length&&!c.el._sw);
  ok(tag+' no heating inference',has(c,'st-idle')&&!motion()&&c.txt().includes('Not locally controlled'));
  update('on');ok(tag+' local only',has(c,'st-in_use')&&c.txt().includes('Local control')&&motion()===!matchMedia('(prefers-reduced-motion: reduce)').matches);

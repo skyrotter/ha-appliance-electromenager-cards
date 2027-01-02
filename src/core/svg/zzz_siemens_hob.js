@@ -4,7 +4,7 @@ const SIEMENS_HOBS = new Map([
   ["siemens_ed651hsb1e",{sku:"ED651HSB1E",width:592,depth:522,flex:false}],
   ["siemens_ex675hxc1e",{sku:"EX675HXC1E",width:602,depth:520,flex:true}]
 ]);
-const localControlHob=model=>NEFF_TTX.has(model)||SIEMENS_HOBS.has(model);
+const localControlHob=model=>NEFF_TTX.has(model)||SIEMENS_HOBS.has(model)||BOSCH_PIV_HC.has(model);
 
 function siemensHobFront(model){
   const {sku,width,depth,flex}=SIEMENS_HOBS.get(model);
