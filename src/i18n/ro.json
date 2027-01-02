@@ -1120,7 +1120,10 @@
     "replace_battery": "Înlocuiți bateria",
     "output_current": "Curent de ieșire",
     "power_factor": "Factor de putere",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral"
   },
   "underfloor": {
     "name": "Încălzire în pardoseală",

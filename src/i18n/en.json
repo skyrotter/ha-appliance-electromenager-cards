@@ -1120,7 +1120,10 @@
     "replace_battery": "Replace the battery",
     "output_current": "Output current",
     "power_factor": "Power factor",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side"
   },
   "underfloor": {
     "name": "Underfloor heating",

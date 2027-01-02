@@ -1120,7 +1120,10 @@
     "replace_battery": "Aküyü değiştirin",
     "output_current": "Çıkış akımı",
     "power_factor": "Güç faktörü",
-    "bypass": "Baypas"
+    "bypass": "Baypas",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan"
   },
   "underfloor": {
     "name": "Yerden ısıtma",

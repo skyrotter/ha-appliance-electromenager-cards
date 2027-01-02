@@ -1120,7 +1120,10 @@
     "beeper": "Summer",
     "output_current": "Ausgangsstrom",
     "power_factor": "Leistungsfaktor",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite"
   },
   "underfloor": {
     "name": "Fußbodenheizung",

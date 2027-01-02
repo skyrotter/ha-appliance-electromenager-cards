@@ -1120,7 +1120,10 @@
     "replace_battery": "Cseréld az akkut",
     "output_current": "Kimeneti áram",
     "power_factor": "Teljesítménytényező",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról"
   },
   "underfloor": {
     "name": "Padlófűtés",

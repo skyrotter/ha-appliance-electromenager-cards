@@ -1120,7 +1120,10 @@
     "replace_battery": "Vervang de batterij",
     "output_current": "Uitgangsstroom",
     "power_factor": "Vermogensfactor",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant"
   },
   "underfloor": {
     "name": "Vloerverwarming",

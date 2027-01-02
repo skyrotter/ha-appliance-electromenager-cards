@@ -1120,7 +1120,10 @@
     "replace_battery": "Vyměňte baterii",
     "output_current": "Výstupní proud",
     "power_factor": "Účiník",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku"
   },
   "underfloor": {
     "name": "Podlahové topení",

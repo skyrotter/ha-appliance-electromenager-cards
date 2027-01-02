@@ -1120,7 +1120,10 @@
     "replace_battery": "Byt batteri",
     "output_current": "Utström",
     "power_factor": "Effektfaktor",
-    "bypass": "Förbikoppling"
+    "bypass": "Förbikoppling",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan"
   },
   "underfloor": {
     "name": "Golvvärme",

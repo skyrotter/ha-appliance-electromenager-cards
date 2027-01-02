@@ -1120,7 +1120,10 @@
     "replace_battery": "Замените батерију",
     "output_current": "Излазна струја",
     "power_factor": "Фактор снаге",
-    "bypass": "Бајпас"
+    "bypass": "Бајпас",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране"
   },
   "underfloor": {
     "name": "Подно грејање",

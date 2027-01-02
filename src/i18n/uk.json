@@ -1120,7 +1120,10 @@
     "replace_battery": "Замініть акумулятор",
     "output_current": "Вихідний струм",
     "power_factor": "Коефіцієнт потужності",
-    "bypass": "Байпас"
+    "bypass": "Байпас",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку"
   },
   "underfloor": {
     "name": "Тепла підлога",

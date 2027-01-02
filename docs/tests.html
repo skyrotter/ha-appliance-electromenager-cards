@@ -6892,6 +6892,311 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// UPS housing checks
+{const models=["apc_srt2200rmxli","apc_srt2200xli", "apc_bx1200mi", "apc_br1500gi", "apc_be850g2_uk", "apc_smt1500i", "apc_smt1500rmi2u", "apc_smx1500rmi2u", "cyberpower_cp850pfclcd", "cyberpower_cp1000pfclcd", "cyberpower_cp1350pfclcd", "cyberpower_cp1500pfclcd", "cyberpower_vp1200elcd", "cyberpower_pr1500rt2u", "eaton_5e650iusb", "eaton_5px1500irt", "eaton_9px1500irt2u"];
+ const states=[['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['unavailable','unavailable'],['other','unavailable']];
+ for(const model of models){
+   const c=card('ups',{model,entity:'sensor.st',entity_charge:'sensor.c'},[mk('sensor.st','OL'),mk('sensor.c',73,{unit_of_measurement:'%'})]);
+   ok('UPS range artwork '+model,!!c.sr.querySelector('[data-ups-sku]')&&!!c.sr.getElementById('uplcd'));
+   for(const [raw,want] of states){c.sr.host.hass=hassOf([mk('sensor.st',raw),mk('sensor.c',73,{unit_of_measurement:'%'})]);ok('UPS range '+model+' '+raw,c.sr.querySelector('ha-card').classList.contains(want),c.sr.querySelector('ha-card').className);}
+   c.sr.host.remove();
+ }
+ const c=card('ups',{model:'apc_bx1200mi',entity_charge:'sensor.c'},[mk('sensor.c',73)]);
+ ok('UPS range charge alone is not online',c.sr.querySelector('ha-card').classList.contains('unavailable'));c.sr.host.remove();
+}
+{
+ const u=card('ups',{model:'apc_br1500gi',entity:'sensor.status',entity_charge:'sensor.charge'},[mk('sensor.status','unknown'),mk('sensor.charge',63)],'en');
+ const lcd=()=>u.sr.getElementById('uplcd').textContent;
+ const meter=()=>getComputedStyle(u.sr.querySelector('.br-meter')).display!=='none';
+ ok('BR1500GI unknown telemetry',lcd()==='?'&&!meter());
+ u.el.hass=hassOf([mk('sensor.status','unavailable'),mk('sensor.charge',63)],'en');
+ ok('BR1500GI disconnected display',lcd()==='- - -'&&!meter());
+ u.el.hass=hassOf([mk('sensor.status','OL')],'en');
+ ok('BR1500GI no default full charge',!meter()&&lcd()==='AC');
+ u.el.hass=hassOf([mk('sensor.status','OB'),mk('sensor.charge',63)],'en');
+ ok('BR1500GI measured on recovery',!u.sr.querySelector('.br1500 .pwr') && lcd()==='63%'&&meter()&&!u.el._hass.calls.length);u.el.remove();
+}
+// UPS explicit sensor mappings, loss of source, mixed telemetry and recovery
+{
+ const pct={unit_of_measurement:'%'};
+ for(const model of ['cyberpower_cp850pfclcd','cyberpower_cp1000pfclcd','cyberpower_cp1350pfclcd','cyberpower_cp1500pfclcd','cyberpower_vp1200elcd','cyberpower_pr1500rt2u','eaton_5e650iusb','eaton_5px1500irt','eaton_9px1500irt2u','apc_srt2200rmxli','apc_bx1200mi','apc_be850g2_uk','apc_smt1500i','apc_smt1500rmi2u','apc_smx1500rmi2u','apc_srt2200xli','apc_br1500gi']){
+  const cfg={model,entity:'sensor.line',entity_charge:'sensor.soc',entity_load:'sensor.used',entity_input_voltage:'sensor.volt',entity_power:'sensor.output'};
+  const input=(s,q,l)=>[...(s?[mk('sensor.line',s)]:[]),mk('sensor.soc',q,pct),mk('sensor.used',l,pct),mk('sensor.volt',230,{unit_of_measurement:'V'}),mk('sensor.output',550,{unit_of_measurement:'VA'})];
+  const c=card('ups',cfg,input('OL',88,31),'en'),root=c.sr.querySelector('ha-card');
+  for(const [s,key] of [['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OL OB','unavailable'],['LB','unavailable'],['DISCHRG','unavailable'],['OL BYPASS','unavailable'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable'],[null,'unavailable'],['OL','online']]){
+   const h=hassOf(input(s,88,31),'en');c.el.hass=h;
+   ok(model+' source '+s,root.classList.contains(key)&&!h.calls.length&&[...c.sr.querySelectorAll('.devled,.amp')].every(n=>getComputedStyle(n).display==='none'),root.className);
+  }
+  ok(model+' ports match housing',!!c.sr.querySelector('.pfc-ports')===['cyberpower_cp1000pfclcd','cyberpower_cp1500pfclcd'].includes(model));
+  ok(model+' actual charge and load',root.style.getPropertyValue('--bat')==='0.880'&&Number(root.style.getPropertyValue('--load'))===.31&&c.sr.getElementById('uplcd').textContent==='88%');
+  ok(model+' VA is not watts',!c.sr.querySelector('[data-k="power"]')?.textContent.includes('550'));
+  c.el.hass=hassOf(input('OB',110,'unknown'),'en');
+  ok(model+' invalid percentage withheld',root.classList.contains('no-charge')&&root.style.getPropertyValue('--load')==='0'&&!c.sr.getElementById('uplcd').textContent.includes('%'));
+  c.el.hass=hassOf(input('OB',0,0),'en');
+  ok(model+' measured zero',c.sr.getElementById('uplcd').textContent==='0%'&&!root.classList.contains('no-charge'));
+  c.el.remove();
+ }
+}
+{
+ const c=card('ups',{model:'eaton_5px1500irt',device:'nut_a',entity_charge:'sensor.manual'},[],'en');
+ const states=[mk('sensor.a_ups_status','OB'),mk('sensor.a_battery_charge',87,{unit_of_measurement:'%',device_class:'battery'}),mk('sensor.a_ups_load',27,{unit_of_measurement:'%'}),mk('sensor.b_ups_status','OL'),mk('sensor.manual',42,{unit_of_measurement:'%'})];
+ const h=hassOf(states,'en');
+ h.entities=Object.fromEntries(states.slice(0,4).map(({entity_id},i)=>[entity_id,{entity_id,platform:'nut',device_id:i===3?'nut_b':'nut_a',translation_key:['ups_status','battery_charge','ups_load','ups_status'][i]}]));
+ c.el.hass=h;
+ const root=c.sr.querySelector('ha-card');
+ ok('UPS late registry separates devices and honors manual charge',root.classList.contains('on_battery')&&c.sr.getElementById('uplcd').textContent==='42%'&&Number(root.style.getPropertyValue('--load'))===.27&&!h.calls.length,root.className);
+ c.el.remove();
+ const b=card('ups',{model:'cyberpower_cp1350pfclcd',entity:'binary_sensor.mains',entity_load:'sensor.used',entity_power:'sensor.p',animations:false},[],'en');
+ for(const [state,key] of [['on','online'],['off','on_battery'],['unknown','unavailable'],['unavailable','unavailable'],['on','online']]){
+  const t=hassOf([mk('binary_sensor.mains',state),mk('sensor.used',122,{unit_of_measurement:'%'}),mk('sensor.p',.37,{unit_of_measurement:'kW'})],'en');b.el.hass=t;
+  const r=b.sr.querySelector('ha-card');
+  ok('UPS binary mains and overload '+state,r.classList.contains(key)&&r.classList.contains('no-charge')&&Number(r.style.getPropertyValue('--load'))===1&&r.querySelector('[data-k="load"]').textContent.includes('122')&&r.querySelector('[data-k="power"]').textContent.includes('370')&&!t.calls.length&&getComputedStyle(r.querySelector('.range-load')).transitionDuration==='0s',r.className);
+ }
+ b.el.remove();
+}
+// UPS portrait release QA: strict mapped values, honest fault flags and legacy selector preservation.
+{
+ const models=['apc_srt2200rmxli','apc_srt2200xli','apc_bx1200mi','apc_br1500gi','apc_be850g2_uk','apc_smt1500i','apc_smt1500rmi2u','apc_smx1500rmi2u','cyberpower_cp850pfclcd','cyberpower_cp1000pfclcd','cyberpower_cp1350pfclcd','cyberpower_cp1500pfclcd','cyberpower_vp1200elcd','cyberpower_pr1500rt2u','eaton_5e650iusb','eaton_5px1500irt','eaton_9px1500irt2u'];
+ const map={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_runtime:'sensor.r',entity_input_voltage:'sensor.v',entity_output_voltage:'sensor.o',entity_power:'sensor.p',entity_energy:'sensor.e'};
+ const mkst=(status,c,l,rt,ru,v,vu,p,pu)=>[mk('sensor.st',status),mk('sensor.c',c,{unit_of_measurement:'%'}),mk('sensor.l',l,{unit_of_measurement:'%'}),mk('sensor.r',rt,{unit_of_measurement:ru}),mk('sensor.v',v,{unit_of_measurement:vu}),mk('sensor.o',v,{unit_of_measurement:vu}),mk('sensor.p',p,{unit_of_measurement:pu}),mk('sensor.e',3,{unit_of_measurement:'W'})];
+ for(const model of models){
+  const c=card('ups',{...map,model,animations:false},mkst('OL',80,34,1800,'s',230,'V',450,'W'),'en'),hc=c.sr.querySelector('ha-card'),q=id=>c.sr.getElementById(id),tile=k=>c.sr.querySelector('[data-k="'+k+'"] .v')?.textContent;
+  ok(model+' default title identifies hardware and no imagined downstream',!!q('uptitle').textContent.includes(c.sr.querySelector('[data-ups-sku]').dataset.upsSku)&&!c.sr.querySelector('.dev,.devled,.mains,.amp,.beep'));
+  const feed=(...a)=>{const h=hassOf(mkst(...a),'en');c.el.hass=h;return h;};
+  feed('FSD',80,34,30,'min',230,'V',450,'W');ok(model+' forced shutdown flag is not confirmed power off',hc.classList.contains('unavailable')&&q('upalert').textContent.includes('FSD'));
+  feed('OL FSD',80,34,30,'min',230,'V',450,'W');ok(model+' forced shutdown with line status remains cautious',hc.classList.contains('unavailable'));
+  feed('OFF FSD',80,34,30,'min',230,'V',450,'W');ok(model+' actual OFF flag still off',hc.classList.contains('offline')&&q('upalert').textContent.includes('FSD'));
+  feed('OL CHRG DISCHRG',80,34,30,'min',230,'V',450,'W');ok(model+' contradictory charge direction not shown charging',hc.classList.contains('online')&&!hc.classList.contains('charging'));
+  feed('OL CHRG','unavailable',34,30,'min',230,'V',450,'W');ok(model+' mains charging with no charge reading reports AC not battery',hc.classList.contains('charging')&&q('uplcd').textContent==='AC'&&hc.classList.contains('no-charge'));
+  feed('Not on battery',80,34,30,'min',230,'V',450,'W');ok(model+' negative phrase is not source evidence',hc.classList.contains('unavailable'));
+  feed('LB',80,34,30,'min',230,'V',450,'W');ok(model+' true LB flag shows low battery warning without assuming source',hc.classList.contains('unavailable')&&/Low battery/i.test(q('upalert').textContent));
+  feed('OL ALARM',80,34,30,'min',230,'V',450,'W');ok(model+' actual alarm visible but not source confident',hc.classList.contains('unavailable')&&q('upalert').textContent.includes('ALARM'));
+  feed('OL BYPASS',80,34,30,'min',230,'V',450,'W');ok(model+' actual bypass flag visible',hc.classList.contains('unavailable')&&/Bypass/i.test(q('upalert').textContent));
+  feed('OB','75garbage','45garbage',500,'W',230000,'mV',0.45,'kW');
+  ok(model+' malformed percentage and runtime withheld, correct real watts and volts',hc.classList.contains('no-charge')&&hc.classList.contains('no-load')&&/^--/.test(tile('runtime'))&&tile('input').includes('230')&&tile('power').includes('450')&&/^--/.test(tile('energy')));
+  feed('OB',75,45,1.5,'h',230,'A',450,'VA');ok(model+' incompatible units hidden and runtime from hours',/^--/.test(tile('input'))&&/^--/.test(tile('output'))&&/^--/.test(tile('power'))&&tile('runtime').includes('1 h 30'));
+  feed('OB',0,0,0,'s',0,'V',0,'W');ok(model+' genuine zero readings are present',!hc.classList.contains('no-charge')&&!hc.classList.contains('no-load')&&q('uplcd').textContent==='0%'&&tile('power').includes('0'));
+  const active=c.sr.querySelector('.br-level,.range-charge');ok(model+' animations false stops meter movement',getComputedStyle(active).transitionDuration==='0s');
+  ok(model+' no service calls on status/telemetry change',!c.el._hass.calls.length);c.el.remove();
+ }
+ const e=document.createElement('appliance-ups-card-editor');e.hass=hassOf([],'en');e.setConfig({model:models[0]});const fields=a=>a.flatMap(f=>f.schema?fields(f.schema):[f]),opts=fields(e._form.schema).find(f=>f.name==='model').selector.select.options;
+ ok('all 17 new UPS selectors exactly once, established legacy and UniFi retained',models.every(k=>opts.filter(o=>o.value===k).length===1)&&['apc_bx950','cyberpower_vp1000','eaton_3s','eaton_5sc','unifi_ups_tower','unifi_ups_2u','unifi_ups_2u_pro','unifi_usp_pdu_pro'].every(k=>opts.some(o=>o.value===k)));e.remove();
+}
+// End UPS housing checks
+// APC exact-model expansion: manufacturer's documented shared and distinct housings.
+{
+ const skuGroups={
+  bx:['BX500MI','BX750MI','BX950MI','BX1200MI','BX1600MI','BX2200MI',...[750,950,1200,1600,2200].flatMap(n=>['FR','GR','AZ','MS',...(n>=1200?['AR']:[])].map(r=>'BX'+n+'MI-'+r))],
+  br:['BR1500GI','BR650MI','BR900MI','BR1300MI','BR1600MI','BR1200SI','BR1600SI'],
+  be:[500,650,850,1050].flatMap(n=>['UK','FR','GR','IT'].map(r=>'BE'+n+'G2-'+r)),
+  smt:[...[750,1000,1500,2200,3000].flatMap(n=>['I','IC'].map(x=>'SMT'+n+x)),...[750,1000,1500,2200,3000].flatMap(n=>['RMI2U','RMI2UC',...(n!==1000?['RMI2UNC']:[])].map(x=>'SMT'+n+x)),'SMT1500RMI1U'],
+  smx:['SMX750I','SMX750INC','SMX1000I','SMX1500RMI2U','SMX1500RMI2UNC','SMX2200HV','SMX2200HVNC','SMX3000HV','SMX3000HVNC'],
+  srt:[...[1000,1500,2200,3000].flatMap(n=>['XLI','RMXLI','RMXLI-NC'].map(x=>'SRT'+n+x)),...[5,6,8,10].flatMap(n=>['XLI','RMXLI'].map(x=>'SRT'+n+'K'+x))]
+ };
+ const key=s=>'apc_'+s.toLowerCase().replace(/-/g,'_'), all=Object.values(skuGroups).flat(), fields={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_runtime:'sensor.r'};
+ const st=(status,c=73,l=52,rt=1200)=>[mk('sensor.st',status),mk('sensor.c',c,{unit_of_measurement:'%'}),mk('sensor.l',l,{unit_of_measurement:'%'}),mk('sensor.r',rt,{unit_of_measurement:'s'})];
+ const e=document.createElement('appliance-ups-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'apc_bx500mi'});
+ const opts=e._form.schema.find(f=>f.name==='model').selector.select.options;
+ ok('APC expansion all 106 exact manufacturer choices and original legacy BX950 key present',all.length===106&&all.every(sku=>opts.filter(o=>o.value===key(sku)&&o.label==='APC '+sku).length===1)&&opts.some(o=>o.value==='apc_bx950'));
+ const looks={};
+ for(const sku of all){
+  const c=card('ups',{...fields,model:key(sku),animations:false},st('OL'),'en'),hc=c.sr.querySelector('ha-card'),title=c.sr.getElementById('uptitle'),art=c.sr.querySelector('[data-ups-sku]');
+  ok(sku+' exact artwork and title',art?.dataset.upsSku===sku&&title.textContent==='APC '+sku&&!c.sr.querySelector('.dev,.devled,.mains,.amp,.beep')&&!/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML));
+  // Width and SVG viewBox remain unchanged when updating telemetry.
+  c.el.style.cssText='display:block;width:195px';const frame=c.sr.querySelector('svg').getBoundingClientRect(),body=art.getBoundingClientRect(),view=c.sr.querySelector('svg').getAttribute('viewBox');
+  const statuses=[['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable'],['OL','online']];
+  for(const [raw,want] of statuses){c.el.hass=hassOf(st(raw,raw==='OB LB'?12:73),'en');ok(sku+' literal '+raw+' mapped to '+want,hc.classList.contains(want)&&!c.el._hass.calls.length&&c.sr.querySelector('svg').getAttribute('viewBox')===view&&Math.abs(c.sr.querySelector('svg').getBoundingClientRect().width-frame.width)<.1);}
+  c.el.hass=hassOf(st('OB','73bad','bad'),'en');ok(sku+' invalid values are not zero and do not alter verified source',hc.classList.contains('on_battery')&&hc.classList.contains('no-charge')&&hc.classList.contains('no-load'));
+  const meter=c.sr.querySelector('.br-level,.range-charge');ok(sku+' animation disabled','0s'===getComputedStyle(meter).transitionDuration);
+  // SKU-only and manufacturer + SKU aliases must keep exact SKU and user title/mapping.
+  for(const alias of [sku,'APC '+sku]){
+   const q=card('ups',{...fields,model:alias,name:'My UPS'},st('OL'),'en');ok(sku+' exact alias '+alias,q.sr.querySelector('[data-ups-sku]')?.dataset.upsSku===sku&&q.sr.getElementById('uptitle').textContent==='My UPS'&&q.sr.querySelector('ha-card').classList.contains('online'));q.el.remove();
+  }
+  if(/^BE/.test(sku)){
+   const r=sku.slice(-2).toLowerCase();ok(sku+' eight correct region outlets and actual USB Type-C distinction',c.sr.querySelectorAll('.be-socket.'+r).length===8&&c.sr.querySelectorAll('.be-usb-a').length===1&&!!c.sr.querySelector('.be-usb-c')===/^BE(?:850|1050)/.test(sku));
+  }
+  if(/^BR.*SI$/.test(sku))ok(sku+' front SI charging ports, MI different',!!c.sr.querySelector('.br-si .br-usb-ports'));
+  if(/^BR.*MI$/.test(sku))ok(sku+' MI without invented SI USB ports',!!c.sr.querySelector('.br-mi')&&!c.sr.querySelector('.br-usb-ports'));
+  const clone=art.cloneNode(true);clone.removeAttribute('data-ups-sku');clone.removeAttribute('data-ups-shape');
+  looks[sku]=clone.innerHTML;
+  c.el.remove();
+ }
+ for(const group of [['BX750MI','BX950MI','BX750MI-FR','BX950MI-GR'],['BX1200MI','BX1600MI','BX2200MI','BX2200MI-FR'],['BR650MI','BR900MI'],['BR1200SI','BR1600SI'],['SMT1000I','SMT1500I','SMT1000IC','SMT1500IC'],['SMX750I','SMX1000I','SMX750INC'],['SRT1000RMXLI','SRT1500RMXLI','SRT1000RMXLI-NC'],['SRT8KRMXLI','SRT10KRMXLI']])ok(group.join('/')+' same documented visible housing',new Set(group.map(x=>looks[x])).size===1);
+ for(const group of [['BX500MI','BX750MI','BX1200MI'],['BE650G2-UK','BE650G2-FR','BE650G2-GR','BE650G2-IT','BE850G2-UK'],['BR1500GI','BR650MI','BR1300MI','BR1600SI'],['SMT750I','SMT1000I','SMT2200I','SMT1500RMI1U','SMT1500RMI2U','SMT3000RMI2U'],['SMX750I','SMX1500RMI2U','SMX2200HV'],['SRT1000XLI','SRT2200XLI','SRT3000XLI','SRT5KXLI','SRT6KXLI','SRT8KXLI'],['SRT1000RMXLI','SRT2200RMXLI','SRT3000RMXLI','SRT5KRMXLI','SRT6KRMXLI','SRT8KRMXLI']])ok(group.join('/')+' distinct real housing',new Set(group.map(x=>looks[x])).size===group.length);
+ const old=card('ups',{...fields,model:'apc_bx950'},st('OL'),'en');ok('legacy apc_bx950 unchanged older photo, not modern BX950MI',!!old.sr.querySelector('image')&&!old.sr.querySelector('[data-ups-sku]'));old.el.remove();
+ e.setConfig({model:'APC SMT1500RMI1U'});ok('editor resolves exact model alias into canonical model choice',e._form.data.model==='apc_smt1500rmi1u');e.remove();
+}
+// End APC expansion checks
+// CyberPower exact model expansion: source-backed front groups, not synthetic hardware state.
+{
+ const skuGroups={"cp-pfc-eu-small":["CP900EPFCLCD","CP900EPFCLCD-UK"],"cp-pfc-eu-large":["CP1300EPFCLCD","CP1300EPFCLCD-UK","CP1500EPFCLCD","CP1500EPFCLCD-UK"],"pfc-eu-gen2":["CP1350EPFCLCD","CP1350EPFCLCD-UK","CP1600EPFCLCD","CP1600EPFCLCD-UK"],"value":["VP1200ELCD","VP1200ELCD-FR","VP1200EILCD","VP1600ELCD","VP1600ELCD-FR","VP1600EILCD"],"value-small":["VP700ELCD","VP700ELCD-FR","VP700EILCD","VP1000ELCD","VP1000ELCD-FR","VP1000EILCD"],"cp-pr-tower-small":["PR750ELCD"],"cp-pr-tower":["PR1000ELCD","PR1500ELCD"],"cp-pr-tower-sl":["PR2200ELCDSL","PR3000ELCDSL"],"cp-pr-rack-old-short":["PR1000ERT2U","PR1500ERT2U","PR2200ERT2U"],"cp-pr-rack-old-long":["PR1500ERTXL2U","PR2200ERTXL2U","PR3000ERT2U","PR3000ERTXL2U"],"cp-pr-rack-c-short":["PR1000ERT2UC","PR1500ERT2UC","PR2200ERT2UC","PR750ERT2UC","PR1000ERTXL2UC","PR2000ERT2UC"],"cp-pr-rack-c-long":["PR2200ERTXL2UC","PR3000ERT2UC","PR3000ERTXL2UC","PR1500ERTXL2UC","PR2000ERTXL2UC"],"cp-pr-rack-lithium-long":["PRL1500ERT2UC","PRL3000ERT2UC"]};
+ const key=s=>'cyberpower_'+s.toLowerCase().replace(/-/g,'_'), all=Object.values(skuGroups).flat(), fields={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_runtime:'sensor.r'};
+ const st=(status,c=73,l=52,rt=1200)=>[mk('sensor.st',status),mk('sensor.c',c,{unit_of_measurement:'%'}),mk('sensor.l',l,{unit_of_measurement:'%'}),mk('sensor.r',rt,{unit_of_measurement:'s'})];
+ const e=document.createElement('appliance-ups-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'cyberpower_cp900epfclcd'});
+ const opts=e._form.schema.find(f=>f.name==='model').selector.select.options;
+ ok('CyberPower exact SKU selectors each unique, old VP1000 photo and US range preserved',all.every(sku=>opts.filter(o=>o.value===key(sku)&&o.label==='CyberPower '+sku).length===1)&&['cyberpower_vp1000','cyberpower_cp850pfclcd','cyberpower_cp1000pfclcd','cyberpower_cp1350pfclcd','cyberpower_cp1500pfclcd','cyberpower_pr1500rt2u'].every(s=>opts.some(o=>o.value===s)));
+ const looks={};
+ for(const [shape,skus] of Object.entries(skuGroups))for(const sku of skus){
+  const c=card('ups',{...fields,model:key(sku),animations:false},st('OL'),'en'),hc=c.sr.querySelector('ha-card'),title=c.sr.getElementById('uptitle'),art=c.sr.querySelector('[data-ups-sku]');
+  ok(sku+' exact artwork, chassis and title',art?.dataset.upsSku===sku&&art.dataset.upsShape===shape&&title.textContent==='CyberPower '+sku&&!c.sr.querySelector('.dev,.devled,.mains,.amp,.beep')&&!/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML));
+  c.el.style.cssText='display:block;width:195px';const frame=c.sr.querySelector('svg').getBoundingClientRect(),view=c.sr.querySelector('svg').getAttribute('viewBox');
+  const states=[['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable'],['OL BYPASS','unavailable'],['OL','online']];
+  for(const [raw,want] of states){c.el.hass=hassOf(st(raw,raw==='OB LB'?12:73),'en');ok(sku+' literal '+raw+' mapped correctly; constant layout',hc.classList.contains(want)&&!c.el._hass.calls.length&&c.sr.querySelector('svg').getAttribute('viewBox')===view&&Math.abs(c.sr.querySelector('svg').getBoundingClientRect().width-frame.width)<1);}
+  c.el.hass=hassOf(st('OB','73bad','bad'),'en');ok(sku+' invalid readings withheld without false power',hc.classList.contains('on_battery')&&hc.classList.contains('no-charge')&&hc.classList.contains('no-load'));
+  const meter=c.sr.querySelector('.br-level,.range-charge');ok(sku+' animations false respects static meters',getComputedStyle(meter).transitionDuration==='0s');
+  for(const alias of [sku,'CyberPower '+sku]){
+   const q=card('ups',{...fields,model:alias,name:'My UPS'},st('OL'),'en');ok(sku+' exact alias '+alias,q.sr.querySelector('[data-ups-sku]')?.dataset.upsSku===sku&&q.sr.getElementById('uptitle').textContent==='My UPS'&&q.sr.querySelector('ha-card').classList.contains('online'));q.el.remove();
+  }
+  if(shape.startsWith('cp-pfc-eu'))ok(sku+' exact first-generation front charging port difference',!!c.sr.querySelector('.cp-usb-a-pair')===(shape==='cp-pfc-eu-large')&&c.sr.querySelectorAll('.cp-pfc-control').length===3);
+  if(shape==='pfc-eu-gen2')ok(sku+' Gen2 USB-A and USB-C physical charging ports',c.sr.querySelectorAll('.pfc-ports rect').length===2&&c.sr.querySelector('.pfc-ports rect[rx]')?.getAttribute('rx')==='1.6');
+  if(shape.startsWith('cp-pr-rack'))ok(sku+' exact finish and no controls/attached hardware',!!c.sr.querySelector('.cp-pr-rack')&&!!c.sr.querySelector('.cp-pr-rack rect[fill="#c7c8cb"]')===shape.includes('lithium'));
+  const clone=art.cloneNode(true);clone.removeAttribute('data-ups-sku');clone.removeAttribute('data-ups-shape');looks[sku]=clone.innerHTML;
+  c.el.remove();
+ }
+ for(const [shape,skus] of Object.entries(skuGroups))ok(shape+' source-verified shared exterior',new Set(skus.map(s=>looks[s])).size===1);
+ ok('All physically distinct CP groups have distinct visible artwork',new Set(Object.values(skuGroups).map(g=>looks[g[0]])).size===Object.keys(skuGroups).length);
+ const old=card('ups',{...fields,model:'cyberpower_vp1000'},st('OL'),'en');ok('legacy VP1000 photo remains untouched rather than remapped',!!old.sr.querySelector('image')&&!old.sr.querySelector('[data-ups-sku]'));old.el.remove();
+ e.setConfig({model:'CyberPower CP1300EPFCLCD-UK'});ok('editor preserves exact UK alias',e._form.data.model==='cyberpower_cp1300epfclcd_uk');e.remove();
+}
+// End CyberPower expansion checks
+// Eaton exact model expansion: source-backed front groups, not synthetic hardware state.
+{
+ const skuGroups={"eaton-3s-b-small":["3S550B"],"eaton-3s-d-small":["3S550D"],"eaton-3s-f-small":["3S550F"],"eaton-3s-i-small":["3S550I"],"eaton-3s-b-large":["3S700B","3S850B"],"eaton-3s-d-large":["3S700D","3S850D"],"eaton-3s-f-large":["3S700F","3S850F"],"eaton-3s-i-large":["3S700I"],"5e":["5E650iUSBDIN","5E850iUSB","5E850iUSBDIN","5E650iUSB"],"eaton-5e-old-large":["5E1100iUSB","5E1500iUSB","5E2000iUSB"],"eaton-5e-g2-small":["5E700UI","5E700UB","5E700UD","5E700UF","5E900UI","5E900UB","5E900UD","5E900UF"],"eaton-5e-g2-large":["5E1200UI","5E1200UB","5E1200UD","5E1200UF","5E1600UI","5E1600UB","5E1600UD","5E1600UF","5E2200UI"],"rack-eaton-5":["5PX2200IRT","5PX1500IRT"],"rack-eaton-5-long":["5PX3000IRT2U"],"rack-eaton-5-3u":["5PX3000IRT3U"],"rack-eaton-5-g2-short":["5PX1000IRT2UG2","5PX1500IRT2UG2","5PX1000IRTNG2","5PX1500IRTNG2","5PX1000IRTNG2BS","5PX1500IRTNG2BS"],"rack-eaton-5-g2-long":["5PX2200IRT2UG2","5PX3000IRT2UG2","5PX2200IRTNG2","5PX3000IRTNG2"],"rack-eaton-5-g2-3u":["5PX2200IRT3UG2","5PX3000IRT3UG2"],"rack-eaton-9":["9PX1000IRT2U","9PX1000IRT2U-L","9PX1500IRT2U-L","9PX1000IRTN","9PX1500IRTN","9PX1500IRTM","9PX1500IRT2U"],"rack-eaton-9-long":["9PX2200IRT2U","9PX3000IRT2U","9PX2200IRT2U-L","9PX3000IRT2U-L","9PX2200IRTN","9PX3000IRTN"],"rack-eaton-9-3u":["9PX2200IRT3U","9PX3000IRT3U","9PX3000IRTM"],"rack-eaton-9-g2-3u":["9PX5KIRTNG2","9PX5KIRTNBPG2","9PX6KIRTNG2","9PX6KIRTNBPG2"],"rack-eaton-9-g2-4u":["9PX8KIRTNG2","9PX8KIRTNBPG2","9PX11KIRTNG2","9PX11KIRTNBPG2"]};
+ const key=s=>'eaton_'+s.toLowerCase().replace(/-/g,'_'), all=Object.values(skuGroups).flat(), fields={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_runtime:'sensor.r'};
+ const st=(status,c=73,l=52,rt=1200)=>[mk('sensor.st',status),mk('sensor.c',c,{unit_of_measurement:'%'}),mk('sensor.l',l,{unit_of_measurement:'%'}),mk('sensor.r',rt,{unit_of_measurement:'s'})];
+ const e=document.createElement('appliance-ups-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'eaton_3s550b'});
+ const opts=e._form.schema.find(f=>f.name==='model').selector.select.options;
+ ok('Eaton exact SKU selectors each unique, legacy selectors kept and non-USB models not implied',all.every(sku=>opts.filter(o=>o.value===key(sku)&&o.label==='Eaton '+sku).length===1)&&['eaton_3s','eaton_5sc','eaton_5e650iusb','eaton_5px1500irt','eaton_9px1500irt2u'].every(s=>opts.some(o=>o.value===s))&&['eaton_3s450f','eaton_3s450d','eaton_5e550i','eaton_5e700i','eaton_5e700d','eaton_5e700f','eaton_5e700b'].every(s=>!opts.some(o=>o.value===s)));
+ const looks={};
+ for(const [shape,skus] of Object.entries(skuGroups))for(const sku of skus){
+  const c=card('ups',{...fields,model:key(sku),animations:false},st('OL'),'en'),hc=c.sr.querySelector('ha-card'),title=c.sr.getElementById('uptitle'),art=c.sr.querySelector('[data-ups-sku]');
+  ok(sku+' exact artwork, chassis and title',art?.dataset.upsSku===sku&&art.dataset.upsShape===shape&&title.textContent==='Eaton '+sku&&!c.sr.querySelector('.dev,.devled,.mains,.amp,.beep')&&!/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML));
+  c.el.style.cssText='display:block;width:195px';const frame=c.sr.querySelector('svg').getBoundingClientRect(),view=c.sr.querySelector('svg').getAttribute('viewBox');
+  const states=[['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable'],['OL BYPASS','unavailable'],['OL','online']];
+  for(const [raw,want] of states){c.el.hass=hassOf(st(raw,raw==='OB LB'?12:73),'en');ok(sku+' literal '+raw+' mapped correctly; constant layout',hc.classList.contains(want)&&!c.el._hass.calls.length&&c.sr.querySelector('svg').getAttribute('viewBox')===view&&Math.abs(c.sr.querySelector('svg').getBoundingClientRect().width-frame.width)<1);}
+  c.el.hass=hassOf(st('OB','73bad','bad'),'en');ok(sku+' invalid readings withheld without false power',hc.classList.contains('on_battery')&&hc.classList.contains('no-charge')&&hc.classList.contains('no-load'));
+  const meter=c.sr.querySelector('.br-level,.range-charge');ok(sku+' animations false respects static meters',getComputedStyle(meter).transitionDuration==='0s');
+  for(const alias of [sku,'Eaton '+sku]){
+   const q=card('ups',{...fields,model:alias,name:'My UPS'},st('OL'),'en');ok(sku+' exact alias '+alias,q.sr.querySelector('[data-ups-sku]')?.dataset.upsSku===sku&&q.sr.getElementById('uptitle').textContent==='My UPS'&&q.sr.querySelector('ha-card').classList.contains('online'));q.el.remove();
+  }
+  if(shape.startsWith('eaton-3s-')){
+    const region=shape.split('-')[2],large=shape.endsWith('large');
+    ok(sku+' physical outlet count/shape and charging USB',c.sr.querySelectorAll('.eaton-3s-socket.'+region).length===(large||region==='i'?8:6)&&!!c.sr.querySelector('.eaton-3s-usb')===large);
+  }
+  if(shape.startsWith('eaton-5e-g2'))ok(sku+' physical front communication USB, no downstream outlet controls',!!c.sr.querySelector('.eaton-5e-usb')&&!c.sr.querySelector('.eaton-3s-socket'));
+  const clone=art.cloneNode(true);clone.removeAttribute('data-ups-sku');clone.removeAttribute('data-ups-shape');looks[sku]=clone.innerHTML;
+  c.el.remove();
+ }
+ for(const [shape,skus] of Object.entries(skuGroups))ok(shape+' source-verified shared exterior',new Set(skus.map(s=>looks[s])).size===1);
+ ok('All physically distinct Eaton groups have distinct visible artwork',new Set(Object.values(skuGroups).map(g=>looks[g[0]])).size===Object.keys(skuGroups).length);
+ const old=card('ups',{...fields,model:'eaton_3s'},st('OL'),'en');ok('legacy Eaton 3S photo preserved rather than remapped',!!old.sr.querySelector('image')&&!old.sr.querySelector('[data-ups-sku]'));old.el.remove();
+ e.setConfig({model:'Eaton 9PX1500IRT2U-L'});ok('editor preserves exact lithium suffix alias',e._form.data.model==='eaton_9px1500irt2u_l');e.remove();
+}
+// End Eaton expansion checks
+
+// Eaton 5SC rack models and manual editor round trips.
+{
+ const models=[['5SC1000IR',405],['5SC1500IR',405],['5SC2200IRT',522],['5SC3000IRT',647]];
+ const fields={type:'custom:appliance-ups-card',name:'Server UPS',entity:'sensor.nut_status',entity_charge:'sensor.nut_charge',entity_load:'sensor.nut_load'};
+ const readings=(op='OL',charge='78',load='21',unit='%')=>[mk(fields.entity,op),mk(fields.entity_charge,charge,{unit_of_measurement:unit}),mk(fields.entity_load,load,{unit_of_measurement:unit})];
+ const ed=document.createElement('appliance-ups-card-editor');ed.hass=hassOf([],'en');
+ let saved;ed.addEventListener('config-changed',ev=>{saved=ev.detail.config});
+ for(const [sku,depth] of models){
+  const model='eaton_'+sku.toLowerCase();
+  ed.setConfig({...fields,model:'eaton_5sc750i'});
+  for(const view of ['front','side']){
+   const cfg={...fields,model,view,animations:false};
+   saved=null;ed._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg}}}));
+   ok(sku+' editor preserves manual mapping '+view,saved&&Object.entries(cfg).every(([k,v])=>saved[k]===v));
+   ed.setConfig(saved);
+   const opts=ed._form.schema.find(f=>f.name==='model').selector.select.options;
+   ok(sku+' picker and saved view '+view,opts.filter(v=>v.label==='Eaton '+sku&&v.value===model).length===1&&ed._form.data.view===view&&ed._form.schema.find(f=>f.name==='view').default==='front');
+   const c=card('ups',saved,readings(),'en'),q=s=>c.sr.querySelector(s),art=q('.sc-rack'),outer=q('[data-ups-sku]');
+   ok(sku+' exact housing '+view,outer?.dataset.upsSku===sku&&outer.dataset.upsView===view&&Number(art?.dataset.depth)===depth&&Number(art.dataset.width)===(depth===405?440:441)&&art.dataset.finish==='black'&&q('#uptitle').textContent===fields.name);
+   const b=outer.getBBox();ok(sku+' in frame '+view,b.x>=0&&b.x+b.width<=270&&b.y>=0&&b.y+b.height<=170);
+   for(const [raw,status] of [['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['OB OL','unavailable'],['OL BYPASS','unavailable'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+    c.el.hass=hassOf(readings(raw),'en');const m=c.el._compute();
+    ok(sku+' '+view+' '+raw,m.st===status&&m.charge===78&&m.load===21&&!c.el._hass.calls.length&&!art.getAnimations({subtree:true}).length&&getComputedStyle(q('.sc-cue')).animationName==='none');
+   }
+   c.el.hass=hassOf(readings('OL',2,109),'en');ok(sku+' no inferred fault',c.el._compute().alerts.length===0);
+   c.el.hass=hassOf(readings('OB',45,30,'W'),'en');ok(sku+' wrong units rejected',q('ha-card').classList.contains('no-charge')&&q('ha-card').classList.contains('no-load'));
+   c.el.remove();
+  }
+  const c=card('ups',{...fields,model:sku},readings('OL CHRG'),'en'),cue=c.sr.querySelector('.sc-cue');
+  ok(sku+' alias default front and symbolic activity',c.sr.querySelector('[data-ups-view]').dataset.upsView==='front'&&getComputedStyle(cue).animationName===(matchMedia('(prefers-reduced-motion:reduce)').matches?'none':'sc-charge'));
+  c.el.remove();
+ }
+}
+
+// Eaton 5SC tower NUT reports and exact model fronts.
+{
+ const ed=document.createElement('appliance-ups-card-editor');ed.hass=hassOf([],'en');
+ const fields={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_input_voltage:'sensor.v',extra_controls:['switch.test']};
+ const reports=(raw,c='73',l='42',u='%')=>[mk(fields.entity,raw),mk(fields.entity_charge,c,{unit_of_measurement:u}),mk(fields.entity_load,l,{unit_of_measurement:u}),mk(fields.entity_input_voltage,'230',{unit_of_measurement:'V'})];
+ for(const [rating,d] of [[500,240],[750,340],[1000,340],[1500,410]]){
+  const sku='5SC'+rating+'I',model='eaton_'+sku.toLowerCase();
+  ed.setConfig({model});const schema=ed._form.schema,opt=schema.find(f=>f.name==='model').selector.select.options;
+  ok(sku+' appended once',opt.filter(v=>v.value===model&&v.label==='Eaton '+sku).length===1&&opt.some(v=>v.value==='eaton_5sc')&&schema.find(f=>f.name==='view').default==='front'&&!schema.some(f=>f.name==='extra_controls'));
+  for(const view of [undefined,'side'])for(const animations of [true,false]){
+   const cfg={...fields,model:'Eaton '+sku,view,animations},c=card('ups',cfg,reports('OL'),'en'),q=s=>c.sr.querySelector(s),art=q('[data-ups-sku]'),g=q('.sc-case');
+   const key=sku+' '+view+' '+animations;
+   ok(key+' verified cabinet',art?.dataset.upsSku===sku&&art.dataset.upsView===(view||'front')&&g?.dataset.finish==='black'&&Number(g.dataset.depth)===d&&!q('.devled,.beep,.amp,.sock')&&!c.el._c.extra_controls);
+   const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
+   for(const [raw,status,moving] of [['OL','online'],['OL CHRG','charging',true],['OB','on_battery',true],['OB LB','low_battery',true],['OFF','offline'],['OL OB','unavailable'],['FSD','unavailable'],['OL BYPASS','unavailable'],['NOT OL','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+    const m=update(raw),motion=getComputedStyle(q('.sc-cue')).animationName!=='none';
+    ok(key+' '+raw,q('ha-card').classList.contains(status)&&motion===!!(moving&&animations&&!matchMedia('(prefers-reduced-motion:reduce)').matches)&&m.charge===73&&m.load===42&&!g.getAnimations({subtree:true}).length&&!c.el._hass.calls.length);
+   }
+   const low=update('OL',3,106);ok(key+' measured values alone never infer fault',low.st==='online'&&low.alerts.length===0&&low.charge===3&&low.load===106);
+   ok(key+' reported flags',update('OB LB RB OVER').alerts.join(',')==='low_battery,replace_battery,overload');
+   for(const args of [['OB',101,-1],['OL','20x','bad'],['OL',12,52,'W']]){
+    const m=update(...args);ok(key+' reject '+args.join(),Number.isNaN(m.charge)&&Number.isNaN(m.load));
+   }
+   const h=hassOf(reports('OL CHRG'),'en');h.entities={[fields.entity]:{platform:'nut',device_id:'a'},[fields.entity_load]:{device_id:'b'}};
+   h.states[fields.entity_charge].attributes.assumed_state=true;c.el.hass=h;
+   ok(key+' wrong device and assumed withheld',q('ha-card').classList.contains('no-load')&&q('ha-card').classList.contains('no-charge'));
+   update('OL');ok(key+' recovery',!q('ha-card').classList.contains('no-charge')&&!c.el._hass.calls.length);
+   c.el.remove();
+  }
+ }
+}
+
+// UPS selectable straight-on faces: every exact selector keeps both views and reported data.
+{
+ const models=[["apc_bx500mi","APC BX500MI","bx-compact"],["apc_bx750mi","APC BX750MI","bx-small"],["apc_bx950mi","APC BX950MI","bx-small"],["apc_bx1200mi","APC BX1200MI","bx"],["apc_bx1600mi","APC BX1600MI","bx"],["apc_bx2200mi","APC BX2200MI","bx"],["apc_bx750mi_fr","APC BX750MI-FR","bx-small"],["apc_bx750mi_gr","APC BX750MI-GR","bx-small"],["apc_bx750mi_az","APC BX750MI-AZ","bx-small"],["apc_bx750mi_ms","APC BX750MI-MS","bx-small"],["apc_bx950mi_fr","APC BX950MI-FR","bx-small"],["apc_bx950mi_gr","APC BX950MI-GR","bx-small"],["apc_bx950mi_az","APC BX950MI-AZ","bx-small"],["apc_bx950mi_ms","APC BX950MI-MS","bx-small"],["apc_bx1200mi_fr","APC BX1200MI-FR","bx"],["apc_bx1200mi_gr","APC BX1200MI-GR","bx"],["apc_bx1200mi_az","APC BX1200MI-AZ","bx"],["apc_bx1200mi_ms","APC BX1200MI-MS","bx"],["apc_bx1200mi_ar","APC BX1200MI-AR","bx"],["apc_bx1600mi_fr","APC BX1600MI-FR","bx"],["apc_bx1600mi_gr","APC BX1600MI-GR","bx"],["apc_bx1600mi_az","APC BX1600MI-AZ","bx"],["apc_bx1600mi_ms","APC BX1600MI-MS","bx"],["apc_bx1600mi_ar","APC BX1600MI-AR","bx"],["apc_bx2200mi_fr","APC BX2200MI-FR","bx"],["apc_bx2200mi_gr","APC BX2200MI-GR","bx"],["apc_bx2200mi_az","APC BX2200MI-AZ","bx"],["apc_bx2200mi_ms","APC BX2200MI-MS","bx"],["apc_bx2200mi_ar","APC BX2200MI-AR","bx"],["apc_br1500gi","APC BR1500GI","br"],["apc_br650mi","APC BR650MI","br-mi-small"],["apc_br900mi","APC BR900MI","br-mi-small"],["apc_br1300mi","APC BR1300MI","br-mi-large"],["apc_br1600mi","APC BR1600MI","br-mi-large"],["apc_br1200si","APC BR1200SI","br-si"],["apc_br1600si","APC BR1600SI","br-si"],["apc_be500g2_uk","APC BE500G2-UK","strip"],["apc_be500g2_fr","APC BE500G2-FR","strip"],["apc_be500g2_gr","APC BE500G2-GR","strip"],["apc_be500g2_it","APC BE500G2-IT","strip"],["apc_be650g2_uk","APC BE650G2-UK","strip"],["apc_be650g2_fr","APC BE650G2-FR","strip"],["apc_be650g2_gr","APC BE650G2-GR","strip"],["apc_be650g2_it","APC BE650G2-IT","strip"],["apc_be850g2_uk","APC BE850G2-UK","strip"],["apc_be850g2_fr","APC BE850G2-FR","strip"],["apc_be850g2_gr","APC BE850G2-GR","strip"],["apc_be850g2_it","APC BE850G2-IT","strip"],["apc_be1050g2_uk","APC BE1050G2-UK","strip"],["apc_be1050g2_fr","APC BE1050G2-FR","strip"],["apc_be1050g2_gr","APC BE1050G2-GR","strip"],["apc_be1050g2_it","APC BE1050G2-IT","strip"],["apc_smt750i","APC SMT750I","smt-small"],["apc_smt750ic","APC SMT750IC","smt-small"],["apc_smt1000i","APC SMT1000I","smt"],["apc_smt1000ic","APC SMT1000IC","smt"],["apc_smt1500i","APC SMT1500I","smt"],["apc_smt1500ic","APC SMT1500IC","smt"],["apc_smt2200i","APC SMT2200I","smt-large"],["apc_smt2200ic","APC SMT2200IC","smt-large"],["apc_smt3000i","APC SMT3000I","smt-large"],["apc_smt3000ic","APC SMT3000IC","smt-large"],["apc_smt750rmi2u","APC SMT750RMI2U","rack-apc-short"],["apc_smt750rmi2uc","APC SMT750RMI2UC","rack-apc-short"],["apc_smt750rmi2unc","APC SMT750RMI2UNC","rack-apc-short"],["apc_smt1000rmi2u","APC SMT1000RMI2U","rack-apc"],["apc_smt1000rmi2uc","APC SMT1000RMI2UC","rack-apc"],["apc_smt1500rmi2u","APC SMT1500RMI2U","rack-apc"],["apc_smt1500rmi2uc","APC SMT1500RMI2UC","rack-apc"],["apc_smt1500rmi2unc","APC SMT1500RMI2UNC","rack-apc"],["apc_smt2200rmi2u","APC SMT2200RMI2U","rack-apc-deep"],["apc_smt2200rmi2uc","APC SMT2200RMI2UC","rack-apc-deep"],["apc_smt2200rmi2unc","APC SMT2200RMI2UNC","rack-apc-deep"],["apc_smt3000rmi2u","APC SMT3000RMI2U","rack-apc-deep"],["apc_smt3000rmi2uc","APC SMT3000RMI2UC","rack-apc-deep"],["apc_smt3000rmi2unc","APC SMT3000RMI2UNC","rack-apc-deep"],["apc_smt1500rmi1u","APC SMT1500RMI1U","rack-apc-1u"],["apc_smx750i","APC SMX750I","smx-tower"],["apc_smx750inc","APC SMX750INC","smx-tower"],["apc_smx1000i","APC SMX1000I","smx-tower"],["apc_smx1500rmi2u","APC SMX1500RMI2U","rack-apc-x"],["apc_smx1500rmi2unc","APC SMX1500RMI2UNC","rack-apc-x"],["apc_srt1000xli","APC SRT1000XLI","srt-short"],["apc_srt1000rmxli","APC SRT1000RMXLI","rack-srt-short"],["apc_srt1500xli","APC SRT1500XLI","srt-short"],["apc_srt1500rmxli","APC SRT1500RMXLI","rack-srt-short"],["apc_srt2200xli","APC SRT2200XLI","srt"],["apc_srt2200rmxli","APC SRT2200RMXLI","rack-srt"],["apc_srt3000xli","APC SRT3000XLI","srt-long"],["apc_srt3000rmxli","APC SRT3000RMXLI","rack-srt-long"],["apc_srt1000rmxli_nc","APC SRT1000RMXLI-NC","rack-srt-short"],["apc_srt1500rmxli_nc","APC SRT1500RMXLI-NC","rack-srt-short"],["apc_srt2200rmxli_nc","APC SRT2200RMXLI-NC","rack-srt"],["apc_srt3000rmxli_nc","APC SRT3000RMXLI-NC","rack-srt-long"],["apc_srt5kxli","APC SRT5KXLI","srt-hv3"],["apc_srt5krmxli","APC SRT5KRMXLI","rack-srt-hv3"],["apc_srt6kxli","APC SRT6KXLI","srt-hv4"],["apc_srt6krmxli","APC SRT6KRMXLI","rack-srt-hv4"],["apc_srt8kxli","APC SRT8KXLI","srt-hv6"],["apc_srt8krmxli","APC SRT8KRMXLI","rack-srt-hv6"],["apc_srt10kxli","APC SRT10KXLI","srt-hv6"],["apc_srt10krmxli","APC SRT10KRMXLI","rack-srt-hv6"],["apc_smx2200hv","APC SMX2200HV","smx-hv4"],["apc_smx2200hvnc","APC SMX2200HVNC","smx-hv4"],["apc_smx3000hv","APC SMX3000HV","smx-hv4"],["apc_smx3000hvnc","APC SMX3000HVNC","smx-hv4"],["cyberpower_cp850pfclcd","CyberPower CP850PFCLCD","pfc-small"],["cyberpower_cp1000pfclcd","CyberPower CP1000PFCLCD","pfc-small"],["cyberpower_cp1350pfclcd","CyberPower CP1350PFCLCD","pfc"],["cyberpower_cp1500pfclcd","CyberPower CP1500PFCLCD","pfc"],["cyberpower_cp900epfclcd","CyberPower CP900EPFCLCD","cp-pfc-eu-small"],["cyberpower_cp900epfclcd_uk","CyberPower CP900EPFCLCD-UK","cp-pfc-eu-small"],["cyberpower_cp1300epfclcd","CyberPower CP1300EPFCLCD","cp-pfc-eu-large"],["cyberpower_cp1300epfclcd_uk","CyberPower CP1300EPFCLCD-UK","cp-pfc-eu-large"],["cyberpower_cp1500epfclcd","CyberPower CP1500EPFCLCD","cp-pfc-eu-large"],["cyberpower_cp1500epfclcd_uk","CyberPower CP1500EPFCLCD-UK","cp-pfc-eu-large"],["cyberpower_cp1350epfclcd","CyberPower CP1350EPFCLCD","pfc-eu-gen2"],["cyberpower_cp1350epfclcd_uk","CyberPower CP1350EPFCLCD-UK","pfc-eu-gen2"],["cyberpower_cp1600epfclcd","CyberPower CP1600EPFCLCD","pfc-eu-gen2"],["cyberpower_cp1600epfclcd_uk","CyberPower CP1600EPFCLCD-UK","pfc-eu-gen2"],["cyberpower_vp1200elcd","CyberPower VP1200ELCD","value"],["cyberpower_vp700elcd","CyberPower VP700ELCD","value-small"],["cyberpower_vp700elcd_fr","CyberPower VP700ELCD-FR","value-small"],["cyberpower_vp700eilcd","CyberPower VP700EILCD","value-small"],["cyberpower_vp1000elcd","CyberPower VP1000ELCD","value-small"],["cyberpower_vp1000elcd_fr","CyberPower VP1000ELCD-FR","value-small"],["cyberpower_vp1000eilcd","CyberPower VP1000EILCD","value-small"],["cyberpower_vp1200elcd_fr","CyberPower VP1200ELCD-FR","value"],["cyberpower_vp1200eilcd","CyberPower VP1200EILCD","value"],["cyberpower_vp1600elcd","CyberPower VP1600ELCD","value"],["cyberpower_vp1600elcd_fr","CyberPower VP1600ELCD-FR","value"],["cyberpower_vp1600eilcd","CyberPower VP1600EILCD","value"],["cyberpower_pr750elcd","CyberPower PR750ELCD","cp-pr-tower-small"],["cyberpower_pr1000elcd","CyberPower PR1000ELCD","cp-pr-tower"],["cyberpower_pr1500elcd","CyberPower PR1500ELCD","cp-pr-tower"],["cyberpower_pr2200elcdsl","CyberPower PR2200ELCDSL","cp-pr-tower-sl"],["cyberpower_pr3000elcdsl","CyberPower PR3000ELCDSL","cp-pr-tower-sl"],["cyberpower_pr1500rt2u","CyberPower PR1500RT2U","rack-cp"],["cyberpower_pr1000ert2u","CyberPower PR1000ERT2U","cp-pr-rack-old-short"],["cyberpower_pr1500ert2u","CyberPower PR1500ERT2U","cp-pr-rack-old-short"],["cyberpower_pr2200ert2u","CyberPower PR2200ERT2U","cp-pr-rack-old-short"],["cyberpower_pr1500ertxl2u","CyberPower PR1500ERTXL2U","cp-pr-rack-old-long"],["cyberpower_pr2200ertxl2u","CyberPower PR2200ERTXL2U","cp-pr-rack-old-long"],["cyberpower_pr3000ert2u","CyberPower PR3000ERT2U","cp-pr-rack-old-long"],["cyberpower_pr3000ertxl2u","CyberPower PR3000ERTXL2U","cp-pr-rack-old-long"],["cyberpower_pr1000ert2uc","CyberPower PR1000ERT2UC","cp-pr-rack-c-short"],["cyberpower_pr1500ert2uc","CyberPower PR1500ERT2UC","cp-pr-rack-c-short"],["cyberpower_pr2200ert2uc","CyberPower PR2200ERT2UC","cp-pr-rack-c-short"],["cyberpower_pr2200ertxl2uc","CyberPower PR2200ERTXL2UC","cp-pr-rack-c-long"],["cyberpower_pr3000ert2uc","CyberPower PR3000ERT2UC","cp-pr-rack-c-long"],["cyberpower_pr3000ertxl2uc","CyberPower PR3000ERTXL2UC","cp-pr-rack-c-long"],["cyberpower_prl1500ert2uc","CyberPower PRL1500ERT2UC","cp-pr-rack-lithium-long"],["cyberpower_prl3000ert2uc","CyberPower PRL3000ERT2UC","cp-pr-rack-lithium-long"],["cyberpower_pr750ert2uc","CyberPower PR750ERT2UC","cp-pr-rack-c-short"],["cyberpower_pr1000ertxl2uc","CyberPower PR1000ERTXL2UC","cp-pr-rack-c-short"],["cyberpower_pr1500ertxl2uc","CyberPower PR1500ERTXL2UC","cp-pr-rack-c-long"],["cyberpower_pr2000ert2uc","CyberPower PR2000ERT2UC","cp-pr-rack-c-short"],["cyberpower_pr2000ertxl2uc","CyberPower PR2000ERTXL2UC","cp-pr-rack-c-long"],["eaton_3s550b","Eaton 3S550B","eaton-3s-b-small"],["eaton_3s550d","Eaton 3S550D","eaton-3s-d-small"],["eaton_3s550f","Eaton 3S550F","eaton-3s-f-small"],["eaton_3s550i","Eaton 3S550I","eaton-3s-i-small"],["eaton_3s700b","Eaton 3S700B","eaton-3s-b-large"],["eaton_3s700d","Eaton 3S700D","eaton-3s-d-large"],["eaton_3s700f","Eaton 3S700F","eaton-3s-f-large"],["eaton_3s700i","Eaton 3S700I","eaton-3s-i-large"],["eaton_3s850b","Eaton 3S850B","eaton-3s-b-large"],["eaton_3s850d","Eaton 3S850D","eaton-3s-d-large"],["eaton_3s850f","Eaton 3S850F","eaton-3s-f-large"],["eaton_5e650iusbdin","Eaton 5E650iUSBDIN","5e"],["eaton_5e850iusb","Eaton 5E850iUSB","5e"],["eaton_5e850iusbdin","Eaton 5E850iUSBDIN","5e"],["eaton_5e1100iusb","Eaton 5E1100iUSB","eaton-5e-old-large"],["eaton_5e1500iusb","Eaton 5E1500iUSB","eaton-5e-old-large"],["eaton_5e2000iusb","Eaton 5E2000iUSB","eaton-5e-old-large"],["eaton_5e700ui","Eaton 5E700UI","eaton-5e-g2-small"],["eaton_5e700ub","Eaton 5E700UB","eaton-5e-g2-small"],["eaton_5e700ud","Eaton 5E700UD","eaton-5e-g2-small"],["eaton_5e700uf","Eaton 5E700UF","eaton-5e-g2-small"],["eaton_5e900ui","Eaton 5E900UI","eaton-5e-g2-small"],["eaton_5e900ub","Eaton 5E900UB","eaton-5e-g2-small"],["eaton_5e900ud","Eaton 5E900UD","eaton-5e-g2-small"],["eaton_5e900uf","Eaton 5E900UF","eaton-5e-g2-small"],["eaton_5e1200ui","Eaton 5E1200UI","eaton-5e-g2-large"],["eaton_5e1200ub","Eaton 5E1200UB","eaton-5e-g2-large"],["eaton_5e1200ud","Eaton 5E1200UD","eaton-5e-g2-large"],["eaton_5e1200uf","Eaton 5E1200UF","eaton-5e-g2-large"],["eaton_5e1600ui","Eaton 5E1600UI","eaton-5e-g2-large"],["eaton_5e1600ub","Eaton 5E1600UB","eaton-5e-g2-large"],["eaton_5e1600ud","Eaton 5E1600UD","eaton-5e-g2-large"],["eaton_5e1600uf","Eaton 5E1600UF","eaton-5e-g2-large"],["eaton_5e2200ui","Eaton 5E2200UI","eaton-5e-g2-large"],["eaton_5px2200irt","Eaton 5PX2200IRT","rack-eaton-5"],["eaton_5px3000irt2u","Eaton 5PX3000IRT2U","rack-eaton-5-long"],["eaton_5px3000irt3u","Eaton 5PX3000IRT3U","rack-eaton-5-3u"],["eaton_5px1000irt2ug2","Eaton 5PX1000IRT2UG2","rack-eaton-5-g2-short"],["eaton_5px1500irt2ug2","Eaton 5PX1500IRT2UG2","rack-eaton-5-g2-short"],["eaton_5px2200irt2ug2","Eaton 5PX2200IRT2UG2","rack-eaton-5-g2-long"],["eaton_5px3000irt2ug2","Eaton 5PX3000IRT2UG2","rack-eaton-5-g2-long"],["eaton_5px2200irt3ug2","Eaton 5PX2200IRT3UG2","rack-eaton-5-g2-3u"],["eaton_5px3000irt3ug2","Eaton 5PX3000IRT3UG2","rack-eaton-5-g2-3u"],["eaton_5px1000irtng2","Eaton 5PX1000IRTNG2","rack-eaton-5-g2-short"],["eaton_5px1500irtng2","Eaton 5PX1500IRTNG2","rack-eaton-5-g2-short"],["eaton_5px1000irtng2bs","Eaton 5PX1000IRTNG2BS","rack-eaton-5-g2-short"],["eaton_9px1000irt2u","Eaton 9PX1000IRT2U","rack-eaton-9"],["eaton_9px2200irt2u","Eaton 9PX2200IRT2U","rack-eaton-9-long"],["eaton_9px3000irt2u","Eaton 9PX3000IRT2U","rack-eaton-9-long"],["eaton_9px2200irt3u","Eaton 9PX2200IRT3U","rack-eaton-9-3u"],["eaton_9px3000irt3u","Eaton 9PX3000IRT3U","rack-eaton-9-3u"],["eaton_9px1000irt2u_l","Eaton 9PX1000IRT2U-L","rack-eaton-9"],["eaton_9px1500irt2u_l","Eaton 9PX1500IRT2U-L","rack-eaton-9"],["eaton_9px2200irt2u_l","Eaton 9PX2200IRT2U-L","rack-eaton-9-long"],["eaton_9px3000irt2u_l","Eaton 9PX3000IRT2U-L","rack-eaton-9-long"],["eaton_5px1500irtng2bs","Eaton 5PX1500IRTNG2BS","rack-eaton-5-g2-short"],["eaton_5px2200irtng2","Eaton 5PX2200IRTNG2","rack-eaton-5-g2-long"],["eaton_5px3000irtng2","Eaton 5PX3000IRTNG2","rack-eaton-5-g2-long"],["eaton_9px1000irtn","Eaton 9PX1000IRTN","rack-eaton-9"],["eaton_9px1500irtn","Eaton 9PX1500IRTN","rack-eaton-9"],["eaton_9px2200irtn","Eaton 9PX2200IRTN","rack-eaton-9-long"],["eaton_9px3000irtn","Eaton 9PX3000IRTN","rack-eaton-9-long"],["eaton_9px1500irtm","Eaton 9PX1500IRTM","rack-eaton-9"],["eaton_9px3000irtm","Eaton 9PX3000IRTM","rack-eaton-9-3u"],["eaton_9px5kirtng2","Eaton 9PX5KIRTNG2","rack-eaton-9-g2-3u"],["eaton_9px5kirtnbpg2","Eaton 9PX5KIRTNBPG2","rack-eaton-9-g2-3u"],["eaton_9px6kirtng2","Eaton 9PX6KIRTNG2","rack-eaton-9-g2-3u"],["eaton_9px6kirtnbpg2","Eaton 9PX6KIRTNBPG2","rack-eaton-9-g2-3u"],["eaton_9px8kirtng2","Eaton 9PX8KIRTNG2","rack-eaton-9-g2-4u"],["eaton_9px8kirtnbpg2","Eaton 9PX8KIRTNBPG2","rack-eaton-9-g2-4u"],["eaton_9px11kirtng2","Eaton 9PX11KIRTNG2","rack-eaton-9-g2-4u"],["eaton_9px11kirtnbpg2","Eaton 9PX11KIRTNBPG2","rack-eaton-9-g2-4u"],["eaton_5e650iusb","Eaton 5E650iUSB","5e"],["eaton_5px1500irt","Eaton 5PX1500IRT","rack-eaton-5"],["eaton_9px1500irt2u","Eaton 9PX1500IRT2U","rack-eaton-9"]], groups={"bx-compact":["apc_bx500mi"],"bx-small":["apc_bx750mi","apc_bx950mi","apc_bx750mi_fr","apc_bx750mi_gr","apc_bx750mi_az","apc_bx750mi_ms","apc_bx950mi_fr","apc_bx950mi_gr","apc_bx950mi_az","apc_bx950mi_ms"],"bx":["apc_bx1200mi","apc_bx1600mi","apc_bx2200mi","apc_bx1200mi_fr","apc_bx1200mi_gr","apc_bx1200mi_az","apc_bx1200mi_ms","apc_bx1200mi_ar","apc_bx1600mi_fr","apc_bx1600mi_gr","apc_bx1600mi_az","apc_bx1600mi_ms","apc_bx1600mi_ar","apc_bx2200mi_fr","apc_bx2200mi_gr","apc_bx2200mi_az","apc_bx2200mi_ms","apc_bx2200mi_ar"],"br":["apc_br1500gi"],"br-mi-small":["apc_br650mi","apc_br900mi"],"br-mi-large":["apc_br1300mi","apc_br1600mi"],"br-si":["apc_br1200si","apc_br1600si"],"strip-UK-1":["apc_be500g2_uk","apc_be650g2_uk"],"strip-FR-1":["apc_be500g2_fr","apc_be650g2_fr"],"strip-GR-1":["apc_be500g2_gr","apc_be650g2_gr"],"strip-IT-1":["apc_be500g2_it","apc_be650g2_it"],"strip-UK-2":["apc_be850g2_uk","apc_be1050g2_uk"],"strip-FR-2":["apc_be850g2_fr","apc_be1050g2_fr"],"strip-GR-2":["apc_be850g2_gr","apc_be1050g2_gr"],"strip-IT-2":["apc_be850g2_it","apc_be1050g2_it"],"smt-small":["apc_smt750i","apc_smt750ic"],"smt":["apc_smt1000i","apc_smt1000ic","apc_smt1500i","apc_smt1500ic"],"smt-large":["apc_smt2200i","apc_smt2200ic","apc_smt3000i","apc_smt3000ic"],"rack-apc-short":["apc_smt750rmi2u","apc_smt750rmi2uc","apc_smt750rmi2unc"],"rack-apc":["apc_smt1000rmi2u","apc_smt1000rmi2uc","apc_smt1500rmi2u","apc_smt1500rmi2uc","apc_smt1500rmi2unc"],"rack-apc-deep":["apc_smt2200rmi2u","apc_smt2200rmi2uc","apc_smt2200rmi2unc","apc_smt3000rmi2u","apc_smt3000rmi2uc","apc_smt3000rmi2unc"],"rack-apc-1u":["apc_smt1500rmi1u"],"smx-tower":["apc_smx750i","apc_smx750inc","apc_smx1000i"],"rack-apc-x":["apc_smx1500rmi2u","apc_smx1500rmi2unc"],"srt-short":["apc_srt1000xli","apc_srt1500xli"],"rack-srt-short":["apc_srt1000rmxli","apc_srt1500rmxli","apc_srt1000rmxli_nc","apc_srt1500rmxli_nc"],"srt":["apc_srt2200xli"],"rack-srt":["apc_srt2200rmxli","apc_srt2200rmxli_nc"],"srt-long":["apc_srt3000xli"],"rack-srt-long":["apc_srt3000rmxli","apc_srt3000rmxli_nc"],"srt-hv3":["apc_srt5kxli"],"rack-srt-hv3":["apc_srt5krmxli"],"srt-hv4":["apc_srt6kxli"],"rack-srt-hv4":["apc_srt6krmxli"],"srt-hv6":["apc_srt8kxli","apc_srt10kxli"],"rack-srt-hv6":["apc_srt8krmxli","apc_srt10krmxli"],"smx-hv4":["apc_smx2200hv","apc_smx2200hvnc","apc_smx3000hv","apc_smx3000hvnc"],"pfc-small-ports-0":["cyberpower_cp850pfclcd"],"pfc-small-ports-1":["cyberpower_cp1000pfclcd"],"pfc-ports-0":["cyberpower_cp1350pfclcd"],"pfc-ports-1":["cyberpower_cp1500pfclcd"],"cp-pfc-eu-small":["cyberpower_cp900epfclcd","cyberpower_cp900epfclcd_uk"],"cp-pfc-eu-large":["cyberpower_cp1300epfclcd","cyberpower_cp1300epfclcd_uk","cyberpower_cp1500epfclcd","cyberpower_cp1500epfclcd_uk"],"pfc-eu-gen2":["cyberpower_cp1350epfclcd","cyberpower_cp1350epfclcd_uk","cyberpower_cp1600epfclcd","cyberpower_cp1600epfclcd_uk"],"value":["cyberpower_vp1200elcd","cyberpower_vp1200elcd_fr","cyberpower_vp1200eilcd","cyberpower_vp1600elcd","cyberpower_vp1600elcd_fr","cyberpower_vp1600eilcd"],"value-small":["cyberpower_vp700elcd","cyberpower_vp700elcd_fr","cyberpower_vp700eilcd","cyberpower_vp1000elcd","cyberpower_vp1000elcd_fr","cyberpower_vp1000eilcd"],"cp-pr-tower-small":["cyberpower_pr750elcd"],"cp-pr-tower":["cyberpower_pr1000elcd","cyberpower_pr1500elcd"],"cp-pr-tower-sl":["cyberpower_pr2200elcdsl","cyberpower_pr3000elcdsl"],"rack-cp":["cyberpower_pr1500rt2u"],"cp-pr-rack-old-short":["cyberpower_pr1000ert2u","cyberpower_pr1500ert2u","cyberpower_pr2200ert2u"],"cp-pr-rack-old-long":["cyberpower_pr1500ertxl2u","cyberpower_pr2200ertxl2u","cyberpower_pr3000ert2u","cyberpower_pr3000ertxl2u"],"cp-pr-rack-c-short":["cyberpower_pr1000ert2uc","cyberpower_pr1500ert2uc","cyberpower_pr2200ert2uc","cyberpower_pr750ert2uc","cyberpower_pr1000ertxl2uc","cyberpower_pr2000ert2uc"],"cp-pr-rack-c-long":["cyberpower_pr2200ertxl2uc","cyberpower_pr3000ert2uc","cyberpower_pr3000ertxl2uc","cyberpower_pr1500ertxl2uc","cyberpower_pr2000ertxl2uc"],"cp-pr-rack-lithium-long":["cyberpower_prl1500ert2uc","cyberpower_prl3000ert2uc"],"eaton-3s-b-small":["eaton_3s550b"],"eaton-3s-d-small":["eaton_3s550d"],"eaton-3s-f-small":["eaton_3s550f"],"eaton-3s-i-small":["eaton_3s550i"],"eaton-3s-b-large":["eaton_3s700b","eaton_3s850b"],"eaton-3s-d-large":["eaton_3s700d","eaton_3s850d"],"eaton-3s-f-large":["eaton_3s700f","eaton_3s850f"],"eaton-3s-i-large":["eaton_3s700i"],"5e":["eaton_5e650iusbdin","eaton_5e850iusb","eaton_5e850iusbdin","eaton_5e650iusb"],"eaton-5e-old-large":["eaton_5e1100iusb","eaton_5e1500iusb","eaton_5e2000iusb"],"eaton-5e-g2-small":["eaton_5e700ui","eaton_5e700ub","eaton_5e700ud","eaton_5e700uf","eaton_5e900ui","eaton_5e900ub","eaton_5e900ud","eaton_5e900uf"],"eaton-5e-g2-large":["eaton_5e1200ui","eaton_5e1200ub","eaton_5e1200ud","eaton_5e1200uf","eaton_5e1600ui","eaton_5e1600ub","eaton_5e1600ud","eaton_5e1600uf","eaton_5e2200ui"],"rack-eaton-5":["eaton_5px2200irt","eaton_5px1500irt"],"rack-eaton-5-long":["eaton_5px3000irt2u"],"rack-eaton-5-3u":["eaton_5px3000irt3u"],"rack-eaton-5-g2-short":["eaton_5px1000irt2ug2","eaton_5px1500irt2ug2","eaton_5px1000irtng2","eaton_5px1500irtng2","eaton_5px1000irtng2bs","eaton_5px1500irtng2bs"],"rack-eaton-5-g2-long":["eaton_5px2200irt2ug2","eaton_5px3000irt2ug2","eaton_5px2200irtng2","eaton_5px3000irtng2"],"rack-eaton-5-g2-3u":["eaton_5px2200irt3ug2","eaton_5px3000irt3ug2"],"rack-eaton-9":["eaton_9px1000irt2u","eaton_9px1000irt2u_l","eaton_9px1500irt2u_l","eaton_9px1000irtn","eaton_9px1500irtn","eaton_9px1500irtm","eaton_9px1500irt2u"],"rack-eaton-9-long":["eaton_9px2200irt2u","eaton_9px3000irt2u","eaton_9px2200irt2u_l","eaton_9px3000irt2u_l","eaton_9px2200irtn","eaton_9px3000irtn"],"rack-eaton-9-3u":["eaton_9px2200irt3u","eaton_9px3000irt3u","eaton_9px3000irtm"],"rack-eaton-9-g2-3u":["eaton_9px5kirtng2","eaton_9px5kirtnbpg2","eaton_9px6kirtng2","eaton_9px6kirtnbpg2"],"rack-eaton-9-g2-4u":["eaton_9px8kirtng2","eaton_9px8kirtnbpg2","eaton_9px11kirtng2","eaton_9px11kirtnbpg2"]}, map={entity:'sensor.st',entity_charge:'sensor.c',entity_load:'sensor.l',entity_runtime:'sensor.r'};
+ const st=(status,c=70,l=34,rt=1250)=>[mk('sensor.st',status),mk('sensor.c',c,{unit_of_measurement:'%'}),mk('sensor.l',l,{unit_of_measurement:'%'}),mk('sensor.r',rt,{unit_of_measurement:'s'})];
+ const status=[['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable'],['OL BYPASS','unavailable']];
+ let count=0;
+ for(const [model,label,shape] of models){
+  const sku=label.split(' ').slice(1).join(' '), c=card('ups',{...map,model,view:'front',animations:false},st('OL'),'en');
+  let art=c.sr.querySelector('[data-ups-sku]'),hc=c.sr.querySelector('ha-card'),svg=c.sr.querySelector('svg');
+  const side=card('ups',{...map,model,view:'side',animations:false},st('OL'),'en'),old=card('ups',{...map,model,animations:false},st('OL'),'en');
+  ok(model+' exact title, front view and unchanged default side choice',art?.dataset.upsSku===sku&&art.dataset.upsView==='front'&&side.sr.querySelector('[data-ups-sku]').dataset.upsView==='side'&&c.sr.getElementById('uptitle').textContent===label&&side.sr.querySelector('svg').outerHTML===old.sr.querySelector('svg').outerHTML);
+  ok(model+' genuine non-skewed, not a hidden/rotated perspective',!art.querySelector('[transform*="skewX"],[transform*="skewY"]')&&!/NaN|undefined/.test(svg.outerHTML)&&art.innerHTML!==side.sr.querySelector('[data-ups-sku]').innerHTML);
+  const elements=[...art.children].filter(e=>!e.matches('defs,ellipse,.range-readings'));
+  const boxes=elements.map(e=>e.getBoundingClientRect()).filter(b=>b.width>0&&b.height>0);
+  const width=Math.max(...boxes.map(b=>b.right))-Math.min(...boxes.map(b=>b.left)),center=(Math.max(...boxes.map(b=>b.right))+Math.min(...boxes.map(b=>b.left)))/2,rect=svg.getBoundingClientRect();
+  ok(model+' physical facing centered and within viewBox',boxes.length>0&&width>5&&center>=rect.left+rect.width*.40&&center<=rect.left+rect.width*.60&&boxes.every(b=>b.left>=rect.left-1&&b.right<=rect.right+1&&b.top>=rect.top-1&&b.bottom<=rect.bottom+1));
+  side.el.remove();old.el.remove();
+  c.el.style.cssText='display:block;width:195px';const f=svg.getBoundingClientRect(),vb=svg.getAttribute('viewBox');
+  for(const [raw,want] of status){c.el.hass=hassOf(st(raw,raw==='OB LB'?10:70),'en');ok(model+' front '+raw+' reports '+want+' (no service, stable geometry)',hc.classList.contains(want)&&!c.el._hass.calls.length&&svg.getAttribute('viewBox')===vb&&Math.abs(svg.getBoundingClientRect().width-f.width)<1);}
+  c.el.hass=hassOf(st('OB','invalid','invalid'),'en');ok(model+' withheld malformed data, no hardware state invention',hc.classList.contains('on_battery')&&hc.classList.contains('no-charge')&&hc.classList.contains('no-load')&&!c.sr.querySelector('.dev,.devled,.mains,.amp,.beep'));
+  const meter=c.sr.querySelector('.br-level,.range-charge');ok(model+' front disabled motion',!!meter&&getComputedStyle(meter).transitionDuration==='0s');
+  if(shape==='strip')ok(model+' front top surface retains eight exact sockets and USB-A/C distinctions',c.sr.querySelectorAll('.be-socket.'+sku.slice(-2).toLowerCase()).length===8&&c.sr.querySelectorAll('.be-usb-a').length===1&&!!c.sr.querySelector('.be-usb-c')===/^BE(?:850|1050)/.test(sku));
+  if(shape.startsWith('eaton-3s-')){const region=shape.split('-')[2],large=shape.endsWith('large');ok(model+' front top surface retains physical regional outlet count and USB difference',c.sr.querySelectorAll('.eaton-3s-socket.'+region).length===(large||region==='i'?8:6)&&!!c.sr.querySelector('.eaton-3s-usb')===large);}
+  if(shape.startsWith('cp-pfc-eu'))ok(model+' face retains Gen1 actual front charging ports',!!c.sr.querySelector('.cp-usb-a-pair')===(shape==='cp-pfc-eu-large'));
+  if(shape==='pfc-eu-gen2')ok(model+' face retains exact A/C physical charging ports',c.sr.querySelectorAll('.pfc-ports rect').length===2);
+  // Same card switch view retains source, exact model, name and mapped sensors.
+  c.el.setConfig({...map,model:label,view:'side',name:'My UPS',animations:false});art=c.sr.querySelector('[data-ups-sku]');ok(model+' alias config change preserves state/explicit side choice and title',art.dataset.upsSku===sku&&art.dataset.upsView==='side'&&c.sr.getElementById('uptitle').textContent==='My UPS'&&c.sr.querySelector('ha-card').classList.contains('on_battery'));
+  c.el.remove(); count++;
+ }
+ ok('all 233 exact model configurations and 78 externally distinct portrait groups checked',count===233&&Object.keys(groups).length===78);
+ const ed=document.createElement('appliance-ups-card-editor');ed.hass=hassOf([],'en');
+ for(const model of Object.values(groups).map(x=>x[0])){ed.setConfig({model,view:'front'});const v=ed._form.schema.find(x=>x.name==='view');ok(model+' model-specific front-side editor options and saved choice',v?.selector.select.options.map(o=>o.value).join() === 'front,side'&&ed._form.data.view==='front'&&v.selector.select.options[0].label==='Front');}
+ for(const m of ['apc_bx950','cyberpower_vp1000','eaton_3s','eaton_5sc','unifi_ups_tower','unifi_ups_2u','unifi_usp_pdu_pro']){ed.setConfig({model:m});ok(m+' no misleading view selector on older photograph or straight-on UniFi',!ed._form.schema.some(x=>x.name==='view'));}
+ ed.hass=hassOf([],'fr');ed.setConfig({model:'apc_bx750mi',view:'front'});ok('localized editor choices use actual French face/side',ed._form.schema.find(x=>x.name==='view').selector.select.options.map(o=>o.label).join()==='Face,Côté');ed.remove();
+}
+// End UPS front view checks
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

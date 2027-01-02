@@ -1120,7 +1120,10 @@
     "replace_battery": "Batterie à remplacer",
     "output_current": "Courant de sortie",
     "power_factor": "Facteur de puissance",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté"
   },
   "underfloor": {
     "name": "Plancher chauffant",

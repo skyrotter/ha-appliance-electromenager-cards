@@ -1120,7 +1120,10 @@
     "replace_battery": "Sostituire la batteria",
     "output_current": "Corrente in uscita",
     "power_factor": "Fattore di potenza",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato"
   },
   "underfloor": {
     "name": "Riscaldamento a pavimento",

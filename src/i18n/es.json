@@ -1120,7 +1120,10 @@
     "replace_battery": "Cambia la batería",
     "output_current": "Corriente de salida",
     "power_factor": "Factor de potencia",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral"
   },
   "underfloor": {
     "name": "Suelo radiante",

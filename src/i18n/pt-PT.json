@@ -1120,7 +1120,10 @@
     "replace_battery": "Substitua a bateria",
     "output_current": "Corrente de saída",
     "power_factor": "Fator de potência",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lado"
   },
   "underfloor": {
     "name": "Piso radiante",
