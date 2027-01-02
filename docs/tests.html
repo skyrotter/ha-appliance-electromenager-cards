@@ -7094,6 +7094,40 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 // End Eaton expansion checks
 
+// Eaton 5SC rack models and manual editor round trips.
+{
+ const models=[['5SC1000IR',405],['5SC1500IR',405],['5SC2200IRT',522],['5SC3000IRT',647]];
+ const fields={type:'custom:appliance-ups-card',name:'Server UPS',entity:'sensor.nut_status',entity_charge:'sensor.nut_charge',entity_load:'sensor.nut_load'};
+ const readings=(op='OL',charge='78',load='21',unit='%')=>[mk(fields.entity,op),mk(fields.entity_charge,charge,{unit_of_measurement:unit}),mk(fields.entity_load,load,{unit_of_measurement:unit})];
+ const ed=document.createElement('appliance-ups-card-editor');ed.hass=hassOf([],'en');
+ let saved;ed.addEventListener('config-changed',ev=>{saved=ev.detail.config});
+ for(const [sku,depth] of models){
+  const model='eaton_'+sku.toLowerCase();
+  ed.setConfig({...fields,model:'eaton_5sc750i'});
+  for(const view of ['front','side']){
+   const cfg={...fields,model,view,animations:false};
+   saved=null;ed._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg}}}));
+   ok(sku+' editor preserves manual mapping '+view,saved&&Object.entries(cfg).every(([k,v])=>saved[k]===v));
+   ed.setConfig(saved);
+   const opts=ed._form.schema.find(f=>f.name==='model').selector.select.options;
+   ok(sku+' picker and saved view '+view,opts.filter(v=>v.label==='Eaton '+sku&&v.value===model).length===1&&ed._form.data.view===view&&ed._form.schema.find(f=>f.name==='view').default==='front');
+   const c=card('ups',saved,readings(),'en'),q=s=>c.sr.querySelector(s),art=q('.sc-rack'),outer=q('[data-ups-sku]');
+   ok(sku+' exact housing '+view,outer?.dataset.upsSku===sku&&outer.dataset.upsView===view&&Number(art?.dataset.depth)===depth&&Number(art.dataset.width)===(depth===405?440:441)&&art.dataset.finish==='black'&&q('#uptitle').textContent===fields.name);
+   const b=outer.getBBox();ok(sku+' in frame '+view,b.x>=0&&b.x+b.width<=270&&b.y>=0&&b.y+b.height<=170);
+   for(const [raw,status] of [['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['OB OL','unavailable'],['OL BYPASS','unavailable'],['FSD','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+    c.el.hass=hassOf(readings(raw),'en');const m=c.el._compute();
+    ok(sku+' '+view+' '+raw,m.st===status&&m.charge===78&&m.load===21&&!c.el._hass.calls.length&&!art.getAnimations({subtree:true}).length&&getComputedStyle(q('.sc-cue')).animationName==='none');
+   }
+   c.el.hass=hassOf(readings('OL',2,109),'en');ok(sku+' no inferred fault',c.el._compute().alerts.length===0);
+   c.el.hass=hassOf(readings('OB',45,30,'W'),'en');ok(sku+' wrong units rejected',q('ha-card').classList.contains('no-charge')&&q('ha-card').classList.contains('no-load'));
+   c.el.remove();
+  }
+  const c=card('ups',{...fields,model:sku},readings('OL CHRG'),'en'),cue=c.sr.querySelector('.sc-cue');
+  ok(sku+' alias default front and symbolic activity',c.sr.querySelector('[data-ups-view]').dataset.upsView==='front'&&getComputedStyle(cue).animationName===(matchMedia('(prefers-reduced-motion:reduce)').matches?'none':'sc-charge'));
+  c.el.remove();
+ }
+}
+
 // Eaton 5SC tower NUT reports and exact model fronts.
 {
  const ed=document.createElement('appliance-ups-card-editor');ed.hass=hassOf([],'en');

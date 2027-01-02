@@ -276,7 +276,9 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
   // Original SVG front elevations; fixed OEM finishes, not simulated hardware LEDs.
   // Model geometry and protocol references: docs/cards/ups.md.
   // Eaton's tower manual gives D × W × H. All four fronts are 150 × 210 mm.
-  const SC_DEPTH = {eaton_5sc500i:240, eaton_5sc750i:340, eaton_5sc1000i:340, eaton_5sc1500i:410};
+  const SC_RACK = {eaton_5sc1000ir:405, eaton_5sc1500ir:405, eaton_5sc2200irt:522, eaton_5sc3000irt:647};
+  const isSCRack = model => Object.hasOwn(SC_RACK, model);
+  const SC_DEPTH = {eaton_5sc500i:240, eaton_5sc750i:340, eaton_5sc1000i:340, eaton_5sc1500i:410, ...SC_RACK};
   const isSC = model => Object.hasOwn(SC_DEPTH, model);
   const scFields = new Set(['type','model','view','name','language','labels','illustration_size','transparent','animations',
     'entity','entity_charge','entity_load','show_status','show_charge','show_load','show_tiles','grid_options']);
@@ -543,7 +545,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     eaton_5px1500irt: ['Eaton 5PX1500IRT', 'rack-eaton-5', '#272a2c'],
     eaton_9px1500irt2u: ['Eaton 9PX1500IRT2U', 'rack-eaton-9', '#272a2c'],
     ...Object.fromEntries(Object.entries(SC_DEPTH).map(([key,depth])=>
-      [key,['Eaton '+key.slice(6).toUpperCase(),'5sc-'+depth,'#343437']])),
+      [key,['Eaton '+key.slice(6).toUpperCase(),(isSCRack(key)?'rack-5sc-':'5sc-')+depth,'#343437']])),
   };
   const rangeKey = m => {
     if (typeof m !== 'string') return m;
@@ -616,7 +618,28 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 `}      <rect width="222" height="44" rx="2" fill="url(#a-edge)" stroke="#131317"/>
       ${steel?'<path d="M2 1H220V2H2Z" fill="#999a9e"/>':''}
       ${front}</g>`; };
-    if (isSC(model)) {
+    if (isSCRack(model)) {
+      // Rack orientation only. Two IR ratings share the short silver chassis.
+      const depth=SC_DEPTH[model], short=depth===405, width=short?220:220.5;
+      const dx=headOn?0:depth*.059, dy=dx*.61;
+      body=`<g class="sc-case sc-rack" data-depth="${depth}" data-width="${width*2}" data-finish="black"
+          transform="translate(${135-(width-dx)/2} ${headOn?66:69})">
+        ${headOn?'':`<path d="M0 0L${-dx} ${-dy}h${width}L${width} 0Z" fill="${short?'url(#a-metal)':'url(#a-shell)'}" stroke="#27292b" stroke-width=".6"/>
+          <path d="M0 0L${-dx} ${-dy}v43.1L0 43.1Z" fill="${short?'#a6a7aa':'url(#a-side)'}" stroke="#28292a" stroke-width=".6"/>
+          ${short?'<path d="M-20 -5l6 4v18l-6 -4zm10 6l6 4v18l-6 -4z" stroke="#757779" fill="#bcbec2"/>':''}` }
+        <rect width="${width}" height="43.1" rx="1.4" fill="#2b2b2e" stroke="#111214" stroke-width=".7"/>
+        <rect x="2" y="1" width="57" height="41" rx=".7" fill="#37383b"/>
+        <path d="M4 1H218M4 42H218" stroke="#68696c" stroke-width=".4"/>
+        <rect x="60" y="2" width="106" height="39" fill="url(#a-dots)" stroke="#1b1c1d" stroke-width=".65"/>
+        <rect x="102" y="16" width="22" height="11" rx="1" fill="#333538"/>
+        <text x="113" y="23.4" font-size="5.4" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#eee">EATON</text>
+        <path d="M171 1v41M217 1v41" stroke="#111214" stroke-width=".8"/>
+        <rect x="177" y="10" width="30" height="22" rx="1.2" fill="#191a1c" stroke="#0c0c0e"/>
+        <rect x="179" y="12" width="18" height="18" rx=".5" fill="url(#a-glass)" stroke="#484b51" stroke-width=".45"/>
+        ${repeat(3,i=>`<circle cx="202" cy="${14.5+i*6.5}" r="2.5" fill="#141516" stroke="#47484b" stroke-width=".45"/>`)}
+        <path d="M202 13v1.5m-.9-.8a1.25 1.25 0 1 0 1.8 0M201 21h2m-2 6l1 .7-1 .7" stroke="#ceced0" fill="none" stroke-width=".55"/>
+      </g>`;
+    } else if (isSC(model)) {
       const depth=SC_DEPTH[model], dx=headOn?0:depth*.135, dy=dx*.31;
       body=`<g class="sc-case" data-depth="${depth}" data-finish="black" transform="translate(${90+dx/2} 19)">
         ${headOn?'':`<path d="M0 0L${-dx} ${-dy}h90L90 0Z" fill="url(#a-shell)"/>
@@ -1004,7 +1027,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       <g data-ups-sku="${esc(name.split(" ")[1])}" data-ups-shape="${esc(shape)}" data-ups-view="${headOn?'front':'side'}" class="ups-range">
         <ellipse cx="134" cy="${headOn?faceShadowY:shape.startsWith('eaton-3s-')?(shape.endsWith('large')?142:134):shape.startsWith('rack-eaton-9-g2')?148:shape.startsWith('rack-eaton-5-g2-3u')||shape.endsWith('eaton-5-3u')||shape.endsWith('eaton-9-3u')?137:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?112:146}" rx="${headOn?(shape.startsWith('rack')||shape.startsWith('cp-pr-rack')||shape==='strip'||shape.startsWith('eaton-3s')?108:34):shape==='srt'?64:106}" ry="${headOn?2:5}" opacity=".12"/>
         ${body}
-        <g class="range-readings" font-size="9" fill="var(--primary-text-color,#777)">
+        <g class="range-readings"${isSCRack(model)?' transform="translate(0 -25)"':''} font-size="9" fill="var(--primary-text-color,#777)">
           ${isSC(model)?'<path class="sc-cue" d="M99 149H171" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 6"/>':''}
           <text x="82" y="164" text-anchor="end" id="uplcd"/><text x="188" y="164" id="uplcds"/>
           <rect x="90" y="154" width="90" height="4" rx="2" class="range-charge"/>

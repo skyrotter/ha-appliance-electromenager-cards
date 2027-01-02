@@ -80,3 +80,6 @@ rack-eaton-9-g2-4u,eaton_9px8kirtng2,eaton_9px8kirtng2; eaton_9px8kirtnbpg2; eat
 5sc-240,eaton_5sc500i,eaton_5sc500i,shared 150 × 210 mm black tower face,ups-eaton-exact-model-evidence.csv,240 mm depth angled option (front default),NUT raw source and reported charge/load only
 5sc-340,eaton_5sc750i,eaton_5sc750i; eaton_5sc1000i,shared 150 × 210 mm black tower face,ups-eaton-exact-model-evidence.csv,340 mm depth angled option (front default),NUT raw source and reported charge/load only
 5sc-410,eaton_5sc1500i,eaton_5sc1500i,shared 150 × 210 mm black tower face,ups-eaton-exact-model-evidence.csv,410 mm depth angled option (front default),NUT raw source and reported charge/load only
+rack-5sc-405,eaton_5sc1000ir,eaton_5sc1000ir; eaton_5sc1500ir,2U rack front with static display and grille,ups-eaton-exact-model-evidence.csv,405 mm depth angled option (front default),NUT raw status and reported charge/load only
+rack-5sc-522,eaton_5sc2200irt,eaton_5sc2200irt,2U rack front with static display and grille,ups-eaton-exact-model-evidence.csv,522 mm depth angled option (front default),NUT raw status and reported charge/load only
+rack-5sc-647,eaton_5sc3000irt,eaton_5sc3000irt,2U rack front with static display and grille,ups-eaton-exact-model-evidence.csv,647 mm depth angled option (front default),NUT raw status and reported charge/load only
