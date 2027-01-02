@@ -9771,22 +9771,19 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia, width = 598) => {
 const BEFORE_NEFF_DW = SVG.dishwasher;
 SVG.dishwasher = c => NEFF_DW.has(c.model) ? neffDwFront(NEFF_DW.get(c.model)) : BEFORE_NEFF_DW(c);
 
-// Spanish 60 cm freestanding models. The door finish extends down to the kick plate.
-const BALAY_3VS = new Map([
+// Spanish 60 and 45 cm freestanding models. The door finish extends down to the kick plate.
+const BALAY_DISHWASHERS = new Map([
   ["3VS5010BP","Blanco","white"],
   ["3VS5010IP","Acero antihuellas","steel"],
   ["3VS5330BP","Blanco","white"],
-  ["3VS5330IP","Acero cepillado antihuellas","brushed-steel"]
+  ["3VS5330IP","Acero cepillado antihuellas","brushed-steel"],
+  ["3VN4010BA","Blanco","white"],
+  ["3VN4010IA","Acero cepillado antihuellas","brushed-steel"],
+  ["3VN5330BA","Blanco","white"],
+  ["3VN5330IA","Acero antihuellas","steel"]
 ].map(([sku,label,finish])=>["balay_"+sku.toLowerCase(),{sku,label,finish}]));
 
-function balayFront({sku,finish}) {
-  const white=finish==="white";
-  const keys=x=>Array.from({length:6},(_,i)=>`
-    <g transform="translate(${x+i*3.15} 20)">
-      <rect width="2.95" height="2" rx=".23" fill="${white?'#fff':'#e0e1e1'}" stroke="#959a9f" stroke-width=".12"/>
-      <path d="M1 1h1m-1.5 2h2" stroke="#71757a" stroke-width=".2"/>
-    </g>`).join("");
-  return `<defs>${DEFS}
+const balayDefs=white=>`<defs>${DEFS}
     <linearGradient id="ID-3vs-body" x2=".97" y2=".13">
       <stop stop-color="${white?'#d8dde4':'#969696'}"/><stop offset=".45" stop-color="${white?'#f9fafd':'#f1f1f2'}"/>
       <stop offset=".95" stop-color="${white?'#e3e8ee':'#acabad'}"/><stop offset="1" stop-color="${white?'#d1d5df':'#919192'}"/>
@@ -9797,7 +9794,35 @@ function balayFront({sku,finish}) {
     <pattern id="ID-3vs-brush" width="2" height=".5" patternUnits="userSpaceOnUse">
       <path d="M0 .1H2" stroke="#fff" stroke-opacity=".23" stroke-width=".12"/>
     </pattern>
-  </defs>
+  </defs>`;
+
+function balayFront({sku,finish}) {
+  const white=finish==="white";
+  const keys=x=>Array.from({length:6},(_,i)=>`
+    <g transform="translate(${x+i*3.15} 20)">
+      <rect width="2.95" height="2" rx=".23" fill="${white?'#fff':'#e0e1e1'}" stroke="#959a9f" stroke-width=".12"/>
+      <path d="M1 1h1m-1.5 2h2" stroke="#71757a" stroke-width=".2"/>
+    </g>`).join("");
+  if(sku.startsWith("3VN")){
+    return `${balayDefs(white)}
+  <g class="balay-dw balay-slim" data-model="${sku}" data-finish="${finish}" data-view="front" role="img" aria-label="Balay ${sku}">
+    <ellipse cx="60" cy="130" rx="34" ry="2.6" fill="url(#ID-shadow)"/>
+    <g fill="url(#ID-3vs-body)" stroke="${white?'#a0a7ae':'#686869'}" stroke-width=".35">
+      <rect x="30" y="117" width="60" height="11" rx="1"/>
+      <rect x="29.11" y="12" width="61.78" height="106" rx=".65"/>
+      <path d="M29 17.5h62M29 30h62" stroke-width=".25"/>
+    </g>
+    ${finish==="brushed-steel"?'<rect x="29" y="30" width="62" height="87" fill="url(#ID-3vs-brush)"/>':''}
+    <path d="M29 118h62" stroke="#34363a" stroke-width="1"/>
+    <rect x="32" y="19" width="56" height="5.5" rx=".6" stroke="#86898d" stroke-width=".22" fill="#555" fill-opacity=".08"/>
+    <text x="34" y="28.5" fill="#444951" font-size="2.9" font-weight="bold">Balay</text>
+    <rect x="55" y="19.6" width="10" height="3.2" rx=".25" fill="#23292f"/>
+    ${keys(34)}${keys(67)}
+    <path d="M49 25h22v2.5q0 1.6-2 1.6H51q-2 0-2-1.6Z" fill="url(#ID-3vs-grip)"/>
+    ${dishReportSymbols}
+  </g>`;
+  }
+  return `${balayDefs(white)}
   <g class="balay-dw" data-model="${sku}" data-finish="${finish}" data-view="front" role="img" aria-label="Balay ${sku}">
     <ellipse cx="60" cy="130" rx="44" ry="2.6" fill="url(#ID-shadow)"/>
     <g fill="url(#ID-3vs-body)" stroke="${white?'#a0a7ae':'#686869'}" stroke-width=".35">
@@ -9815,7 +9840,7 @@ function balayFront({sku,finish}) {
   </g>`;
 }
 const beforeBalay=SVG.dishwasher;
-SVG.dishwasher=c=>BALAY_3VS.has(c.model)?balayFront(BALAY_3VS.get(c.model)):beforeBalay(c);
+SVG.dishwasher=c=>BALAY_DISHWASHERS.has(c.model)?balayFront(BALAY_DISHWASHERS.get(c.model)):beforeBalay(c);
 
 // German E-Nrs. The circular fascia stays dark. Reported states appear below the door.
 const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764B1"].map(sku =>
@@ -9918,7 +9943,7 @@ const BOSCH_SMI6 = new Map([
 ].map(([sku, badge, buttons, grip]) => ["bosch_" + sku.toLowerCase(), {
   sku, badge, buttons, grip, finish: sku === "SMI6ZBS02D" ? "Edelstahl" : "Gebürsteter Stahl"
 }]));
-const bshDishProfile = key => BALAY_3VS.has(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
+const bshDishProfile = key => BALAY_DISHWASHERS.has(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
 
 const smi6Front = ({sku, badge, buttons, grip, finish}) => {
   const bank = x => Array.from({length:buttons ? 6 : 4}, (_,i) => `
@@ -12814,10 +12839,10 @@ const semiIntegratedReport = (c, m, hass) => {
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
     if (!bshDishProfile(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || BALAY_3VS.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || BALAY_DISHWASHERS.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
-    if (BALAY_3VS.has(c.model) && attr?.device_class &&
+    if (BALAY_DISHWASHERS.has(c.model) && attr?.device_class &&
         attr.device_class !== (key==="program_progress" ? null : key ? "enum" : "connectivity")) return false;
     const device = hass.entities?.[c.entity]?.device_id;
     return !attr?.assumed_state && !attr?.restored &&
@@ -16679,7 +16704,7 @@ const lgKitchenForm = (kind) => {
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
       ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
-      ...Array.from(BALAY_3VS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
+      ...Array.from(BALAY_DISHWASHERS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
       ...Array.from(NEFF_TTX,([value,{sku,width}])=>({value,label:`NEFF ${sku} · ${width} mm`})),
       ...Array.from(SIEMENS_HOBS,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`}))]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
       ...Array.from(GAGGENAU_AW,([value,{sku,width}])=>({value,label:`Gaggenau ${sku} · ${width} mm · Anthrazit`}))]:[])] } } }]),

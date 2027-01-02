@@ -1559,6 +1559,22 @@
     {
       "value": "balay_3vs5330ip",
       "label": "Balay 3VS5330IP · Acero cepillado antihuellas"
+    },
+    {
+      "value": "balay_3vn4010ba",
+      "label": "Balay 3VN4010BA · Blanco"
+    },
+    {
+      "value": "balay_3vn4010ia",
+      "label": "Balay 3VN4010IA · Acero cepillado antihuellas"
+    },
+    {
+      "value": "balay_3vn5330ba",
+      "label": "Balay 3VN5330BA · Blanco"
+    },
+    {
+      "value": "balay_3vn5330ia",
+      "label": "Balay 3VN5330IA · Acero antihuellas"
     }
   ],
   "fridge": [
