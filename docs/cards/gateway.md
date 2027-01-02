@@ -27,6 +27,20 @@ model: tahoma_switch
 entity_update: update.tahoma_switch_firmware
 ```
 
+## Sure Petcare Hub (native read-only)
+
+<img src="../sure-hub-native.gif" width="340" alt="Actual rendered Sure Petcare hub connectivity states">
+
+`surepetcare_hub_white` is an original front illustration of the [UK Sure Petcare Hub](https://www.surepetcare.com/en-gb/internet-hub/hub) (white cat-ear housing, iHBWT).
+
+```yaml
+type: custom:appliance-gateway-card
+model: surepetcare_hub_white
+entity: binary_sensor.surepetcare_hub_connectivity
+```
+
+Map the exact Hub's native connectivity binary sensor manually. The [native HA Hub binary sensor](https://github.com/home-assistant/core/blob/dev/homeassistant/components/surepetcare/binary_sensor.py) is available when online and reports Unavailable when the Hub is not reachable; unavailable must not be interpreted as a proven offline event. The marker remains neutral/static in Unavailable. An explicitly mapped connectivity binary sensor that reports `off` instead can show Offline with a symbolic red pulse (static when reduced motion or animations disabled). Physical ear colours and actual gateway traffic are not inferred; the [official HA integration](https://www.home-assistant.io/integrations/surepetcare/) also reports attributes such as LED mode and pairing mode, but those are not translated into a physical light claim. Integration-wide guessed device counts, activity waves, firmware, restart and extra/custom actions are disabled for this model. Existing gateway models remain unchanged. Tested with actual card rendering, not live physical hardware.
+
 [← All cards](../../README.md#the-cards)
 
 ## Ring range extenders and lighting bridge
@@ -90,3 +104,5 @@ Four new exact native model selections, preserving 10 legacy choices and Ring op
 ![Actual gallery fixture: four gateway models and report-driven states](../gateway-consolidated.gif)
 
 Actual test fixtures, not physical hardware: 352 focused browser checks; 21 compiled checks; 60 actual gallery observations in normal, 116px compact, reduced-motion and optional side layouts. All 20 locale files, Portuguese and deterministic build pass. Derived evidence GIF has 18 frames, 11 distinct.
+
+Core test coverage for the manually mapped reports is available in [connectivity fixtures](https://github.com/home-assistant/core/blob/dev/tests/components/surepetcare/test_binary_sensor.py).

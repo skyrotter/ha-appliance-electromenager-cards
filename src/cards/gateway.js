@@ -10,6 +10,14 @@
  * jour attend). Bouton : redémarrer (entité button, confirmation).
  */
 (() => {
+  // Explicitly mapped Sure Petcare reports only. Reject stale or incompatible entities.
+  function sureRead(h, id, cls) {
+    const e = h?.states?.[id], a = e?.attributes, platform = h?.entities?.[id]?.platform;
+    if (!e || a?.assumed_state || a?.restored || (platform && platform !== 'surepetcare')) return;
+    if (cls && a?.device_class !== cls) return;
+    if (cls === 'battery' && a.unit_of_measurement !== '%') return;
+    return e.state;
+  }
   const TAG = 'appliance-gateway-card';
   if (customElements.get(TAG)) return;
 
@@ -194,6 +202,7 @@
   };
   const PANELS = { ...HY_MODELS, ...PE_MODELS };
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
+  MODELS.surepetcare_hub_white = { label: 'Sure Petcare Hub · White (native read-only)', native: true, color: '#9aa3ad' };
   const modelKey = (m) => { if(zwa2Key(m))return 'ha_zwa2'; const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k] || SHELLY_GATEWAYS[k] || Object.hasOwn(PANELS,k)) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
@@ -245,6 +254,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 ha-card.zwa2-exact.compact{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;padding:6px;gap:3px}
 .zwa2-exact.compact svg{max-width:137px;margin:0 auto}
 
+.sp-hub-state{fill:#9aa3ad}.online .sp-hub-state{fill:var(--gw-ok)}.offline .sp-hub-state{fill:var(--gw-alert)}
+.sp-hub-warning{opacity:0}.offline .sp-hub-warning{opacity:1;animation:sp-hub-alert 1.6s ease-in-out infinite}
+@keyframes sp-hub-alert{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.sure-native *{animation:none!important;transition:none!important}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -263,7 +276,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 `;
 
   // illustration : photo ajustée dans le viewBox 240 × 170 (zone 170 × 136 centrée) ; voyants, bande et anneau dans le repère de la photo
+  const sureHubSVG = (label) => `<svg class="sure-native" data-model="surepetcare_hub_white" data-view="front" viewBox="0 0 240 170" role="img" aria-label="${esc(label)}">
+    <defs><radialGradient id="sp-hub" cx=".38" cy=".26" r=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e9edef"/><stop offset="1" stop-color="#b4bfc4"/></radialGradient>
+      <linearGradient id="sp-ear" x2=".5" y2="1"><stop stop-color="#e1e7e9"/><stop offset="1" stop-color="#aebbc1"/></linearGradient></defs>
+    <ellipse cx="120" cy="137" rx="70" ry="5" fill="#000" opacity=".15"/>
+    <path d="M65 65 L69 21 Q70 17 75 20 L108 45Z M132 45 L165 20 Q170 17 171 21 L175 65Z" fill="url(#sp-ear)" stroke="#b2bfc4" stroke-width="1.2"/>
+    <path d="M72 26L73 50L94 43Z M168 26L167 50L146 43Z" fill="#c5d1d5" stroke="#e0e8eb"/>
+    <path d="M50 118 C50 81 73 40 120 31 C167 40 190 81 190 118 Q190 137 120 137 Q50 137 50 118Z" fill="url(#sp-hub)" stroke="#aebbc2" stroke-width=".9"/>
+    <path d="M56 122Q120 139 184 122" fill="none" stroke="#b4bfc3" stroke-width="1.2"/>
+    <g transform="translate(120 157)" aria-hidden="true"><circle r="9" fill="#263039"/><circle class="sp-hub-state" r="4"/><circle class="sp-hub-warning" r="7" fill="none" stroke="#db4437" stroke-width="1.4"/></g>
+  </svg>`;
   const SVG = (label, m) => {
+    if (m.native) return sureHubSVG(label);
     const k = Math.min(170 / m.pw, 136 / m.ph), w = m.pw * k, h = m.ph * k, x = (240 - w) / 2, y = 16 + (136 - h) / 2;
     const cx = 120, cy = y + h / 2, rx = Math.max(w, h) * 0.5;
     const leds = (m.leds || []).map(([lx, ly, r = 3, col], i) => `<circle class="led on${i === 0 ? ' err' : ''}" cx="${lx}" cy="${ly}" r="${r}"${col ? ` style="--led:${col}"` : ''}/>`).join('');
@@ -294,6 +318,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { model };
     }
     setConfig(c) {
+      if (MODELS[modelKey(c?.model)]?.native) {
+        const input = this._dvIn || c;
+        c = { ...c, title_tap_action: null, status_tap_action: null, extra_controls: [], extra_tiles: [], tap_action: null, hold_action: null, double_tap_action: null, integration: false, entity_restart: false, entity_update: false, entity_devices: false, entity_version: false, show_controls: false, show_devices: false, entity: input?.entity };
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
@@ -315,6 +343,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         this._c.integration='none';this._c.show_controls=false;this._c.show_devices=false;
       }
       this._built = false; this._lastAct = null;
+      if (this._model().native) { this._txUntil = 0; clearTimeout(this._txT); }
       if (this._hass) this._render();
     }
     set hass(h) {
@@ -375,6 +404,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const id=c.entity,st=(!this._dvIn||this._dvIn.entity===id)?this._st(id):null;
         if(!st||!/^binary_sensor[.][a-z0-9_]+$/.test(id)||st.attributes?.device_class!=='connectivity'||st.attributes?.assumed_state)return 'unavailable';
         return st.state==='on'?'online':st.state==='off'?'offline':st.state==='unknown'?'unknown':'unavailable';
+      }
+      if (this._model().native) {
+        const v = /^binary_sensor\./.test(c.entity || '') ? sureRead(this._hass,c.entity,"connectivity") : undefined;
+        return v === 'on' ? 'online' : v === 'off' ? 'offline' : 'unavailable';
       }
       if (c.entity) {
         const s = this._st(c.entity);
@@ -466,7 +499,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => !this._zwa2&&!Object.hasOwn(SHELLY_GATEWAYS,this._mk)&&this._more(tgt[el.dataset.k]())));
       root.querySelector('#gwctrls button').addEventListener('click', (e) => {
         e.stopPropagation(); const c = this._c;
-        if (this._zwa2 || Object.hasOwn(SHELLY_GATEWAYS,this._mk)|| !c.entity_restart || !this._hass) return;
+        if (this._model().native || this._zwa2 || Object.hasOwn(SHELLY_GATEWAYS,this._mk)|| !c.entity_restart || !this._hass) return;
         const scr = c.entity_restart.split('.')[0] === 'script';
         window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t('restart_confirm') } }, () =>
           this._hass.callService(scr ? 'script' : 'button', scr ? 'turn_on' : 'press', { entity_id: c.entity_restart }));
@@ -590,6 +623,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           : {name:'entity_pe_state',selector:{entity:{domain:'sensor',device_class:'enum'}}};
         this._form.schema = this._form.schema.filter(x => ['name','model','illustration_size','transparent','language'].includes(x.name))
           .concat([diagnostic, {type:'grid', name:'', schema:[bool('show_status'),bool('animations')]}]);
+      }
+      if (MODELS[modelKey(this._c.model)]?.native) {
+        this._form.schema = [
+          ...this._form.schema.filter(f => ['name','model','illustration_size','transparent','language'].includes(f.name)),
+          { name: 'entity', selector: { entity: { domain: 'binary_sensor', device_class: 'connectivity' } } },
+          { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('animations')] }
+        ];
       }
       this._form.computeLabel = (s) => { if(zwa2Key(this._c.model)&&s.name==='entity')return 'Z-Wave JS controller status (sensor)'; const l = window.applianceLang(T, this._c, this._hass); return s.name==='view'?T[l].view: T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
     }

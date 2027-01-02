@@ -7179,6 +7179,19 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const b=make(models[0],'sync',{animations:false,show_status:false});ok('Pentair ScreenLogic native explicit reduced animation and status settings',b.sr.querySelector('ha-card').classList.contains('noanim')&&b.sr.querySelector('.pe-status').hidden);b.el.remove();
  const ed=document.createElement('appliance-gateway-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-gateway-card',model:models[0]});const form=ed.querySelector('ha-form').schema,opts=form.find(f=>f.name==='model').selector.select.options;ok('Pentair ScreenLogic native exact model options & read-only editor',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='hue_bridge')&&form.some(f=>f.name==='entity_pe_state')&&!form.some(f=>['entity_restart','extra_controls','entity','integration','tap_action'].includes(f.name)));
 }
+// Sure Petcare native read-only models — exact front and actual reported states
+{
+ const states=(a,b,c,conn='on',battery='42')=>[mk('lock.sure_all',a),mk('lock.sure_in',b),mk('lock.sure_out',c),mk('binary_sensor.sure_online',conn,{device_class:'connectivity'}),mk('sensor.sure_battery',battery,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.motion','on'),mk('binary_sensor.pet','on')];
+ const q=card('gateway',{model:'surepetcare_hub_white',entity:'binary_sensor.sure_online',entity_restart:'button.restart',integration:'surepetcare',extra_controls:['button.restart'],tap_action:{action:'call-service',service:'button.press'}},states('unlocked','unlocked','unlocked'),'en');
+ for(const [conn,kind] of [['on','online'],['off','offline'],['unknown','unavailable'],['unavailable','unavailable'],['true','unavailable']]){
+  const h=hassOf(states('unlocked','unlocked','unlocked',conn),'en');h.entities={x:{platform:'surepetcare',entity_id:'sensor.sure_battery',device_id:'s'}};
+  q.el.hass=h; const r=q.sr;ok('Sure Petcare native hub front and state '+conn,r.querySelector('svg').dataset.model==='surepetcare_hub_white'&&r.querySelector('ha-card').classList.contains(kind));
+  ok('Sure Petcare native hub no inferred activity or controls '+conn,!r.querySelector('.wave,.led,.tx')&&r.querySelector('[data-k="devices"]').classList.contains('hide')&&!q.el._c.tap_action&&!q.el._c.extra_controls.length);
+  r.querySelector('#gwctrls button').click();ok('Sure Petcare native hub command guard '+conn,h.calls.length===0);
+ }
+ q.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
