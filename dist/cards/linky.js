@@ -137,6 +137,7 @@ class ApplianceLinkyCard extends HTMLElement {
       .lcd .lab { font-size:.58em; letter-spacing:.08em; opacity:.85; }
       .lcd .val { font-size:1.25em; line-height:1.12; font-weight:700; text-shadow:0 0 6px rgba(185,240,138,.6); animation:fadein .5s; }
       .btns { display:flex; gap:6px; margin-top:8px; justify-content:center; }
+      :host([controls-size]) .box .btns { zoom:1; flex-wrap:nowrap; } /* controls_size : boutons dessinés sur le compteur, ils suivent le dessin */
       .btn { width:44px; height:12px; border-radius:3px; background:linear-gradient(#fff,#d2d2d2); border:1px solid #b0b0b0; cursor:pointer; padding:0; transition:transform .1s; }
       .btn:active, .btn.press { transform:translateY(1px); background:#c8c8c8; }
       .plus { text-align:center; font-size:20px; line-height:1; color:#3b4a08; margin-top:12px; font-weight:300; }
