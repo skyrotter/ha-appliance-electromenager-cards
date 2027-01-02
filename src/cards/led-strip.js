@@ -228,16 +228,35 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   // One manually mapped Hue Bridge luminaire. The finish is never inferred from the bridge.
   const HUE_PLAY={
     hue_play_7820130p7:{sku:'7820130P7',finish:'Black'},
-    hue_play_7820131p7:{sku:'7820131P7',finish:'White'}
+    hue_play_7820131p7:{sku:'7820131P7',finish:'White'},
+    hue_tube_915005987901:{sku:'915005987901',finish:'White',tube:'Compact'},
+    hue_tube_915005988001:{sku:'915005988001',finish:'Black',tube:'Compact'},
+    hue_tube_915005988101:{sku:'915005988101',finish:'White',tube:'Large'},
+    hue_tube_915005988201:{sku:'915005988201',finish:'Black',tube:'Large'}
   };
   const huePlay=c=>Object.hasOwn(HUE_PLAY,c?.model)?HUE_PLAY[c.model]:null;
-  const playName=m=>'Hue Play · '+m.finish;
+  const playName=m=>'Hue Play · '+(m.tube?'Gradient tube · '+m.tube+' · ':'')+m.finish;
+  // Diffuser facing forwards between the two fixed end supports.
+  function tubeFront(m){
+    const large=m.tube==='Large',width=large?254:212,x=(270-width)/2,cap=large?11:15;
+    const white=m.finish==='White',edge=white?'#9da7b3':'#565c66';
+    return `<g class="tube" data-size="${m.tube}" transform="translate(${x} 54) scale(1 ${large ? .82 : 1})">
+      <rect y="-6" width="${width}" height="12" rx="3" fill="url(#play-shell)" stroke="${edge}" stroke-width=".7"/>
+      <rect x="${cap}" y="-3.7" width="${width-cap*2}" height="7.4" fill="#bbc2c9"/>
+      <g class="tube-light" transform="translate(${cap} -3.7)"></g>
+      ${[0,width-cap].map(left=>`<g transform="translate(${left} 0)">
+        <rect y="-8" width="${cap}" height="17" rx="1.4" fill="url(#play-shell)" stroke="${edge}" stroke-width=".7"/>
+        <path d="M1 7.7H${cap-1}" stroke="${white?'#989ea7':'#050608'}" stroke-width="1"/>
+      </g>`).join('')}
+    </g>`;
+  }
   function buildPlay(root,m){
     const white=m.finish==='White';
     root.innerHTML=`<style>${CSS}
       .play .title{display:block;white-space:normal;overflow-wrap:anywhere}
       ha-card.play svg{flex:1 1 auto;cursor:default;height:auto;min-height:52px}
       .play [hidden]{display:none}
+      .play .tube-light rect{filter:drop-shadow(0 0 4px currentColor)}
       .play output{font-size:12px;text-align:center}
       @keyframes play-report{50%{box-shadow:0 0 0 3px rgba(var(--ls-c),.25)}}
       @media(prefers-reduced-motion:no-preference){.play.on:not(.noanim) .badge{animation:play-report 2.4s ease-in-out infinite}}
@@ -248,9 +267,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <stop stop-color="${white?'#fff':'#51525b'}"/><stop offset=".44" stop-color="${white?'#eceef2':'#1e2026'}"/>
           <stop offset="1" stop-color="${white?'#b6bcc5':'#090a0c'}"/>
         </linearGradient></defs>
-        <rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
+        ${m.tube?tubeFront(m):`<rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
         <rect x="17" y="36" width="236" height="36" rx="18" fill="#c6cbd1"/>
-        <rect class="play-emitter" x="17" y="36" width="236" height="36" rx="18" fill="rgb(var(--ls-c))"/>
+        <rect class="play-emitter" x="17" y="36" width="236" height="36" rx="18" fill="rgb(var(--ls-c))"/>`}
       </svg><output></output></ha-card>`;
   }
   function renderPlay(self,m){
@@ -261,20 +280,39 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ['room','zone','service_group'].includes(a.hue_type)||reg?.translation_key==='hue_grouped_light'||
       device?.entry_type==='service'||['Room','Zone','Service Group'].includes(device?.model);
     const segment=reg?.translation_key==='gradient_segment'||/_segment_\d+$/.test(reg?.unique_id||'');
-    const valid=/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
+    const tubeOK=!m.tube||(reg?.platform==='hue'&&reg.device_id&&(!device?.model_id||device.model_id===m.sku));
+    const valid=tubeOK&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
       !a.assumed_state&&!a.restored&&!s.restored&&!grouped&&!segment;
     const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
     const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
     const ct=a.color_mode==='color_temp';
     const color=level!==null&&level>0&&!a.gradient&&(!a.dynamics||a.dynamics==='none')&&(!a.effect||/^(none|off|no_effect)$/i.test(a.effect))&&
       (!ct||sfStripValid(a.color_temp_kelvin,2000,6500))?goveeColor(s):null;
+    // Hue point lights can mirror parent XY. Reuse the conservative read-only sample gate.
+    const points=m.tube&&c.segment_entities!=null&&(!Array.isArray(c.segment_entities)||c.segment_entities.length>0);
+    const safe=color&&!a.segments&&(!a.mode||a.mode==='normal')&&(ct||a.color_mode==='xy');
+    const samples=!m.tube||!safe?[]:points&&!ct?segmentSamples(c,h):[{color,level:level/255}];
+    const tint=m.tube?(samples.length===1?samples[0].color:null):color;
     const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
     card.className='play '+state+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
-    card.style.setProperty('--ls-c',(color||[155,163,177]).join(','));
-    card.querySelector('.play-emitter').style.opacity=color?String(level/255):'0';
+    card.style.setProperty('--ls-c',(tint||[155,163,177]).join(','));
+    if(m.tube){
+      const track=card.querySelector('.tube-light');
+      const width=Number(track.previousElementSibling.getAttribute('width'))/(samples.length||1);
+      track.replaceChildren(...samples.map(({color,level},i)=>{
+        const cell=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        cell.setAttribute('x',i*width);
+        cell.setAttribute('width',width);
+        cell.setAttribute('height',7.4);
+        cell.style.color='rgb('+color.join(',')+')';
+        cell.setAttribute('fill','currentColor');
+        cell.setAttribute('opacity',level);
+        return cell;
+      }));
+    }else card.querySelector('.play-emitter').style.opacity=color?String(level/255):'0';
     card.querySelector('.title').textContent=c.name||playName(m);
     badge.textContent=self._t(state);badge.hidden=c.show_status===false;
-    output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':''].filter(Boolean).join(' · ');
+    output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&tint?a.color_temp_kelvin+' K':''].filter(Boolean).join(' · ');
     output.hidden=c.show_tiles===false||!output.textContent;
   }
   function goveeColor(s){
@@ -505,6 +543,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if(manualLight(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
         ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness',
           'layout','grid_options','view_layout','illustration_size','transparent','title_layout','show_tiles',
+          ...(huePlay(c)?.tube?['segment_entities']:[]),
           'labels','tile_background','tile_color','text_color','label_color','card_mod','visibility'].includes(key)));
       this._built = false; // reconstruit aussi le dessin quand `shape` change
       if (this._hass) this._render();
@@ -716,6 +755,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ];
       if(manualLight(this._c))this._form.schema=[
         this._form.schema.find(f=>f.name==='model'),{...ent('entity','light'),required:true},
+        ...(huePlay(this._c)?.tube?[{name:'segment_entities',selector:{entity:{domain:'light',multiple:true}}}]:[]),
         ...this._form.schema.filter(f=>['name','illustration_size','transparent'].includes(f.name)),
         window.applianceLanguageField(T),bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations')
       ];

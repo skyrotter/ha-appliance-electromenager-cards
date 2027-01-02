@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Hue Play gradient light tubes](hue-tubes.md) for four UK size and finish combinations with optional Hue V2 point reports.
+
 See [reported segment colours](segment-samples.md) for optional read-only WLED and Hue V2 light mappings.
 
 See [Nanoleaf Lines](nanoleaf-lines.md) for the white 60° kits with 9 and 15 bars.

@@ -7209,8 +7209,9 @@ for(const sku of ['7820130P7','7820131P7']){
   'sonoff_l3_5m_p','hue_play_7820130p7','hue_play_7820131p7',
   ...options.map(v=>'govee_'+v)];
  const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk',
-  'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk','nanoleaf_nl59_k_0002lw_9pk_uk','nanoleaf_nl59_k_6002lw_15pk_uk'];
- ok('Govee and retained LED choices',retained.length===25&&picker.length===32&&new Set(picker).size===32&&[...retained,...added].every(v=>picker.includes(v)));
+  'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk','nanoleaf_nl59_k_0002lw_9pk_uk','nanoleaf_nl59_k_6002lw_15pk_uk',
+  'hue_tube_915005987901','hue_tube_915005988001','hue_tube_915005988101','hue_tube_915005988201'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===36&&new Set(picker).size===36&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
@@ -7288,6 +7289,43 @@ for(const sku of ['7820130P7','7820131P7']){
    ok('Native localized '+kind+' '+language+' '+state+' blocked controls/no stale glow',ha.classList.contains('unavailable')&&Number(ha.style.getPropertyValue(level))===0&&!ha.classList.contains('cycle')&&!ha.classList.contains('fx')&&!h.calls.length&&(i===0||!q('linearGradient')));
   }
   c.el.remove();
+ }
+}
+
+// Hue gradient tubes: exact UK front, Hue Bridge parent and optional separate point reports.
+{
+ const type='custom:appliance-led-strip-card',entity='light.tube',keys=['light.left','light.right'];
+ for(const [sku,size,finish] of [['915005987901','Compact','White'],['915005988001','Compact','Black'],['915005988101','Large','White'],['915005988201','Large','Black']])for(const compact of [true,false]){
+  const model='hue_tube_'+sku,cfg={type,model,entity,segment_entities:keys,compact,extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'}};
+  const {el,sr}=card('led-strip',cfg,[],'en'),q=x=>sr.querySelector(x),colors=()=>[...sr.querySelectorAll('.tube-light rect')].map(x=>x.style.color);
+  const parent=[.33,.35],meta={device_id:'tube',platform:'hue'};
+  const update=(edit=()=>{})=>{
+   const a={brightness:204,supported_color_modes:['xy','color_temp'],color_mode:'xy',xy_color:parent,effect:'off',mode:'normal',dynamics:'none'};
+   const h=hassOf([mk(entity,'on',a),...keys.map((k,i)=>mk(k,'on',{color_mode:'xy',supported_color_modes:['xy'],xy_color:i?[.16,.11]:[.63,.32],brightness:204}))],'en');
+   h.entities={[entity]:meta};h.devices={tube:{model_id:sku}};keys.forEach(k=>h.entities[k]={...meta,translation_key:'gradient_segment'});
+   edit(h,a,h.states[keys[1]]);el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+   ok(model+' no commands',h.calls.length===0&&!q('button,input,select,.ac-xc'));return h;
+  };
+  const h=update(),split=colors();
+  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&q('.tube').dataset.size===size&&q('.title').textContent.includes(finish));
+  ok(model+' separate reports',split.length===2&&split[0]!==split[1]&&q('output').textContent==='80 %');
+  el.hass={...h,states:{...h.states,[keys[0]]:mk(keys[0],'unknown')}};ok(model+' stale child cleared',!colors().length);
+  update((h,a,b)=>b.attributes.xy_color=parent);const uniform=colors();
+  el.setConfig({...cfg,segment_entities:[]});update();ok(model+' parent fallback',uniform.length===1&&uniform[0]===colors()[0]);
+  el.setConfig({...cfg,segment_entities:[...keys].reverse()});update();ok(model+' order',colors().join()===split.reverse().join());
+  update((h,a)=>Object.assign(a,{color_mode:'color_temp',color_temp_kelvin:2800}));ok(model+' Kelvin',colors().length===1&&q('output').textContent.includes('2800 K'));
+  for(const edit of [(h,a)=>a.mode='streaming',(h,a)=>a.effect='candle',(h,a)=>a.dynamics='dynamic_palette',(h,a)=>a.restored=true,
+   (h,a,b)=>b.state='off',(h,a,b)=>b.attributes.assumed_state=true,h=>h.entities[keys[0]].device_id='other',h=>h.entities[entity]={...meta,platform:'wled'},
+   h=>h.devices.tube.model_id='915005733701',h=>h.entities[entity]={...meta,translation_key:'gradient_segment'},h=>h.devices.tube.entry_type='service',h=>h.entities={}]){
+   update(edit);ok(model+' neutral '+edit,!colors().length);
+  }
+  for(const state of ['off','unknown','unavailable']){update(h=>h.states[entity].state=state);ok(model+' '+state,!colors().length&&q('output').hidden&&q('ha-card').classList.contains(state))}
+  el.setConfig({...cfg,animations:false});update();ok(model+' still',getComputedStyle(q('.badge')).animationName==='none');el.remove();
+  const ed=document.createElement('appliance-led-strip-card-editor');ed.hass=h;ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form'),has=()=>f.schema.find(x=>x.name==='segment_entities'),pick=model=>f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model}}}));
+  ok(model+' mapped selector',has().selector.entity.multiple&&!f.schema.some(x=>x.name==='device'));
+  pick('hue_play_7820130p7');ok(model+' ordinary Play no mapping',!has());
+  pick(model);ok(model+' round trip',has()&&f.data.segment_entities.join()===keys.join()&&f.data.type===type&&f.data.compact===compact);
  }
 }
 
