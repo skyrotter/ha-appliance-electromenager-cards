@@ -266,7 +266,7 @@ class ApplianceCardBase extends HTMLElement {
   // fixe 120 × 140 (clim, récepteur AV : appareils larges et plats). Sans animation, on ne mesure que l'appareil ; effets en cours
   // (air de la clim, ondes sonores…), la zone s'agrandit pour les contenir. Option autofit: false pour revenir au format fixe.
   _fit(fxOn) {
-    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && this._lg ? ".lgfit" : ""); // LG televisions: as wide as the card
+    const sel = AUTOFIT[this._kind] || ((this._kind === "tv" && this._lg) || (this._kind === "air_fryer" && isTwinfry(this._config)) ? ".lgfit" : ""); // LG televisions: as wide as the card
     if (!sel || this._config.autofit === false || this._config.layout === "split") return;
     const il = this.shadowRoot && this.shadowRoot.querySelector(".illus"), sv = il && il.querySelector("svg");
     if (!sv) return;
