@@ -4069,6 +4069,7 @@
   },
   "door_sensor": {
     "name": "Deursensor",
+    "tilted": "Gekanteld",
     "name_service_door": "Sensor dienstdeur",
     "name_window": "Raamsensor",
     "name_roof_window": "Dakraamsensor",
