@@ -328,10 +328,72 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return [k(0), k(8), k(4)];
   };
 
+  // UK nine-panel kits. The selector describes the physical kit, never the installed layout.
+  const SHAPES={
+    nanoleaf_nl42_0002hx_9pk:{sku:'NL42-0002HX-9PK',finish:'White'},
+    nanoleaf_nl42_0102hx_9pk:{sku:'NL42-0102HX-9PK',finish:'Black'}
+  };
+  const shapes=c=>Object.hasOwn(SHAPES,c?.model)?SHAPES[c.model]:null;
+  const manualLight=c=>huePlay(c)||shapes(c);
+  const shapesName=m=>'Nanoleaf Shapes · Hexagons · '+m.finish;
+  function buildShapes(root,m){
+    const dark=m.finish==='Black';
+    // Flat sides, clipped rims and rounded diffusers. One illustrative, edge-connected layout.
+    const panels=[];
+    for(let col=-2;col<=2;col++){
+      const count=3-Math.abs(col);
+      for(let row=0;row<count;row++){
+        const x=120+col*35.4,y=69+(row-(count-1)/2)*40.9;
+        panels.push(`<g class="nl-panel" transform="translate(${x} ${y})">
+          <path d="M-23 0 -11.5 -20H11.5L23 0 11.5 20H-11.5Z" fill="${dark?'#090a0c':'#f5f7fc'}" stroke="${dark?'#565861':'#aeb7c4'}" stroke-width=".7"/>
+          <path d="M-21 3Q-22.7 0-21-3L-13.5-16Q-11.5-19.5-7-19.5H7Q11.5-19.5 13.5-16L21-3Q22.7 0 21 3L13.5 16Q11.5 19.5 7 19.5H-7Q-11.5 19.5-13.5 16Z" fill="var(--nl-face)"/>
+        </g>`);
+      }
+    }
+    root.innerHTML=`<style>${CSS}
+      ha-card.nl{display:flex;flex-direction:column;gap:5px;--nl-face:${dark?'#25262c':'#cdd3dc'}}
+      .nl .title{display:block;overflow-wrap:anywhere}
+      .nl .badge{white-space:normal;overflow-wrap:anywhere}
+      .nl svg{height:auto;flex:1 1 auto;min-height:45px;cursor:default}
+      .nl.lit .nl-panel{filter:drop-shadow(0 0 3px rgba(var(--ls-c),.25))}
+      .nl.lit svg{--nl-face:rgb(var(--ls-c))}
+      .nl output{text-align:center;font-size:12px;overflow-wrap:anywhere}
+      .nl [hidden]{display:none}
+      .nl.on .badge::before{content:'';display:inline-block;width:6px;height:6px;margin-inline-end:5px;border-radius:50%;background:currentColor}
+      @keyframes nl-report{50%{opacity:.4;box-shadow:0 0 0 3px currentColor}}
+      @media(prefers-reduced-motion:no-preference){.nl.on:not(.noanim) .badge::before{animation:nl-report 2.4s ease-in-out infinite}}
+      </style><ha-card><div class="head"><div class="title"></div><div class="badge"></div></div>
+      <svg viewBox="0 0 240 138" data-view="front" data-sku="${m.sku}" role="img" aria-label="${shapesName(m)}">
+        ${panels.join('')}
+      </svg><output></output></ha-card>`;
+  }
+  function renderShapes(self,m){
+    const c=self._c,h=self._hass,id=c.entity,s=h.states[id],a=s?.attributes||{};
+    const reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
+    const valid=typeof id==='string'&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+      (!reg?.platform||reg.platform==='nanoleaf')&&device?.entry_type!=='service'&&
+      (!device?.model||!/^NL\d/i.test(device.model)||/^NL42(?:-|$)/i.test(device.model))&&
+      !a.assumed_state&&!a.restored&&!s.restored&&!Array.isArray(a.entity_id)&&!Array.isArray(a.lights);
+    const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
+    const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
+    // HA also exposes Nanoleaf effect mode as HS. Never reconstruct a scene from that HS pair.
+    const ct=a.color_mode==='color_temp',effect=state==='on'&&typeof a.effect==='string'?a.effect.trim():'';
+    const modeOK=ct?sfStripValid(a.color_temp_kelvin,1200,6500):a.color_mode==='hs';
+    const color=level>0&&modeOK&&a.effect==null&&!a.gradient&&!a.segments?goveeColor(s):null;
+    const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
+    card.className='nl '+state+(color?' lit':'')+(c.compact||c.layout==='compact'?' compact':'')+(c.animations===false?' noanim':'');
+    card.style.setProperty('--ls-c',(color||[155,163,177]).join(','));
+    card.querySelector('svg').style.opacity=color?String(level/255):'1';
+    card.querySelector('.title').textContent=c.name||shapesName(m);
+    badge.textContent=self._t(state);badge.hidden=c.show_status===false;
+    output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':'',effect].filter(Boolean).join(' · ');
+    output.hidden=c.show_tiles===false||!output.textContent;
+  }
+
   class ApplianceLedStripCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(c={}) {
-      if(huePlay(c))return {};
+      if(manualLight(c))return {};
       return {
         _: 'power energy', entity: 'light:main|light+one;light+one',
       };
@@ -345,7 +407,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_brightness: true, show_effect: true, show_power: true, show_energy: true, ...c };
-      if(huePlay(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
+      if(manualLight(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
         ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness',
           'layout','grid_options','view_layout','illustration_size','transparent','title_layout','show_tiles',
           'labels','tile_background','tile_color','text_color','label_color','card_mod','visibility'].includes(key)));
@@ -354,7 +416,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
     set hass(h) {
       const changed=this._c&&window.applianceChanged(this,h,this._c);
-      const metadata=huePlay(this._c)&&this._hass?.devices!==h.devices;
+      const metadata=manualLight(this._c)&&this._hass?.devices!==h.devices;
       this._hass=h;
       if((changed||metadata)&&!this._dragging)this._render();
     }
@@ -380,8 +442,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
-      if(huePlay(c)){
-        buildPlay(root,huePlay(c));
+      if(manualLight(c)){
+        if(shapes(c))buildShapes(root,shapes(c));
+        else buildPlay(root,huePlay(c));
         this._root=root;this._card=root.querySelector('ha-card');this._built=true;
         return;
       }
@@ -434,6 +497,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if (!this._built) this._build();
+      if(shapes(this._c))return renderShapes(this,shapes(this._c));
       if(huePlay(this._c))return renderPlay(this,huePlay(this._c));
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity);
       const raw = s ? String(s.state) : '', a = (s && s.attributes) || {};
@@ -517,10 +581,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         this._form.addEventListener('value-changed', (e) => {
           const next=e.detail.value,previous=this._c;
           const switching=Object.hasOwn(next,'model')&&next.model!==previous.model;
-          const play=huePlay(previous)||huePlay(next);
+          const manual=manualLight(previous)||manualLight(next);
           // HA forms may return only their visible fields. Keep the surrounding Lovelace config.
-          this._c=play?{...previous,...next,type:previous.type||next.type||'custom:'+TAG}:next;
-          if(switching&&play)this._draw();
+          this._c=manual?{...previous,...next,type:previous.type||next.type||'custom:'+TAG}:next;
+          if(switching&&manual)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -537,7 +601,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)}))]}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)})),...Object.entries(SHAPES).map(([value,m])=>({value,label:shapesName(m)}))]}}},
         { name: 'shape', selector: { select: { mode: 'dropdown', options: [{ value: 'strip', label: window.applianceEditorLabel('shape_strip', this._hass) }, { value: 'bars', label: window.applianceEditorLabel('shape_bars', this._hass) }] } } },
         ent('entity', ['light', 'switch', 'input_boolean']), { name: 'color', selector: { text: {} } }, { name: 'color2', selector: { text: {} } },
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
@@ -546,7 +610,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), bool('color_palette', false), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
-      if(huePlay(this._c))this._form.schema=[
+      if(manualLight(this._c))this._form.schema=[
         this._form.schema.find(f=>f.name==='model'),{...ent('entity','light'),required:true},
         ...this._form.schema.filter(f=>['name','illustration_size','transparent'].includes(f.name)),
         window.applianceLanguageField(T),bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations')

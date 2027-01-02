@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Nanoleaf Shapes Hexagons](nanoleaf-shapes.md) for two read-only NL42 nine-panel kits.
+
 See [Hue Play single bars](hue-play-bars.md) for read-only Hue Bridge light reports.
 
 See [Govee light bars](govee-bars.md) for five exact finish choices on the existing LED strip card.

@@ -7262,6 +7262,42 @@ for(const sku of ['7820130P7','7820131P7']){
  }
 }
 
+// Nanoleaf Shapes NL42 UK nine-panel kits. One controller, no inferred layout, no commands.
+{
+ const id='light.shapes',type='custom:appliance-led-strip-card',a={brightness:204,color_mode:'hs',hs_color:[180,100],supported_color_modes:['hs','color_temp']};
+ for(const [model,sku] of [['nanoleaf_nl42_0002hx_9pk','NL42-0002HX-9PK'],['nanoleaf_nl42_0102hx_9pk','NL42-0102HX-9PK']])for(const compact of [false,true]){
+  const cfg={model,type,compact,entity:id,device:['wrong'],extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'},show_controls:true};
+  const c=card('led-strip',cfg,[mk(id,'on',a)],'en'),q=s=>c.sr.querySelector(s),cls=s=>q('ha-card').classList.contains(s);
+  const put=(st,attrs=a,platform='nanoleaf',device='NL42')=>{
+   const h=hassOf([mk(id,st,attrs),mk('light.decoy','on',a)],'en');
+   h.entities={[id]:{platform,device_id:'controller'}};h.devices={controller:{model:device}};c.el.hass=h;
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+   ok(model+' read only '+st,!h.calls.length&&!q('button,input,select,.ctl,.ac-xc'));
+  };
+  ok(model+' exact front',q('svg').dataset.sku===sku&&q('svg').dataset.view==='front'&&c.sr.querySelectorAll('.nl-panel').length===9);
+  ok(model+' HS',cls('on')&&cls('lit')&&q('ha-card').style.getPropertyValue('--ls-c')==='0,255,255'&&q('output').textContent==='80 %');
+  ok(model+' no stale mappings',!c.el._c.device&&!c.el._c.extra_controls&&!c.el._c.tap_action);
+  put('on',{...a,color_mode:'color_temp',color_temp_kelvin:2700});
+  ok(model+' reported white',cls('lit')&&q('output').textContent.includes('2700 K'));
+  for(const bad of [{effect:'<b>Ocean</b>'},{effect:'none'},{gradient:[[0,1,2]]},{segments:[1]},{color_mode:'rgb',rgb_color:[0,255,0]},{hs_color:[361,30]},{brightness:'125'},{brightness:0},{color_mode:'color_temp',color_temp_kelvin:8000}]){
+   put('on',{...a,...bad});ok(model+' no invented colour '+JSON.stringify(bad),cls('on')&&!cls('lit')&&!q('output b')&&(!bad.effect||q('output').textContent.includes(bad.effect)));
+  }
+  for(const st of ['off','unknown','unavailable']){put(st);ok(model+' neutral '+st,cls(st)&&!cls('lit')&&q('output').hidden&&getComputedStyle(q('.badge'),'::before').animationName==='none')}
+  for(const bad of [{restored:true},{assumed_state:true},{entity_id:[id]}]){put('on',{...a,...bad});ok(model+' invalid',cls('unavailable')&&!cls('lit'))}
+  put('on',a,'group');ok(model+' platform',cls('unavailable'));
+  put('on',a,'nanoleaf','NL59');ok(model+' different controller',cls('unavailable'));
+  put('on');ok(model+' recovers',cls('lit'));
+  c.el.setConfig({...cfg,animations:false});ok(model+' motion disabled',getComputedStyle(q('.badge'),'::before').animationName==='none');
+  c.el.remove();
+  const ed=document.createElement('appliance-led-strip-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({type,entity:id,model:'',layout:'compact',controls_size:130,illustration_size:85});
+  const f=ed.querySelector('ha-form'),pick=value=>f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:value}}}));
+  pick(model);ok(model+' editor',f.data.type===type&&f.data.layout==='compact'&&f.schema.find(x=>x.name==='entity').selector.entity.domain==='light'&&!f.schema.some(x=>x.name==='device'));
+  ok(model+' selector',f.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  pick('');ok(model+' editor round trip',f.data.type===type&&f.data.controls_size===130&&f.data.illustration_size===85&&f.schema.some(x=>x.name==='device'));
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
