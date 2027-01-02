@@ -2,7 +2,7 @@
 
 See [IKEA STARKVIND floor and table models](ikea-starkvind.md) for read-only ZHA fan reports.
 
-For read-only Philips CoAP fan reports, see [PureProtect Mini 900 and Quiet 2200](philips-mini-quiet.md) and [PureProtect 3200 and Pro 4200](philips-pureprotect.md).
+For read-only Philips CoAP fan reports, see [2000i](philips-2000i.md), [PureProtect Mini 900 and Quiet 2200](philips-mini-quiet.md) and [PureProtect 3200 and Pro 4200](philips-pureprotect.md).
 
 For read-only VeSync fan reports, see [Levoit Core smart air purifiers](levoit-core.md) and [Levoit Vital](levoit-vital.md).
 

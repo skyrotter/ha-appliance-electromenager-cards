@@ -7867,7 +7867,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 // Philips PureProtect CoAP reports
 {const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
- for(const code of ['AC3220/10','AC3221/13','AC4220/12','AC4221/11','AC0950/10','AC0951/13','AC2210/10','AC2220/10']){
+ for(const code of ['AC3220/10','AC3221/13','AC4220/12','AC4221/11','AC0950/10','AC0951/13','AC2210/10','AC2220/10','AC2936/33','AC2959/53']){
   const model='philips_'+code.toLowerCase().replace('/','_'),id='fan.pureprotect';
   const c=card('air-purifier',{model,entity:id,extra_controls:[{entity:'switch.bad'}],tap_action:{action:'toggle'}},[mk(id,'on',{percentage:40})],'en');
   const q=k=>c.sr.querySelector(k),check=(name,v)=>ok(model+' '+name,v);
@@ -7876,21 +7876,22 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
    h.entities={[id]:{device_id:'one',platform}};h.devices={one:{model:device}};c.el.hass=h;return h;
   };
   check('selector and front',form.includes(model)&&q('.pp-front').dataset.model===code&&q('.pp-front').dataset.view==='front');
-  const mini=code.startsWith('AC09');
+  const classic=code.startsWith('AC29'), mini=code.startsWith('AC09')||classic;
+  if(classic){feed('on',{preset_mode:'medium'});check('no unsupported medium',q('section').hidden);}
   for(const percentage of mini?[33,66,100]:[20,40,60,80,100]){
    feed('on',{percentage},code.slice(0,6));check('reported speed '+percentage,q('.pp-speed b').textContent===percentage+' %'&&q('.pp-preset').hidden);
   }
-  for(const preset_mode of ['auto','medium','turbo','sleep']){
+  for(const preset_mode of ['auto',classic?'gentle':'medium','turbo','sleep']){
    feed('on',{preset_mode,preset_modes:[preset_mode]});check('preset '+preset_mode,q('.pp-preset b').textContent===preset_mode&&q('.pp-speed').hidden);
   }
-  for(const attrs of [{percentage:50},{percentage:'40'},{percentage:40,supported_features:8},{preset_mode:'auto',supported_features:1},{preset_mode:'eco'},{percentage:80,preset_mode:'turbo'},{preset_mode:'auto',preset_modes:['sleep']}]){
+  for(const attrs of [{percentage:50},{percentage:'40'},{percentage:mini?33:40,supported_features:8},{preset_mode:'auto',supported_features:1},{preset_mode:'eco'},{percentage:80,preset_mode:'turbo'},{preset_mode:'auto',preset_modes:['sleep']}]){
    feed('on',attrs);check('reject '+JSON.stringify(attrs),q('section').hidden);
   }
   for(const state of ['off','unavailable','unknown']){
    feed(state,{percentage:80});check('clear stale '+state,q('ha-card').dataset.state===state&&q('section').hidden&&!q('.pp-speed b').textContent);
   }
   if(mini){
-   for(const [preset_mode,percentage] of [['sleep',33],['medium',66],['turbo',100]]){
+   for(const [preset_mode,percentage] of [['sleep',33],[classic?'gentle':'medium',66],['turbo',100]]){
     feed('on',{percentage,preset_mode});check('paired '+preset_mode,!q('.pp-speed').hidden&&!q('.pp-preset').hidden);
     feed('on',{percentage:percentage===33?66:33,preset_mode});check('conflicting '+preset_mode,q('section').hidden);
    }
