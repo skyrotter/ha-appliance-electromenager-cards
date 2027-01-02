@@ -729,7 +729,8 @@ ApplianceCardBase.prototype._compute = function () {
     // bacs gérés séparément : l'état de la carte est celui du bac le plus « actif » ; la prise coupée l'emporte
     const list = basketList(c);
     if (list.length) {
-      m.bk = list.map((b) => {
+      m.bkWhole = basketWhole(S(c.active_basket));
+      m.bk = (m.bkWhole ? list.slice(0, 1) : list).map((b) => {
         const t = S(b.temperature), g = S(b.target_temperature), st = m.status === "off" && sw ? "off" : basketStatus(S(b.entity));
         const run = ["cooking", "preheating", "bk_wait", "paused", "bk_out"].includes(st), rem = run ? parseRemaining(S(b.remaining)) : null, dur = parseRemaining(S(b.duration));
         return { b, st, rem: rem > 0 ? rem : null, temp: num(t), target: run || st === "ready" ? num(g) : null, unit: (t || g)?.attributes?.unit_of_measurement || m.tempUnit,
@@ -737,6 +738,7 @@ ApplianceCardBase.prototype._compute = function () {
       });
       const best = ["cooking", "preheating", "bk_out", "paused", "bk_wait", "ready", "finished", "idle"].find((s) => m.bk.some((x) => x.st === s));
       if (best) m.status = best;
+      m.bkSync = !m.bkWhole && m.bk.length > 1 && isOn(S(c.sync)) && !["off", "unavailable"].includes(m.status);
       // fin de la cuisson = celle du dernier bac
       const last = m.bk.filter((x) => x.rem != null).sort((x, y) => y.rem - x.rem)[0];
       if (last && !c.remaining) m.remaining = last.rem;
