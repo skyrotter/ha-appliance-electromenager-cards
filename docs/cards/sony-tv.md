@@ -1,6 +1,6 @@
 # Sony BRAVIA televisions
 
-Twenty-seven exact reference sets have straight-on vector drawings. The bezel and stand treatment follow the representative set's listed hardware. Drawings are schematic; stand widths below are Sony's published figures, not dimensions to take from the drawing.
+Thirty-one exact reference sets have straight-on vector drawings. The bezel and stand treatment follow the representative set's listed hardware. Drawings are schematic; stand widths below are Sony's published figures, not dimensions to take from the drawing.
 
 ![Historical six-model Sony BRAVIA captured fixture preview; the expanded range awaits a fresh complete capture](../sony-bravia-preview.gif)
 
@@ -59,3 +59,33 @@ The [UK 7 II family](https://www.sony.co.uk/bravia/products/bravia-7m2) lists 50
 All exact fronts respect normalized numeric HA volume and actual string source reporting, and validate supported action bits before dispatching media controls. No app name implies playback, no input or physical LED status is manufactured. This independent Sony-only checkpoint retains the historical six-set actual gallery from a narrower candidate; fresh model gallery, focused checks and full baseline still need running for the new exact target.
 
 ![Representative SONY front and reported-state animation captured from the local Home Assistant card fixture; not a physical device recording](../sony-av-state-preview.gif)
+
+## Sony BRAVIA XR X90L UK
+
+The 2023 UK series has a seamless aluminium edge and dark silver slim wedge feet. The [Sony UK store](https://www.sony.co.uk/store/product/xr55x90lu/X90L-X91BL-7C-BRAVIA-XR-7C-Full-Array-LED-7C-4K-Ultra-HD-7C-High-Dynamic-Range-28HDR-29-7C-Smart-TV-28Google-TV-29) describes three stand positions for these four sizes. Sony's linked specifications give approximate dimensions in millimetres after conversion. The drawings use each set's actual panel ratio, stand span and lift.
+
+| Model key | Sony UK | Bare W × H | Normal / raised H | Standard / narrow span |
+|---|---|---|---|---|
+| `sony_xr55x90l` | [XR-55X90L](https://www.sony.co.uk/electronics/support/televisions-projectors-lcd-tvs-android-/xr-55x90l/specifications) | 1225 × 707 | 738 / 778 | 1067 / 404 |
+| `sony_xr65x90l` | [XR-65X90L](https://www.sony.co.uk/electronics/support/televisions-projectors-lcd-tvs-android-/xr-65x90l/specifications) | 1445 × 831 | 861 / 901 | 1209 / 472 |
+| `sony_xr75x90l` | [XR-75X90L](https://www.sony.co.uk/electronics/support/televisions-projectors-lcd-tvs-android-/xr-75x90l/specifications) | 1668 × 959 | 992 / 1032 | 1426 / 502 |
+| `sony_xr85x90l` | [XR-85X90L](https://www.sony.co.uk/electronics/support/televisions-projectors-lcd-tvs-android-/xr-85x90l/specifications) | 1891 × 1085 | 1120 / 1160 | 1549 / 591 |
+
+```yaml
+type: custom:appliance-tv-card
+model: sony_xr65x90l
+entity: media_player.living_room_bravia
+style: feet_narrow
+```
+
+Use `feet` (default), `feet_narrow`, `feet_soundbar` or `wall`. Unsupported combinations use standard feet. All face forward. The 98-inch version and X91 variants are excluded.
+
+Select a [Sony BRAVIA TV](https://www.home-assistant.io/integrations/braviatv/) media player with the matching [Sony device registry identity](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/braviatv/entity.py#L26-L34). A [user report](https://www.reddit.com/r/homeassistant/comments/1x05x3x/what_tv_brand_works_well_with_home_assistant_when/) describes X90L use with Home Assistant. It does not establish every regional firmware or registry identifier. Check that your device exposes the exact hyphenated XR code as its model ID or, if absent, model. A missing registry, generic identifier, mismatched model, other platform, assumed or restored state leaves this profile unavailable.
+
+The [Core media player](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/braviatv/media_player.py#L64-L92) reports on/off, input, volume and mute. These profiles show only those fields. The power glyph pulses on an explicit on report, pauses offscreen and stays still with reduced motion. No playback, poster, programme or physical light state is inferred. No device commands are added.
+
+Chromium previews use synthetic entity and registry fixtures. From left to right the mounts are standard, narrow, raised and wall.
+
+![X90L on, off and unavailable](../sony-x90l-states.gif)
+
+[320 px](../sony-x90l-320.png) · [160 px split](../sony-x90l-160.png) · [Reduced motion 320 px](../sony-x90l-320-reduced.png) · [Reduced motion 160 px](../sony-x90l-160-reduced.png)

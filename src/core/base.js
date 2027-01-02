@@ -90,7 +90,7 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    if (this.constructor.kind==="tv" && lgExactTvModel(config)) {
+    if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
@@ -274,7 +274,8 @@ class ApplianceCardBase extends HTMLElement {
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
     const exactLg = this._kind === "tv" && lgExactTvModel(this._config);
     const hisense = this._kind === "tv" && hisenseTvModel(this._config);
-    const svg = (exactLg ? lgExactFront(this._config,exactLg) : hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const x90 = this._kind === "tv" && x90Model(this._config);
+    const svg = (x90 ? x90Front(this._config,x90) : exactLg ? lgExactFront(this._config,exactLg) : hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}

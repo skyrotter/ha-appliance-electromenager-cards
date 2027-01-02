@@ -199,3 +199,10 @@
 .k-tv.epson-tv-active.st-screen_on:not(.epson-scene-dark) .epson-optical-light { opacity: 1; }
 .k-tv.no-anim .epson-optical-light { transition: none; }
 @media (prefers-reduced-motion: reduce) { .epson-projector .epson-optical-light { transition: none !important; } }
+
+.x90-on { opacity:0 }
+.k-tv.st-screen_on .x90-on { opacity:1 }
+@media(prefers-reduced-motion:no-preference){
+  .k-tv.st-screen_on:not(.no-anim) .x90-halo { animation:x90-power 2.6s ease-in-out infinite alternate }
+}
+@keyframes x90-power { from{opacity:.15} to{opacity:.88} }
