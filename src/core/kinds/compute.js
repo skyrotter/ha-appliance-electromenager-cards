@@ -47,20 +47,21 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
-// A native manually mapped Hisense media_player is the only source of TV
+// A manually mapped Hisense or exact LG media_player is the only source of TV
 // status. A plug, source/casting or an app name does not imply playback.
 const HISENSE_STATE = Object.freeze({ off:"off", standby:"standby", on:"screen_on", idle:"screen_on", playing:"screen_on", paused:"screen_on", buffering:"screen_on" });
 const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE",playing:"PLAY",paused:"PAUSE",buffering:"WAIT"});
-function hisenseTvReport(m,c,hass) {
+function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
   // A user may map a remote integration that only estimates playback. Keep it on, not playing.
-  if(["playing","paused","buffering","idle"].includes(raw)&&!philipsReportedPlayback(hass,c,m.main))raw="on";
+  if(["playing","paused","buffering","idle"].includes(raw)&&!philipsReportedPlayback(hass,c,m.main))raw=lgExactTvModel(c)?"unknown":"on";
   const valid=Object.prototype.hasOwnProperty.call(HISENSE_STATE,raw);
   m.status=valid?HISENSE_STATE[raw]:"unavailable";
   const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
   const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
   const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
-  m.hisense={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  if (!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
   // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
   m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
   return m;
@@ -86,7 +87,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (kind==="tv" && hisenseTvModel(c)) return hisenseTvReport(m,c,hass);
+  if (kind==="tv" && readOnlyTvModel(c)) return readOnlyTvReport(m,c,hass);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

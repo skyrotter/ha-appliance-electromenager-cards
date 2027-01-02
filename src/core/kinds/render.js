@@ -15,7 +15,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
-    "wrap", c.layout === "split" ? "layout-split" : "", m.hisense ? "hisense-wide" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    "wrap", c.layout === "split" ? "layout-split" : "", m.readOnlyTv ? "hisense-wide" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -62,7 +62,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map(Number) : null;
     if (rgb && rgb.every(Number.isFinite)) w.style.setProperty("--ambi-c", `rgb(${rgb.join(",")})`); else w.style.removeProperty("--ambi-c");
   }
-  if (kind === "tv" && !m.hisense) this._tvScreen(m); // source à l'écran (#1093)
+  if (kind === "tv" && !m.readOnlyTv) this._tvScreen(m); // source à l'écran (#1093)
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
@@ -140,7 +140,7 @@ ApplianceCardBase.prototype._render = function (m) {
     }
     this._psPrev = m.status;
   }
-  if (kind === "tv" && !m.hisense) {
+  if (kind === "tv" && !m.readOnlyTv) {
     const prev = this._tvPrev, on = m.status === "screen_on";
     const scr = this.shadowRoot.querySelector(".tv-flash");
     if (prev !== undefined && scr && (prev === "screen_on") !== on) {
@@ -151,7 +151,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
-  if (m.hisense) { const g=sr.querySelector(".hisense-tv"); if(g){g.dataset.hisReported=m.hisense.raw||"unavailable";g.querySelector(".his-state").textContent=m.hisense.display;} }
+  if (m.hisense) { const g=sr.querySelector(".hisense-tv"); if(g){g.dataset.hisReported=m.readOnlyTv.raw||"unavailable";g.querySelector(".his-state").textContent=m.readOnlyTv.display;} }
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -400,8 +400,9 @@ ApplianceCardBase.prototype._render = function (m) {
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
-  if (m.hisense && m.hisense.raw) { statusTxt=stateText(hass,m.main); if(c.show_media!==false && m.hisense.app) statusTxt += ` · ${m.hisense.app}`; }
-  if (kind === "tv" && !m.hisense && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
+  if (m.readOnlyTv && m.main?.state==="unknown" && lgExactTvModel(c)) statusTxt=stateText(hass,m.main);
+  if (m.readOnlyTv && m.readOnlyTv.raw) { statusTxt=stateText(hass,m.main); if(c.show_media!==false && m.readOnlyTv.app) statusTxt += ` · ${m.readOnlyTv.app}`; }
+  if (kind === "tv" && !m.readOnlyTv && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
     const a = m.main.attributes || {}, what = m.tv ? m.tv.src : m.reportedTvScene ? [a.app_name,m.reportedTvPlayback?a.media_title:null,a.source].find(v=>typeof v==="string"&&v.trim()) : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
@@ -418,13 +419,13 @@ ApplianceCardBase.prototype._render = function (m) {
   else if (m.delayEnd > 0) sub = `${tr(hass, "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.delayEnd * 60000))}`;
   if (spOn && !sub && m.track && c.show_media !== false) sub = m.track;
   if (m.note && !sub) sub = m.note; // LG ThinQ notification
-  if (m.hisense && c.show_media!==false && m.hisense.title && !sub) sub=m.hisense.title;
+  if (m.readOnlyTv && c.show_media!==false && m.readOnlyTv.title && !sub) sub=m.readOnlyTv.title;
   if (m.tvSub && !sub) sub = m.tvSub; // LG television: title, sound output
 
   if (kind === "smart_speaker" && !sub && c.show_media !== false && UNIFI_SPK[spkModel(c)]) sub = "\u00a0"; // UniFi: the line of the title keeps its place, the drawing does not move
   // téléviseur avec boutons de commande : volume en % sous l'état (sourdine en rouge)
   let subMute = false;
-  if (kind === "tv" && !m.hisense && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
+  if (kind === "tv" && !m.readOnlyTv && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
     if (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(v)) { subMute = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
@@ -744,7 +745,7 @@ ApplianceCardBase.prototype._render = function (m) {
         rg.onblur = () => { this._avDrag = false; };
       }
     }
-  } else if (kind === "tv" && !m.hisense && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "tv" && !m.readOnlyTv && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // télé / vidéoprojecteur, en 2 rangées : marche / arrêt (vert), chaîne +, chaîne −, lecture / pause (bleu en pause) ;
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
@@ -974,8 +975,8 @@ ApplianceCardBase.prototype._render = function (m) {
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
     if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
-  } else if (kind==="tv" && m.hisense) {
-    const h=m.hisense;
+  } else if (kind==="tv" && m.readOnlyTv) {
+    const h=m.readOnlyTv;
     if (m.status==="screen_on" && c.show_source!==false && h.source) tile("mdi:video-input-hdmi",h.source,lb("source"),c.entity);
     if (m.status==="screen_on" && c.show_volume!==false && h.volume!=null) tile(h.muted===true?"mdi:volume-off":"mdi:volume-high",`${Math.round(h.volume*100)} %`,lb("volume"),c.entity,h.muted===true?"warn":"");
   } else if (kind === "tv") {

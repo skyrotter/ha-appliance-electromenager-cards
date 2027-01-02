@@ -1,5 +1,7 @@
 # LG televisions and soundbars
 
+For exact regional models with read-only states, see [LG webOS televisions by model number](lg-webos-exact.md).
+
 Drawings for the [TV card](tv-range-hood.md) and the [soundbar card](soundbar.md), chosen with `model`. Straight from the front, in proportion to the sizes LG gives; the set keeps the same outline in every state. No real app logo and no programme picture is drawn. A thin light line keeps a black television visible on a dark theme.
 
 ![LG televisions and soundbars while playing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/lg-tv-soundbars.webp)

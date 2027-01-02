@@ -90,6 +90,11 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    if (this.constructor.kind==="tv" && lgExactTvModel(config)) {
+      // A legacy preset can leave controls, photos or inferred sensors behind.
+      const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
+      config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -239,7 +244,7 @@ class ApplianceCardBase extends HTMLElement {
   // fixe 120 × 140 (clim, récepteur AV : appareils larges et plats). Sans animation, on ne mesure que l'appareil ; effets en cours
   // (air de la clim, ondes sonores…), la zone s'agrandit pour les contenir. Option autofit: false pour revenir au format fixe.
   _fit(fxOn) {
-    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && (this._lg || hisenseTvModel(this._config)) ? ".lgfit" : ""); // LG televisions: as wide as the card
+    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && (this._lg || readOnlyTvModel(this._config)) ? ".lgfit" : ""); // LG televisions: as wide as the card
     if (!sel || this._config.autofit === false || this._config.layout === "split") return;
     const il = this.shadowRoot && this.shadowRoot.querySelector(".illus"), sv = il && il.querySelector("svg");
     if (!sv) return;
@@ -267,8 +272,9 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
+    const exactLg = this._kind === "tv" && lgExactTvModel(this._config);
     const hisense = this._kind === "tv" && hisenseTvModel(this._config);
-    const svg = (hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const svg = (exactLg ? lgExactFront(this._config,exactLg) : hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -797,7 +803,7 @@ class ApplianceCardBase extends HTMLElement {
     host.remove();
   }
   _sourcePopup() {
-    if(this._kind==="tv"&&hisenseTvModel(this._config))return;
+    if(this._kind==="tv"&&readOnlyTvModel(this._config))return;
     const hass = this._hass, c = this._config, id = c.entity, st = id && hass.states[id];
     if (!st) return;
     if(this._kind==="tv"&&epsonProjectorModel(c)&&!epsonPhysicalPower(hass,c,st))return;
@@ -865,7 +871,7 @@ class ApplianceCardBase extends HTMLElement {
 
   // boutons de l'enceinte / du téléviseur : services media_player (volume par pas de volume_step, 5 % par défaut (1 % pour un téléviseur), si volume_set est disponible)
   _spkCmd(key) {
-    if(this._kind==="tv"&&hisenseTvModel(this._config))return;
+    if(this._kind==="tv"&&readOnlyTvModel(this._config))return;
     const hass = this._hass, id = this._config.entity, st = id && hass.states[id];
     if (!st) return;
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace

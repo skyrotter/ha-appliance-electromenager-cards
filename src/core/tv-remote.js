@@ -37,7 +37,7 @@ const tvPicGuard = (root) => root.querySelectorAll("img[data-fb]").forEach((im) 
 
 // comment envoyer une touche : { how, id, map } ; null si l'intégration n'a aucun moyen connu
 ApplianceCardBase.prototype._tvWay = function () {
-  if(hisenseTvModel(this._config))return null;
+  if(readOnlyTvModel(this._config))return null;
   const c = this._config, reg = (this._hass && this._hass.entities) || {}, me = reg[c.entity] || {}, p = me.platform;
   if (reportedTvBrand(c)) {
     const id=c.entity_remote, brand=reportedTvBrand(c), family=tclTvModel(c)?.[1]||"", rp=(reg[id]||{}).platform;
@@ -54,7 +54,7 @@ ApplianceCardBase.prototype._tvWay = function () {
   return twin ? remote(twin.entity_id) : c.keys ? { how: "send_key", id: c.entity, map: TV_KEYS.samsungtv } : null;
 };
 ApplianceCardBase.prototype._tvKey = function (k) {
-  if(hisenseTvModel(this._config))return;
+  if(readOnlyTvModel(this._config))return;
   const hass = this._hass, own = (this._config.keys || {})[k], w = this._tvWay();
   if (own && typeof own === "object") { window.applianceRunAction(this, own); return; }
   if (!w) return;
@@ -66,7 +66,7 @@ ApplianceCardBase.prototype._tvKey = function (k) {
 };
 // raccourci : action libre, sinon source, puis chaîne ou appli (après 1,5 s si la source vient de changer)
 ApplianceCardBase.prototype._tvShortcut = async function (s) {
-  if(hisenseTvModel(this._config))return;
+  if(readOnlyTvModel(this._config))return;
   const hass = this._hass, c = this._config, id = c.entity;
   if(epsonProjectorModel(c)&&!epsonPhysicalPower(hass,c,hass?.states[id]))return;
   if (s.tap_action) { window.applianceRunAction(this, s.tap_action); return; }
