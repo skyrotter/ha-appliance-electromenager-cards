@@ -224,6 +224,52 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     </svg>`;
   }
   // One HA light supplies a single current colour. A scene name carries no pixel data.
+  // One manually mapped Hue Bridge luminaire. The finish is never inferred from the bridge.
+  const HUE_PLAY={
+    hue_play_7820130p7:{sku:'7820130P7',finish:'Black'},
+    hue_play_7820131p7:{sku:'7820131P7',finish:'White'}
+  };
+  const huePlay=c=>Object.hasOwn(HUE_PLAY,c?.model)?HUE_PLAY[c.model]:null;
+  const playName=m=>'Hue Play · '+m.finish;
+  function buildPlay(root,m){
+    const white=m.finish==='White';
+    root.innerHTML=`<style>${CSS}
+      .play .title{display:block;white-space:normal;overflow-wrap:anywhere}
+      ha-card.play svg{flex:1 1 auto;cursor:default;height:auto;min-height:52px}
+      .play [hidden]{display:none}
+      .play output{font-size:12px;text-align:center}
+      @keyframes play-report{50%{box-shadow:0 0 0 3px rgba(var(--ls-c),.25)}}
+      @media(prefers-reduced-motion:no-preference){.play.on:not(.noanim) .badge{animation:play-report 2.4s ease-in-out infinite}}
+      </style><ha-card>
+      <div class="head"><div class="title"></div><div class="badge"></div></div>
+      <svg class="play-front" viewBox="0 0 270 108" data-view="front" data-sku="${m.sku}" role="img" aria-label="${playName(m)}">
+        <defs><linearGradient id="play-shell" x2="0" y2="1">
+          <stop stop-color="${white?'#fff':'#51525b'}"/><stop offset=".44" stop-color="${white?'#eceef2':'#1e2026'}"/>
+          <stop offset="1" stop-color="${white?'#b6bcc5':'#090a0c'}"/>
+        </linearGradient></defs>
+        <rect x="14" y="33" width="242" height="42" rx="21" fill="url(#play-shell)" stroke="${white?'#b4b9c2':'#646870'}"/>
+        <rect x="17" y="36" width="236" height="36" rx="18" fill="#c6cbd1"/>
+        <rect class="play-emitter" x="17" y="36" width="236" height="36" rx="18" fill="rgb(var(--ls-c))"/>
+      </svg><output></output></ha-card>`;
+  }
+  function renderPlay(self,m){
+    const c=self._c,h=self._hass,id=c.entity,s=h.states[id],a=s?.attributes||{},reg=h.entities?.[id];
+    const valid=/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&(!reg?.platform||reg.platform==='hue')&&
+      !a.assumed_state&&!a.is_hue_group&&!Array.isArray(a.entity_id);
+    const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
+    const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
+    const ct=a.color_mode==='color_temp';
+    const color=level!==null&&level>0&&(!a.effect||/^(none|off|no_effect)$/i.test(a.effect))&&
+      (!ct||sfStripValid(a.color_temp_kelvin,2000,6500))?goveeColor(s):null;
+    const card=self._card,badge=card.querySelector('.badge'),output=card.querySelector('output');
+    card.className='play '+state+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+    card.style.setProperty('--ls-c',(color||[155,163,177]).join(','));
+    card.querySelector('.play-emitter').style.opacity=color?String(level/255):'0';
+    card.querySelector('.title').textContent=c.name||playName(m);
+    badge.textContent=self._t(state);badge.hidden=c.show_status===false;
+    output.textContent=[level!==null&&c.show_brightness!==false?self._fmt(level*100/255)+' %':'',ct&&color?a.color_temp_kelvin+' K':''].filter(Boolean).join(' · ');
+    output.hidden=!output.textContent;
+  }
   function goveeColor(s){
     const a=s?.attributes||{},mode=a.color_mode;
     if(s?.state!=='on'||!Array.isArray(a.supported_color_modes)||!a.supported_color_modes.includes(mode))return null;
@@ -292,6 +338,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_brightness: true, show_effect: true, show_power: true, show_energy: true, ...c };
+      if(huePlay(c))this._c=Object.fromEntries(Object.entries(c).filter(([key])=>
+        ['type','model','entity','name','compact','language','locale','animations','show_status','show_brightness'].includes(key)));
       this._built = false; // reconstruit aussi le dessin quand `shape` change
       if (this._hass) this._render();
     }
@@ -318,6 +366,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
+      if(huePlay(c)){
+        buildPlay(root,huePlay(c));
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+        return;
+      }
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lstitle"></div><div class="badge" id="lsbadge"></div></div>
         ${govee(c)?goveeArt(govee(c)):shNoluStrip(c)?shNoluStripArt(shNoluStrip(c)):sfStrip(c)?sfStripArt(sfStrip(c)):SVG((c.name || this._t('name')).replace(/"/g, ''), c.shape)}
@@ -367,6 +420,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if (!this._built) this._build();
+      if(huePlay(this._c))return renderPlay(this,huePlay(this._c));
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity);
       const raw = s ? String(s.state) : '', a = (s && s.attributes) || {};
       const shNolu=nativeStrip(c), shNoluC=shNolu?nativeStripCaps(c,s):null, shNoluB=shNolu&&shNoluC?.ok&&shNoluStripValid(a.brightness,0,255)?a.brightness/255:null;
@@ -464,7 +518,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)}))]}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label})),...Object.entries(GOVEE_BARS).map(([value,m])=>({value,label:goveeName(m)})),...Object.entries(HUE_PLAY).map(([value,m])=>({value,label:playName(m)}))]}}},
         { name: 'shape', selector: { select: { mode: 'dropdown', options: [{ value: 'strip', label: window.applianceEditorLabel('shape_strip', this._hass) }, { value: 'bars', label: window.applianceEditorLabel('shape_bars', this._hass) }] } } },
         ent('entity', ['light', 'switch', 'input_boolean']), { name: 'color', selector: { text: {} } }, { name: 'color2', selector: { text: {} } },
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
@@ -472,6 +526,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), bool('color_palette', false), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
+      ];
+      if(huePlay(this._c))this._form.schema=[
+        this._form.schema.find(f=>f.name==='model'),ent('entity','light'),{name:'name',selector:{text:{}}},
+        window.applianceLanguageField(T),bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations')
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);

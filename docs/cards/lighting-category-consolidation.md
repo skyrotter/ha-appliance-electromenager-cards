@@ -3,8 +3,8 @@
 This source-preserving change combines the exact tested bulb, dimmer and LED-strip additions on the existing lighting card kinds.
 
 - 28 ordinary bulb/dimmer choices, 10 colour bulb/controllers and 6 filament bulb choices, including 13 exact Wave radio order-code aliases (aliases are not additional model keys).
-- 22 LED-strip choices (7 Shelly Nolu kit layouts, 10 exact SONOFF strips and 5 [Govee light bar finishes](govee-bars.md)) with the validated compact auto-height front geometry.
-- 66 distinct new native selectors. Legacy light cards, artwork, existing controls and manual entity mapping remain identical.
+- 24 LED-strip choices (7 Shelly Nolu kit layouts, 10 exact SONOFF strips, 5 [Govee light bar finishes](govee-bars.md) and 2 [Hue Play single bars](hue-play-bars.md)) with the validated compact auto-height front geometry.
+- 68 distinct new native selectors. Legacy light cards, artwork, existing controls and manual entity mapping remain identical.
 
 ## Actual light states, without fabricated gradients
 

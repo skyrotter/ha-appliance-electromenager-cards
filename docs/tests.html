@@ -7016,12 +7016,34 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 
 
+// Hue Play LED-strip fronts, one explicit light and no commands.
+for(const sku of ['7820130P7','7820131P7']){
+ const model='hue_play_'+sku.toLowerCase(),id='light.play';
+ const ed=document.createElement('appliance-led-strip-card-editor');ed.setConfig({model});ed.hass=hassOf([],'en');
+ const schema=ed.querySelector('ha-form').schema;
+ ok(model+' editor',schema.find(x=>x.name==='model').selector.select.options.some(x=>x.value===model)&&!schema.some(x=>x.name==='show_controls'));
+ const attrs={brightness:153,color_mode:'xy',supported_color_modes:['xy','color_temp'],xy_color:[.3,.35]};
+ const c=card('led-strip',{model,entity:id,show_controls:true,extra_controls:[{entity:'switch.bad'}],tap_action:{action:'toggle'}},[mk(id,'on',attrs)],'en');
+ const q=s=>c.sr.querySelector(s),feed=(state,extra={},platform='hue')=>{
+  const h=hassOf([mk(id,state,{...attrs,...extra})],'en');h.entities={[id]:{platform}};c.el.hass=h;return h;
+ };
+ ok(model+' mapped front',q('.play-front').dataset.sku===sku&&q('.play-emitter').style.opacity==='0.6'&&!q('button,input')&&!c.el._c.tap_action);
+ feed('on',{color_mode:'color_temp',color_temp_kelvin:2700});
+ ok(model+' reported white',q('output').textContent.includes('2700 K'));
+ for(const extra of [{effect:'prism'},{xy_color:[1,1]},{brightness:null},{brightness:256},{is_hue_group:true},{assumed_state:true}]){
+  const h=feed('on',extra);ok(model+' no invented glow '+JSON.stringify(extra),q('.play-emitter').style.opacity==='0'&&!h.calls.length);
+ }
+ for(const state of ['off','unknown','unavailable']){
+  feed(state);ok(model+' '+state,q('ha-card').classList.contains(state)&&q('output').hidden&&q('.play-emitter').style.opacity==='0');
+ }
+ feed('on',{},'other');ok(model+' wrong platform',!!q('.unavailable'));c.el.remove();
+}
 // Govee local light bars, whole-light reports only.
 {
  const options=['h6046_white','h6046_black','h6047_standard','h6056_silver','h6056_black'];
  const ed=document.createElement('appliance-led-strip-card-editor');ed.setConfig({model:'govee_h6046_white'});ed.hass=hassOf([],'en');
  const picker=ed._form.schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
- ok('Govee and retained LED choices',picker.length===23&&picker.includes('sonoff_l3_5m_p')&&options.every(v=>picker.includes('govee_'+v)));
+ ok('Govee and retained LED choices',picker.length===25&&new Set(picker).size===25&&picker.includes('sonoff_l3_5m_p')&&options.every(v=>picker.includes('govee_'+v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};

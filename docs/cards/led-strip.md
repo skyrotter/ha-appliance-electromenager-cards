@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Hue Play single bars](hue-play-bars.md) for read-only Hue Bridge light reports.
+
 See [Govee light bars](govee-bars.md) for five exact finish choices on the existing LED strip card.
 
 <p align="center"><img src="../led-strip.gif" width="520" alt="LED strip card: on / off module, color, brightness, effect"></p>
