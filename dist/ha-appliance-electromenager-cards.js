@@ -2494,6 +2494,85 @@ SVG.laptop = () => `
 <path d="M18 81h84l5 20h-94z" fill="url(#ID-lpglow)" class="lp-glow"/>
 <circle class="lp-led" cx="60" cy="111" r="1.1"/>`;
 
+/* Levoit Core, white UK product fronts. Monitor only, one manually mapped VeSync fan. */
+const levoitNative = (() => {
+  const models = {
+    levoit_core_200s_white: {code:'200S',width:115,seam:84,types:['Core200S','LAP-C201S-AUSR','LAP-C202S-WUSR']},
+    levoit_core_300s_white: {code:'300S',width:106,seam:91,types:['Core300S','LAP-C301S-WJP','LAP-C302S-WUSB','LAP-C301S-WAAA','LAP-C302S-WGC']},
+    levoit_core_400s_white: {code:'400S',width:84,seam:92,types:['Core400S','LAP-C401S-WJP','LAP-C401S-WUSR','LAP-C401S-WAAA']},
+    levoit_core_600s_white: {code:'600S',width:90,seam:89,types:['Core600S','LAP-C601S-WUS','LAP-C601S-WUSR','LAP-C601S-WEU']}
+  };
+  const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
+  const name=m=>'Levoit Core '+m.code;
+  const options=()=>Object.entries(models).map(([value,m])=>({value,label:name(m)+' · White'}));
+  function front(m){
+    const x=(220-m.width)/2,w=m.width,y=m.seam,small=m.code==='200S',square=m.code==='600S',foot=m.code==='400S';
+    const edge=square?4:12,top=small?10:square?5:7;
+    const body=`M0 22 Q0 11 ${edge} 10 H${w-edge} Q${w} 11 ${w} 22 V151 Q${w} 164 ${w-edge} 165 H${edge} Q0 164 0 151Z`;
+    return `<svg class="lv-front" viewBox="0 0 220 180" role="img" aria-label="${name(m)}" data-view="front" data-model="${m.code}">
+      <defs>
+        <linearGradient id="lv-case"><stop stop-color="#b8bbc2"/><stop offset=".12" stop-color="#e4e5e9"/><stop offset=".4" stop-color="#fff"/><stop offset=".79" stop-color="#ecedef"/><stop offset="1" stop-color="#b6bac0"/></linearGradient>
+        <pattern id="lv-vents" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".76" fill="#565960"/><circle cx="3" cy="3" r=".76" fill="#565960"/></pattern>
+        <clipPath id="lv-cut"><path d="${body}"/></clipPath>
+      </defs>
+      <ellipse cx="110" cy="168" rx="${w*.61}" ry="5" fill="#111" opacity=".18"/>
+      <g transform="translate(${x} 0)">
+        <rect x="5" y="153" width="${w-10}" height="${foot?17:13}" rx="6" fill="${foot?'#242529':'#94979d'}"/>
+        <path d="${body}" fill="url(#lv-case)" stroke="#a3a6ac" stroke-width=".6"/>
+        <g clip-path="url(#lv-cut)">
+          <path d="M0 ${y} Q${w/2} ${y+4} ${w} ${y}" fill="none" stroke="#b7b8bf" stroke-width=".7"/>
+          <rect x="1" y="${y+4}" width="${w-2}" height="${158-y}" fill="url(#lv-vents)" opacity=".8"/>
+        </g>
+        <g transform="translate(${w/2} 12) scale(${(w-8)/100} ${top/50})">
+          <circle r="50" fill="${foot?'#26262c':'#d6d8db'}"/>
+          <circle r="36" fill="none" stroke="${foot?'#888':'#565960'}" stroke-width="24" stroke-dasharray="1.2 2.34"/>
+          <circle r="${small?28:19}" fill="${square?'#aaaeb3':'#22232a'}" stroke="#e7e7ea" stroke-width="2"/>
+        </g>
+        <text x="${w/2}" y="${foot?35:49}" font-size="7" fill="#646870" text-anchor="middle" font-family="sans-serif">levoit</text>
+      </g></svg>`;
+  }
+  const css=`
+    :host{display:block;height:100%}ha-card{display:flex;flex-direction:column;box-sizing:border-box;height:100%;padding:12px;color:var(--primary-text-color);gap:6px;font:14px/1.35 system-ui}
+    header,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;overflow-wrap:anywhere}
+    strong{font-weight:500}span{font-size:11px;background:#81899726;padding:3px 8px;border-radius:12px}
+    .lv-on span{background:#1396853a}.lv-unavailable svg,.lv-unknown svg{opacity:.58}
+    svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));max-height:var(--appliance-illustration-height,210px);margin:auto;height:auto;min-height:40px}
+    .lv-compact{padding:6px;font-size:12px}.lv-compact svg{max-height:130px}
+    div{flex:1 1 80px;box-sizing:border-box;text-align:center;background:#8088971c;padding:5px;border-radius:8px}
+    small,b{display:block}small{font-size:10px;color:var(--secondary-text-color)}[hidden]{display:none}
+    @media(prefers-reduced-motion:no-preference){.lv-motion span{transition:background-color .3s ease}}
+  `;
+  function build(card,c){
+    const root=card.shadowRoot||card.attachShadow({mode:'open'});
+    if(root.adoptedStyleSheets)root.adoptedStyleSheets=[];
+    root.innerHTML=`<style>${css}</style><ha-card><header><strong></strong><span></span></header>${front(profile(c))}
+      <section>${['speed','preset'].map(k=>`<div class="lv-${k}" hidden><small></small><b></b></div>`).join('')}</section></ha-card>`;
+  }
+  function render(card,c,h){
+    const root=card.shadowRoot,m=profile(c),id=c.entity,reg=h.entities?.[id],model=h.devices?.[reg?.device_id]?.model;
+    const valid=typeof id==='string'&&/^fan\.[a-z0-9_]+$/.test(id)&&(!reg?.platform||reg.platform==='vesync')&&(!model||m.types.includes(model));
+    const s=valid&&h.states[id]?.entity_id===id?h.states[id]:null,a=s?.attributes||{};
+    const state=['on','off','unknown'].includes(s?.state)?s.state:'unavailable',on=state==='on';
+    const lang=window.applianceLang(STRINGS,c,h),t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
+    root.querySelector('ha-card').className='lv-'+state+(c.compact||c.layout==='compact'?' lv-compact':'')+(c.animations===false?'':' lv-motion');
+    root.querySelector('header').hidden=c.illustration_only===true;
+    root.querySelector('strong').textContent=c.name||name(m);
+    const badge=root.querySelector('span');
+    badge.textContent=t(on?'powered':state);badge.hidden=c.show_status===false;
+    const preset=a.preset_mode,allowed=preset==='sleep'||(m.code!=='200S'&&preset==='auto');
+    const hasPreset=on&&allowed&&(!Array.isArray(a.preset_modes)||a.preset_modes.includes(preset));
+    const n=a.percentage,hasSpeed=on&&Number.isFinite(n)&&n>=0&&n<=100;
+    function tile(k,v){
+      const el=root.querySelector('.lv-'+k);
+      el.hidden=!v;el.querySelector('small').textContent=t('rabbit_'+k);el.querySelector('b').textContent=v;
+    }
+    tile('speed',hasSpeed&&c.show_fan_speed!==false?n.toLocaleString(window.applianceLocale(c,h))+' %':'');
+    tile('preset',hasPreset&&c.show_mode!==false?preset:'');
+    root.querySelector('section').hidden=c.illustration_only===true||c.show_tiles===false||!root.querySelector('section div:not([hidden])');
+  }
+  return {profile,options,build,render};
+})();
+
 SVG.microwave = () => `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="13" y="42" width="66" height="62" rx="4"/></clipPath>
 <linearGradient id="ID-cav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f55"/><stop offset="1" stop-color="#22262a"/></linearGradient></defs>
@@ -8274,6 +8353,7 @@ const deviceEditor = (P) => {
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
+const purifierMonitor = c => levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -8372,17 +8452,17 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!(this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) && !(this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config,true)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) && !(this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config,true)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    if (this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) {
-      // Exact Rabbit Air profiles are monitor-only and never discover or operate actuators.
+    if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
+      // Exact Rabbit Air and Levoit profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
-      window.applianceRabbitAir.build(this, this._config);
+      purifierMonitor(config).build(this, this._config);
       if (this._hass) this._update(true);
       return;
     } else if (this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config, true)) {
@@ -8422,7 +8502,7 @@ class ApplianceCardBase extends HTMLElement {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
     // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
-    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config) || (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true))) {
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config) || (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true))) {
       if (hass) this._update(false);
       return;
     }
@@ -8943,8 +9023,8 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
-    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
-      if (hass) window.applianceRabbitAir.render(this, this._config, hass);
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config)) {
+      if (hass) purifierMonitor(this._config).render(this, this._config, hass);
       return;
     }
     if (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true)) {
@@ -12353,7 +12433,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
     ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),

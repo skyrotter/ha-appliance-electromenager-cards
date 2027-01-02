@@ -1,12 +1,13 @@
 # Verified air-care category
 
-18 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four exact Rabbit Air options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
+22 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four Rabbit Air plus four Levoit Core options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
 
 | Card | New native choices | Default and optional view |
 | --- | ---: | --- |
 | [Fan](switchbot-fan-models.md) | 7 SwitchBot | Actual front; optional retained perspective |
 | [Air purifier](switchbot-purifier-models.md) | 4 SwitchBot | Actual front; optional retained perspective |
 | [Rabbit Air purifier](../rabbitair-native.md) | 4 Rabbit Air | Actual front |
+| [Levoit Core purifier](levoit-core.md) | 4 Levoit | White front, reported VeSync fan state |
 | [Humidifier](switchbot-humidifier-models.md) | 3 SwitchBot | Actual front; optional retained perspective |
 
 The [original SwitchBot range guide](switchbot-aircare.md) and all six original front/perspective previews are preserved. Individual source-backed guides above describe exact model/finish and integration capabilities. SwitchBot airflow or mist follows validated native reported speed/action and stays still when data are absent, incompatible or stale. A mapped light reflects its actual reported state; SwitchBot purifier RGB is only depicted when a compatible light actually reports colour. The Rabbit Air option uses manually mapped actual compatible fan and air-quality signals only; no guessed air quality, filter life or new service controls.

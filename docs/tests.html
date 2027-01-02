@@ -7628,6 +7628,36 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   ok(name+' animations disabled',getComputedStyle(still.sr.querySelector(style.startsWith('switchbot_evaporative')?'.hm-evap-air':'.mist')).animationName==='none');still.el.remove();
  }
 }
+// Levoit Core air-purifier monitors, one manually mapped VeSync fan.
+{
+ const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
+ for(const code of ['200S','300S','400S','600S']){
+  const model='levoit_core_'+code.toLowerCase()+'_white',id='fan.core';
+  const c=card('air-purifier',{model,entity:id,show_controls:true,power:'sensor.power',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'}},[mk(id,'on',{percentage:33}),mk('sensor.power','100')],'en');
+  const q=k=>c.sr.querySelector(k),feed=(state,attrs={},name='Core'+code,platform='vesync')=>{
+   const h=hassOf([mk(id,state,attrs),mk('sensor.power','100')],'en');
+   h.entities={[id]:{device_id:'test',platform}};h.devices={test:{model:name}};c.el.hass=h;return h;
+  };
+  ok(model+' picker and front',form.includes(model)&&q('.lv-front').dataset.model===code&&q('.lv-speed b').textContent==='33 %');
+  q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(model+' no actions or implied motor',!c.h.calls.length&&!q('button,input,animate,.ra-ring'));
+  feed('on',{preset_mode:'auto'});
+  ok(model+' respects auto capability and missing speed',q('.lv-preset').hidden===(code==='200S')&&q('.lv-speed').hidden);
+  feed('on',{preset_mode:'sleep',percentage:101});
+  ok(model+' preset with no inferred percentage',q('.lv-preset b').textContent==='sleep'&&q('.lv-speed').hidden);
+  feed('on',{percentage:0,preset_mode:'turbo'});
+  ok(model+' zero with no guessed preset',q('.lv-speed b').textContent==='0 %'&&q('.lv-preset').hidden);
+  for(const state of ['unknown','unavailable','off']){
+   const h=feed(state,{percentage:75,preset_mode:'sleep'});
+   ok(model+' '+state,q('span').textContent.toLowerCase()===state&&q('section').hidden&&!q('.lv-speed b').textContent&&!h.calls.length);
+  }
+  feed('on',{percentage:75},'Core999S');
+  ok(model+' unrelated model',q('span').textContent==='Unavailable');
+  feed('on',{percentage:75},'Core'+code,'other');
+  ok(model+' unrelated platform',q('span').textContent==='Unavailable');
+  c.el.remove();
+ }
+}
 // Rabbit Air native read-only exact A2 and A3 fronts
 {
  const opts=window.applianceRabbitAir.options(),form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);

@@ -2,6 +2,7 @@
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
+const purifierMonitor = c => levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -100,17 +101,17 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!(this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) && !(this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config,true)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) && !(this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config,true)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    if (this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) {
-      // Exact Rabbit Air profiles are monitor-only and never discover or operate actuators.
+    if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
+      // Exact Rabbit Air and Levoit profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
-      window.applianceRabbitAir.build(this, this._config);
+      purifierMonitor(config).build(this, this._config);
       if (this._hass) this._update(true);
       return;
     } else if (this.constructor.kind === "dehumidifier" && window.applianceMideaNative.profile(config, true)) {
@@ -150,7 +151,7 @@ class ApplianceCardBase extends HTMLElement {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
     // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
-    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config) || (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true))) {
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config) || (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true))) {
       if (hass) this._update(false);
       return;
     }
@@ -671,8 +672,8 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
-    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
-      if (hass) window.applianceRabbitAir.render(this, this._config, hass);
+    if (this._kind === "air_purifier" && purifierMonitor(this._config).profile(this._config)) {
+      if (hass) purifierMonitor(this._config).render(this, this._config, hass);
       return;
     }
     if (this._kind === "dehumidifier" && window.applianceMideaNative.profile(this._config, true)) {

@@ -1,5 +1,7 @@
 # Air purifier
 
+For read-only VeSync fan reports, see [Levoit Core smart air purifiers](levoit-core.md).
+
 `custom:appliance-air-purifier-card`: a slim column air purifier (IKEA FÖRNUFTIG style) with its fabric front, top outlet grille and 0-1-2-3 rotary knob. While running, dust is drawn into the front, air flows up through the filter and clean air blows out of the top; the knob turns to the current speed and everything moves faster at higher speeds.
 
 Made for purifiers that only sit on a **smart plug** (FÖRNUFTIG has no connectivity: the speed is guessed from the power), and also works with a `fan` entity (IKEA STARKVIND, Xiaomi, Levoit…).
