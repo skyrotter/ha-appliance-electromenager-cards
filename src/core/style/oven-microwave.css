@@ -143,5 +143,5 @@
   .wrap.layout-split.ovcat-native .right-col {min-width:0!important;}
 }
 
-.hbg-de .hbg-open {opacity:0;}
-.bo-open .hbg-de .hbg-open {opacity:1;}
+:is(.hbg-de,.neff-b64) .hbg-open {opacity:0;}
+.bo-open :is(.hbg-de,.neff-b64) .hbg-open {opacity:1;}

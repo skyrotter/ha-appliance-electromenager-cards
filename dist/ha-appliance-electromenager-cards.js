@@ -9501,10 +9501,10 @@ function ovCat_whirlpoolSvg(kind,c){
 }
 
 const categoryOvenLegacy=c=>c?.model==="bosch_hbg7741b1b"&&!c.entity&&!c.device;
-const categoryOvenModel=c=>HBG_DE.has(c?.model)||!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
+const categoryOvenModel=c=>reportedOvenModel(c?.model)||!categoryOvenLegacy(c)&&!!(Object.hasOwn(ovCat_BOSCH_OVENS,c?.model)||c?.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c?.model)||ovCat_eluxOvenModel(c)||ovCat_samsungBespokeOven(c)||ovCat_honOvenModel(c)||ovCat_gagModel("oven",c)||ovCat_whirlpoolModel("oven",c));
 const categoryOvenConfig=c=>{
  if(!categoryOvenModel(c))return c;
- if(HBG_DE.has(c.model)){
+ if(reportedOvenModel(c.model)){
    const fields=["type","entity","model","name","temperature","progress","door","online","show_door_alert",
      "language","labels","layout","animations","transparent","illustration_size","illustration_only",
      "illustration_background","illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
@@ -9850,6 +9850,12 @@ const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764
 HBG_DE.set("bosch_hrg7764b1",{sku:"HRG7764B1",panel:"plus"});
 HBG_DE.set("bosch_hrg7784b1",{sku:"HRG7784B1",panel:"pro"});
 
+const ovenReportSymbols=`<path class="bo-cycle" d="M33 129H82" stroke="#45afe4" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3"/>
+    <g class="bo-lock" transform="translate(92 129)" stroke="#58b6e2" stroke-width="1.2" fill="none">
+      <rect x="-3" width="6" height="5" rx=".7"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
+    </g>
+    <path class="hbg-open" d="M89 125h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#e5a244" stroke-width="1.2" fill="none"/>`;
+
 const hbgFront = model => {
   const {sku,panel} = HBG_DE.get(model);
   const radius = panel==="plus"?5.9:5.2;
@@ -9886,11 +9892,7 @@ const hbgFront = model => {
     <rect x="22.5" y="51" width="75" height="46" rx=".5" fill="#08090b" opacity=".48"/>
     <circle cx="60" cy="76" r="11" fill="url(#ID-hbg-mesh)" opacity=".45"/>
     <path d="M26 88H94" stroke="#303031" stroke-width=".55"/>
-    <path class="bo-cycle" d="M33 129H82" stroke="#45afe4" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3"/>
-    <g class="bo-lock" transform="translate(92 129)" stroke="#58b6e2" stroke-width="1.2" fill="none">
-      <rect x="-3" width="6" height="5" rx=".7"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
-    </g>
-    <path class="hbg-open" d="M89 125h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#e5a244" stroke-width="1.2" fill="none"/>
+    ${ovenReportSymbols}
   </g>`;
 };
 const beforeHbg = SVG.oven;
@@ -10262,6 +10264,51 @@ function awFront(model) {
 }
 const beforeAwHood=SVG.range_hood;
 SVG.range_hood=c=>GAGGENAU_AW.has(c?.model)?awFront(c.model):beforeAwHood(c);
+
+// UK N90 graphite-grey Slide & Hide fronts. The fascia and door are static.
+const NEFF_B64=new Map([
+  "B64CS51G0B","B64CS71G0B","B64CT73G0B","B64FS31G0B",
+  "B64FT53G0B","B64VS71G0B","B64VT73G0B"
+].map(sku=>["neff_"+sku.toLowerCase(),{sku,panel:sku[4]==="T"?"6.8":"4.1"}]));
+
+const reportedOvenModel=model=>HBG_DE.has(model)||NEFF_B64.has(model);
+
+function neffB64Front(model){
+  const {sku,panel}=NEFF_B64.get(model);
+  const wide=panel==="6.8";
+  return `<defs>${DEFS}
+    <linearGradient id="ID-b64-glass" x2=".9" y2=".45">
+      <stop stop-color="#09090b"/><stop offset=".53" stop-color="#28282b"/><stop offset="1" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="ID-b64-trim">
+      <stop stop-color="#444449"/><stop offset=".43" stop-color="#77777b"/><stop offset="1" stop-color="#444447"/>
+    </linearGradient>
+    <linearGradient id="ID-b64-grip" x2="0" y2="1">
+      <stop stop-color="#37373a"/><stop offset=".4" stop-color="#78787b"/><stop offset="1" stop-color="#38383c"/>
+    </linearGradient>
+    <radialGradient id="ID-b64-window">
+      <stop stop-color="#262629"/><stop offset="1" stop-color="#09090b"/>
+    </radialGradient>
+  </defs>
+  <g class="bosch-oven neff-b64" data-model="${model}" data-panel="${panel}" data-view="front" data-finish="graphite-grey" role="img" aria-label="NEFF ${sku}">
+    <ellipse cx="60" cy="121" rx="51" ry="3" fill="url(#ID-shadow)"/>
+    <rect x="8" y="16" width="104" height="103.83" rx=".4" fill="url(#ID-b64-glass)"/>
+    <path d="M8 16h4.4v103.83H8ZM107.6 16h4.4v103.83h-4.4Z" fill="url(#ID-b64-trim)"/>
+    <rect x="${wide?45.7:51.4}" y="${wide?18.2:20.5}" width="${wide?28.6:17.2}" height="${wide?12.4:7.8}" rx=".45" fill="#101013" stroke="#353539" stroke-width=".4"/>
+    <g stroke="#757579" stroke-width=".45" fill="none">
+      <circle cx="30" cy="24.4" r=".8"/><circle cx="90" cy="24.4" r=".8"/>
+      ${wide?"":'<path d="M47 23.9l-.6.5.6.5m26-1 .6.5-.6.5"/>'}
+    </g>
+    <path d="M13 33.3h94M25 33h70" stroke="#040405" stroke-width="1"/>
+    <rect x="15" y="36" width="90" height="4.5" rx=".6" fill="url(#ID-b64-grip)"/>
+    <text x="60" y="39" font-size="2" text-anchor="middle" fill="#b9b9ba">NEFF</text>
+    <rect x="25" y="45.5" width="70" height="52" rx=".5" fill="url(#ID-b64-window)"/>
+    <path d="M28 81h64" stroke="#262628" stroke-width=".85"/>
+    ${ovenReportSymbols}
+  </g>`;
+}
+const beforeNeffB64=SVG.oven;
+SVG.oven=c=>NEFF_B64.has(c.model)?neffB64Front(c.model):beforeNeffB64(c);
 
 // NEFF N90. D98IPT2Y5 requires a separately selected pair of Flex Design strips.
 // The projected front is 890 x 450 mm. Installed flue extension varies.
@@ -11529,7 +11576,7 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    if (this.constructor.kind==="oven" && HBG_DE.has(config.model)) config=categoryOvenConfig(config);
+    if (this.constructor.kind==="oven" && reportedOvenModel(config.model)) config=categoryOvenConfig(config);
     if (this.constructor.kind==="coffee_maker" && siemensEQ(config.style)) config=siemensEQConfig(config);
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
@@ -11618,7 +11665,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
       if (this._kind==="coffee_maker" && siemensEQ(this._cfgIn.style)) this._lastKey=null;
-      if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
+      if (this._kind==="oven" && reportedOvenModel(this._cfgIn.model)) this._lastKey=null;
       if (this._kind === "dishwasher" && bshDishProfile(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
       let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
@@ -12171,7 +12218,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     if (this._kind === "dishwasher" && bshDishProfile(this._config.model)) ATTRS.push("restored","assumed_state");
-    if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
+    if (this._kind==="oven" && reportedOvenModel(this._config.model)) ATTRS.push("assumed_state");
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
@@ -12678,7 +12725,7 @@ const hbgReport = (c,m,hass) => {
         domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
         (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
-    if (c.model.startsWith("bosch_hrg")) {
+    if (c.model.startsWith("bosch_hrg") || NEFF_B64.has(c.model)) {
       const {device_class:dc,unit_of_measurement:unit}=s.attributes||{};
       if (s.entity_id!==id || ((!key || key==="operation_state" || key==="door") && unit)) return null;
       if (key && dc && dc!==({operation_state:"enum",door:"enum",oven_current_cavity_temperature:"temperature"})[key]) return null;
@@ -13224,7 +13271,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
-  if(kind==="oven" && HBG_DE.has(c.model))return hbgReport(c,m,hass);
+  if(kind==="oven" && reportedOvenModel(c.model))return hbgReport(c,m,hass);
   if(kind==="oven"&&ovCat_siemensOvenModel(c))return ovCat_siemensOvenReport(c,m,hass);
   if (kind === "oven" && ovCat_eluxOvenModel(c)) {
     m.eluxOven = ovCat_eluxOvenState(c, main);
@@ -16892,6 +16939,7 @@ function buildForm(kind) {
               { value:"siemens_hb776g1b1b",label:"Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
               ...Array.from(HBG_DE,([value,{sku}])=>({value,label:`Bosch ${sku} · DE · Schwarz`})),
+              ...Array.from(NEFF_B64,([value,{sku}])=>({value,label:`NEFF ${sku} · UK · Graphite-Grey`})),
             ] } } },
             ...ovCat_gagFields("oven").map(name=>({name,selector:{entity:{domain:ovCat_gagDomains(name)}}})),
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
@@ -18124,8 +18172,8 @@ margin-top: 1.5px !important;
 .wrap.layout-split.ovcat-native .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
 .wrap.layout-split.ovcat-native .right-col {min-width:0!important;}
 }
-.hbg-de .hbg-open {opacity:0;}
-.bo-open .hbg-de .hbg-open {opacity:1;}
+:is(.hbg-de,.neff-b64) .hbg-open {opacity:0;}
+.bo-open :is(.hbg-de,.neff-b64) .hbg-open {opacity:1;}
 .k-radiator { --heat: 0; }
 .rglow { opacity: 0; transition: opacity 1.2s; }
 .k-radiator.st-heating .rglow { opacity: calc(var(--heat) * .55); animation: ac-hob 3s ease-in-out infinite; --lvl: calc(var(--heat) * .55); }

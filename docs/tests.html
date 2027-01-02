@@ -8230,26 +8230,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }}finally{document.documentElement.lang=saved}
 }
 
-// German Bosch HBG and HRG Serie 8 ovens, Home Connect reports only.
+// German Bosch HBG and HRG Serie 8 and UK NEFF B64 ovens, Home Connect reports only.
 {
- for(const sku of ['HBG7341B1','HBG7721B1','HBG7741B1','HBG7742B1','HBG7764B1','HRG7764B1','HRG7784B1'])for(const layout of ['normal','split']){
-  const model='bosch_'+sku.toLowerCase(),name=sku+' '+layout;
+ for(const sku of ['HBG7341B1','HBG7721B1','HBG7741B1','HBG7742B1','HBG7764B1','HRG7764B1','HRG7784B1','B64CS51G0B','B64CS71G0B','B64CT73G0B','B64FS31G0B','B64FT53G0B','B64VS71G0B','B64VT73G0B'])for(const layout of ['normal','split']){
+  const neff=sku.startsWith('B64'),model=(neff?'neff_':'bosch_')+sku.toLowerCase(),name=sku+' '+layout;
   const cfg={model,layout,entity:'sensor.operation',temperature:'sensor.cavity',progress:'sensor.progress',door:'sensor.door',
    online:'binary_sensor.link',power:'sensor.power',switch:'switch.test',estimate:true,extra_controls:['switch.test'],view:'side',cavities:2};
   const reports=(op='run',door='closed',link='on',pct='43',unit='%',temp='171',tu='°C')=>[
    mk(cfg.entity,op),mk(cfg.door,door),mk(cfg.online,link),mk(cfg.progress,pct,{unit_of_measurement:unit}),
    mk(cfg.temperature,temp,{unit_of_measurement:tu}),mk(cfg.power,2000,W),mk(cfg.switch,'on')];
-  const c=card('oven',cfg,reports(),'en'),q=s=>c.sr.querySelector(s),art=q('.hbg-de');
+  const c=card('oven',cfg,reports(),'en'),q=s=>c.sr.querySelector(s),art=q(neff?'.neff-b64':'.hbg-de');
   const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
   const motion=()=>getComputedStyle(q('.bo-cycle')).animationName!=='none';
   const enabled=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(sku.startsWith('HRG')){
+  if(neff||sku.startsWith('HRG')){
    ok(name+' Pro fascia',!!q('.hrg-wide')===(sku==='HRG7784B1'));
    const bad=reports();bad[0].attributes.unit_of_measurement='W';c.el.hass=hassOf(bad,'en');
    ok(name+' ignores wattage as operation',has(c,'st-unavailable')&&!motion());
    update('run');
   }
-  ok(name+' black front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='black'&&art.dataset.panel===(sku==='HRG7784B1'?'pro':sku.endsWith('7764B1')?'plus':'tft')&&!q('.bo-door,.haze,.element,.ilight'));
+  if(neff){
+   ok(name+' graphite front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='graphite-grey'&&art.dataset.panel===(['B64CT73G0B','B64FT53G0B','B64VT73G0B'].includes(sku)?'6.8':'4.1')&&!q('.bo-door,.haze,.element,.ilight'));
+   c.el.setAttribute('offscreen','');ok(name+' pauses offscreen',getComputedStyle(q('.bo-cycle')).animationPlayState==='paused');c.el.removeAttribute('offscreen');
+  }else ok(name+' black front',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.finish==='black'&&art.dataset.panel===(sku==='HRG7784B1'?'pro':sku.endsWith('7764B1')?'plus':'tft')&&!q('.bo-door,.haze,.element,.ilight'));
   for(const [raw,status] of [['inactive','off'],['ready','idle'],['delayedstart','idle'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['heating','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
    const m=update(raw);
    ok(name+' '+raw,has(c,'st-'+status)&&motion()===(raw==='run'&&enabled)&&m.progress===(raw==='run'?43:null)&&m.tempVal===(status==='unavailable'?null:171),c.wrap.className+' '+m.progress+' '+m.tempVal);

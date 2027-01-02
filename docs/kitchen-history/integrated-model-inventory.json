@@ -547,6 +547,34 @@
     {
       "value": "bosch_hrg7784b1",
       "label": "Bosch HRG7784B1 · DE · Schwarz"
+    },
+    {
+      "value": "neff_b64cs51g0b",
+      "label": "NEFF B64CS51G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64cs71g0b",
+      "label": "NEFF B64CS71G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64ct73g0b",
+      "label": "NEFF B64CT73G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64fs31g0b",
+      "label": "NEFF B64FS31G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64ft53g0b",
+      "label": "NEFF B64FT53G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64vs71g0b",
+      "label": "NEFF B64VS71G0B · UK · Graphite-Grey"
+    },
+    {
+      "value": "neff_b64vt73g0b",
+      "label": "NEFF B64VT73G0B · UK · Graphite-Grey"
     }
   ],
   "washer": [

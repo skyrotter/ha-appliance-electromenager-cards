@@ -6,6 +6,12 @@ const HBG_DE = new Map(["HBG7341B1","HBG7721B1","HBG7741B1","HBG7742B1","HBG7764
 HBG_DE.set("bosch_hrg7764b1",{sku:"HRG7764B1",panel:"plus"});
 HBG_DE.set("bosch_hrg7784b1",{sku:"HRG7784B1",panel:"pro"});
 
+const ovenReportSymbols=`<path class="bo-cycle" d="M33 129H82" stroke="#45afe4" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3"/>
+    <g class="bo-lock" transform="translate(92 129)" stroke="#58b6e2" stroke-width="1.2" fill="none">
+      <rect x="-3" width="6" height="5" rx=".7"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
+    </g>
+    <path class="hbg-open" d="M89 125h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#e5a244" stroke-width="1.2" fill="none"/>`;
+
 const hbgFront = model => {
   const {sku,panel} = HBG_DE.get(model);
   const radius = panel==="plus"?5.9:5.2;
@@ -42,11 +48,7 @@ const hbgFront = model => {
     <rect x="22.5" y="51" width="75" height="46" rx=".5" fill="#08090b" opacity=".48"/>
     <circle cx="60" cy="76" r="11" fill="url(#ID-hbg-mesh)" opacity=".45"/>
     <path d="M26 88H94" stroke="#303031" stroke-width=".55"/>
-    <path class="bo-cycle" d="M33 129H82" stroke="#45afe4" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3"/>
-    <g class="bo-lock" transform="translate(92 129)" stroke="#58b6e2" stroke-width="1.2" fill="none">
-      <rect x="-3" width="6" height="5" rx=".7"/><path d="M-2 0V-2a2 2 0 0 1 4 0V0"/>
-    </g>
-    <path class="hbg-open" d="M89 125h6v8h-6zm0 0 5 2v7l-5-1z" stroke="#e5a244" stroke-width="1.2" fill="none"/>
+    ${ovenReportSymbols}
   </g>`;
 };
 const beforeHbg = SVG.oven;

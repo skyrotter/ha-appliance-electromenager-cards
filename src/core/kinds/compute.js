@@ -142,7 +142,7 @@ const hbgReport = (c,m,hass) => {
         domainOf(id)!==(key?"sensor":"binary_sensor") || s.attributes?.assumed_state || s.attributes?.restored ||
         (reg?.platform && reg.platform!=="home_connect") || (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
-    if (c.model.startsWith("bosch_hrg")) {
+    if (c.model.startsWith("bosch_hrg") || NEFF_B64.has(c.model)) {
       const {device_class:dc,unit_of_measurement:unit}=s.attributes||{};
       if (s.entity_id!==id || ((!key || key==="operation_state" || key==="door") && unit)) return null;
       if (key && dc && dc!==({operation_state:"enum",door:"enum",oven_current_cavity_temperature:"temperature"})[key]) return null;
@@ -688,7 +688,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
-  if(kind==="oven" && HBG_DE.has(c.model))return hbgReport(c,m,hass);
+  if(kind==="oven" && reportedOvenModel(c.model))return hbgReport(c,m,hass);
   if(kind==="oven"&&ovCat_siemensOvenModel(c))return ovCat_siemensOvenReport(c,m,hass);
   if (kind === "oven" && ovCat_eluxOvenModel(c)) {
     m.eluxOven = ovCat_eluxOvenState(c, main);

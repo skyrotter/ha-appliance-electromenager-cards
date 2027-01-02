@@ -90,7 +90,7 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    if (this.constructor.kind==="oven" && HBG_DE.has(config.model)) config=categoryOvenConfig(config);
+    if (this.constructor.kind==="oven" && reportedOvenModel(config.model)) config=categoryOvenConfig(config);
     if (this.constructor.kind==="coffee_maker" && siemensEQ(config.style)) config=siemensEQConfig(config);
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
@@ -179,7 +179,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
       if (this._kind==="coffee_maker" && siemensEQ(this._cfgIn.style)) this._lastKey=null;
-      if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
+      if (this._kind==="oven" && reportedOvenModel(this._cfgIn.model)) this._lastKey=null;
       if (this._kind === "dishwasher" && bshDishProfile(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
       let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
@@ -732,7 +732,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="hob"&&nativeHob(this._config))ATTRS.push("device_class","unit_of_measurement");
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     if (this._kind === "dishwasher" && bshDishProfile(this._config.model)) ATTRS.push("restored","assumed_state");
-    if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
+    if (this._kind==="oven" && reportedOvenModel(this._config.model)) ATTRS.push("assumed_state");
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
