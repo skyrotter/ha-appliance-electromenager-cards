@@ -1,6 +1,6 @@
 # Philips 3000i air purifiers
 
-Choose the exact suffix on the product label and manually map its Home Assistant fan. These two choices bring the [air-care catalogue](air-care-verified-category.md) to 40 native configurations, including 30 air purifiers and twelve Philips designs.
+Choose the exact suffix on the product label and manually map its Home Assistant fan. See the [air-care catalogue](air-care-verified-category.md) for all native configurations.
 
 | Philips Home listing | Factory finish | Front reference | Model key |
 |---|---|---|---|

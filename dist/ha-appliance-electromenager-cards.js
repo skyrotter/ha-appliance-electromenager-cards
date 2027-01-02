@@ -3184,65 +3184,22 @@ const pureProtect = (() => {
         <text y="1.4" text-anchor="middle" font-size="4.2" font-weight="bold" fill="#2b3037">PHILIPS</text></g>
     </svg>`;
   }
-  const css=`
-    :host{display:block;height:100%}
-    ha-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;gap:8px;padding:12px;color:var(--primary-text-color);font:14px/1.4 system-ui}
-    header,section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
-    strong{font-weight:550}span{font-size:12px;border-radius:15px;background:#82889822;padding:3px 8px}
-    span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#959ba6}
-    [data-state=on] span{background:#23b59c26}[data-state=on] span::before{background:#15ab8d}
-    @keyframes pp-report{50%{box-shadow:0 0 0 4px #15ab8d40}}
-    @media(prefers-reduced-motion:no-preference){:host(:not([offscreen])) [data-state=on].motion span::before{animation:pp-report 2.4s ease-in-out infinite}}
-    svg{width:100%;height:auto;max-width:calc(260px * var(--illus-scale,1));max-height:var(--appliance-illustration-height,210px);margin:auto;min-height:40px}
-    .compact{padding:6px;font-size:12px}.compact svg{max-height:135px}
-    div{flex:1 1 66px;min-width:0;background:#82889817;border-radius:10px;padding:5px;text-align:center}
-    small,b{display:block}small{color:var(--secondary-text-color);font-size:11px}[hidden]{display:none}
-  `;
-  function build(card,c){
-    const root=card.shadowRoot||card.attachShadow({mode:"open"});
-    if(root.adoptedStyleSheets)root.adoptedStyleSheets=[];
-    root.innerHTML=`<style>${css}</style><ha-card><header><strong></strong><span role="status"></span></header>
-      ${art(profile(c),c.view==="angled")}<section><div class="pp-speed"><small></small><b></b></div>
-      <div class="pp-preset"><small></small><b></b></div></section></ha-card>`;
-  }
-  function render(card,c,h){
-    const root=card.shadowRoot, q=s=>root.querySelector(s), m=profile(c), id=c.entity;
-    const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
-    const matches=code=>!code||code===m.code||code===m.code.slice(0,6);
-    const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
-    const valid=(!m.series||!devices.length||(devices.length===1&&devices[0]===reg?.device_id))&&typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
-      (!reg?.platform||reg.platform==="philips_airpurifier_coap")&&matches(h.devices?.[reg?.device_id]?.model)&&matches(a.model_id);
-    const state=!valid||s.state==="unavailable"?"unavailable":s.assumed_state||s.restored||a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
-    const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
-    const panel=q("ha-card");
-    panel.dataset.state=state;
-    panel.classList.toggle("compact",!!c.compact||c.layout==="compact");
-    panel.classList.toggle("motion",c.animations!==false);
-    q("header").hidden=c.illustration_only===true;
-    q("strong").textContent=c.name||title(m);
-    q("span").hidden=c.show_status===false;
-    q("span").textContent=t(on?"powered":state);
+  function readings(m,a,feature){
     // A paired preset and percentage must agree with the CoAP speed table.
     const speed=a.percentage, preset=a.preset_mode;
-    const feature=bit=>a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&bit)!==0);
     const pairs=m.series===3000?{sleep:25,speed_1:50,speed_2:75,turbo:100}:
       m.series===2000?{sleep:33,gentle:66,turbo:100}:m.series===900?{sleep:33,medium:66,turbo:100}:null;
     const speeds=pairs?Object.values(pairs):[20,40,60,80,100];
     const presets=m.series===3000?["auto","sleep_allergy",...Object.keys(pairs)]:
       ["auto",m.series===2000?"gentle":"medium","turbo","sleep"];
     const paired=pairs&&typeof preset==="string"&&Object.hasOwn(pairs,preset)&&pairs[preset]===speed;
-    const showSpeed=on&&feature(1)&&(preset==null||paired)&&speeds.includes(speed);
-    const showPreset=on&&feature(8)&&(speed==null||paired)&&presets.includes(preset)&&
+    const showSpeed=feature(1)&&(preset==null||paired)&&speeds.includes(speed);
+    const showPreset=feature(8)&&(speed==null||paired)&&presets.includes(preset)&&
       (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
-    function tile(k,v){
-      const el=q(".pp-"+k);
-      el.hidden=!v;el.querySelector("small").textContent=t("rabbit_"+k);el.querySelector("b").textContent=v;
-    }
-    tile("speed",showSpeed&&c.show_fan_speed!==false?speed.toLocaleString(window.applianceLocale(c,h))+" %":"");
-    tile("preset",showPreset&&c.show_mode!==false?preset:"");
-    q("section").hidden=c.illustration_only===true||c.show_tiles===false||!q("section div:not([hidden])");
+    return {showSpeed,showPreset};
   }
-  return {profile,options,build,render};
+  return {profile,options,...purifierReportPanel({profile,title,art,readings,platform:"philips_airpurifier_coap",checkDevice:m=>!!m.series,
+    matches:(m,code)=>!code||code===m.code||code===m.code.slice(0,6)})};
 })();
 
 /* Chargeur d'appareil Apple / Android : iPhone (défaut) sur un support de charge à induction, iPad sur son pied ou Apple Watch sur son
@@ -5857,6 +5814,58 @@ SVG.ps5 = (c = {}) => {
 </g></g>`;
 };
 
+function purifierReportPanel({profile,title,art,readings,platform,matches,checkDevice=()=>true}){
+  const css=`
+    :host{display:block;height:100%}
+    ha-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;gap:8px;padding:12px;color:var(--primary-text-color);font:14px/1.4 system-ui}
+    header,section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+    strong{font-weight:550}span{font-size:12px;border-radius:15px;background:#82889822;padding:3px 8px}
+    span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#959ba6}
+    [data-state=on] span{background:#23b59c26}[data-state=on] span::before{background:#15ab8d}
+    @keyframes pp-report{50%{box-shadow:0 0 0 4px #15ab8d40}}
+    @media(prefers-reduced-motion:no-preference){:host(:not([offscreen])) [data-state=on].motion span::before{animation:pp-report 2.4s ease-in-out infinite}}
+    svg{width:100%;height:auto;max-width:calc(260px * var(--illus-scale,1));max-height:var(--appliance-illustration-height,210px);margin:auto;min-height:40px}
+    .compact{padding:6px;font-size:12px}.compact svg{max-height:135px}
+    div{flex:1 1 66px;min-width:0;background:#82889817;border-radius:10px;padding:5px;text-align:center}
+    small,b{display:block}small{color:var(--secondary-text-color);font-size:11px}[hidden]{display:none}
+  `;
+  function build(card,c){
+    const root=card.shadowRoot||card.attachShadow({mode:"open"});
+    if(root.adoptedStyleSheets)root.adoptedStyleSheets=[];
+    root.innerHTML=`<style>${css}</style><ha-card><header><strong></strong><span role="status"></span></header>
+      ${art(profile(c),c.view==="angled")}<section><div class="pp-speed"><small></small><b></b></div>
+      <div class="pp-preset"><small></small><b></b></div></section></ha-card>`;
+  }
+  function render(card,c,h){
+    const root=card.shadowRoot, q=s=>root.querySelector(s), m=profile(c), id=c.entity;
+    const reg=h.entities?.[id], s=h.states?.[id], a=s?.attributes||{};
+    const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+    const valid=(!checkDevice(m)||!devices.length||(devices.length===1&&devices[0]===reg?.device_id))&&typeof id==="string"&&/^fan\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+      (!reg?.platform||reg.platform===platform)&&matches(m,h.devices?.[reg?.device_id]?.model)&&matches(m,a.model_id);
+    const state=!valid||s.state==="unavailable"?"unavailable":s.assumed_state||s.restored||a.assumed_state||a.restored||!["on","off"].includes(s.state)?"unknown":s.state;
+    const on=state==="on", lang=window.applianceLang(STRINGS,c,h), t=k=>STRINGS[lang]?.[k]??STRINGS.en[k];
+    const panel=q("ha-card");
+    panel.dataset.state=state;
+    panel.classList.toggle("compact",!!c.compact||c.layout==="compact");
+    panel.classList.toggle("motion",c.animations!==false);
+    q("header").hidden=c.illustration_only===true;
+    q("strong").textContent=c.name||title(m);
+    q("span").hidden=c.show_status===false;
+    q("span").textContent=t(on?"powered":state);
+    const speed=a.percentage, preset=a.preset_mode;
+    const feature=bit=>a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&bit)!==0);
+    const {showSpeed,showPreset}=on?readings(m,a,feature):{};
+    function tile(k,v){
+      const el=q(".pp-"+k);
+      el.hidden=!v;el.querySelector("small").textContent=t("rabbit_"+k);el.querySelector("b").textContent=v;
+    }
+    tile("speed",showSpeed&&c.show_fan_speed!==false?speed.toLocaleString(window.applianceLocale(c,h))+" %":"");
+    tile("preset",showPreset&&c.show_mode!==false?preset:"");
+    q("section").hidden=c.illustration_only===true||c.show_tiles===false||!q("section div:not([hidden])");
+  }
+  return {build,render};
+}
+
 /* Rabbit Air: original manual exact front profiles with only actually reported HA telemetry. */
 (() => {
   const M = {
@@ -7837,6 +7846,52 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 <g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };
 
+// Xiaomi Smart Air Purifier 4 family, xiaomi_miio fan entities only.
+const miPurifier = (() => {
+  const models={
+    xiaomi_ac_m16_sc:{name:"Xiaomi Smart Air Purifier 4",code:"AC-M16-SC",ids:["zhimi.airp.mb5"],speed:true},
+    xiaomi_ac_m17_sc:{name:"Xiaomi Smart Air Purifier 4 Lite",code:"AC-M17-SC",ids:["zhimi.airpurifier.rma1","zhimi.airp.rmb1"],speed:false}
+  };
+  const profile=c=>Object.hasOwn(models,c?.model)?models[c.model]:null;
+  const title=m=>m.name;
+  const options=()=>Object.entries(models).map(([value,m])=>({value,label:m.name+" · "+m.code+" · White"}));
+  function art(m,angled){
+    const lite=!m.speed, y=angled?23:10, bottom=lite?163:159, seam=lite?82:68;
+    return `<svg class="mi-front" data-model="${m.code}" data-view="${angled?"angled":"front"}" role="img" aria-label="${m.name}" viewBox="0 0 220 176">
+      <defs>
+        <linearGradient id="mi-case"><stop stop-color="#b9bdbc"/><stop offset=".06" stop-color="#fff"/><stop offset=".8" stop-color="#f0f0ef"/><stop offset="1" stop-color="#c5c8c8"/></linearGradient>
+        <pattern id="mi-intake" width="3.6" height="3.6" patternUnits="userSpaceOnUse">
+          <circle cx=".9" cy=".9" r=".65" fill="#292c30"/><circle cx="2.7" cy="2.7" r=".65" fill="#292c30"/>
+        </pattern>
+      </defs>
+      <ellipse cx="110" cy="166" rx="38" ry="3.5" opacity=".16"/>
+      <rect x="79" y="${bottom-1}" width="62" height="${166-bottom}" rx="1" fill="${lite?'#c8caca':'#202123'}"/>
+      ${angled?`<path d="M76 24l7 -14h54l7 14Z" fill="#dddedd" stroke="#a9adad" stroke-width=".5"/>
+        <ellipse cx="110" cy="17" rx="25" ry="5.6" fill="#46484b"/>
+        <g stroke="#c5c8c8" stroke-width=".7">${Array.from({length:36},(_,i)=>{
+          const t=i*Math.PI/18;
+          return `<path d="M110 17l${25*Math.cos(t)} ${5.6*Math.sin(t)}"/>`;
+        }).join("")}</g><ellipse cx="110" cy="17" rx="6" ry="1.5" fill="#eee"/>`:""}
+      <rect x="76" y="${y}" width="68" height="${bottom-y}" rx="${lite?1:3}" fill="url(#mi-case)" stroke="#a5a7a7" stroke-width=".4"/>
+      <rect x="80" y="${seam}" width="60" height="${bottom-seam-4}" fill="url(#mi-intake)"/>
+      <circle cx="110" cy="${y+(lite?30:27)}" r="${lite?8:7.5}" fill="#151617" stroke="#888" stroke-width=".45"/>
+      ${lite?'<text x="141" y="'+(y+5)+'" font-size="2.8" text-anchor="end" fill="#646768">xiaomi</text>':""}
+    </svg>`;
+  }
+  function readings(m,a,feature){
+    const presets=m.speed?["Auto","Silent","Favorite","Fan"]:["Auto","Silent","Favorite"];
+    const preset=a.preset_mode;
+    const showPreset=feature(8)&&presets.includes(preset)&&
+      (a.preset_modes==null||Array.isArray(a.preset_modes)&&a.preset_modes.includes(preset));
+    // A retained fan level in an automatic mode need not reflect the current speed.
+    const showSpeed=m.speed&&feature(1)&&[33,66,100].includes(a.percentage)&&
+      (preset==null||showPreset&&preset==="Fan");
+    return {showSpeed,showPreset};
+  }
+  return {options,profile,...purifierReportPanel({profile,title,art,readings,platform:"xiaomi_miio",
+    matches:(m,code)=>!code||m.ids.includes(code)||code===m.code})};
+})();
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
@@ -8677,7 +8732,7 @@ const deviceEditor = (P) => {
 /* Base card                                                           */
 /* ------------------------------------------------------------------ */
 let SEQ = 0;
-const purifierMonitor = c => starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
+const purifierMonitor = c => miPurifier.profile(c) ? miPurifier : starkvind.profile(c) ? starkvind : pureProtect.profile(c) ? pureProtect : levoitNative.profile(c) ? levoitNative : window.applianceRabbitAir;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
 // appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
@@ -8782,7 +8837,7 @@ class ApplianceCardBase extends HTMLElement {
     this._clearConfirmation();
     this._cfgIn = { ...config };
     if (this.constructor.kind === "air_purifier" && purifierMonitor(config).profile(config)) {
-      // Exact Rabbit Air, Levoit, IKEA and Philips profiles are monitor-only and never discover or operate actuators.
+      // Exact Rabbit Air, Levoit, IKEA, Xiaomi and Philips profiles are monitor-only and never discover or operate actuators.
       this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
       this._def = DEF[this._kind]; this._lastKey = null;
       this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
@@ -9050,7 +9105,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
-    if (this._kind === "air_purifier" && pureProtect.profile(this._config)) return;
+    if (this._kind === "air_purifier" && (pureProtect.profile(this._config)||miPurifier.profile(this._config))) return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -12762,7 +12817,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true)] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options(), ...levoitNative.options(), ...pureProtect.options(), ...starkvind.options(), ...pureProtect.options(true), ...miPurifier.options()] : kind === "dehumidifier" ? window.applianceMideaNative.options(true) : [])] } } },
     ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),
