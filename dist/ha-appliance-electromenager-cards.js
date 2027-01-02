@@ -9986,7 +9986,7 @@ const BOSCH_SMI6 = new Map([
 ].map(([sku, badge, buttons, grip]) => ["bosch_" + sku.toLowerCase(), {
   sku, badge, buttons, grip, finish: sku === "SMI6ZBS02D" ? "Edelstahl" : "Gebürsteter Stahl"
 }]));
-const bshDishProfile = key => BALAY_DISHWASHERS.has(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
+const bshDishProfile = key => freestandingBshReport(key) || BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
 
 const smi6Front = ({sku, badge, buttons, grip, finish}) => {
   const bank = x => Array.from({length:buttons ? 6 : 4}, (_,i) => `
@@ -10520,6 +10520,60 @@ const sn53Front = sku => {
 };
 const BEFORE_SN53 = SVG.dishwasher;
 SVG.dishwasher = c => SIEMENS_SN53.has(c.model) ? sn53Front(SIEMENS_SN53.get(c.model)) : BEFORE_SN53(c);
+
+// UK 845 × 450 mm fronts. Printed controls stay static, including the display.
+const UK_SLIM_DISH = new Map([
+  ["SPS2IKW04G","White","white","light"],
+  ["SPS4HMI49G","Brushed steel anti-fingerprint","brushed-steel","inset"],
+  ["SPS4HMW49G","White","white","inset"],
+  ["SPS4HMW53G","White","white","raised"],
+  ["SR23EI28ME","Brushed steel anti-fingerprint","brushed-steel","full"]
+].map(([sku,label,finish,panel])=>{
+  const brand=sku.startsWith("SR")?"Siemens":"Bosch";
+  return [brand.toLowerCase()+"_"+sku.toLowerCase(),{brand,sku,label,finish,panel}];
+}));
+const freestandingBshReport=model=>BALAY_DISHWASHERS.has(model)||UK_SLIM_DISH.has(model);
+
+function ukSlimFront({brand,sku,finish,panel}){
+  const white=finish==="white",full=panel==="full",light=panel==="light";
+  const top=panel==="raised"?20:22.5;
+  const keys=x=>Array.from({length:6},(_,i)=>`
+    <g transform="translate(${x+i*2.35} ${top+1})">
+      <circle r=".43" fill="${light?'#636468':'#b4b4b5'}"/>
+      <rect x="-.96" y="1.15" width="1.92" height="1.15" rx=".2" fill="${light?'#d9dce1':'#58595b'}"/>
+    </g>`).join("");
+  return `<defs>${DEFS}
+    <linearGradient id="ID-uk-face" x2=".96" y2=".23">
+      <stop stop-color="${white?'#d9dce0':'#81817f'}"/><stop offset=".48" stop-color="${white?'#fff':'#deddda'}"/>
+      <stop offset="1" stop-color="${white?'#e3e6eb':'#92918f'}"/>
+    </linearGradient>
+    <linearGradient id="ID-uk-grip" x2="0" y2="1">
+      <stop stop-color="#202124"/><stop offset="1" stop-color="${white?'#f1f3f6':'#b3b1ac'}"/>
+    </linearGradient>
+    <pattern id="ID-uk-brush" width="2" height=".52" patternUnits="userSpaceOnUse">
+      <path d="M0 .1H2" stroke="#fff" stroke-opacity=".22" stroke-width=".12"/>
+    </pattern>
+  </defs>
+  <g class="uk-slim-dw" data-model="${sku}" data-finish="${finish}" data-panel="${panel}" data-view="front" role="img" aria-label="${brand} ${sku}">
+    <ellipse cx="60" cy="130" rx="33" ry="2.4" fill="url(#ID-shadow)"/>
+    <g fill="url(#ID-uk-face)" stroke="${white?'#a2a5ac':'#656562'}" stroke-width=".33">
+      <rect x="29.6" y="115" width="60.8" height="13" rx=".7"/>
+      <rect x="29.11" y="12" width="61.78" height="104" rx=".6"/>
+    </g>
+    ${white?"":'<rect x="29.3" y="17" width="61.4" height="110" fill="url(#ID-uk-brush)"/>'}
+    <path d="M29 16.4h62M29 116h62" stroke="#28292c" stroke-width="1"/>
+    <rect x="${full?31:40.5}" y="${top}" width="${full?58:39}" height="5.2" rx=".45" fill="${light?'#f0f1f3':'#1b1c20'}"/>
+    ${keys(full?34:42)}${keys(full?74:66)}
+    <rect x="55.5" y="${top+.4}" width="9" height="3.6" rx=".3" fill="#101114"/>
+    ${full?'':`<circle cx="36" cy="${top+2.4}" r="1.45" fill="none" stroke="#8f9092" stroke-width=".35"/>
+      <circle cx="84" cy="${top+2.4}" r="1.45" fill="none" stroke="#8f9092" stroke-width=".35"/>`}
+    <path d="${full?'M51 28h18v3H51Z':`M40.5 ${top+5.2}h39q-2 5.2-19.5 5.2t-19.5-5.2Z`}" fill="url(#ID-uk-grip)"/>
+    <text x="${full?60:41}" y="${full?21:top-.5}" text-anchor="${full?'middle':'start'}" font-size="${full?2.6:1.65}" font-weight="bold" fill="#45464a">${brand.toUpperCase()}</text>
+    ${dishReportSymbols}
+  </g>`;
+}
+const beforeUkSlim=SVG.dishwasher;
+SVG.dishwasher=c=>UK_SLIM_DISH.has(c.model)?ukSlimFront(UK_SLIM_DISH.get(c.model)):beforeUkSlim(c);
 
 // Issue 1237. The contact and plug are independent accessories.
 const bekoProfile = (kind,c) => (kind==="washer" && c?.model==="beko_cm10121s") ||
@@ -12927,10 +12981,10 @@ const semiIntegratedReport = (c, m, hass) => {
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
     if (!bshDishProfile(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || BALAY_DISHWASHERS.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model) || freestandingBshReport(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
-    if (BALAY_DISHWASHERS.has(c.model) && attr?.device_class &&
+    if (freestandingBshReport(c.model) && attr?.device_class &&
         attr.device_class !== (key==="program_progress" ? null : key ? "enum" : "connectivity")) return false;
     const device = hass.entities?.[c.entity]?.device_id;
     return !attr?.assumed_state && !attr?.restored &&
@@ -16792,7 +16846,8 @@ const lgKitchenForm = (kind) => {
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
       ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"},
-      ...Array.from(BALAY_DISHWASHERS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
+      ...Array.from(BALAY_DISHWASHERS,([value,{sku,label}])=>({value,label:`Balay ${sku} · ${label}`})),
+      ...Array.from(UK_SLIM_DISH,([value,{brand,sku,label}])=>({value,label:`${brand} ${sku} · ${label}`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob"),
       ...Array.from(NEFF_TTX,([value,{sku,width}])=>({value,label:`NEFF ${sku} · ${width} mm`})),
       ...Array.from(SIEMENS_HOBS,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),
       ...Array.from(BOSCH_PIV_HC,([value,{sku,width}])=>({value,label:`Bosch ${sku} · ${width} mm`}))]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`})),...Array.from(NEFF_N90,([value,{label}])=>({value,label})),
@@ -17999,11 +18054,11 @@ margin-top: 1.5px !important;
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
-:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw,.uk-slim-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
 .neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
-.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw,.uk-slim-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
 @keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
-@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw) .ndw-cycle { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw,.balay-dw,.uk-slim-dw) .ndw-cycle { animation:none!important; } }
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }

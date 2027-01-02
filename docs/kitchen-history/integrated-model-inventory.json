@@ -1603,6 +1603,26 @@
     {
       "value": "balay_3vn5330ia",
       "label": "Balay 3VN5330IA · Acero antihuellas"
+    },
+    {
+      "value": "bosch_sps2ikw04g",
+      "label": "Bosch SPS2IKW04G · White"
+    },
+    {
+      "value": "bosch_sps4hmi49g",
+      "label": "Bosch SPS4HMI49G · Brushed steel anti-fingerprint"
+    },
+    {
+      "value": "bosch_sps4hmw49g",
+      "label": "Bosch SPS4HMW49G · White"
+    },
+    {
+      "value": "bosch_sps4hmw53g",
+      "label": "Bosch SPS4HMW53G · White"
+    },
+    {
+      "value": "siemens_sr23ei28me",
+      "label": "Siemens SR23EI28ME · Brushed steel anti-fingerprint"
     }
   ],
   "fridge": [
