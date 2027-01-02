@@ -119,3 +119,50 @@ max_power: 5000
 ```
 
 [← All cards](../../README.md#the-cards)
+
+
+## Anker SOLIX X1-H three-phase (A5103 + A5220)
+
+`model: anker_solix_x1_h3`: graphite/silver straight frontal drawing of the X1-H (5/8/10/12 kW three-phase power
+module) with A5220 battery modules. `x1_modules: 1..6` specifies the actual installed battery-module count, not a
+count inferred from SOC; above three modules a second stack appears, as in the
+[OEM A5220 installation dimensions](https://support.ankersolix.com/s/article/Anker-SOLIX-X1-Battery-Module-X1-B5-H-X1-B5-H0-User-Guide).
+The central display and readable charge tile show the actual mapped aggregate SOC only; individual battery modules do not invent separate
+charge levels or displayed PV/home readings. The direction cue appears adjacent to the unit only while valid measured
+power indicates charge or discharge. Unknown or unavailable power is not considered idle, and no nominal default capacity,
+estimated energy or time remaining is invented.
+
+```yaml
+type: custom:appliance-battery-card
+model: anker_solix_x1_h3
+x1_modules: 3
+entity_soc: sensor.my_x1_soc
+entity_power: sensor.my_x1_battery_power
+invert_power: true # only if the actual sensor is positive for discharge; set false explicitly if positive for charge
+```
+
+Use your actual local HA Modbus or community-integration sensor names. Alternatively map both nonnegative
+`entity_charge_power` and `entity_discharge_power` (W, kW or MW); one missing, duplicate, invalid or simultaneous
+opposite flow is ambiguous, so no direction is displayed. With a signed sensor, explicitly choose its sign convention.
+No automatic device actuation or inferred inverter-only states. The optional energy and solar tiles require real sensor
+values; an incomplete solar group is not summed as if its absent readings were zero.
+
+References: [OEM X1 three-phase support](https://support.ankersolix.com/s/product/a08J1000000XoMBIA0/anker-solix-x1-hybrid-energy-storage-system-three-phase),
+[OEM three-phase front photo](https://support.ankersolix.com/sfc/servlet.shepherd/version/renditionDownload?contentId=05TJ1000003FnCS&operationContext=CHATTER&rendition=ORIGINAL_Png&versionId=068J1000000X5J9),
+[UK system catalogue](https://www.ankersolix.com/uk/x1-energy-storage-system-hes), [real HA Modbus owner report #438](https://github.com/thomluther/ha-anker-solix/discussions/438),
+[actual X1 community integration #5066](https://github.com/springfall2008/batpred/issues/5066), and
+[community support/model list](https://github.com/thomluther/ha-anker-solix) (A5103 system export confirmed in
+[`SolixSiteType`](https://github.com/thomluther/ha-anker-solix/blob/main/custom_components/anker_solix/solixapi/apitypes.py)).
+Current cloud MQTT support is partial and Modbus owner reports warn of scaling/sign differences. This artwork is not
+a claim of direct device transport, full inverter functionality, or per-module telemetry. A5101/A5102 and AE113 exact
+variants remain held pending corresponding real owner/entity evidence; no separate inverter card is introduced.
+
+[Original X1-H actual state capture (mixed V1/X1 evidence)](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/b9ab386abf439b4569af9bababe41b7c4159f3a2/docs/anker-v1-x1-states.gif). The separate V1 charger and Solarbank ranges are not included in this battery-card consolidation.
+
+## Other verified native battery fronts
+
+- [Anker SOLIX portable power stations](../anker-portable-scope.md): C300X, C1000 Gen 2, C2000 Gen 2 and F3000, exact UK socket geometry and labelled independent ports. No passthrough inference.
+- [Tesla Powerwall 2 / 3](tesla-powerwall.md): explicit site or supported independent unit scope.
+- [SolarEdge Home Battery 400V / 48V](../solaredge-batteries-scope.md): actual individual 400V or explicitly configured 48V stack scope, no aggregate-to-unit attribution.
+
+[Combined category scope and validation](battery-category-consolidation.md).

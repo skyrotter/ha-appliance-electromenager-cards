@@ -26,7 +26,345 @@ const PHOTO = {
   tesla_y: { img: window.__acImg("ev-charger",9), pw: 480, ph: 208, box: [122, 77, 216, 94], gauge: [.42, .50], port: [0.08, 0.57] },
   keba_p30: { img: window.__acImg("ev-charger",10), pw: 240, ph: 313, box: [12, 52, 64, 84], lamp: [.269, .358, .336, .025], hook: [.45, .62], wall: true },
 };
-const I18N_EV = {"en":{"name":"EV charger","power":"Power","energy":"Session","soc":"Battery","status":"Status","duration":"Duration","cost":"Cost","miles":"Range added","last_session":"Last session","last_cost":"Last cost","last_duration":"Last duration","charging":"Charging","plugged":"Plugged in","done":"Complete","disconnected":"Unplugged","climate_pill":"A/C","climate_heat_pill":"Heat","climate":"Climate","climate_heat":"Heating","climate_cool":"Cooling","climate_off":"Off","doors":"Doors","doors_open":"Open","doors_closed":"Closed","charger_image":"Charger image (URL or /local/ file, front view, transparent background)"},"cs":{"name":"Nabíječka EV","power":"Výkon","energy":"Relace","soc":"Baterie","status":"Stav","duration":"Doba","cost":"Cena","miles":"Přidaný dojezd","last_session":"Poslední relace","last_cost":"Poslední cena","last_duration":"Poslední doba","charging":"Nabíjí se","plugged":"Připojeno","done":"Dokončeno","disconnected":"Odpojeno","climate_pill":"A/C","climate_heat_pill":"Topení","climate":"Klimatizace","climate_heat":"Vytápění","climate_cool":"Chlazení","climate_off":"Vypnuto","doors":"Dveře","doors_open":"Otevřeno","doors_closed":"Zavřeno","charger_image":"Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)"},"da":{"name":"Elbillader","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varighed","cost":"Pris","miles":"Tilføjet rækkevidde","last_session":"Seneste session","last_cost":"Seneste pris","last_duration":"Seneste varighed","charging":"Oplader","plugged":"Tilsluttet","done":"Færdig","disconnected":"Frakoblet","climate_pill":"A/C","climate_heat_pill":"Varme","climate":"Klima","climate_heat":"Opvarmning","climate_cool":"Køling","climate_off":"Slukket","doors":"Døre","doors_open":"Åbne","doors_closed":"Lukkede","charger_image":"Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"},"de":{"name":"Wallbox","power":"Leistung","energy":"Ladevorgang","soc":"Akku","status":"Status","duration":"Dauer","cost":"Kosten","miles":"Reichweite geladen","last_session":"Letzter Ladevorgang","last_cost":"Letzte Kosten","last_duration":"Letzte Dauer","charging":"Lädt","plugged":"Eingesteckt","done":"Fertig","disconnected":"Nicht verbunden","climate_pill":"Klima","climate_heat_pill":"Heizen","climate":"Klimatisierung","climate_heat":"Heizen","climate_cool":"Kühlen","climate_off":"Aus","doors":"Türen","doors_open":"Offen","doors_closed":"Geschlossen","charger_image":"Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)"},"es":{"name":"Cargador de coche eléctrico","power":"Potencia","energy":"Sesión","soc":"Batería","status":"Estado","duration":"Duración","cost":"Coste","miles":"Autonomía añadida","last_session":"Última sesión","last_cost":"Último coste","last_duration":"Última duración","charging":"Cargando","plugged":"Conectado","done":"Completa","disconnected":"Desconectado","climate_pill":"A/C","climate_heat_pill":"Calor","climate":"Climatización","climate_heat":"Calentando","climate_cool":"Enfriando","climate_off":"Apagada","doors":"Puertas","doors_open":"Abiertas","doors_closed":"Cerradas","charger_image":"Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"},"fr":{"name":"Borne de recharge","power":"Puissance","energy":"Session","soc":"Batterie","status":"Statut","duration":"Durée","cost":"Coût","miles":"Autonomie ajoutée","last_session":"Dernière session","last_cost":"Dernier coût","last_duration":"Dernière durée","charging":"En charge","plugged":"Branchée","done":"Terminée","disconnected":"Débranchée","climate_pill":"Clim","climate_heat_pill":"Chauff.","climate":"Clim","climate_heat":"Chauffage","climate_cool":"Clim","climate_off":"Arrêt","doors":"Portes","doors_open":"Ouvertes","doors_closed":"Fermées","charger_image":"Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"},"hu":{"name":"EV töltő","power":"Teljesítmény","energy":"Munkamenet","soc":"Akkumulátor","status":"Állapot","duration":"Időtartam","cost":"Költség","miles":"Hozzáadott hatótáv","last_session":"Utolsó munkamenet","last_cost":"Utolsó költség","last_duration":"Utolsó időtartam","charging":"Töltés","plugged":"Csatlakoztatva","done":"Kész","disconnected":"Leválasztva","climate_pill":"Klíma","climate_heat_pill":"Fűtés","climate":"Klíma","climate_heat":"Fűtés","climate_cool":"Hűtés","climate_off":"Ki","doors":"Ajtók","doors_open":"Nyitva","doors_closed":"Zárva","charger_image":"Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"},"it":{"name":"Colonnina di ricarica","power":"Potenza","energy":"Sessione","soc":"Batteria","status":"Stato","duration":"Durata","cost":"Costo","miles":"Autonomia aggiunta","last_session":"Ultima sessione","last_cost":"Ultimo costo","last_duration":"Ultima durata","charging":"In carica","plugged":"Collegata","done":"Completata","disconnected":"Scollegata","climate_pill":"A/C","climate_heat_pill":"Caldo","climate":"Clima","climate_heat":"Riscaldamento","climate_cool":"Raffrescamento","climate_off":"Spento","doors":"Porte","doors_open":"Aperte","doors_closed":"Chiuse","charger_image":"Immagine del caricatore (URL o file /local/, vista frontale, sfondo trasparente)"},"nb":{"name":"Elbillader","power":"Effekt","energy":"Økt","soc":"Batteri","status":"Status","duration":"Varighet","cost":"Kostnad","miles":"Rekkevidde lagt til","last_session":"Siste økt","last_cost":"Siste kostnad","last_duration":"Siste varighet","charging":"Lader","plugged":"Tilkoblet","done":"Ferdig","disconnected":"Frakoblet","climate_pill":"Klima","climate_heat_pill":"Varme","climate":"Klima","climate_heat":"Oppvarming","climate_cool":"Kjøling","climate_off":"Av","doors":"Dører","doors_open":"Åpne","doors_closed":"Lukket","charger_image":"Bilde av laderen (URL eller /local/-fil, forfra, gjennomsiktig bakgrunn)"},"nl":{"name":"Laadpaal","power":"Vermogen","energy":"Sessie","soc":"Batterij","status":"Status","duration":"Duur","cost":"Kost","miles":"Toegevoegd bereik","last_session":"Laatste sessie","last_cost":"Laatste kost","last_duration":"Laatste duur","charging":"Laden","plugged":"Aangesloten","done":"Volgeladen","disconnected":"Niet aangesloten","climate_pill":"A/C","climate_heat_pill":"Verw.","climate":"Klimaat","climate_heat":"Verwarming","climate_cool":"Koeling","climate_off":"Uit","doors":"Portieren","doors_open":"Open","doors_closed":"Dicht","charger_image":"Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"},"pl":{"name":"Ładowarka EV","power":"Moc","energy":"Sesja","soc":"Bateria","status":"Status","duration":"Czas trwania","cost":"Koszt","miles":"Dodany zasięg","last_session":"Ostatnia sesja","last_cost":"Ostatni koszt","last_duration":"Ostatni czas","charging":"Ładowanie","plugged":"Podłączono","done":"Zakończono","disconnected":"Odłączono","climate_pill":"Klima","climate_heat_pill":"Ogrz.","climate":"Klimatyzacja","climate_heat":"Ogrzewanie","climate_cool":"Chłodzenie","climate_off":"Wyłączona","doors":"Drzwi","doors_open":"Otwarte","doors_closed":"Zamknięte","charger_image":"Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"},"pt-BR":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","miles":"Autonomia adicionada","last_session":"Última sessão","last_cost":"Último custo","last_duration":"Última duração","charging":"Carregando","plugged":"Conectado à tomada","done":"Concluído","disconnected":"Desconectado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Resfriamento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"},"pt-PT":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","miles":"Autonomia adicionada","last_session":"Última sessão","last_cost":"Último custo","last_duration":"Última duração","charging":"A carregar","plugged":"Ligado à tomada","done":"Concluído","disconnected":"Desligado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Arrefecimento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou ficheiro /local/, vista de frente, fundo transparente)"},"ro":{"name":"Stație de încărcare","power":"Putere","energy":"Sesiune","soc":"Baterie","status":"Stare","duration":"Durată","cost":"Cost","miles":"Autonomie adăugată","last_session":"Ultima sesiune","last_cost":"Ultimul cost","last_duration":"Ultima durată","charging":"Se încarcă","plugged":"Conectat","done":"Finalizat","disconnected":"Deconectat","climate_pill":"Clima","climate_heat_pill":"Încălz.","climate":"Climatizare","climate_heat":"Încălzire","climate_cool":"Răcire","climate_off":"Oprit","doors":"Uși","doors_open":"Deschis","doors_closed":"Închis","charger_image":"Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)"},"ru":{"name":"Зарядка электромобиля","power":"Мощность","energy":"Сессия","soc":"Батарея","status":"Статус","duration":"Длительность","cost":"Стоимость","miles":"Добавленный запас хода","last_session":"Последняя сессия","last_cost":"Последняя стоимость","last_duration":"Последняя длительность","charging":"Зарядка","plugged":"Подключено","done":"Завершено","disconnected":"Отключено","climate_pill":"Климат","climate_heat_pill":"Обогрев","climate":"Климат","climate_heat":"Обогрев","climate_cool":"Охлаждение","climate_off":"Выкл","doors":"Двери","doors_open":"Открыты","doors_closed":"Закрыты","charger_image":"Изображение зарядной станции (URL или /local/, вид спереди, прозрачный фон)"},"sr":{"name":"Пуњач за EV","power":"Снага","energy":"Сесија","soc":"Батерија","status":"Статус","duration":"Трајање","cost":"Трошак","miles":"Додати домет","last_session":"Последња сесија","last_cost":"Последњи трошак","last_duration":"Последње трајање","charging":"Пуњење","plugged":"Прикључено","done":"Завршено","disconnected":"Искључено из пуњача","climate_pill":"Клима","climate_heat_pill":"Грејање","climate":"Клима","climate_heat":"Грејање","climate_cool":"Хлађење","climate_off":"Искључено","doors":"Врата","doors_open":"Отворено","doors_closed":"Затворено","charger_image":"Слика пуњача (URL или /local/ датотека, поглед спреда, провидна позадина)"},"sr-Latn":{"name":"Punjač za EV","power":"Snaga","energy":"Sesija","soc":"Baterija","status":"Status","duration":"Trajanje","cost":"Trošak","miles":"Dodati domet","last_session":"Poslednja sesija","last_cost":"Poslednji trošak","last_duration":"Poslednje trajanje","charging":"Punjenje","plugged":"Priključeno","done":"Završeno","disconnected":"Isključeno iz punjača","climate_pill":"Klima","climate_heat_pill":"Grejanje","climate":"Klima","climate_heat":"Grejanje","climate_cool":"Hlađenje","climate_off":"Isključeno","doors":"Vrata","doors_open":"Otvoreno","doors_closed":"Zatvoreno","charger_image":"Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"},"sv":{"name":"Elbilsladdare","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varaktighet","cost":"Kostnad","miles":"Tillagd räckvidd","last_session":"Senaste session","last_cost":"Senaste kostnad","last_duration":"Senaste varaktighet","charging":"Laddar","plugged":"Inkopplad","done":"Klar","disconnected":"Urkopplad","climate_pill":"A/C","climate_heat_pill":"Värme","climate":"Klimat","climate_heat":"Värmer","climate_cool":"Kyler","climate_off":"Av","doors":"Dörrar","doors_open":"Öppen","doors_closed":"Stängd","charger_image":"Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"},"tr":{"name":"Araç şarj istasyonu","power":"Güç","energy":"Oturum","soc":"Batarya","status":"Durum","duration":"Süre","cost":"Maliyet","miles":"Eklenen menzil","last_session":"Son oturum","last_cost":"Son maliyet","last_duration":"Son süre","charging":"Şarj oluyor","plugged":"Takılı","done":"Tamamlandı","disconnected":"Çıkarıldı","climate_pill":"Klima","climate_heat_pill":"Isıtma","climate":"İklimlendirme","climate_heat":"Isıtıyor","climate_cool":"Soğutuyor","climate_off":"Kapalı","doors":"Kapılar","doors_open":"Açık","doors_closed":"Kapalı","charger_image":"Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)"},"uk":{"name":"Зарядна станція для EV","power":"Потужність","energy":"Сесія","soc":"Акумулятор","status":"Стан","duration":"Тривалість","cost":"Вартість","miles":"Доданий запас ходу","last_session":"Остання сесія","last_cost":"Остання вартість","last_duration":"Остання тривалість","charging":"Заряджається","plugged":"Підключено","done":"Завершено","disconnected":"Відключено","climate_pill":"Кондиціонер","climate_heat_pill":"Обігрів","climate":"Клімат","climate_heat":"Обігрів","climate_cool":"Охолодження","climate_off":"Вимк.","doors":"Двері","doors_open":"Відчинені","doors_closed":"Зачинені","charger_image":"Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)"}};
+// Easee chargers: manual model/cover selection; one charger, no vehicle/cable inference.
+// Exterior reference: OEM product sheets (classic and MID cover families).
+const EASEE_COVERS = {
+  black: ['Black','#77787a','#2f3032','#151618'],
+  white: ['White','#f4f5f5','#dce0e2','#b6b9bd'],
+  blue: ['Dark Blue','#92a3bd','#23456a','#14253e'],
+  red: ['Red','#f28e7e','#c92b23','#650c0e'],
+  anthracite: ['Anthracite','#a7abad','#676c70','#363a3e'],
+};
+const EASEE_MODELS = Object.fromEntries([
+  ['home','Easee Home',false], ['charge','Easee Charge',false],
+  ['one','Easee One',false], ['charge_lite','Easee Charge Lite',false],
+  ['charge_up','Easee Charge Up',false], ['charge_core','Easee Charge Core',false],
+  ['charge_max','Easee Charge Max',true], ['charge_pro','Easee Charge Pro',true],
+].flatMap(([key,label,mid]) => (mid ? ['black','white'] : Object.keys(EASEE_COVERS)).map(cover =>
+  ['easee_'+key+'_'+cover,{label:label+' · '+EASEE_COVERS[cover][0],mid,cover}])));
+const easeeModel = c => !c.charger_image && Object.hasOwn(EASEE_MODELS,c.charger_model) ? EASEE_MODELS[c.charger_model] : null;
+const EASEE_STATES = new Set(['disconnected','awaiting_start','charging','ready_to_charge','completed','error','authenticating','awaiting_authentication','awaiting_authorization','awaiting_load_balancing','awaiting_scheduled_start','awaiting_smart_start','de_authorizing','erratic_ev','error_dead_powerboard','error_overcurrent','error_pen_fault','error_temperature_too_high','offline','paused_due_to_equalizer','searching_for_master','start_charging','stop_charging']);
+const easeeState = (h,id) => {
+  const e=id?.startsWith('sensor.') && h?.states?.[id];
+  return e && EASEE_STATES.has(e.state) ? e : null;
+};
+const easeeValue = (h,id,units) => {
+  const e=id?.startsWith('sensor.') && h?.states?.[id];
+  if (!e || !units.includes(e.attributes?.unit_of_measurement) || !/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(e.state))) return null;
+  const n=Number(e.state); return Number.isFinite(n) && n>=0 ? {n,u:e.attributes.unit_of_measurement} : null;
+};
+const easeeFront = m => {
+  const [,light,mid,dark]=EASEE_COVERS[m.cover];
+  return `<svg id="svg" class="easee-front" viewBox="0 0 250 287" role="img" aria-label="${esc(m.label)}">
+    <defs><linearGradient id="easee-shell" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="${mid}"/><stop offset=".65" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+    <linearGradient id="easee-face" x1=".18" y1="0" x2=".84" y2="1"><stop stop-color="${light}"/><stop offset=".7" stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+    <linearGradient id="easee-inset" x2=".8" y2="1"><stop stop-color="#161719"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+    <linearGradient id="easee-cap" x2="0" y2="1"><stop stop-color="#303133"/><stop offset=".6" stop-color="#17181a"/><stop offset="1" stop-color="#090a0b"/></linearGradient></defs>
+    <g transform="translate(29 11)" class="easee-body">
+    <path d="M34 1H159L181 9Q192 14 193 28V185Q193 200 181 208L123 250Q111 258 96 258Q82 258 71 250L12 208Q0 200 0 185V28Q0 14 12 9Z" fill="url(#easee-shell)" stroke="#111" stroke-opacity=".65" stroke-width="1"/>
+    ${m.mid?`<path d="M26 13L73 211Q76 218 69 218L18 198Q6 191 6 180V28Q7 19 18 15Z" fill="url(#easee-inset)"/><path d="M167 13L120 211Q117 218 124 218L175 198Q187 191 187 180V28Q186 19 175 15Z" fill="url(#easee-inset)"/><path d="M9 114H16V127H9M9 143H16V156H9M184 114H177V127H184M184 143H177V156H184" fill="none" stroke="#626669" stroke-opacity=".5" stroke-width="3"/>`:''}
+    <path d="M34 1H159L115 211Q111 220 106 222H87Q82 220 78 211Z" fill="url(#easee-face)" stroke="${light}" stroke-opacity=".25" stroke-width=".8"/>
+    <path d="M36 2H157" stroke="#fff" stroke-opacity=".21" stroke-width="1"/>
+    <text x="96.5" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="600" letter-spacing=".8" fill="${m.cover==='white'?'#97999a':'#171819'}" opacity=".62">easee</text>
+    <circle cx="96.5" cy="64" r="1.6" fill="#191a1b" opacity=".75"/>
+    <rect x="95.2" y="74" width="2.6" height="60" rx="1.3" fill="${m.cover==='white'?'#7b7e81':'#202124'}" opacity=".75"/>
+    <path d="M92 157h9m-8 4h7m-6 4h5" stroke="#18191a" stroke-width=".8" opacity=".55"/>
+    <path d="M78 225Q88 220 96 220T115 225L125 241Q123 254 110 257H83Q70 254 68 241Z" fill="url(#easee-cap)" stroke="#111" stroke-width="1.1"/>
+    <path d="M80 226Q96 223 113 226" fill="none" stroke="#777" stroke-opacity=".35"/>
+    </g>
+    <!-- Signal is a card overlay, not a reconstruction of the physical LED/cable. -->
+    <g class="easee-signal" transform="translate(223 36)" fill="none" stroke="var(--easee-state,#9ca3af)" stroke-width="2.4">
+      <circle r="11" opacity=".25"/><circle class="easee-pulse" r="7"/><circle r="3.5" fill="var(--easee-state,#9ca3af)" stroke="none"/>
+    </g></svg>`;
+};
+const easeeMode = e => !e || e.state==='offline' ? 'unavailable' : e.state==='charging' ? 'charging' : e.state.startsWith('error') || e.state==='erratic_ev' ? 'error' : e.state==='completed' ? 'done' : e.state==='disconnected' ? 'idle' : 'waiting';
+const easeeCSS = `
+.easee-card{--easee-state:#9ca3af}
+.easee-card[data-state="charging"]{--easee-state:#36aaf4}
+.easee-card[data-state="waiting"]{--easee-state:#e4a43b}
+.easee-card[data-state="done"]{--easee-state:#35bb78}
+.easee-card[data-state="error"]{--easee-state:#ed665e}
+.easee-card .easee-front{max-width:min(100%,calc(185px * var(--illus-scale,1)));overflow:visible}
+.easee-card .easee-status{font-weight:600;overflow-wrap:anywhere;text-align:center;color:var(--primary-text-color);margin:3px 0 5px}
+.easee-card .easee-pulse{transform-box:fill-box;transform-origin:center;opacity:0}
+.easee-card[data-state="charging"] .easee-pulse{animation:easee-pulse 1.6s ease-out infinite}
+@keyframes easee-pulse{from{transform:scale(.5);opacity:.9}to{transform:scale(1.65);opacity:0}}
+.easee-card[data-motion="off"] .easee-pulse{animation:none!important;opacity:0}
+.easee-card .stat .v,.easee-card .stat .l{overflow-wrap:anywhere}
+.easee-card [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.easee-card .easee-pulse{animation:none!important;opacity:0}}
+`;
+// go-e chargers: two OEM front body shapes, with permanent supply lead artwork.
+// Cable pictured on flex is its fixed mains lead, never an inferred vehicle cable.
+const GOE_MODELS = Object.fromEntries([
+ ['homefix','go-eCharger HOMEfix V3',true,false],['home_plus','go-eCharger HOME+ V3',true,true],
+ ['gemini','go-e Charger Gemini',false,false],['gemini_flex','go-e Charger Gemini flex',false,true],
+ ['gemini_2','go-e Charger Gemini 2.0',false,false],['gemini_flex_2','go-e Charger Gemini flex 2.0',false,true],
+].flatMap(([id,name,home,flex])=>[11,22].map(kw=>['goe_'+id+'_'+kw,{label:name+' · '+kw+' kW · White',home,flex,kw,goe:true}])));
+const goeModel=c=> !c.charger_image && Object.hasOwn(GOE_MODELS,c.charger_model)?GOE_MODELS[c.charger_model]:null;
+const GOE_STATES={'0':'unavailable','1':'idle','2':'charging','3':'waiting','4':'done','5':'error','6':'waiting',unknown_error:'unavailable',idle:'idle',charging:'charging',wait_for_car:'waiting',waitcar:'waiting',complete:'done',error:'error',initializing:'waiting'};
+const goeState=(h,id)=>{
+ const e=id?.startsWith('sensor.')&&h?.states?.[id],key=e&&String(e.state).toLowerCase();
+ return e&&Object.hasOwn(GOE_STATES,key)?e:null;
+};
+const goeMode=e=>e&&GOE_STATES[String(e.state).toLowerCase()]||'unavailable';
+const goeStatusLabel=e=>{
+ const v=String(e.state).toLowerCase(), labels={'0':'Unknown / error','1':'Idle','2':'Charging','3':'Wait for car','4':'Complete','5':'Error','6':'Initializing',waitcar:'Wait for car',wait_for_car:'Wait for car',unknown_error:'Unknown / error'};
+ return labels[v]||String(e.state).replaceAll('_',' ');
+};
+const goeFront=m=>{
+ const cable=m.home?'#006cb2':'#15181c',glow=m.home?'#5596d1':'#62666d',x=40,w=m.home?150:155,h=m.home?250:260,cy=m.home?171:178,r=m.home?52:55,rx=m.home?27:76;
+ return `<svg id="svg" class="easee-front goe-front" viewBox="0 0 ${m.flex?310:235} 330" role="img" aria-label="${esc(m.label)}"><defs>
+ <linearGradient id="goe-case" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f1f2f2"/><stop offset="1" stop-color="#d9dbdc"/></linearGradient>
+ <linearGradient id="goe-cap" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#474a4d"/><stop offset=".32" stop-color="#252729"/><stop offset="1" stop-color="#0b0c0d"/></linearGradient>
+ <linearGradient id="goe-plug" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#66666a"/><stop offset=".35" stop-color="#a5a5a7"/><stop offset="1" stop-color="#38383a"/></linearGradient>
+ <linearGradient id="goe-red" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a71a1b"/><stop offset=".45" stop-color="#e13a2c"/><stop offset="1" stop-color="#8b1518"/></linearGradient></defs>
+ ${m.flex?`<path d="M${x+w/2} 62C${x+w/2} 1 256 2 256 82" stroke="${cable}" stroke-width="${m.kw===22?12:10}" stroke-linecap="round" fill="none"/><path d="M${x+w/2-2} 62C${x+w/2-2} 4 252 5 252 82" stroke="${glow}" stroke-width="2" opacity=".5" fill="none"/>
+ <g transform="translate(256 78) scale(${m.kw===22?1.05:.86})"><path d="M-12 0H12L14 16L18 20V33H23V51H-23V33H-18V20L-14 16Z" fill="url(#goe-plug)" stroke="#29292b" stroke-width="1.2"/><path d="M-23 50H23L22 82H-22Z" fill="url(#goe-red)" stroke="#78171a" stroke-width="1.1"/><path d="M-17 55V78M18 55V78" stroke="#ff9c8b" opacity=".35"/><path d="M-17 28H17M-20 39H20M-20 45H20" stroke="#28282b" stroke-width="2"/><path d="M-12 8H12M-12 13H12" stroke="#454548" stroke-width="2"/></g>`:`<path d="M${x+w/2} 0V62" stroke="${cable}" stroke-width="${m.kw===22?12:10}" stroke-linecap="round" fill="none"/><path d="M${x+w/2-2} 0V62" stroke="${glow}" stroke-width="1.8" opacity=".6"/>`}
+ <g class="goe-body" transform="translate(${x} 54)">
+ <rect x="${w/2-13}" y="-9" width="26" height="18" rx="5" fill="${cable}" stroke="#32363a"/><path d="M${w/2-9} -4H${w/2+9}M${w/2-9} 0H${w/2+9}" stroke="#6c7276" opacity=".5"/>
+ ${m.home?`<path d="M27 1H123Q149 1 149 31V175Q149 249 75 251Q1 249 1 175V31Q1 1 27 1Z" fill="url(#goe-case)" stroke="#b6b8bb" stroke-width="1.4"/>`:`<path d="M77.5 1C28 1 1 40 1 91V176C1 227 32 259 77.5 259S154 227 154 176V91C154 40 127 1 77.5 1Z" fill="url(#goe-case)" stroke="#b6b8bb" stroke-width="1.4"/>`}
+ <path d="M${m.home?'27 4H123':'77.5 4C30 4 4 42 4 91'}" fill="none" stroke="#fff" stroke-width="2.3" opacity=".89"/>
+ <text x="${rx}" y="${m.home?27:51}" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="500" font-size="${m.home?15:22}" letter-spacing="-1.3" fill="${m.home?'#1471b4':'#22262a'}">go-e</text>
+ ${m.home?`<circle cx="122" cy="114" r="10" fill="#242a30" stroke="#464a50"/><circle cx="122" cy="114" r="7" fill="#1c7cba"/><path d="M118 110Q122 106 126 110" fill="none" stroke="#92c8f2" opacity=".9"/>`:`<circle cx="25" cy="115" r="12.5" fill="#292c2e" stroke="#606368" stroke-width=".9"/><path d="M18 111Q24 106 31 110" fill="none" stroke="#818487" opacity=".35"/>`}
+ <circle cx="${w/2}" cy="${cy}" r="${r+8}" fill="#e4e6e7" stroke="#c1c4c6" stroke-width=".7"/>
+ ${Array.from({length:24},(_,i)=>{const a=i*Math.PI/12;return `<circle cx="${(w/2+Math.sin(a)*(r+4)).toFixed(2)}" cy="${(cy+Math.cos(a)*(r+4)).toFixed(2)}" r="1.7" fill="#c5cbd0" opacity=".69"/>`}).join('')}
+ <circle cx="${w/2}" cy="${cy}" r="${r}" fill="url(#goe-cap)" stroke="#5d6164" stroke-width="1.4"/>
+ <circle cx="${w/2}" cy="${cy}" r="${r-7}" fill="#242628" stroke="#141618" stroke-width="1.3"/>
+ <path d="M${w/2-r+13} ${cy-r/2}Q${w/2} ${cy-r+3} ${w/2+r-13} ${cy-r/2}" stroke="#505357" opacity=".52" fill="none" stroke-width="1.6"/><path d="M${w/2-13} ${cy+r-9}h26" stroke="#111315" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g class="easee-signal" transform="translate(${m.flex?285:210} 34)" fill="none" stroke="var(--easee-state,#9ca3af)" stroke-width="2.4"><circle r="11" opacity=".25"/><circle class="easee-pulse" r="7"/><circle r="3.5" fill="var(--easee-state,#9ca3af)" stroke="none"/></g></svg>`;
+};
+
+
+const goeCSS = '.easee-card .goe-front{max-width:min(100%,calc(235px * var(--illus-scale,1)))}';
+// V2C native local telemetry: the same physical front is used by ISO and conventional
+// families. Socket/tethered hardware is selected, never derived from connection state.
+const V2C_MODELS = Object.fromEntries([
+  ['trydan','Trydan',false], ['trydan_pro','Trydan Pro',true],
+  ['trydan_iso','Trydan ISO 15118-20',false], ['trydan_pro_iso','Trydan Pro ISO 15118-20',true],
+].flatMap(([id, label, pro]) => ['tethered','socket'].map(port => [
+  'v2c_'+id+'_'+port, {label:'V2C '+label+' — '+port+', black', pro, port}
+])));
+const v2cFront = (m) => `<svg class="v2c-portrait" viewBox="0 0 300 370" role="img" aria-label="${esc(m.label)}">
+  <defs>
+    <linearGradient id="v2c-rim" x2="1" y2="1"><stop stop-color="#73777a"/><stop offset=".22" stop-color="#33363a"/><stop offset=".6" stop-color="#131517"/><stop offset="1" stop-color="#54585a"/></linearGradient>
+    <linearGradient id="v2c-face" x2=".8" y2="1"><stop stop-color="#191d20"/><stop offset=".35" stop-color="#090b0d"/><stop offset=".7" stop-color="#08090b"/><stop offset="1" stop-color="#14171a"/></linearGradient>
+    <linearGradient id="v2c-screen" x2=".8" y2="1"><stop stop-color="#142631"/><stop offset="1" stop-color="#080e13"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="345" rx="100" ry="10" fill="#10161c" opacity=".13"/>
+  ${m.port==='socket' ? '<path d="M115 320h70v12q-1 8-9 8h-52q-9 0-9-8z" fill="#202429" stroke="#61676c"/><path d="M122 332h56" stroke="#090b0d" stroke-width="2"/>' : '<path d="M138 320h24v23h-24z" fill="#1b1e21" stroke="#4d5154"/><path d="M138 329h24m-24 4h24m-24 4h24" stroke="#090a0b" stroke-width="2"/>'}
+  <rect x="40" y="14" width="220" height="306" rx="24" fill="url(#v2c-rim)" stroke="#33383b"/>
+  <rect x="44" y="18" width="212" height="298" rx="20" fill="url(#v2c-face)" stroke="#08090b"/>
+  <path d="M65 21h168q18 0 20 19M47 42q0-19 19-21" fill="none" stroke="#f4f7fa" stroke-opacity=".15" stroke-width="1.5"/>
+  <path d="M48 245v47q0 20 21 21h163" stroke="#727b80" stroke-opacity=".23" fill="none"/>
+  <path d="M49 45q0-20 20-22h162q17 0 20 19L49 209Z" fill="#fff" opacity=".018"/>
+  <g fill="#e5e7e8" aria-hidden="true"><text x="145" y="104" font-family="Arial,sans-serif" font-weight="700" font-size="31" text-anchor="middle" letter-spacing="-2">V2C</text><g fill="#15181b"><circle cx="170" cy="85" r="1.2"/><circle cx="174" cy="89" r="1.2"/><circle cx="170" cy="93" r="1.2"/><circle cx="174" cy="97" r="1.2"/></g></g>
+  <rect x="115" y="132" width="70" height="18" rx="2" fill="#080b0f" stroke="#252d34"/>
+  <rect x="118" y="135" width="64" height="12" rx="1" fill="url(#v2c-screen)"/>
+  ${m.pro?'<g fill="none" stroke="#b2b5b7" stroke-width="1.2"><rect x="138" y="177" width="24" height="16" rx="2"/><path d="M148 181q4 4 0 8m3-10q6 6 0 12m3-13q8 7 0 14"/></g>':''}
+  <!-- This exterior badge is card telemetry, not a physical V2C display or LED. -->
+  <g class="v2c-indicator" transform="translate(270 28)"><circle r="11" fill="#68757d" opacity=".18"/><circle class="v2c-pulse" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.6" fill="currentColor"/></g>
+</svg>`;
+
+// OEM Advanced Series clear polycarbonate enclosure, current colour-screen or legacy two-line display.
+// Plug standards share the same cabinet; front shows only fixed glands, not a cable route.
+const OPENEVSE_MODELS = {
+  openevse_advanced_48a_j1772:{label:'OpenEVSE Advanced 48A J1772, clear / teal',legacy:false},
+  openevse_advanced_48a_nacs:{label:'OpenEVSE Advanced 48A NACS, clear / teal',legacy:false},
+  openevse_advanced_kit_35:{label:'OpenEVSE Advanced kit, OEM 3.5-inch enclosure',legacy:false},
+  openevse_advanced_40a_legacy:{label:'OpenEVSE Advanced 40A, original LCD',legacy:true},
+};
+const OPENEVSE_STATES = {
+  charging:'charging',connected:'plugged',not_connected:'disconnected',sleeping:'oe_sleeping',disabled:'oe_disabled',
+  diode_check_failed:'oe_diode_check_failed',gfci_fault:'oe_gfci_fault',gfci_self_test_failure:'oe_gfci_self_test_failure',
+  no_ground:'oe_no_ground',over_temperature:'oe_over_temperature',stuck_relay:'oe_stuck_relay',vent_required:'oe_vent_required'
+};
+const openEvseFront = (m) => `<svg class="oe-portrait" viewBox="0 0 300 370" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="oe-clear" x2="1" y2=".8"><stop stop-color="#859394" stop-opacity=".92"/><stop offset=".12" stop-color="#d4dbd4" stop-opacity=".8"/><stop offset=".47" stop-color="#5a6d70" stop-opacity=".8"/><stop offset=".84" stop-color="#a7b2af" stop-opacity=".9"/><stop offset="1" stop-color="#727e7e"/></linearGradient>
+  <linearGradient id="oe-teal" x2=".65" y2="1"><stop stop-color="#9ebfc4"/><stop offset=".3" stop-color="#709fa6"/><stop offset="1" stop-color="#3b7380"/></linearGradient>
+  <linearGradient id="oe-screen" x2="1" y2="1"><stop stop-color="#13282f"/><stop offset=".65" stop-color="#071318"/><stop offset="1" stop-color="#1a333c"/></linearGradient>
+  <pattern id="oe-circuit" width="86" height="78" patternUnits="userSpaceOnUse">
+   <g fill="none" stroke="#d7e6dc" stroke-width="2" opacity=".15"><path d="M3 12h16v12h13v20h25v13h29M0 38h12v15h16v18M45 0v14h25v17h12M19 0v11m34 8h10m-13 34h15v20"/><path d="M8 5v7m11 22v13m60-38v15"/></g>
+   <g fill="#deebe2" opacity=".16"><rect x="29" y="15" width="8" height="8"/><rect x="5" y="58" width="9" height="9"/><rect x="58" y="45" width="8" height="8"/><circle cx="76" cy="33" r="3"/><circle cx="43" cy="63" r="4"/></g>
+  </pattern>
+ </defs>
+ <ellipse cx="150" cy="348" rx="103" ry="9" fill="#152228" opacity=".16"/>
+ <g fill="#20272b" stroke="#0b1013"><path d="M92 326h36v26q-1 9-9 9h-18q-9 0-9-9z"/><path d="M173 326h36v26q-1 9-9 9h-18q-9 0-9-9z"/></g>
+ <g stroke="#4d5456" stroke-width="2"><path d="M96 339h28m-28 5h28m-28 5h28M177 339h28m-28 5h28m-28 5h28"/></g>
+ <rect x="49" y="8" width="202" height="326" rx="20" fill="#404e50" opacity=".5"/>
+ <rect x="48" y="7" width="204" height="328" rx="19" fill="url(#oe-clear)" stroke="#879398" stroke-width="2"/>
+ <rect x="56" y="15" width="188" height="312" rx="15" fill="#405154" stroke="#d3d8d3" stroke-opacity=".75" stroke-width="2"/>
+ <path d="M61 30v266q0 20 14 22M239 29v271q0 13-14 18" fill="none" stroke="#e9e7d7" stroke-opacity=".65" stroke-width="2"/>
+ <rect x="62" y="22" width="176" height="293" rx="7" fill="url(#oe-teal)" stroke="#748e91"/>
+ <rect x="62" y="22" width="176" height="293" rx="7" fill="url(#oe-circuit)"/>
+ <path d="M63 24h174v72L63 196Z" fill="#fff" opacity=".055"/>
+ ${[23,170,316].flatMap(y=>[57,243].map(x=>`<g transform="translate(${x} ${y})"><circle r="5.6" fill="#b6bdb7" opacity=".86" stroke="#5a6b6c"/><circle r="3" fill="#6e7774"/><path d="M-2 0h4M0-2v4" stroke="#d9ddd6" stroke-width=".8"/></g>`)).join('')}
+ ${m.legacy?'<rect x="105" y="46" width="90" height="25" rx="1" fill="#070a0b" stroke="#3d4c4f"/><rect x="108" y="49" width="84" height="19" fill="url(#oe-screen)"/><path d="M143 104h14l3 4v12h-20v-12z" fill="#dae6e1" opacity=".74"/><path d="M144 110h12m-12 3h12m-12 3h12" stroke="#567b80"/>':'<rect x="82" y="47" width="136" height="92" fill="#182328" stroke="#c8d5cf" stroke-width="2"/><rect x="86" y="51" width="128" height="84" fill="url(#oe-screen)"/><path d="M89 54h122v2H89Z" fill="#96c0c5" opacity=".2"/>'}
+ <rect x="111" y="250" width="125" height="36" rx="2" fill="#ece9cf" stroke="#cad1c4"/>
+ <g transform="translate(123 268)" fill="#468091"><path d="M-3-9h6l1 3 3 1 3-1 3 5-3 2v3l2 2-3 5-3-1-3 1-1 3h-6l-1-3-3-1-3 1-3-5 2-2V1l-3-2 3-5 3 1 3-1z" transform="scale(.7)"/><circle r="3" fill="#ece9cf"/></g>
+ <text x="178" y="274" font-family="Georgia,serif" font-size="16" fill="#243536" text-anchor="middle" textLength="92" lengthAdjust="spacingAndGlyphs">OpenEVSE</text>
+ <!-- Exterior state indicator belongs to the card, not to the physical LCD. -->
+ <g class="oe-indicator" transform="translate(268 27)"><circle r="12" fill="#6e8c94" opacity=".18"/><circle class="oe-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.8" fill="currentColor"/></g>
+</svg>`;
+
+// NRGkick Gen2 portable white/black control unit. SIM changes internal connectivity,
+ // not the housing; upgraded 16A Light uses the same 16A scale. Cable stubs are static.
+const NRGKICK_MODELS = {
+ nrgkick_gen2_16a:{label:'NRGkick Gen2 16A, white / black',rating:16},
+ nrgkick_gen2_16a_sim:{label:'NRGkick Gen2 16A SIM, white / black',rating:16},
+ nrgkick_gen2_32a:{label:'NRGkick Gen2 32A, white / black',rating:32},
+ nrgkick_gen2_32a_sim:{label:'NRGkick Gen2 32A SIM, white / black',rating:32},
+ nrgkick_gen2_16a_light_upgraded:{label:'NRGkick Gen2 16A Light (API upgraded)',rating:16},
+};
+const NRGKICK_STATES={charging:'charging',connected:'nr_connected',standby:'nr_standby',wakeup:'nr_wakeup',error:'nr_error'};
+const nrgkickFront=m=>`<svg class="nr-portrait" viewBox="0 0 300 405" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="nr-body" x2="1" y2=".8"><stop stop-color="#fffff9"/><stop offset=".22" stop-color="#e9e7db"/><stop offset=".48" stop-color="#faf9f1"/><stop offset=".8" stop-color="#eeece2"/><stop offset="1" stop-color="#c7c4ba"/></linearGradient>
+  <linearGradient id="nr-grip" x2=".5" y2="1"><stop stop-color="#25292a"/><stop offset=".45" stop-color="#121415"/><stop offset="1" stop-color="#424547"/></linearGradient>
+  <linearGradient id="nr-blue" gradientUnits="userSpaceOnUse" x1="141" y1="0" x2="159" y2="0"><stop stop-color="#005baf"/><stop offset=".34" stop-color="#149ddd"/><stop offset=".75" stop-color="#0073c1"/><stop offset="1" stop-color="#034c8e"/></linearGradient>
+  <linearGradient id="nr-panel" x2="1" y2="1"><stop stop-color="#efeee5"/><stop offset="1" stop-color="#dad8cd"/></linearGradient>
+ </defs>
+ <ellipse cx="150" cy="359" rx="69" ry="13" fill="#101920" opacity=".15"/>
+ <path d="M150 0v46m0 313v46" fill="none" stroke="url(#nr-blue)" stroke-width="17"/>
+ <path d="M147 0v42m0 320v40" stroke="#91d1f4" stroke-opacity=".27" stroke-width="2" fill="none"/>
+ <path d="M130 31h40l18 36h-76zM112 337h76l-18 37h-40z" fill="url(#nr-grip)" stroke="#303335"/>
+ <g stroke="#5c6262" stroke-width="1.6" opacity=".52"><path d="M129 38h42m-45 7h48m-52 7h56m-60 7h64M118 345h64m-60 7h56m-52 7h48m-45 7h42"/></g>
+ <path d="M150 60C93 60 85 78 78 127c-7 54-5 136 11 186 9 29 27 41 61 41s52-12 61-41c16-50 18-132 11-186-7-49-15-67-72-67Z" fill="url(#nr-body)" stroke="#bcbcb7" stroke-width="1.6"/>
+ <path d="M93 77Q81 94 78 130c-5 63-2 123 10 172 3 12 9 21 17 27l-8-29C86 250 85 140 98 85Z" fill="url(#nr-grip)"/>
+ <path d="M207 77q12 17 15 53c5 63 2 123-10 172-3 12-9 21-17 27l8-29c11-50 12-160-1-215Z" fill="url(#nr-grip)"/>
+ <path d="M108 70q39-12 83 0" stroke="#fff" stroke-opacity=".9" stroke-width="2" fill="none"/>
+ <rect x="119" y="88" width="62" height="55" rx="10" fill="#e0ded4" stroke="#e7e5dc"/>
+ <rect x="125" y="93" width="50" height="44" rx="7" fill="#24292b"/>
+ <circle cx="150" cy="116" r="17.5" fill="none" stroke="#ecece5" stroke-width="1.2"/>
+ <text x="150" y="115" fill="#f2f2ed" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">NRG</text>
+ <text x="150" y="126" fill="#f2f2ed" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">kick</text>
+ <circle cx="164" cy="103" r="4" stroke="#e7e9e2" fill="#24292b"/><circle cx="164" cy="103" r="1.1" fill="#e7e9e2"/>
+ <path d="M119 153h62l-8 164q0 16-23 17t-23-17z" fill="url(#nr-panel)" stroke="#ceccc1" stroke-width="1"/>
+ ${(m.rating===16?['16A','14A','12A','10A','8A','6A','STATUS']:['32A','24A','16A','13A','10A','8A','6A']).map((mark,j)=>`<g transform="translate(150 ${165+j*23})"><rect x="-11" y="-2.5" width="22" height="3.8" rx="1.8" fill="#6b777a" opacity=".58"/><text y="10.5" text-anchor="middle" font-size="${mark==='STATUS'?6.7:9}" font-family="Arial,sans-serif" fill="#5e6466">${mark}</text></g>`).join('')}
+ <!-- Read-only exterior card indicator, not the physical amperage setting LEDs. -->
+ <g class="nr-indicator" transform="translate(251 66)"><circle r="12" fill="#6e9299" opacity=".18"/><circle class="nr-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.5" fill="currentColor"/></g>
+</svg>`;
+
+const ankerV1Artwork = (tethered) => ({
+  defs: evGrad('v1f', [[0, '#b7b9bb'], [.4, '#929598'], [1, '#63666a']]) + evGrad('v1b', [[0, '#27292b'], [.4, '#141517'], [1, '#202224']]) + evGrad('v1r', [[0, '#787b7e'], [.55, '#b8babc'], [1, '#898b8e']]),
+  body: `<rect x="1" y="1" width="209" height="358" rx="7" fill="url(#evx-v1b)" stroke="#64686b" stroke-width="1.4"/>
+    <path d="M7 5L87 121Q93 129 93 147V243Q93 260 87 269L7 355Z" fill="url(#evx-v1f)" stroke="#b9bbbd" stroke-width="1.2"/>
+    <path d="M204 5L124 121Q118 129 118 147V243Q118 260 124 269L204 355Z" fill="url(#evx-v1r)" stroke="#b9bbbd" stroke-width="1.2"/>
+    <path d="M12 8L89 124M200 8L122 124" fill="none" stroke="#f0f1f2" stroke-opacity=".65" stroke-width="1.7"/>
+    ${evText('ANKER',105.5,43,13,54,'#d3d5d7',' font-weight="600"')}${evText('S O L I X',105.5,55,7,47,'#bcc0c3')}
+    <circle cx="105.5" cy="95" r="3.1" fill="#252729" stroke="#494c4e"/>
+    <rect x="99" y="133" width="13" height="118" rx="3" fill="#080a0c" stroke="#282a2d"/>
+    <rect fill="#393e40" x="104" y="137" width="3" height="110" rx="1.4"/>
+    ${tethered ? '<circle cx="105.5" cy="303" r="34" fill="#111315" stroke="#303234" stroke-width="2"/><circle cx="105.5" cy="303" r="24" fill="#080a0b" stroke="#202226" stroke-width="2"/>' : `<circle class="v1-socket-recess" cx="105.5" cy="303" r="34" fill="#121416" stroke="#303234" stroke-width="2"/>${evLid(105.5,303,32,'#202224','#121416')}`}`
+});
+const ANKER_V1_MODELS={
+ anker_solix_v1_socket:{label:'Anker SOLIX V1 · Type 2 socket',tethered:false},
+ anker_solix_v1_cable:{label:'Anker SOLIX V1 · Type 2 cable',tethered:true},
+};
+const ankerFront=m=>{
+ const art=ankerV1Artwork(m.tethered);
+ return `<svg id="svg" class="anker-portrait" viewBox="0 0 285 390" role="img" aria-label="${esc(m.label)}"><defs>${art.defs}</defs><g transform="translate(20 10)" class="body">${art.body}${m.tethered?'<rect x="143" y="350" width="20" height="18" rx="4" fill="#272a2c"/><path d="M153 360v18" stroke="#24282a" stroke-width="12"/>':''}</g><g class="anker-indicator" transform="translate(260 28)"><circle r="12" fill="#68757d" opacity=".18"/><circle class="anker-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.8" fill="currentColor"/></g></svg>`;
+};
+const HV_MODELS={
+ hypervolt_home_3_pro_ultra_white:{label:'Hypervolt Home 3 Pro · Ultra White',light:'#ffffff',dark:'#d8dfe7',mark:'#424950'},
+ hypervolt_home_3_pro_ultra_black:{label:'Hypervolt Home 3 Pro · Ultra Black',light:'#303239',dark:'#06070a',mark:'#aab5bc'},
+ hypervolt_home_3_pro_space_grey:{label:'Hypervolt Home 3 Pro · Space Grey',light:'#848890',dark:'#41464f',mark:'#dce1e6'},
+};
+// The separate status badge is a dashboard cue. The physical light strip stays neutral.
+const hvFront=(m,view)=>{
+ const angle=view==='side';
+ return `<svg id="svg" viewBox="0 0 320 414" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="hv-face" x2=".6" y2="1"><stop stop-color="${m.light}"/><stop offset=".68" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="hv-edge"><stop stop-color="#11141a"/><stop offset=".55" stop-color="#50565d"/><stop offset="1" stop-color="#191b20"/></linearGradient>
+ </defs>
+ <ellipse cx="155" cy="389" rx="113" ry="7" opacity=".09"/>
+ <g transform="${angle?'matrix(.86 -.055 0 1 55 10)':'translate(38 12)'}">
+  <g fill="none" stroke-linecap="round">
+   <path d="M85 315C85 413 222 374 243 301Q270 146 240 62C219 -7 29 -9 5 62Q-19 173 4 289Q15 338 70 344" stroke="#16181d" stroke-width="16"/>
+   <path d="M81 316C81 407 218 371 239 300Q266 146 236 62C219 -3 29 -5 9 62Q-15 173 8 289Q19 338 70 340" stroke="#43474f" stroke-width="3"/>
+  </g>
+  <rect x="72" y="307" width="26" height="37" rx="6" fill="url(#hv-edge)"/>
+  ${angle?'<rect x="-34" y="-3" width="250" height="328" rx="56" fill="url(#hv-edge)"/><rect x="-12" y="-1" width="244" height="328" rx="52" fill="#101318" stroke="#888f97" stroke-width="4"/>':''}
+  <rect width="243" height="328" rx="53" fill="#20232a" stroke="#494d55" stroke-width="2"/>
+  <rect x="5" y="5" width="233" height="318" rx="49" fill="url(#hv-face)" stroke="#abb3bf" stroke-width="2"/>
+  <path d="M162 101L88 176H115L86 224L155 151H129Z" fill="${m.mark}"/>
+ </g>
+ <g class="hv-indicator" transform="translate(279 364)"><circle r="24" fill="#22313e" stroke="#eef2f5" stroke-width="3"/><circle class="hv-pulse" r="12" fill="currentColor"/></g>
+ </svg>`;
+};
+const hvValid=(h,id,anchor,suffix,deviceClass)=>{
+ const entry=h.entities?.[id],device=h.entities?.[anchor]?.device_id,a=h.states?.[id]?.attributes;
+ return !!a&&!a.restored&&!a.assumed_state&&(!entry?.platform||entry.platform==='hypervolt_charger')&&
+  (!entry?.unique_id||entry.unique_id.endsWith(suffix))&&(!device||!entry?.device_id||device===entry.device_id)&&
+  (!deviceClass||!a.device_class||a.device_class===deviceClass);
+};
+// Original Zaptec Go. The badge sits outside the neutral physical light ring.
+const ZAPTEC_GO_MODELS={
+ zaptec_go_asphalt_black:{label:'Zaptec Go · Asphalt Black',light:'#393a3d',dark:'#161719'},
+ zaptec_go_cloud_white:{label:'Zaptec Go · Cloud White',light:'#fff',dark:'#d7d9da'},
+ zaptec_go_rock_grey:{label:'Zaptec Go · Rock Grey',light:'#656366',dark:'#434145'},
+ zaptec_go_midnight_blue:{label:'Zaptec Go · Midnight Blue',light:'#466075',dark:'#253847'},
+ zaptec_go_moss_green:{label:'Zaptec Go · Moss Green',light:'#91937d',dark:'#626453'},
+ zaptec_go_wood_brown:{label:'Zaptec Go · Wood Brown',light:'#79634b',dark:'#453526'},
+};
+const zaptecGoFront=m=>`<svg id="svg" class="zg-front" viewBox="0 0 224 284" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="zg-face" x2=".8" y2="1"><stop stop-color="${m.light}"/><stop offset=".84" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="zg-core" x2=".2" y2="1"><stop stop-color="#303135"/><stop offset="1" stop-color="#101113"/></linearGradient>
+ </defs>
+ <ellipse cx="112" cy="273" rx="88" ry="5" opacity=".11"/>
+ <rect x="16" y="9" width="192" height="260" rx="7" fill="url(#zg-face)" stroke="#1114"/>
+ <rect x="18" y="11" width="188" height="256" rx="6" fill="none" stroke="#fff3"/>
+ <rect x="56" y="34" width="112" height="201" rx="56" fill="url(#zg-core)" stroke="#111"/>
+ <circle cx="112" cy="89" r="37" fill="#232426" stroke="#d2d3d4" stroke-width="2.5"/>
+ <path d="M105 80h14l-15 17 21-7" stroke="#070809" stroke-width="3" fill="none"/>
+ <rect x="99" y="131" width="26" height="14" rx="3" fill="#070809"/>
+ <circle cx="112" cy="180" r="38" fill="url(#zg-core)" stroke="#050607" stroke-width="2"/>
+ <rect x="100" y="214" width="24" height="13" rx="3" fill="#08090b"/>
+ <path d="M102 217h20" stroke="#444"/>
+ <text x="160" y="254" font-family="sans-serif" font-size="9" fill="${m.label.endsWith('White')?'#444':'#eee'}">Zaptec</text>
+ <g class="zg-indicator" transform="translate(201 22)">
+  <circle r="16" fill="#172129" stroke="#fff6"/>
+  <circle r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+  <circle class="zg-pulse" r="6" fill="currentColor"/>
+ </g>
+</svg>`;
+const zgValid=(h,id,mode,key,deviceClass)=>{
+ const a=nativeRead(h,id)?.attributes,reg=h.entities?.[id],base=h.entities?.[mode];
+ if(!a||a.restored||a.assumed_state||a.device_class!==deviceClass)return false;
+ if(reg?.platform&&reg.platform!=='zaptec'||reg?.translation_key&&reg.translation_key!==key)return false;
+ if(base?.device_id&&reg?.device_id&&base.device_id!==reg.device_id)return false;
+ if(reg?.unique_id&&!reg.unique_id.endsWith('_'+key))return false;
+ return !base?.unique_id||!reg?.unique_id||reg.unique_id===base.unique_id.replace(/_charger_operation_mode$/,'_'+key);
+};
+const NATIVE_CHARGER_GROUPS=[
+ {id:'easee',models:EASEE_MODELS,front:easeeFront},
+ {id:'goe',models:GOE_MODELS,front:goeFront},
+ {id:'v2c',models:V2C_MODELS,front:v2cFront},
+ {id:'oe',models:OPENEVSE_MODELS,front:openEvseFront},
+ {id:'nr',models:NRGKICK_MODELS,front:nrgkickFront},
+ {id:'anker',models:ANKER_V1_MODELS,front:ankerFront},
+ {id:'hv',models:HV_MODELS,front:hvFront},
+ {id:'zg',models:ZAPTEC_GO_MODELS,front:zaptecGoFront},
+];
+const nativeChargerModel=c=>{
+ if(!c || c.charger_image)return null;
+ const group=NATIVE_CHARGER_GROUPS.find(g=>Object.hasOwn(g.models,c.charger_model));
+ return group?{...group.models[c.charger_model],group:group.id,front:group.front}:null;
+};
+const nativeChargerOptions=NATIVE_CHARGER_GROUPS.flatMap(g=>Object.entries(g.models).map(([value,m])=>({value,label:m.label})));
+const nativeRead=(h,id,domains=['sensor'])=>typeof id==='string'&&domains.includes(id.split('.')[0])?h?.states?.[id]:undefined;
+const nativeMeasure=(h,id,units,domains=['sensor'])=>{
+ const e=nativeRead(h,id,domains),raw=String(e?.state??'').trim();
+ if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(raw)||!Object.hasOwn(units,e?.attributes?.unit_of_measurement))return null;
+ const n=Number(raw)*units[e.attributes.unit_of_measurement];return Number.isFinite(n)&&n>=0?n:null;
+};
+const nativeFlag=(h,id)=>({on:true,off:false})[nativeRead(h,id,['binary_sensor'])?.state];
+const ANKER_V1_STATES={standby:'idle',preparing:'plugged',charging:'charging',charger_paused:'paused',vehicle_paused:'paused',completed:'done',reserving:'sched',disabled:'locked',error:'error',unavailable:'off'};
+const I18N_EV = {"en":{"name":"EV charger","power":"Power","energy":"Session","soc":"Battery","status":"Status","duration":"Duration","cost":"Cost","miles":"Range added","last_session":"Last session","last_cost":"Last cost","last_duration":"Last duration","charging":"Charging","plugged":"Plugged in","done":"Complete","disconnected":"Unplugged","climate_pill":"A/C","climate_heat_pill":"Heat","climate":"Climate","climate_heat":"Heating","climate_cool":"Cooling","climate_off":"Off","doors":"Doors","doors_open":"Open","doors_closed":"Closed","charger_image":"Charger image (URL or /local/ file, front view, transparent background)","current":"Current","current_l1":"Current phase L1","current_l2":"Current phase L2","current_l3":"Current phase L3","v2c_not_charging":"Not charging","v2c_unavailable":"Unavailable","v2c_unknown":"Unknown","v2c_conflict":"Conflicting sensor reports","v2c_current":"Measured current","oe_sleeping":"Sleeping","oe_disabled":"Disabled","oe_fault":"Fault","oe_current":"Measured current","oe_unknown":"Unknown","oe_unavailable":"Unavailable","nr_connected":"Connected","nr_standby":"Standby","nr_wakeup":"Waking up","nr_error":"Error","nr_current":"Measured current","nr_unknown":"Unknown","nr_unavailable":"Unavailable","charge_limit":"Charge limit"},"cs":{"name":"Nabíječka EV","power":"Výkon","energy":"Relace","soc":"Baterie","status":"Stav","duration":"Doba","cost":"Cena","miles":"Přidaný dojezd","last_session":"Poslední relace","last_cost":"Poslední cena","last_duration":"Poslední doba","charging":"Nabíjí se","plugged":"Připojeno","done":"Dokončeno","disconnected":"Odpojeno","climate_pill":"A/C","climate_heat_pill":"Topení","climate":"Klimatizace","climate_heat":"Vytápění","climate_cool":"Chlazení","climate_off":"Vypnuto","doors":"Dveře","doors_open":"Otevřeno","doors_closed":"Zavřeno","charger_image":"Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)","current":"Proud","current_l1":"Proud fáze L1","current_l2":"Proud fáze L2","current_l3":"Proud fáze L3","v2c_not_charging":"Nenabíjí se","v2c_unavailable":"Nedostupné","v2c_unknown":"Neznámý","v2c_conflict":"Rozporné stavy senzorů","v2c_current":"Měřený proud","oe_sleeping":"Spánek","oe_disabled":"Zakázáno","oe_fault":"Porucha","oe_current":"Měřený proud","oe_unknown":"Neznámé","oe_unavailable":"Nedostupné","nr_connected":"Připojeno","nr_standby":"Pohotovost","nr_wakeup":"Probouzení","nr_error":"Chyba","nr_current":"Měřený proud","nr_unknown":"Neznámé","nr_unavailable":"Nedostupné","charge_limit":"Limit nabíjení"},"da":{"name":"Elbillader","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varighed","cost":"Pris","miles":"Tilføjet rækkevidde","last_session":"Seneste session","last_cost":"Seneste pris","last_duration":"Seneste varighed","charging":"Oplader","plugged":"Tilsluttet","done":"Færdig","disconnected":"Frakoblet","climate_pill":"A/C","climate_heat_pill":"Varme","climate":"Klima","climate_heat":"Opvarmning","climate_cool":"Køling","climate_off":"Slukket","doors":"Døre","doors_open":"Åbne","doors_closed":"Lukkede","charger_image":"Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)","current":"Strøm","current_l1":"Strøm fase L1","current_l2":"Strøm fase L2","current_l3":"Strøm fase L3","v2c_not_charging":"Oplader ikke","v2c_unavailable":"Utilgængelig","v2c_unknown":"Ukendt","v2c_conflict":"Modstridende sensortilstande","v2c_current":"Målt strøm","oe_sleeping":"Dvale","oe_disabled":"Deaktiveret","oe_fault":"Fejl","oe_current":"Målt strøm","oe_unknown":"Ukendt","oe_unavailable":"Utilgængelig","nr_connected":"Forbundet","nr_standby":"Standby","nr_wakeup":"Vågner","nr_error":"Fejl","nr_current":"Målt strøm","nr_unknown":"Ukendt","nr_unavailable":"Utilgængelig","charge_limit":"Ladegrænse"},"de":{"name":"Wallbox","power":"Leistung","energy":"Ladevorgang","soc":"Akku","status":"Status","duration":"Dauer","cost":"Kosten","miles":"Reichweite geladen","last_session":"Letzter Ladevorgang","last_cost":"Letzte Kosten","last_duration":"Letzte Dauer","charging":"Lädt","plugged":"Eingesteckt","done":"Fertig","disconnected":"Nicht verbunden","climate_pill":"Klima","climate_heat_pill":"Heizen","climate":"Klimatisierung","climate_heat":"Heizen","climate_cool":"Kühlen","climate_off":"Aus","doors":"Türen","doors_open":"Offen","doors_closed":"Geschlossen","charger_image":"Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)","current":"Strom","current_l1":"Strom Phase L1","current_l2":"Strom Phase L2","current_l3":"Strom Phase L3","v2c_not_charging":"Lädt nicht","v2c_unavailable":"Nicht verfügbar","v2c_unknown":"Unbekannt","v2c_conflict":"Widersprüchliche Sensormeldungen","v2c_current":"Gemessener Strom","oe_sleeping":"Ruhezustand","oe_disabled":"Deaktiviert","oe_fault":"Fehler","oe_current":"Gemessener Strom","oe_unknown":"Unbekannt","oe_unavailable":"Nicht verfügbar","nr_connected":"Verbunden","nr_standby":"Standby","nr_wakeup":"Aufwachen","nr_error":"Fehler","nr_current":"Gemessener Strom","nr_unknown":"Unbekannt","nr_unavailable":"Nicht verfügbar","charge_limit":"Ladelimit"},"es":{"name":"Cargador de coche eléctrico","power":"Potencia","energy":"Sesión","soc":"Batería","status":"Estado","duration":"Duración","cost":"Coste","miles":"Autonomía añadida","last_session":"Última sesión","last_cost":"Último coste","last_duration":"Última duración","charging":"Cargando","plugged":"Conectado","done":"Completa","disconnected":"Desconectado","climate_pill":"A/C","climate_heat_pill":"Calor","climate":"Climatización","climate_heat":"Calentando","climate_cool":"Enfriando","climate_off":"Apagada","doors":"Puertas","doors_open":"Abiertas","doors_closed":"Cerradas","charger_image":"Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)","current":"Corriente","current_l1":"Corriente de la fase L1","current_l2":"Corriente de la fase L2","current_l3":"Corriente de la fase L3","v2c_not_charging":"No está cargando","v2c_unavailable":"No disponible","v2c_unknown":"Desconocido","v2c_conflict":"Estados de sensores contradictorios","v2c_current":"Corriente medida","oe_sleeping":"En reposo","oe_disabled":"Desactivado","oe_fault":"Fallo","oe_current":"Corriente medida","oe_unknown":"Desconocido","oe_unavailable":"No disponible","nr_connected":"Conectada","nr_standby":"En espera","nr_wakeup":"Activándose","nr_error":"Error","nr_current":"Corriente medida","nr_unknown":"Desconocido","nr_unavailable":"No disponible","charge_limit":"Límite de carga"},"fr":{"name":"Borne de recharge","power":"Puissance","energy":"Session","soc":"Batterie","status":"Statut","duration":"Durée","cost":"Coût","miles":"Autonomie ajoutée","last_session":"Dernière session","last_cost":"Dernier coût","last_duration":"Dernière durée","charging":"En charge","plugged":"Branchée","done":"Terminée","disconnected":"Débranchée","climate_pill":"Clim","climate_heat_pill":"Chauff.","climate":"Clim","climate_heat":"Chauffage","climate_cool":"Clim","climate_off":"Arrêt","doors":"Portes","doors_open":"Ouvertes","doors_closed":"Fermées","charger_image":"Image de la borne (URL ou fichier /local/, vue de face, fond transparent)","current":"Intensité","current_l1":"Courant phase L1","current_l2":"Courant phase L2","current_l3":"Courant phase L3","v2c_not_charging":"Ne charge pas","v2c_unavailable":"Indisponible","v2c_unknown":"Inconnu","v2c_conflict":"États de capteurs contradictoires","v2c_current":"Courant mesuré","oe_sleeping":"En veille","oe_disabled":"Désactivé","oe_fault":"Défaut","oe_current":"Courant mesuré","oe_unknown":"Inconnu","oe_unavailable":"Indisponible","nr_connected":"Connectée","nr_standby":"Veille","nr_wakeup":"Réveil","nr_error":"Erreur","nr_current":"Courant mesuré","nr_unknown":"Inconnu","nr_unavailable":"Indisponible","charge_limit":"Limite de charge"},"hu":{"name":"EV töltő","power":"Teljesítmény","energy":"Munkamenet","soc":"Akkumulátor","status":"Állapot","duration":"Időtartam","cost":"Költség","miles":"Hozzáadott hatótáv","last_session":"Utolsó munkamenet","last_cost":"Utolsó költség","last_duration":"Utolsó időtartam","charging":"Töltés","plugged":"Csatlakoztatva","done":"Kész","disconnected":"Leválasztva","climate_pill":"Klíma","climate_heat_pill":"Fűtés","climate":"Klíma","climate_heat":"Fűtés","climate_cool":"Hűtés","climate_off":"Ki","doors":"Ajtók","doors_open":"Nyitva","doors_closed":"Zárva","charger_image":"Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)","current":"Áram","current_l1":"Áramerősség L1 fázis","current_l2":"Áramerősség L2 fázis","current_l3":"Áramerősség L3 fázis","v2c_not_charging":"Nem tölt","v2c_unavailable":"Nem elérhető","v2c_unknown":"Ismeretlen","v2c_conflict":"Ellentmondó érzékelőállapotok","v2c_current":"Mért áram","oe_sleeping":"Alvó mód","oe_disabled":"Letiltva","oe_fault":"Hiba","oe_current":"Mért áram","oe_unknown":"Ismeretlen","oe_unavailable":"Nem elérhető","nr_connected":"Csatlakoztatva","nr_standby":"Készenlét","nr_wakeup":"Ébredés","nr_error":"Hiba","nr_current":"Mért áram","nr_unknown":"Ismeretlen","nr_unavailable":"Nem elérhető","charge_limit":"Töltési határ"},"it":{"name":"Colonnina di ricarica","power":"Potenza","energy":"Sessione","soc":"Batteria","status":"Stato","duration":"Durata","cost":"Costo","miles":"Autonomia aggiunta","last_session":"Ultima sessione","last_cost":"Ultimo costo","last_duration":"Ultima durata","charging":"In carica","plugged":"Collegata","done":"Completata","disconnected":"Scollegata","climate_pill":"A/C","climate_heat_pill":"Caldo","climate":"Clima","climate_heat":"Riscaldamento","climate_cool":"Raffrescamento","climate_off":"Spento","doors":"Porte","doors_open":"Aperte","doors_closed":"Chiuse","charger_image":"Immagine del caricatore (URL o file /local/, vista frontale, sfondo trasparente)","current":"Corrente","current_l1":"Corrente fase L1","current_l2":"Corrente fase L2","current_l3":"Corrente fase L3","v2c_not_charging":"Non in carica","v2c_unavailable":"Non disponibile","v2c_unknown":"Sconosciuto","v2c_conflict":"Stati dei sensori contraddittori","v2c_current":"Corrente misurata","oe_sleeping":"In sospensione","oe_disabled":"Disabilitato","oe_fault":"Guasto","oe_current":"Corrente misurata","oe_unknown":"Sconosciuto","oe_unavailable":"Non disponibile","nr_connected":"Connessa","nr_standby":"Stand-by","nr_wakeup":"Risveglio","nr_error":"Errore","nr_current":"Corrente misurata","nr_unknown":"Sconosciuto","nr_unavailable":"Non disponibile","charge_limit":"Limite di carica"},"nb":{"name":"Elbillader","power":"Effekt","energy":"Økt","soc":"Batteri","status":"Status","duration":"Varighet","cost":"Kostnad","miles":"Rekkevidde lagt til","last_session":"Siste økt","last_cost":"Siste kostnad","last_duration":"Siste varighet","charging":"Lader","plugged":"Tilkoblet","done":"Ferdig","disconnected":"Frakoblet","climate_pill":"Klima","climate_heat_pill":"Varme","climate":"Klima","climate_heat":"Oppvarming","climate_cool":"Kjøling","climate_off":"Av","doors":"Dører","doors_open":"Åpne","doors_closed":"Lukket","charger_image":"Bilde av laderen (URL eller /local/-fil, forfra, gjennomsiktig bakgrunn)","current":"Strøm","current_l1":"Strøm fase L1","current_l2":"Strøm fase L2","current_l3":"Strøm fase L3","v2c_not_charging":"Lader ikke","v2c_unavailable":"Utilgjengelig","v2c_unknown":"Ukjent","v2c_conflict":"Motstridende sensortilstander","v2c_current":"Målt strøm","oe_sleeping":"Hvilemodus","oe_disabled":"Deaktivert","oe_fault":"Feil","oe_current":"Målt strøm","oe_unknown":"Ukjent","oe_unavailable":"Utilgjengelig","nr_connected":"Tilkoblet","nr_standby":"Hvilemodus","nr_wakeup":"Våkner","nr_error":"Feil","nr_current":"Målt strøm","nr_unknown":"Ukjent","nr_unavailable":"Utilgjengelig","charge_limit":"Ladegrense"},"nl":{"name":"Laadpaal","power":"Vermogen","energy":"Sessie","soc":"Batterij","status":"Status","duration":"Duur","cost":"Kost","miles":"Toegevoegd bereik","last_session":"Laatste sessie","last_cost":"Laatste kost","last_duration":"Laatste duur","charging":"Laden","plugged":"Aangesloten","done":"Volgeladen","disconnected":"Niet aangesloten","climate_pill":"A/C","climate_heat_pill":"Verw.","climate":"Klimaat","climate_heat":"Verwarming","climate_cool":"Koeling","climate_off":"Uit","doors":"Portieren","doors_open":"Open","doors_closed":"Dicht","charger_image":"Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)","current":"Stroom","current_l1":"Stroom fase L1","current_l2":"Stroom fase L2","current_l3":"Stroom fase L3","v2c_not_charging":"Laadt niet op","v2c_unavailable":"Niet beschikbaar","v2c_unknown":"Onbekend","v2c_conflict":"Tegenstrijdige sensormeldingen","v2c_current":"Gemeten stroom","oe_sleeping":"Slaapstand","oe_disabled":"Uitgeschakeld","oe_fault":"Storing","oe_current":"Gemeten stroom","oe_unknown":"Onbekend","oe_unavailable":"Niet beschikbaar","nr_connected":"Verbonden","nr_standby":"Stand-by","nr_wakeup":"Ontwaakt","nr_error":"Fout","nr_current":"Gemeten stroom","nr_unknown":"Onbekend","nr_unavailable":"Niet beschikbaar","charge_limit":"Laadlimiet"},"pl":{"name":"Ładowarka EV","power":"Moc","energy":"Sesja","soc":"Bateria","status":"Status","duration":"Czas trwania","cost":"Koszt","miles":"Dodany zasięg","last_session":"Ostatnia sesja","last_cost":"Ostatni koszt","last_duration":"Ostatni czas","charging":"Ładowanie","plugged":"Podłączono","done":"Zakończono","disconnected":"Odłączono","climate_pill":"Klima","climate_heat_pill":"Ogrz.","climate":"Klimatyzacja","climate_heat":"Ogrzewanie","climate_cool":"Chłodzenie","climate_off":"Wyłączona","doors":"Drzwi","doors_open":"Otwarte","doors_closed":"Zamknięte","charger_image":"Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)","current":"Prąd","current_l1":"Prąd fazy L1","current_l2":"Prąd fazy L2","current_l3":"Prąd fazy L3","v2c_not_charging":"Nie ładuje","v2c_unavailable":"Niedostępny","v2c_unknown":"Nieznany","v2c_conflict":"Sprzeczne stany czujników","v2c_current":"Zmierzony prąd","oe_sleeping":"Uśpienie","oe_disabled":"Wyłączone","oe_fault":"Usterka","oe_current":"Zmierzony prąd","oe_unknown":"Nieznany","oe_unavailable":"Niedostępny","nr_connected":"Połączony","nr_standby":"Czuwanie","nr_wakeup":"Wybudzanie","nr_error":"Błąd","nr_current":"Zmierzony prąd","nr_unknown":"Nieznany","nr_unavailable":"Niedostępny","charge_limit":"Limit ładowania"},"pt-BR":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","miles":"Autonomia adicionada","last_session":"Última sessão","last_cost":"Último custo","last_duration":"Última duração","charging":"Carregando","plugged":"Conectado à tomada","done":"Concluído","disconnected":"Desconectado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Resfriamento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)","current":"Corrente","current_l1":"Corrente fase L1","current_l2":"Corrente fase L2","current_l3":"Corrente fase L3","v2c_not_charging":"Não está carregando","v2c_unavailable":"Indisponível","v2c_unknown":"Desconhecido","v2c_conflict":"Estados de sensores contraditórios","v2c_current":"Corrente medida","oe_sleeping":"Em repouso","oe_disabled":"Desativado","oe_fault":"Falha","oe_current":"Corrente medida","oe_unknown":"Desconhecido","oe_unavailable":"Indisponível","nr_connected":"Conectada","nr_standby":"Em espera","nr_wakeup":"Despertando","nr_error":"Erro","nr_current":"Corrente medida","nr_unknown":"Desconhecido","nr_unavailable":"Indisponível","charge_limit":"Limite de carga"},"pt-PT":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","miles":"Autonomia adicionada","last_session":"Última sessão","last_cost":"Último custo","last_duration":"Última duração","charging":"A carregar","plugged":"Ligado à tomada","done":"Concluído","disconnected":"Desligado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Arrefecimento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou ficheiro /local/, vista de frente, fundo transparente)","current":"Corrente","current_l1":"Corrente fase L1","current_l2":"Corrente fase L2","current_l3":"Corrente fase L3","v2c_not_charging":"Não está a carregar","v2c_unavailable":"Indisponível","v2c_unknown":"Desconhecido","v2c_conflict":"Estados de sensores contraditórios","v2c_current":"Corrente medida","oe_sleeping":"Em repouso","oe_disabled":"Desativado","oe_fault":"Falha","oe_current":"Corrente medida","oe_unknown":"Desconhecido","oe_unavailable":"Indisponível","nr_connected":"Ligada","nr_standby":"Em espera","nr_wakeup":"A despertar","nr_error":"Erro","nr_current":"Corrente medida","nr_unknown":"Desconhecido","nr_unavailable":"Indisponível","charge_limit":"Limite de carga"},"ro":{"name":"Stație de încărcare","power":"Putere","energy":"Sesiune","soc":"Baterie","status":"Stare","duration":"Durată","cost":"Cost","miles":"Autonomie adăugată","last_session":"Ultima sesiune","last_cost":"Ultimul cost","last_duration":"Ultima durată","charging":"Se încarcă","plugged":"Conectat","done":"Finalizat","disconnected":"Deconectat","climate_pill":"Clima","climate_heat_pill":"Încălz.","climate":"Climatizare","climate_heat":"Încălzire","climate_cool":"Răcire","climate_off":"Oprit","doors":"Uși","doors_open":"Deschis","doors_closed":"Închis","charger_image":"Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)","current":"Curent","current_l1":"Curent faza L1","current_l2":"Curent faza L2","current_l3":"Curent faza L3","v2c_not_charging":"Nu se încarcă","v2c_unavailable":"Indisponibil","v2c_unknown":"Necunoscut","v2c_conflict":"Stări contradictorii ale senzorilor","v2c_current":"Curent măsurat","oe_sleeping":"În repaus","oe_disabled":"Dezactivat","oe_fault":"Defecțiune","oe_current":"Curent măsurat","oe_unknown":"Necunoscut","oe_unavailable":"Indisponibil","nr_connected":"Conectat","nr_standby":"Standby","nr_wakeup":"Trezire","nr_error":"Eroare","nr_current":"Curent măsurat","nr_unknown":"Necunoscut","nr_unavailable":"Indisponibil","charge_limit":"Limită de încărcare"},"ru":{"name":"Зарядка электромобиля","power":"Мощность","energy":"Сессия","soc":"Батарея","status":"Статус","duration":"Длительность","cost":"Стоимость","miles":"Добавленный запас хода","last_session":"Последняя сессия","last_cost":"Последняя стоимость","last_duration":"Последняя длительность","charging":"Зарядка","plugged":"Подключено","done":"Завершено","disconnected":"Отключено","climate_pill":"Климат","climate_heat_pill":"Обогрев","climate":"Климат","climate_heat":"Обогрев","climate_cool":"Охлаждение","climate_off":"Выкл","doors":"Двери","doors_open":"Открыты","doors_closed":"Закрыты","charger_image":"Изображение зарядной станции (URL или /local/, вид спереди, прозрачный фон)","current":"Ток","current_l1":"Ток фазы L1","current_l2":"Ток фазы L2","current_l3":"Ток фазы L3","v2c_not_charging":"Не заряжается","v2c_unavailable":"Недоступно","v2c_unknown":"Неизвестно","v2c_conflict":"Противоречивые состояния датчиков","v2c_current":"Измеренный ток","oe_sleeping":"Спящий режим","oe_disabled":"Отключено","oe_fault":"Неисправность","oe_current":"Измеренный ток","oe_unknown":"Неизвестно","oe_unavailable":"Недоступно","nr_connected":"Подключено","nr_standby":"Ожидание","nr_wakeup":"Пробуждение","nr_error":"Ошибка","nr_current":"Измеренный ток","nr_unknown":"Неизвестно","nr_unavailable":"Недоступно","charge_limit":"Предел зарядки"},"sr":{"name":"Пуњач за EV","power":"Снага","energy":"Сесија","soc":"Батерија","status":"Статус","duration":"Трајање","cost":"Трошак","miles":"Додати домет","last_session":"Последња сесија","last_cost":"Последњи трошак","last_duration":"Последње трајање","charging":"Пуњење","plugged":"Прикључено","done":"Завршено","disconnected":"Искључено из пуњача","climate_pill":"Клима","climate_heat_pill":"Грејање","climate":"Клима","climate_heat":"Грејање","climate_cool":"Хлађење","climate_off":"Искључено","doors":"Врата","doors_open":"Отворено","doors_closed":"Затворено","charger_image":"Слика пуњача (URL или /local/ датотека, поглед спреда, провидна позадина)","current":"Струја","current_l1":"Струја фазе L1","current_l2":"Струја фазе L2","current_l3":"Струја фазе L3","v2c_not_charging":"Не пуни се","v2c_unavailable":"Недоступно","v2c_unknown":"Непознато","v2c_conflict":"Противречна стања сензора","v2c_current":"Измерена струја","oe_sleeping":"Мировање","oe_disabled":"Онемогућено","oe_fault":"Грешка","oe_current":"Измерена струја","oe_unknown":"Непознато","oe_unavailable":"Недоступно","nr_connected":"Повезано","nr_standby":"Приправност","nr_wakeup":"Буђење","nr_error":"Грешка","nr_current":"Измерена струја","nr_unknown":"Непознато","nr_unavailable":"Недоступно","charge_limit":"Ограничење пуњења"},"sr-Latn":{"name":"Punjač za EV","power":"Snaga","energy":"Sesija","soc":"Baterija","status":"Status","duration":"Trajanje","cost":"Trošak","miles":"Dodati domet","last_session":"Poslednja sesija","last_cost":"Poslednji trošak","last_duration":"Poslednje trajanje","charging":"Punjenje","plugged":"Priključeno","done":"Završeno","disconnected":"Isključeno iz punjača","climate_pill":"Klima","climate_heat_pill":"Grejanje","climate":"Klima","climate_heat":"Grejanje","climate_cool":"Hlađenje","climate_off":"Isključeno","doors":"Vrata","doors_open":"Otvoreno","doors_closed":"Zatvoreno","charger_image":"Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)","current":"Struja","current_l1":"Struja faze L1","current_l2":"Struja faze L2","current_l3":"Struja faze L3","v2c_not_charging":"Ne puni se","v2c_unavailable":"Nedostupno","v2c_unknown":"Nepoznato","v2c_conflict":"Protivrečna stanja senzora","v2c_current":"Izmerena struja","oe_sleeping":"Mirovanje","oe_disabled":"Onemogućeno","oe_fault":"Greška","oe_current":"Izmerena struja","oe_unknown":"Nepoznato","oe_unavailable":"Nedostupno","nr_connected":"Povezano","nr_standby":"Pripravnost","nr_wakeup":"Buđenje","nr_error":"Greška","nr_current":"Izmerena struja","nr_unknown":"Nepoznato","nr_unavailable":"Nedostupno","charge_limit":"Ograničenje punjenja"},"sv":{"name":"Elbilsladdare","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varaktighet","cost":"Kostnad","miles":"Tillagd räckvidd","last_session":"Senaste session","last_cost":"Senaste kostnad","last_duration":"Senaste varaktighet","charging":"Laddar","plugged":"Inkopplad","done":"Klar","disconnected":"Urkopplad","climate_pill":"A/C","climate_heat_pill":"Värme","climate":"Klimat","climate_heat":"Värmer","climate_cool":"Kyler","climate_off":"Av","doors":"Dörrar","doors_open":"Öppen","doors_closed":"Stängd","charger_image":"Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)","current":"Ström","current_l1":"Ström fas L1","current_l2":"Ström fas L2","current_l3":"Ström fas L3","v2c_not_charging":"Laddar inte","v2c_unavailable":"Otillgänglig","v2c_unknown":"Okänd","v2c_conflict":"Motstridiga sensortillstånd","v2c_current":"Uppmätt ström","oe_sleeping":"Viloläge","oe_disabled":"Inaktiverad","oe_fault":"Fel","oe_current":"Uppmätt ström","oe_unknown":"Okänd","oe_unavailable":"Otillgänglig","nr_connected":"Ansluten","nr_standby":"Viloläge","nr_wakeup":"Vaknar","nr_error":"Fel","nr_current":"Uppmätt ström","nr_unknown":"Okänd","nr_unavailable":"Otillgänglig","charge_limit":"Laddgräns"},"tr":{"name":"Araç şarj istasyonu","power":"Güç","energy":"Oturum","soc":"Batarya","status":"Durum","duration":"Süre","cost":"Maliyet","miles":"Eklenen menzil","last_session":"Son oturum","last_cost":"Son maliyet","last_duration":"Son süre","charging":"Şarj oluyor","plugged":"Takılı","done":"Tamamlandı","disconnected":"Çıkarıldı","climate_pill":"Klima","climate_heat_pill":"Isıtma","climate":"İklimlendirme","climate_heat":"Isıtıyor","climate_cool":"Soğutuyor","climate_off":"Kapalı","doors":"Kapılar","doors_open":"Açık","doors_closed":"Kapalı","charger_image":"Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)","current":"Akım","current_l1":"Akım faz L1","current_l2":"Akım faz L2","current_l3":"Akım faz L3","v2c_not_charging":"Şarj olmuyor","v2c_unavailable":"Kullanılamıyor","v2c_unknown":"Bilinmiyor","v2c_conflict":"Çelişkili sensör durumları","v2c_current":"Ölçülen akım","oe_sleeping":"Uyku modu","oe_disabled":"Devre dışı","oe_fault":"Arıza","oe_current":"Ölçülen akım","oe_unknown":"Bilinmiyor","oe_unavailable":"Kullanılamıyor","nr_connected":"Bağlı","nr_standby":"Beklemede","nr_wakeup":"Uyanıyor","nr_error":"Hata","nr_current":"Ölçülen akım","nr_unknown":"Bilinmiyor","nr_unavailable":"Kullanılamıyor","charge_limit":"Şarj sınırı"},"uk":{"name":"Зарядна станція для EV","power":"Потужність","energy":"Сесія","soc":"Акумулятор","status":"Стан","duration":"Тривалість","cost":"Вартість","miles":"Доданий запас ходу","last_session":"Остання сесія","last_cost":"Остання вартість","last_duration":"Остання тривалість","charging":"Заряджається","plugged":"Підключено","done":"Завершено","disconnected":"Відключено","climate_pill":"Кондиціонер","climate_heat_pill":"Обігрів","climate":"Клімат","climate_heat":"Обігрів","climate_cool":"Охолодження","climate_off":"Вимк.","doors":"Двері","doors_open":"Відчинені","doors_closed":"Зачинені","charger_image":"Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)","current":"Струм","current_l1":"Струм фази L1","current_l2":"Струм фази L2","current_l3":"Струм фази L3","v2c_not_charging":"Не заряджається","v2c_unavailable":"Недоступно","v2c_unknown":"Невідомо","v2c_conflict":"Суперечливі стани датчиків","v2c_current":"Виміряний струм","oe_sleeping":"Режим сну","oe_disabled":"Вимкнено","oe_fault":"Несправність","oe_current":"Виміряний струм","oe_unknown":"Невідомо","oe_unavailable":"Недоступно","nr_connected":"Підключено","nr_standby":"Режим очікування","nr_wakeup":"Пробудження","nr_error":"Помилка","nr_current":"Виміряний струм","nr_unknown":"Невідомо","nr_unavailable":"Недоступно","charge_limit":"Ліміт заряджання"}};
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_EV, cfg, h);
 
@@ -288,6 +626,17 @@ class ApplianceEvChargerCard extends HTMLElement {
         ...window.applianceTileFields(),
         { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
+        { name: 'entity_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
+        ...['entity_current_l1','entity_current_l2','entity_current_l3'].map(name=>({name,selector:{entity:{domain:'sensor',device_class:'current'}}})),
+        { name: 'entity_hv_charging', selector: { entity: { domain: 'switch', integration: 'hypervolt_charger' } } },
+        { name: 'entity_v2c_charging', selector: { entity: { domain: 'binary_sensor', device_class: 'battery_charging' } } },
+        { name: 'entity_v2c_connected', selector: { entity: { domain: 'binary_sensor', device_class: 'plug' } } },
+        { name: 'entity_v2c_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
+        { name: 'entity_oe_status', selector: { entity: { domain: 'sensor', device_class: 'enum' } } },
+        { name: 'entity_oe_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
+        { name: 'entity_nr_status', selector: { entity: { domain: 'sensor', device_class: 'enum' } } },
+        ...[1,2,3].map(i=>({name:'entity_nr_current_l'+i,selector:{entity:{domain:'sensor',device_class:'current'}}})),
+        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_session_miles', selector: { entity: { domain: 'sensor', device_class: 'distance' } } },
         { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_status', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select'] } } },
@@ -296,7 +645,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_session_start', selector: { entity: { domain: ['sensor', 'input_datetime'] } } },
         { name: 'entity_charge_limit', selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
         { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label }))] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label })), ...nativeChargerOptions] } } },
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
@@ -331,15 +680,23 @@ class ApplianceEvChargerCard extends HTMLElement {
         window.applianceLanguageField(I18N_EV),
       ],
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
-      computeLabel: (s) => window.applianceEditorLabel(s.name === 'entity_duration' ? 'ev_entity_duration' : s.name),
+      computeLabel: (s) => s.name==='entity_hv_charging'?'Hypervolt Charging (switch)':window.applianceEditorLabel(s.name === 'entity_duration' ? 'ev_entity_duration' : s.name),
     };
   }
 
   setConfig(config) {
+    if(nativeChargerModel(this._dvIn||config)) config=this._dvIn||config;
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
       max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
            car_model: 'generic', show_miles: true, ...config };
+    // Standalone native charger telemetry never renders generic actuator controls or user-defined scene actions.
+    if (nativeChargerModel(this._config)) {
+      // Manual native mapping; never run inherited actions or generic widgets.
+      for(const k of ['tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action']) delete this._config[k];
+      this._config.extra_controls=[];this._config.extra_tiles=[];
+    }
+    if(this.isConnected)this._setupNativeVisibility();
     this._built = false; this._build();
   }
   set hass(h) {
@@ -351,8 +708,15 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
   getCardSize() { return 5; }
   getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
-  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); } // rafraîchit la durée
-  disconnectedCallback() { clearInterval(this._timer); }
+  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); this._setupNativeVisibility(); } // rafraîchit la durée
+  disconnectedCallback() { clearInterval(this._timer);this._nativeObserver?.disconnect();this._nativeObserver=null; }
+  _setupNativeVisibility() {
+    this._nativeObserver?.disconnect();this._nativeObserver=null;this.removeAttribute('offscreen');
+    if(nativeChargerModel(this._config)&&typeof IntersectionObserver!=='undefined'){
+      this._nativeObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});
+      this._nativeObserver.observe(this);
+    }
+  }
   _t(k) { return (I18N_EV[lang(this._hass, this._config)] || I18N_EV.en)[k] ?? I18N_EV.en[k] ?? k; }
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -401,6 +765,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (nativeChargerModel(this._config)) return this._buildNativeCharger();
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
@@ -478,6 +843,119 @@ class ApplianceEvChargerCard extends HTMLElement {
     </ha-card>`;
     window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity_status || this._config.entity_power));
     this._built = true;
+  }
+
+  _buildNativeCharger() {
+    const c=this._config,m=nativeChargerModel(c),p=m.group==='goe'?'easee':m.group,old=p==='easee'||p==='anker';
+    this._dm=null;
+    this.shadowRoot.innerHTML=`<style>${this._css()}${easeeCSS}${goeCSS}
+      :host{container-type:inline-size}
+      .native-charger{padding:10px;overflow:hidden}.native-charger .title{text-align:center;overflow-wrap:anywhere}
+      .native-charger svg{display:block;width:min(100%,220px);height:auto;margin:auto}
+      .native-charger .goe-front{max-width:min(100%,calc(235px * var(--illus-scale,1)))}
+      .native-charger .easee-front:not(.goe-front){max-width:min(100%,calc(185px * var(--illus-scale,1)))}
+      .native-charger [role=status]{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+      .native-charger .native-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr));gap:5px}
+      .native-charger .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+      .native-charger .native-tile b{display:block;font-size:.9rem}.native-charger .native-tile span{font-size:.72rem;opacity:.75}
+      .native-charger [hidden]{display:none!important}
+      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator,.native-charger .zg-indicator{color:#889399}
+      .native-charger [data-state=charging]{color:#20a5d9}.native-charger [data-state=plugged],.native-charger [data-state=nr_connected],.native-charger [data-state=done]{color:#35b783}
+      .native-charger [data-state=conflict]{color:#db9241}.native-charger [data-state=fault],.native-charger [data-state=nr_error],.native-charger [data-state=error]{color:#e16b45}
+      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse,.zg-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes native-ev-pulse{50%{opacity:.3;transform:scale(1.24)}}
+      :host([offscreen]) .native-charger svg *,:host([no-animation]) .native-charger svg *,.native-charger[data-motion=off] svg *{animation:none!important}
+      @media(prefers-reduced-motion:reduce){.native-charger svg *{animation:none!important}}
+      @container(max-width:180px){.native-charger{padding:5px}.native-charger .title{font-size:.82rem}.native-charger [role=status]{font-size:.75rem}.native-charger .native-tile b{font-size:.8rem}}
+    </style><ha-card class="native-charger ${p}-card" data-state="unavailable" data-motion="${c.animations===false?'off':'on'}"><div class="title">${esc(c.name||m.label)}</div>${p==='hv'?m.front(m,c.view):m.front(m)}<div class="${p}-status" id="${p}-status" role="status" hidden></div><div class="native-stats ${p}-stats ${old?'stats':''}" id="stats"></div></ha-card>`;
+    this._built=true;this._updateNativeCharger();
+  }
+  _updateNativeCharger() {
+    const c=this._config,h=this._hass,r=this.shadowRoot,m=nativeChargerModel(c);if(!this._built||!h||!m)return;
+    const p=m.group,old=p==='easee'||p==='goe'||p==='anker',node=r.querySelector('.native-charger'),data=[];
+    if(!node)return;
+    let state='unavailable',active=false,status='—';
+    const measure=(id,u,domains)=>nativeMeasure(h,id,u,domains);
+    const W=p==='oe'?{mW:.001,W:1,kW:1000}:p==='anker'?{W:1,kW:1000,MW:1e6}:{W:1,kW:1000};
+    let power=measure(c.entity_power,W);
+    if(p==='anker'&&power>24200)power=null;
+    const energy=measure(c.entity_session_energy,p==='anker'?{Wh:.001,kWh:1,MWh:1000}:{Wh:.001,kWh:1});
+    const current=(id)=>measure(id,{A:1,mA:.001});
+    const label=k=>this._l(k),add=(flag,k,id,v)=>{if(flag!==false&&id)data.push([label(k),v,id]);};
+    const fixed=(n,d,u)=>n===null?'—':n.toFixed(d)+' '+u;
+    const powerLabel=power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W';
+    if(p==='zg'){
+      const id=c.entity_status,e=nativeRead(h,id);
+      const mode=zgValid(h,id,id,'charger_operation_mode','enum')?e.state:null;
+      const modes={connected_charging:'charging',connected_requesting:'plugged',connected_finished:'done',disconnected:'disconnected'};
+      const known=Object.hasOwn(modes,mode);
+      state=known?modes[mode]:e?.state==='unavailable'?'v2c_unavailable':'v2c_unknown';
+      status=known?(h.formatEntityState?.(e)||mode.replaceAll('_',' ')):this._t(state);
+      const validPower=known&&zgValid(h,c.entity_power,id,'total_charge_power','power');
+      active=mode==='connected_charging'&&validPower&&power>0;
+      add(c.show_power,'power',c.entity_power,validPower?powerLabel:'—');
+      add(c.show_energy,'energy',c.entity_session_energy,known&&zgValid(h,c.entity_session_energy,id,'total_charge_power_session','energy')?fixed(energy,3,'kWh'):'—');
+    }else if(p==='hv'){
+      const id=c.entity_hv_charging;
+      const reported=hvValid(h,id,id,'_charging')?nativeRead(h,id,['switch'])?.state:null;
+      const known=reported==='on'||reported==='off';
+      state=reported==='on'?'charging':reported==='off'?'v2c_not_charging':reported==='unavailable'?'v2c_unavailable':'v2c_unknown';
+      status=this._t(state);
+      const validPower=known&&hvValid(h,c.entity_power,id,'_EV_Power','power');
+      active=reported==='on'&&validPower&&power>0;
+      add(c.show_power,'power',c.entity_power,validPower?powerLabel:'—');
+      add(c.show_energy,'energy',c.entity_session_energy,known&&hvValid(h,c.entity_session_energy,id,'_Session_Energy','energy')?fixed(energy,3,'kWh'):'—');
+    }else if(p==='easee'||p==='goe'){
+      const e=p==='goe'?goeState(h,c.entity_status):easeeState(h,c.entity_status);
+      state=p==='goe'?goeMode(e):easeeMode(e);active=state==='charging';
+      status=e?(p==='goe'?goeStatusLabel(e):typeof h.formatEntityState==='function'?h.formatEntityState(e):e.state.replaceAll('_',' ')):'—';
+      const addNative=(flag,key,id,units)=>{if(flag===false||!id?.startsWith('sensor.'))return;const v=e?.state==='offline'||p==='goe'&&e&&state==='unavailable'?null:easeeValue(h,id,units);data.push([label(key),v?`${v.n.toLocaleString(window.applianceLocale?window.applianceLocale(c,h):undefined,{maximumFractionDigits:3})} ${v.u}`:'—',id]);};
+      addNative(c.show_power,'power',c.entity_power,['W','kW']);addNative(c.show_energy,'energy',c.entity_session_energy,['Wh','kWh']);
+      if(p==='goe')for(const i of [1,2,3])addNative(true,'current_l'+i,c['entity_current_l'+i],['A']);else addNative(true,'current',c.entity_current,['A']);
+    }else{
+      if(p==='v2c'){
+        const charging=nativeFlag(h,c.entity_v2c_charging),connected=nativeFlag(h,c.entity_v2c_connected);
+        const mapped=[c.entity_v2c_charging,c.entity_v2c_connected].filter(Boolean),unavailable=mapped.length>0&&mapped.every(id=>nativeRead(h,id,['binary_sensor'])?.state==='unavailable');
+        state=unavailable?'v2c_unavailable':charging===true&&connected===false?'conflict':charging===true?'charging':connected===true?'plugged':connected===false?'disconnected':charging===false?'v2c_not_charging':'v2c_unknown';
+        active=state==='charging'&&(!c.entity_power||power!==null&&power>0);status=this._t(state==='conflict'?'v2c_conflict':state);
+      }else if(p==='oe'){
+        const e=nativeRead(h,c.entity_oe_status),reported=e?.state,key=Object.hasOwn(OPENEVSE_STATES,reported)?OPENEVSE_STATES[reported]:reported==='unavailable'?'oe_unavailable':'oe_unknown';
+        const fault=['diode_check_failed','gfci_fault','gfci_self_test_failure','no_ground','over_temperature','stuck_relay','vent_required'].includes(reported),a=current(c.entity_oe_current);
+        state=fault?'fault':key;active=key==='charging'&&(!c.entity_power||power!==null&&power>0)&&(!c.entity_oe_current||a!==null&&a>0);status=fault?this._t('oe_fault')+' — '+(typeof h.formatEntityState==='function'?h.formatEntityState(e):reported):this._t(key);
+      }else if(p==='nr'){
+        const reported=nativeRead(h,c.entity_nr_status)?.state;
+        state=Object.hasOwn(NRGKICK_STATES,reported)?NRGKICK_STATES[reported]:reported==='unavailable'?'nr_unavailable':'nr_unknown';
+        const currents=[1,2,3].map(i=>c['entity_nr_current_l'+i]).filter(Boolean);
+        active=state==='charging'&&(c.entity_power?power!==null&&power>0:currents.length?currents.some(id=>current(id)>0):true);status=this._t(state);
+      }else{
+        const e=nativeRead(h,c.entity_status),reported=e?.state;
+        state=Object.hasOwn(ANKER_V1_STATES,reported)?ANKER_V1_STATES[reported]:'unknown';
+        const plug=nativeFlag(h,c.entity_plugged);
+        if(state==='idle')state=plug===true?'plugged':plug===false?'idle':'unknown';
+        if(plug===false&&['charging','plugged','paused','done','sched'].includes(state))state='unknown';
+        if(state==='charging'&&c.entity_power&&(power===null||power<=0))state='plugged';
+        active=state==='charging';status=e?(typeof h.formatEntityState==='function'?h.formatEntityState(e):reported):'—';
+      }
+      add(c.show_power,'power',c.entity_power,powerLabel);
+      add(c.show_energy,'energy',c.entity_session_energy,p==='anker'?(energy===null?'—':energy.toLocaleString('en',{maximumFractionDigits:3})+' kWh'):fixed(energy,2,'kWh'));
+      if(p==='v2c'||p==='oe'){const id=c[p==='v2c'?'entity_v2c_current':'entity_oe_current'];add(true,p+'_current',id,fixed(current(id),1,'A'));}
+      if(p==='nr')for(const i of [1,2,3]){const id=c['entity_nr_current_l'+i];if(id)data.push(['L'+i+' '+this._t('nr_current'),fixed(current(id),1,'A'),id]);}
+      if(p==='anker'){
+        add(true,'current',c.entity_current,fixed(current(c.entity_current),1,'A'));
+        const soc=measure(c.entity_car_soc,{'%':1}),lim=measure(c.entity_charge_limit,{'%':1},['sensor','number','input_number']),miles=measure(c.entity_session_miles,{mi:1,km:1/1.609344,m:1/1609.344});
+        const cost=measure(c.entity_cost,{[c.currency||'€']:1});
+        add(c.show_soc,'soc',c.entity_car_soc,soc!==null&&soc<=100?fixed(soc,0,'%'):'—');
+        add(c.show_miles,'miles',c.entity_session_miles,fixed(miles,1,'mi'));
+        add(c.show_cost,'cost',c.entity_cost,fixed(cost,2,c.currency||'€'));
+        if(lim!==null&&lim>0&&lim<=100)data.push([this._l('charge_limit'),fixed(lim,0,'%'),c.entity_charge_limit]);
+      }
+    }
+    node.dataset.state=state;
+    const prefix=p==='goe'?'easee':p,ind=r.querySelector('.'+prefix+'-indicator');
+    if(ind){ind.dataset.state=state;ind.dataset.active=String(active);}
+    const statusEl=r.getElementById(prefix+'-status');statusEl.textContent=status;statusEl.hidden=c.show_status===false;
+    const stats=r.getElementById('stats');stats.hidden=c.show_tiles===false;
+    stats.innerHTML=data.map(([l,v])=>old?`<div class="native-tile stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`:`<div class="native-tile ${prefix}-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   }
 
   // Scène « photo » : borne Legrand Green'up sur pied (ou wallbox dessinée) + Renault Zoé / Volkswagen ID.3 en photo détourée
@@ -716,6 +1194,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
+    if(nativeChargerModel(this._config)) return this._updateNativeCharger();
     const c = this._config, r = this.shadowRoot;
     // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
     const ci = r.getElementById('carimgc');

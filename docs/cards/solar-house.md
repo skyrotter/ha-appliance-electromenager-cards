@@ -1,5 +1,7 @@
 # Solar house (energy flow)
 
+See [Victron individual energy-component fronts](../victron-components-scope.md) for scoped GX, inverter/charger, MPPT and battery-monitor sensor telemetry.
+
 <p align="center"><img src="../solar-house.gif" width="480" alt="Animated solar house: midday export, EV charger and water heater, night on battery and grid"></p>
 
 `custom:appliance-solar-house-card`: an animated diagram of a photovoltaic installation: solar panels on the roof, the electrical panel / inverter in the house, a home battery, the grid (electricity poles) and, optionally, an EV charger, a water heater (solar diverter) and a heat pump (outdoor unit on the left wall, its fan spins while it runs).
@@ -65,3 +67,111 @@ entity_battery_2_soc: sensor.venus_2_battery_soc
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Individual Fronius inverter (optional)
+
+Select an exact Fronius `model` instead of the default site-wide diagram and map that individual inverter's own AC power and optional status sensor. The view shows only reported AC measurements and status, not grid/battery/PV direction. See the [exact models, entity mapping and support boundaries](../fronius-inverters-scope.md).
+
+SolarEdge individual-inverter model choices are also available in the same opt-in model mode; see the [exact SolarEdge models and local entity mapping](../solaredge-inverters-scope.md). Use individual AC power/status only, not cloud/site totals.
+
+### GoodWe individual inverter models
+
+The GoodWe model range uses the same individual-inverter artwork mode as Fronius and SolarEdge, separate from the default house/site flow scene. See [GoodWe exact scope and entity mappings](../goodwe-inverters-scope.md).
+
+<p align="center"><img src="../roadmap-goodwe-motion.gif" width="600" alt="GoodWe individual inverter measured AC activity"></p>
+SMA Sunny Boy, Sunny Tripower and Sunny Boy Storage exact regional cabinet choices also use the opt-in individual inverter display. See [SMA native measurement scope, model ledger and actual animation](../sma-inverters-scope.md). They are read-only, not a site diagram or inverter configuration tool.
+
+### SolaX individual inverter models
+
+The following native SolaX local API models reuse the individual inverter artwork mode, separate from the site scene. See [exact models and native entity mapping](../solax-inverters-scope.md).
+
+<p align="center"><img src="../roadmap-solax-motion.gif" width="600" alt="SolaX individual inverter measured AC activity"></p>
+
+## Consolidated verified individual inverter and component category
+
+<p align="center"><img src="../solar-house-verified-category.gif" width="840" alt="Actual six-brand solar-house individual-inverter and component card renderings with reported measurement cues"></p>
+
+The model selector includes **106 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (14), SMA (21), SolaX (9), Victron (40), KOSTAL (6), Enphase (3) and Hoymiles (5) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
+
+These are exact source-backed scopes; regional and integration exclusions are in the manufacturer guides. Victron's GX, VE.Bus/RS, solar charger and DC monitor components remain in this card because their individually scoped implementation was already part of the solar-house staged branch; no standalone battery, meter or gateway card is added or replaced. The earlier Fronius #1198 and separate staged branches remain unchanged. When submitting this category, reconcile overlapping existing PRs and remove duplicate changes by exact model key, preserving all independently merged source. All preview media are rendered from the tested card using synthetic reported states, not live appliance validation.
+
+### Hoymiles HMS-2T microinverters
+
+Choose the rating printed on the inverter. Check the [Hoymiles model list](https://www.hoymiles.com/product/microinverter/hms-600-700-800-900-1000-2t/) and the [EU data sheet, pages 1 and 2](https://www.choicell.de/wp-content/uploads/2023/11/Datasheet_HMS-6007008009001000_EU_EN_V202302-1.pdf). These models share a silver face, black mounting bracket and two input pairs. The drawing represents the 261 × 180 mm housing with shortened leads. The Wi-Fi W variants and other input counts are outside this range.
+
+| EU model | Model key |
+|---|---|
+| HMS-600-2T | `hoymiles_hms_600_2t` |
+| HMS-700-2T | `hoymiles_hms_700_2t` |
+| HMS-800-2T | `hoymiles_hms_800_2t` |
+| HMS-900-2T | `hoymiles_hms_900_2t` |
+| HMS-1000-2T | `hoymiles_hms_1000_2t` |
+
+Use [OpenDTU's two-input HMS driver](https://github.com/tbnobody/OpenDTU/blob/9ea7f065dc5eced56b066d19b45057d354ad255b/lib/Hoymiles/src/inverters/HMS_2CH.cpp#L24-L54) and Home Assistant MQTT discovery. Under **OpenDTU · Power (AC, W)** select the individual inverter's **Power** sensor. Confirm the serial number on the label. The example entity ID is a placeholder.
+
+```yaml
+type: custom:appliance-solar-house-card
+model: hoymiles_hms_800_2t
+entity_opendtu_inverter_power: sensor.my_hms_800_power
+```
+
+[OpenDTU discovery](https://github.com/tbnobody/OpenDTU/blob/9ea7f065dc5eced56b066d19b45057d354ad255b/src/MqttHandleHass.cpp#L142-L186) assigns the AC reading the unique ID `<inverter serial>_ch0_Power`. CH1 and CH2 report DC inputs. The DTU's own AC Power sensor combines multiple inverters. Leave the mapping empty if only the total is available. Where Home Assistant exposes registry metadata, the card checks the MQTT platform and the serial prefix and channel in the unique ID. Without that metadata, verify the sensor manually.
+
+The AC symbol pulses only for positive measured power. A steady blue symbol preserves this indication under reduced motion. Zero displays as 0 W. Negative, malformed, missing and unavailable readings show a dash. Only an explicit unavailable report adds an unavailable badge. MQTT can retain an old reading, so the display cannot establish connectivity, production mode or physical LED state. No OpenDTU buttons or settings are exposed.
+
+![Five Hoymiles fronts rendered with synthetic readings at 320 px and unavailable at 160 px under reduced motion](../hoymiles-hms-fronts.png)
+
+[Watch the built HMS-800-2T and Enphase IQ8AC cards with synthetic reports of zero, two power levels and unavailable (GIF)](../hoymiles-enphase-motion.gif)
+
+### Enphase IQ8 microinverters
+
+Choose the code on your microinverter. These UK models share a black housing with a curved left side, four mounting tabs and right-hand connectors. Each drawing carries the matching model label.
+
+| Enphase UK product and front reference | Model key |
+|---|---|
+| [IQ8MC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8mc-microinverter) | `enphase_iq8mc_72_m_int` |
+| [IQ8AC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8ac-microinverter) | `enphase_iq8ac_72_m_int` |
+| [IQ8HC-72-M-INT](https://enphase.com/en-gb/store/microinverters/iq8-series/iq8hc-microinverter) | `enphase_iq8hc_72_m_int` |
+
+In the visual editor select **Enphase · Power (AC, W)** and choose the **Inverter SN** sensor whose serial matches your label. Replace the example ID below with that entity.
+
+```yaml
+type: custom:appliance-solar-house-card
+model: enphase_iq8ac_72_m_int
+entity_envoy_inverter_power: sensor.inverter_123456789012
+```
+
+[Home Assistant's Envoy guide](https://github.com/home-assistant/home-assistant.io/blob/f2e2a0defcf1bb7b1594f73d175e965550cfdd60/source/_integrations/enphase_envoy.markdown#L147-L169) distinguishes this individual sensor from gateway production. The latter sums multiple inverters. Leave the mapping empty if only the total is available. Avoid lifetime maximum, DC and energy sensors. The card ignores inherited site and status fields. When available, it checks the integration platform and [bare serial identifier](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/enphase_envoy/sensor.py#L1569-L1586). Without registry metadata the owner must verify the sensor manually. Envoy identifies the device generically as an inverter, so confirm the exact SKU separately.
+
+The AC symbol pulses for positive [last reported power](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/enphase_envoy/sensor.py#L90-L98) and stays still with reduced motion. A report may lag physical output. Zero remains 0 W. Missing, negative, invalid or unavailable readings show a dash. Only an explicit unavailable report adds a status badge. The card makes no claim about current operating mode, gateway connectivity, grid flow or physical LEDs.
+
+![Built card in Chromium with synthetic 245 W readings at 320 px and unavailable sensors at 160 px, reduced motion](../enphase-iq8-fronts.png)
+
+### KOSTAL PLENTICORE plus G1
+
+Choose the rating printed on your inverter. The [manufacturer's G1 data sheet](https://www.kostal-solar-electric.com/fileadmin/downloadcenter/kse/DB/PLENTICORE-G1/DB_PLENTICORE-plus_en.pdf) shows the graphite and lime cabinet on page 1 and six power classes on pages 2–3. All share the same 405 × 563 mm front. G2, G3, BI and PIKO variants are outside this profile.
+
+| Rating in kW | Model |
+|---|---|
+| 3.0 | `kostal_plenticore_plus_g1_3_0` |
+| 4.2 | `kostal_plenticore_plus_g1_4_2` |
+| 5.5 | `kostal_plenticore_plus_g1_5_5` |
+| 7.0 | `kostal_plenticore_plus_g1_7_0` |
+| 8.5 | `kostal_plenticore_plus_g1_8_5` |
+| 10 | `kostal_plenticore_plus_g1_10` |
+
+```yaml
+type: custom:appliance-solar-house-card
+model: kostal_plenticore_plus_g1_4_2
+entity_inverter_ac_power: sensor.example_ac_power
+entity_inverter_status: sensor.example_inverter_state
+```
+
+Replace both examples with sensors from one [Home Assistant KOSTAL PLENTICORE integration](https://www.home-assistant.io/integrations/kostal_plenticore/) device. Use [AC Power](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L116-L124) (`devices:local:ac`, `P`) and [Inverter State](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L43-L52) (`devices:local`, `Inverter:State`). The card checks available [registry identifiers](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/sensor.py#L862-L870). Confirm the rating and device manually.
+
+The AC tile preserves the measurement sign and converts W, kW or MW to watts. A separate AC symbol pulses only with nonzero measured power and an explicit [feed_in or throttled state](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kostal_plenticore/helper.py#L10-L30). Reduced motion keeps it still. Missing readings remain blank or unknown. No site, PV, export or battery flow is calculated. The physical screen stays neutral and the card sends no commands.
+
+Chromium captures use synthetic reports for measured AC, standby and unavailable.
+
+![360 pixel cards](../kostal-g1-360.png)
+![160 pixel cards](../kostal-g1-160.png)
