@@ -1,6 +1,6 @@
 # Printer card: exact Brother, Epson, Canon and HP fronts
 
-All four ranges use the existing `appliance-printer-card`. There are 50 native models and seven unchanged legacy options (57 choices total). The [three Brother HL mono printers](brother-hl-mono.md), [six Brother HL colour printers](brother-hl-colour.md) and [eleven additional IPP fronts](office-printer-ipp-fronts.md) require explicit sensor mappings. The guides below cover the original 30 native models.
+All four ranges use the existing `appliance-printer-card`. There are 59 native models and seven unchanged legacy options (66 choices total). The [nine Brother colour LED multifunction printers](brother-led-mfp.md), [three Brother HL mono printers](brother-hl-mono.md), [six Brother HL colour printers](brother-hl-colour.md) and [eleven additional IPP fronts](office-printer-ipp-fronts.md) require explicit sensor mappings. The guides below cover the original 30 native models.
 
 | Manufacturer | Original native models | Individual model and source guide |
 |---|---:|---|

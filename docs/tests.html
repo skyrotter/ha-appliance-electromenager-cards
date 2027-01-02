@@ -6894,11 +6894,30 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
 // Verified Brother office exact network monitor front ranges.
 {
- const models=['brother_hll2400dwe_svg', 'brother_hll2445dw_svg', 'brother_hll2447dw_svg','brother_hll3215cw_svg','brother_hll3220cw_svg','brother_hll3220cwe_svg','brother_hll3240cdw_svg','brother_hll8230cdw_svg','brother_hll8240cdw_svg','brother_hll2460dw_svg','brother_hll2400dw_svg','brother_hll2865dw_svg','brother_dcpl2620dw_svg','brother_dcpl2627dw_svg','brother_dcpl2660dw_svg','brother_mfcl2860dw_svg','brother_dcpl3560cdw_svg','brother_mfcl3760cdw_svg'];
+ const leds=["brother_dcpl3515cdw_svg", "brother_dcpl3520cdw_svg", "brother_dcpl3520cdwe_svg", "brother_dcpl3527cdw_svg", "brother_dcpl3555cdw_svg", "brother_mfcl3740cdw_svg", "brother_mfcl3740cdwe_svg", "brother_mfcl8340cdw_svg", "brother_mfcl8390cdw_svg"];
+ const editor=customElements.get('appliance-printer-card').getConfigForm();
+ for(const model of leds){
+  const cfg={type:'custom:appliance-printer-card',model,layout:'split',entity:'sensor.job',ink_black:'sensor.k',ink_cyan:'sensor.c',ink_magenta:'sensor.m',ink_yellow:'sensor.y',animations:false};
+  const saved=JSON.parse(JSON.stringify(cfg));
+  editor.assertConfig?.(saved);
+  const fields=a=>a.flatMap(f=>[f.name,...(f.schema?fields(f.schema):[])]);
+  const names=fields(editor.schema);
+  const c=card('printer',saved,[mk('sensor.job','printing'),mk('sensor.k',0,{unit_of_measurement:'%'})],'en');
+  const cue=c.sr.querySelector('.bro-office-cue');
+  ok('Brother MFP editor round trip '+model,['model','entity','ink_black','ink_cyan','ink_magenta','ink_yellow'].every(x=>names.includes(x)&&c.el._config[x]===cfg[x])&&c.el._config.layout==='split'&&getComputedStyle(cue).animationName==='none');
+  c.el.setConfig({...saved,animations:true});c.el.setAttribute('offscreen','');
+  ok('Brother MFP offscreen '+model,getComputedStyle(c.sr.querySelector('.bro-office-cue')).animationPlayState==='paused');
+  c.el.remove();
+ }
+ const models=[...leds,'brother_hll2400dwe_svg', 'brother_hll2445dw_svg', 'brother_hll2447dw_svg','brother_hll3215cw_svg','brother_hll3220cw_svg','brother_hll3220cwe_svg','brother_hll3240cdw_svg','brother_hll8230cdw_svg','brother_hll8240cdw_svg','brother_hll2460dw_svg','brother_hll2400dw_svg','brother_hll2865dw_svg','brother_dcpl2620dw_svg','brother_dcpl2627dw_svg','brother_dcpl2660dw_svg','brother_mfcl2860dw_svg','brother_dcpl3560cdw_svg','brother_mfcl3760cdw_svg'];
  for(const model of models)for(const layout of ['normal','split'])for(const [raw,expected,animated] of [['idle','standby',false],['printing','printing',true],['scanning','scanning',true],['warmup','running',false],['other','unavailable',false],['stopped','failed',false],['unknown','unavailable',false],['unavailable','unavailable',false],['offline','unavailable',false]]) {
   const cfg={model,layout,entity:'sensor.job',power:'sensor.power',counter:'sensor.pages',ink_black:'sensor.black',ink_cyan:'sensor.cyan',ink_magenta:'sensor.magenta',ink_yellow:'sensor.yellow',switch:'switch.power'};
   const c=card('printer',cfg,[mk('sensor.job',raw),mk('sensor.power',240,W),mk('sensor.pages',1234),mk('sensor.black','42',{unit_of_measurement:'%'}),mk('sensor.cyan','7',{unit_of_measurement:'%'}),mk('sensor.magenta','105',{unit_of_measurement:'%'}),mk('sensor.yellow','unknown',{unit_of_measurement:'%'}),mk('switch.power','on')],'en');
-  const g=c.sr.querySelector('[data-model][data-view]'),d=g?.querySelector('.bro-office-cue'),rows=Array.from(c.sr.querySelectorAll('.ink-row')),color=/3560|3760|3215|3220|3240|8230|8240/.test(model),k=model+' '+layout+' '+raw;
+  const g=c.sr.querySelector('[data-model][data-view]'),d=g?.querySelector('.bro-office-cue'),rows=Array.from(c.sr.querySelectorAll('.ink-row')),color=leds.includes(model)||/3560|3760|3215|3220|3240|8230|8240/.test(model),k=model+' '+layout+' '+raw;
+  if(leds.includes(model)){
+    const flat=/3515|3520|3527/.test(model),deep=/8340|8390/.test(model),body=g.querySelector('.bro-led-cabinet');
+    ok(k+' OEM dimensions and static cabinet',body?.dataset.depth===(deep?'462':'444')&&g.dataset.physicalWidth==='410'&&g.dataset.physicalHeight===(flat?'355':'401')&&g.dataset.finish===(deep?'white-grey':'white-black')&&!body.getAnimations({subtree:true}).length);
+  }
   ok(k+' exact front reported state',g?.dataset.view==='front'&&has(c,'st-'+(raw==='scanning'&&model.startsWith('brother_hll')?'unavailable':expected)));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   ok(k+' symbolic cue movement only',d&&((getComputedStyle(d).animationName!=='none')===(animated&&!reduced&&!(raw==='scanning'&&model.startsWith('brother_hll')))));
@@ -6988,7 +7007,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 {
  const keys=['brother_hll2400dwe_svg', 'brother_hll2445dw_svg', 'brother_hll2447dw_svg','brother_hll3215cw_svg','brother_hll3220cw_svg','brother_hll3220cwe_svg','brother_hll3240cdw_svg','brother_hll8230cdw_svg','brother_hll8240cdw_svg','canon_ts5350_svg', 'canon_ts5351_svg', 'canon_ts5352_svg', 'canon_tr4650_svg', 'canon_tr4651_svg', 'canon_gx1050_svg', 'canon_gx2050_svg', 'brother_hll2460dw_svg', 'epson_et2876_svg', 'hp_lj4001dn_svg', 'hp_lj4001dw_svg',"canon_ts6350_svg", "canon_ts6351_svg", "canon_tr7650_svg", "canon_gx3050_svg", "canon_gx4050_svg", "canon_gx6050_svg", "canon_gx7050_svg", "brother_hll2400dw_svg", "brother_hll2865dw_svg", "brother_dcpl2620dw_svg", "brother_dcpl2627dw_svg", "brother_dcpl2660dw_svg", "brother_mfcl2860dw_svg", "brother_dcpl3560cdw_svg", "brother_mfcl3760cdw_svg", "epson_et2860_svg", "epson_et2870_svg", "epson_et3850_svg", "epson_et4800_svg", "epson_et4850_svg", "epson_et4856_svg", "epson_et5800_svg", "epson_et5850_svg", "hp_oj9120e_svg", "hp_oj9132e_svg", "hp_oj9730e_svg", "hp_lj4002dn_svg", "hp_lj4002dw_svg", "hp_ljm4102fdn_svg", "hp_ljm4102fdw_svg"],legacy=["","samsung_c480","brother_mfcj5955dw","brother_hl3270cdw","epson_et2850","hp_3202dw","hp_3201dw"];
  const schema=customElements.get('appliance-printer-card').getConfigForm().schema,find=(a,n)=>{for(const f of a){if(f.name===n)return f.selector.select.options;if(f.schema){const v=find(f.schema,n);if(v)return v;}}},opts=find(schema,"model").map(o=>o.value);
- ok("Printer category all 57 distinct options (50 native plus 7 legacy)",opts.length===57&&new Set(opts).size===57&&[...keys,...legacy].every(k=>opts.includes(k)),opts.length);
+ ok("Printer category all 66 distinct options (59 native plus 7 legacy)",opts.length===66&&new Set(opts).size===66&&opts.slice(57).join()===(["brother_dcpl3515cdw_svg", "brother_dcpl3520cdw_svg", "brother_dcpl3520cdwe_svg", "brother_dcpl3527cdw_svg", "brother_dcpl3555cdw_svg", "brother_mfcl3740cdw_svg", "brother_mfcl3740cdwe_svg", "brother_mfcl8340cdw_svg", "brother_mfcl8390cdw_svg"]).join()&&[...keys,...legacy].every(k=>opts.includes(k)),opts.length);
  const h=[mk("sensor.job","printing"),mk("sensor.waste","80",{unit_of_measurement:"%",marker_type:"waste-toner"}),mk("sensor.cyan","20",{unit_of_measurement:"%"}),mk("sensor.power","0",{unit_of_measurement:"W"})];
  const c=card("printer",{model:"brother_hll2400dw_svg",entity:"sensor.job",power:"sensor.power",ink_black:"sensor.waste",ink_cyan:"sensor.cyan",switch:"switch.test"},h,"en");
  const m=c.el._compute();ok("Printer category wrong marker and mono colour rejected; actual printing preserved",m.status==="printing"&&m.ink?.length===1&&m.ink[0].v===null&&m.watts===0&&c.el._config.ink_cyan===null&&c.el._config.switch===null&&!c.h.calls.length);
