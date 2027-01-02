@@ -238,6 +238,142 @@ function mammotionArt(model, compact, rain) {
 
 
 
+// Worx Landroid model fronts use only reported lawn_mower activity and native battery/error sensors.
+// Do not infer mechanical motion, cutting, zone/path, safety, charging or live camera from HA state.
+const WORX_MODELS = new Map([
+ ['wr130e',{name:'Landroid S300 WR130E',w:361,d:507,h:205,shape:'s'}],
+ ['wr141e',{name:'Landroid WR141E (M500 / S400)',w:404,d:558,h:205,shape:'m'}],
+ ['wr142e',{name:'Landroid M700 WR142E',w:404,d:558,h:205,shape:'m'}],
+ ['wr147e1',{name:'Landroid L1000 WR147E.1',w:428,d:628,h:225,shape:'l1'}],
+ ['wr155e',{name:'Landroid L2000 WR155E',w:445,d:630,h:225,shape:'l2'}],
+ ['wr206e',{name:'Landroid Vision M600 WR206E',w:460,d:626,h:265,shape:'vm'}],
+ ['wr208e',{name:'Landroid Vision M800 WR208E',w:460,d:626,h:265,shape:'vm'}],
+ ['wr213e',{name:'Landroid Vision L1300 WR213E',w:487,d:638,h:265,shape:'vl'}],
+ ['wr216e',{name:'Landroid Vision L1600 WR216E',w:487,d:638,h:265,shape:'vl'}],
+]);
+const worxModel = c => {
+ const id = String(c?.model || '').toLowerCase().match(/^worx_(wr[0-9]+e1?)_(front|top)$/);
+ const model = id && WORX_MODELS.get(id[1]);
+ return model ? {...model,id:id[1],view:id[2]} : null;
+};
+const worxOptions = Array.from(WORX_MODELS, ([id,m]) => ['front','top'].map(view=>({value:'worx_'+id+'_'+view,label:'Worx '+m.name+' ('+view+')'}))).flat();
+const worxConfig = c => {
+ if (!worxModel(c)) return c;
+ const out={...c, show_buttons:false};
+ for (const k of ['entity_area','entity_time','entity_next_start','entity_blade','entity_rain','entity_status','entity_charging','entity_leaving','entity_progress','entity_zone','extra_tiles','extra_controls','tap_action','hold_action','double_tap_action','image']) delete out[k];
+ return out;
+};
+const worxRules = {
+ entity:'landroid_cloud.lawn_mower:mower+one',
+ entity_battery:'landroid_cloud.sensor:battery+one',
+ entity_error:'landroid_cloud.sensor:error+one'
+};
+// Additional activities reported by Landroid Cloud 7.2.0. Keep these neutral and static.
+const worxExtra = new Set(['starting','edgecut','zoning','searching_zone','escaped_digital_fence','rain_delayed']);
+const worxActivity = (id,s) => {
+ if (!s) return 'unavailable';
+ if (s.attributes?.assumed_state || !/^lawn_mower\./.test(String(id))) return 'unknown';
+ const raw=String(s.state).toLowerCase().trim();
+ return worxExtra.has(raw) || ['mowing','returning','docked','paused','idle','error','unknown','unavailable'].includes(raw)?raw:'unknown';
+};
+const worxBattery=(id,s)=>{
+ if(!/^sensor\./.test(String(id)) || !s || s.attributes?.assumed_state || s.attributes?.device_class!=='battery' || s.attributes?.unit_of_measurement!=='%')return null;
+ const v=String(s.state).trim(),n=Number(v);
+ return /^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(n)&&n>=0&&n<=100?n:null;
+};
+const worxHasError=(id,s)=>/^sensor\./.test(String(id)) && s && !s.attributes?.assumed_state && s.attributes?.device_class==='enum' && !NO_ERR.test(String(s.state).trim());
+const worxDefs=`<defs>
+ <linearGradient id="wx-orange" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffaf37"/><stop offset=".20" stop-color="#f38a14"/><stop offset=".62" stop-color="#e36b03"/><stop offset="1" stop-color="#ad4404"/></linearGradient>
+ <linearGradient id="wx-edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb64c"/><stop offset=".55" stop-color="#f27912"/><stop offset="1" stop-color="#bc4502"/></linearGradient>
+ <linearGradient id="wx-plastic" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5c6268"/><stop offset=".24" stop-color="#303439"/><stop offset=".65" stop-color="#171a1e"/><stop offset="1" stop-color="#0b0e11"/></linearGradient>
+ <linearGradient id="wx-rubber" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#16181b"/><stop offset=".3" stop-color="#44484b"/><stop offset=".65" stop-color="#323638"/><stop offset="1" stop-color="#121416"/></linearGradient>
+ <linearGradient id="wx-panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4e575e"/><stop offset=".32" stop-color="#181d22"/><stop offset="1" stop-color="#373d41"/></linearGradient>
+ <radialGradient id="wx-lens"><stop stop-color="#9ac8df"/><stop offset=".30" stop-color="#384f64"/><stop offset=".55" stop-color="#142637"/><stop offset=".8" stop-color="#080e14"/><stop offset="1" stop-color="#273744"/></radialGradient>
+ <radialGradient id="wx-shadow"><stop stop-color="#000" stop-opacity=".36"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ </defs>`;
+const worxTyre=(x,y,w,h,spoke=false)=>`<g class="wx-wheel"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w*.27}" fill="url(#wx-rubber)" stroke="#191b1d" stroke-width="1"/>
+ ${Array.from({length:8},(_,i)=>`<path d="M${x+.4} ${y+2+i*(h-4)/8}l${w-.8} 2.2" stroke="#1c1e21" stroke-width="2.4" fill="none"/><path d="M${x+1} ${y+1+i*(h-4)/8}l${w-2} 2.2" stroke="#656b6e" stroke-opacity=".45" stroke-width=".55"/>`).join('')}
+ ${spoke?`<path d="M${x+w*.25} ${y+h*.2}v${h*.6}M${x+w*.75} ${y+h*.2}v${h*.6}" stroke="#e87816" stroke-width=".7" opacity=".7"/>`:''}</g>`;
+const worxPanel=(x,y,w,h,dial)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#151a1f" stroke="#72787d" stroke-width=".6"/>
+ <rect x="${x+w*.13}" y="${y+2}" width="${w*.74}" height="${h*.30}" rx="1" fill="#2c3438" stroke="#7b8286" stroke-width=".3"/>
+ ${dial?`<circle cx="${x+w*.5}" cy="${y+h*.68}" r="${h*.18}" fill="#343a40" stroke="#787f85" stroke-width=".65"/><circle cx="${x+w*.5}" cy="${y+h*.68}" r="${h*.09}" fill="#1b2125"/>`:`<g fill="#767d82">${Array.from({length:6},(_,i)=>`<rect x="${x+3+(i%3)*(w-6)/3}" y="${y+h*.52+Math.floor(i/3)*3}" width="${(w-8)/3}" height="1.6" rx=".5"/>`).join('')}</g>`}</g>`;
+const worxStop=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.3" fill="#b82f28" stroke="#551e1b" stroke-width=".55"/><text x="${x+w/2}" y="${y+h*.70}" font-size="${h*.45}" text-anchor="middle" fill="#ffc6b6" font-weight="bold">STOP</text>`;
+// Vision uses a dark, segmented deck, silver bridge and orange trim rather than the classic rounded orange bonnet.
+const worxVisionFront=m=>{
+ const W=145*m.w/460,H=W*m.h/m.w,x=120-W/2,y=62-H/2,b=y+H,tw=W*.16;
+ return `<ellipse cx="120" cy="${b+6}" rx="${W*.60}" ry="9" fill="url(#wx-shadow)"/>
+ ${worxTyre(x-1,y+H*.28,tw,H*.75)}${worxTyre(x+W-tw+1,y+H*.28,tw,H*.75)}
+ <path d="M${x+W*.10} ${y+H*.38} L${x+W*.25} ${y+H*.29} H${x+W*.75} L${x+W*.90} ${y+H*.38} L${x+W*.93} ${b-H*.13} H${x+W*.64} L${x+W*.60} ${b-H*.37} H${x+W*.40} L${x+W*.36} ${b-H*.13} H${x+W*.07}Z" fill="url(#wx-edge)" stroke="#77370e" stroke-width="1"/>
+ <path d="M${x+W*.12} ${y+H*.39} L${x+W*.30} ${y+H*.32} H${x+W*.70} L${x+W*.88} ${y+H*.39} L${x+W*.93} ${b-H*.31} L${x+W*.64} ${b-H*.26} L${x+W*.58} ${b-H*.40} H${x+W*.42} L${x+W*.36} ${b-H*.26} L${x+W*.07} ${b-H*.31}Z" fill="url(#wx-plastic)" stroke="#53585d" stroke-width=".8"/>
+ ${[.12,.19,.26,.33,.67,.74,.81,.88].map(k=>`<path d="M${x+W*k} ${b-H*.27}v${H*.13}" stroke="#171a1e" stroke-width="3"/>`).join('')}
+ <path d="M${x+W*.25} ${y+H*.27} Q120 ${y+H*.11} ${x+W*.75} ${y+H*.27} L${x+W*.80} ${y+H*.51} L${x+W*.60} ${y+H*.58} H${x+W*.40} L${x+W*.20} ${y+H*.51}Z" fill="url(#wx-panel)" stroke="#454e57" stroke-width=".7"/>
+ <path d="M${x+W*.20} ${y+H*.49} L${x+W*.40} ${y+H*.57} H${x+W*.60} L${x+W*.80} ${y+H*.49} L${x+W*.78} ${y+H*.59} L${x+W*.60} ${y+H*.68} H${x+W*.40} L${x+W*.22} ${y+H*.58}Z" fill="#aeb6bc" stroke="#6f787f" stroke-width=".7"/>
+ <rect x="108" y="${y+H*.03}" width="24" height="${H*.32}" rx="6.5" fill="#353a3e" stroke="#9ea4a7" stroke-width="2"/><rect x="111" y="${y+H*.06}" width="18" height="${H*.25}" rx="4" fill="#11161b"/><circle cx="120" cy="${y+H*.18}" r="4.1" fill="url(#wx-lens)" stroke="#a53a30" stroke-width=".7"/>
+ ${worxStop(107,y+H*.35,26,5)}<text x="120" y="${y+H*.54}" font-size="5.6" fill="#c6cbd0" text-anchor="middle" font-weight="bold">WORX</text>
+ <path d="M111 ${b-H*.30}Q120 ${b-H*.40} 129 ${b-H*.30}L132 ${b+1}H108Z" fill="#939ca4" stroke="#40474f" stroke-width=".8"/>
+ ${worxTyre(111,b-H*.23,18,H*.29)}
+ <text x="${x+W*.23}" y="${b-H*.32}" font-size="5" text-anchor="middle" fill="#e37a17" font-weight="bold">VISION</text>`;
+};
+const worxFront=m=>{
+ if(m.shape[0]==='v')return worxVisionFront(m);
+ const vis=m.shape[0]==='v',s=m.shape==='s',l=m.shape[0]==='l',W=145*m.w/460,H=W*m.h/m.w,x=120-W/2,y=63-H/2,base=y+H,wh=W*.15;
+ const shell=`M${x+W*.03} ${base-H*.25} Q${x} ${base-H*.52} ${x+W*.13} ${y+H*.25} Q${x+W*.2} ${y+H*.06} 120 ${y+H*.055} Q${x+W*.80} ${y+H*.06} ${x+W*.87} ${y+H*.25} Q${x+W} ${base-H*.52} ${x+W*.97} ${base-H*.25} L${x+W*.91} ${base-H*.12} H${x+W*.09}Z`;
+ const lower=`M${x+W*.06} ${base-H*.28} Q120 ${base-H*.19} ${x+W*.94} ${base-H*.28} L${x+W*.90} ${base-H*.04} Q120 ${base+H*.025} ${x+W*.10} ${base-H*.04}Z`;
+ const bumpers=vis?`<path d="M${x+W*.08} ${base-H*.29} L${x+W*.35} ${base-H*.29} L${x+W*.32} ${base-H*.10} H${x+W*.1}Z M${x+W*.65} ${base-H*.29} H${x+W*.92} L${x+W*.90} ${base-H*.10} H${x+W*.68}Z" fill="url(#wx-plastic)" stroke="#555b62" stroke-width=".6"/>
+ <rect x="108" y="${base-H*.37}" width="24" height="12" rx="3.3" fill="#24292d" stroke="#5f686e" stroke-width=".8"/><circle cx="120" cy="${base-H*.37+6}" r="4.3" fill="url(#wx-lens)" stroke="#89949d" stroke-width=".55"/><circle cx="118.7" cy="${base-H*.37+4.8}" r="1.1" fill="#e3eef3" opacity=".72"/>`:`<path d="M${x+W*.12} ${base-H*.22} Q120 ${base-H*.16} ${x+W*.88} ${base-H*.22}" fill="none" stroke="#778087" stroke-width=".8"/>
+ ${Array.from({length:s?5:12},(_,i)=>`<path d="M${x+W*.15+i*W*.70/(s?4:11)} ${base-H*.16}v${H*.083}" stroke="#42474c" stroke-width="1.35"/>`).join('')}`;
+ return `<ellipse cx="120" cy="${base+1}" rx="${W*.58}" ry="9" fill="url(#wx-shadow)"/>
+ ${worxTyre(x-1,y+H*.35,wh,H*.60,l&&m.shape==='l1')}${worxTyre(x+W-wh+1,y+H*.35,wh,H*.60,l&&m.shape==='l1')}
+ ${l||m.shape==='vl'?`<rect x="${x+W*.29}" y="${base-H*.18}" width="10" height="10" rx="4" fill="url(#wx-rubber)"/><rect x="${x+W*.64}" y="${base-H*.18}" width="10" height="10" rx="4" fill="url(#wx-rubber)"/>`:`<rect x="115" y="${base-H*.18}" width="10" height="11" rx="4" fill="url(#wx-rubber)"/>`}
+ <path d="${shell}" fill="url(#wx-orange)" stroke="#7c380c" stroke-width="1.25"/>
+ <path d="M${x+W*.17} ${y+H*.21} Q120 ${y+H*.11} ${x+W*.83} ${y+H*.21} L${x+W*.78} ${y+H*.40} Q120 ${y+H*.32} ${x+W*.22} ${y+H*.40}Z" fill="url(#wx-edge)" stroke="#ffc061" stroke-opacity=".6" stroke-width=".6"/>
+ <path d="M${x+W*.36} ${y+H*.08} L${x+W*.64} ${y+H*.08} L${x+W*.70} ${y+H*.24} Q120 ${y+H*.29} ${x+W*.30} ${y+H*.24}Z" fill="url(#wx-panel)" stroke="#353d43" stroke-width=".6"/>
+ ${worxStop(112,y+H*.045,16,4.6)}<path d="${lower}" fill="${s?'url(#wx-edge)':'url(#wx-plastic)'}" stroke="#252a2c" stroke-width=".9"/>
+ ${bumpers}
+ <text x="120" y="${y+H*.47}" font-size="${vis?6:5.6}" font-weight="800" text-anchor="middle" fill="#202426" letter-spacing=".2">WORX</text>
+ ${vis?`<text x="120" y="${y+H*.55}" font-size="3.2" font-weight="bold" fill="#343535" text-anchor="middle">LANDROID VISION</text>`:''}`;
+};
+const worxVisionTop=m=>{
+ const W=77*m.w/460,D=W*m.d/m.w,x=120-W/2,y=6+(108-D)/2,b=y+D,wh=W*.18;
+ return `<ellipse cx="120" cy="${y+D*.52}" rx="${W*.62}" ry="${D*.53}" fill="url(#wx-shadow)"/>
+ ${worxTyre(x,y+D*.08,wh,D*.43)}${worxTyre(x+W-wh,y+D*.08,wh,D*.43)}
+ <path d="M${x+W*.19} ${y+D*.12} L${x+W*.20} ${y+5} Q120 ${y-1} ${x+W*.80} ${y+5} L${x+W*.81} ${y+D*.12} L${x+W*.79} ${y+D*.48} L${x+W*.94} ${y+D*.59} L${x+W*.94} ${b-6} Q${x+W*.78} ${b+1} ${x+W*.59} ${b-6} L${x+W*.57} ${b-D*.18} H${x+W*.43} L${x+W*.41} ${b-6} Q${x+W*.22} ${b+1} ${x+W*.06} ${b-6} L${x+W*.06} ${y+D*.59} L${x+W*.21} ${y+D*.48}Z" fill="url(#wx-plastic)" stroke="#ee7c12" stroke-width="2"/>
+ <path d="M${x+W*.16} ${y+D*.55} L${x+W*.40} ${y+D*.56} L${x+W*.40} ${b-9} Q${x+W*.25} ${b-4} ${x+W*.10} ${b-9}Z M${x+W*.84} ${y+D*.55} L${x+W*.60} ${y+D*.56} L${x+W*.60} ${b-9} Q${x+W*.75} ${b-4} ${x+W*.90} ${b-9}Z" fill="url(#wx-panel)" stroke="#626d75" stroke-width=".7"/>
+ <rect x="${x+W*.25}" y="${y+D*.09}" width="${W*.50}" height="${D*.24}" rx="5" fill="url(#wx-panel)" stroke="#65717b" stroke-width=".7"/>
+ <rect x="${x+W*.29}" y="${y+D*.12}" width="${W*.42}" height="${D*.09}" rx="1.7" fill="#171c20" stroke="#59656d" stroke-width=".5"/>
+ ${worxPanel(120-W*.14,y+D*.32,W*.28,D*.17,true)}${worxStop(120-W*.13,y+D*.50,W*.26,D*.065)}
+ <path d="M${x+W*.23} ${y+D*.48}L${x+W*.40} ${y+D*.58}H${x+W*.60}L${x+W*.77} ${y+D*.48}L${x+W*.75} ${y+D*.54}L${x+W*.60} ${y+D*.64}H${x+W*.40}L${x+W*.25} ${y+D*.54}Z" fill="#9da8b0" stroke="#48535c" stroke-width=".6"/>
+ <circle cx="${x+W*.29}" cy="${y+D*.39}" r="${W*.06}" fill="#252d35" stroke="#767e85" stroke-width=".6"/>
+ <text x="120" y="${y+D*.29}" font-size="4.8" text-anchor="middle" font-weight="bold" fill="#c0c8cc">WORX</text>
+ <rect x="114" y="${b-D*.18}" width="12" height="14" rx="3" fill="#30373e" stroke="#aab3bb" stroke-width="1.2"/>
+ <circle cx="120" cy="${b-D*.18+8}" r="3" fill="url(#wx-lens)" stroke="#7f97a6" stroke-width=".5"/>
+ ${worxTyre(116,b-9,8,12)}<text x="${x+W*.25}" y="${b-14}" text-anchor="middle" font-size="4.2" fill="#e78222" font-weight="bold">VISION</text>`;
+};
+const worxTop=m=>{
+ if(m.shape[0]==='v')return worxVisionTop(m);
+ const vis=m.shape[0]==='v',s=m.shape==='s',l=m.shape[0]==='l',W=75*m.w/460,D=W*m.d/m.w,x=120-W/2,y=7+(108-D)/2,b=y+D,wh=W*.17,
+ shell=`M120 ${b} Q${x+W*.08} ${b} ${x+W*.05} ${b-D*.20} L${x+W*.05} ${y+D*.44} Q${x+W*.15} ${y+D*.34} ${x+W*.16} ${y+D*.24} L${x+W*.16} ${y+D*.11} Q${x+W*.20} ${y+D*.01} 120 ${y+3} Q${x+W*.8} ${y+D*.01} ${x+W*.84} ${y+D*.11} L${x+W*.84} ${y+D*.24} Q${x+W*.85} ${y+D*.34} ${x+W*.95} ${y+D*.44} L${x+W*.95} ${b-D*.20} Q${x+W*.92} ${b} 120 ${b}Z`;
+ return `<ellipse cx="120" cy="${y+D*.57}" rx="${W*.62}" ry="${D*.54}" fill="url(#wx-shadow)"/>
+ ${worxTyre(x-1,y+D*.09,wh,D*.35,m.shape==='l1')}${worxTyre(x+W-wh+1,y+D*.09,wh,D*.35,m.shape==='l1')}
+ <path d="${shell}" fill="${vis?'url(#wx-plastic)':'url(#wx-orange)'}" stroke="${vis?'#e87b17':'#8b3b05'}" stroke-width="${vis?2.1:1.1}"/>
+ <path d="M${x+W*.14} ${y+D*.39} L${x+W*.86} ${y+D*.39} L${x+W*.91} ${b-D*.17} Q120 ${b-D*.06} ${x+W*.09} ${b-D*.17}Z" fill="${vis?'url(#wx-panel)':'url(#wx-edge)'}" stroke="${vis?'#69747b':'#ffb56a'}" stroke-width=".7"/>
+ <path d="M${x+W*.22} ${y+D*.07}H${x+W*.78}L${x+W*.77} ${y+D*.38} Q120 ${y+D*.50} ${x+W*.23} ${y+D*.38}Z" fill="url(#wx-panel)" stroke="#20262a" stroke-width=".9"/>
+ <rect x="${x+W*.33}" y="${y+D*.075}" width="${W*.34}" height="${D*.16}" rx="3" fill="#21272d" stroke="#606970" stroke-width=".5"/>
+ ${worxPanel(120-W*.15,y+D*.25,W*.30,D*.17,l||vis)}
+ ${worxStop(120-W*.14,y+D*.42,W*.28,D*.065)}
+ <circle cx="${x+W*.20}" cy="${y+D*.48}" r="${W*.067}" fill="url(#wx-plastic)" stroke="#b9510d" stroke-width=".7"/><path d="M${x+W*.17} ${y+D*.48}h${W*.06}" stroke="#9ea4a7" stroke-width=".7"/>
+ <text x="120" y="${b-D*.20}" font-size="6.1" font-weight="800" text-anchor="middle" fill="${vis?'#c1ccd2':'#202427'}">WORX</text>
+ ${vis?`<path d="M${x+W*.1} ${b-D*.12} L${x+W*.36} ${b-D*.11} L${x+W*.36} ${b-2} H${x+W*.14}Z M${x+W*.64} ${b-D*.11} L${x+W*.9} ${b-D*.12} L${x+W*.86} ${b-2}H${x+W*.64}Z" fill="url(#wx-plastic)"/><rect x="114" y="${b-8}" width="12" height="7" rx="2" fill="#24292e"/><circle cx="120" cy="${b-5}" r="2.4" fill="url(#wx-lens)" stroke="#687986" stroke-width=".4"/>`:`<path d="M${x+W*.1} ${b-D*.11} Q120 ${b-D*.04} ${x+W*.9} ${b-D*.11}" fill="none" stroke="${s?'#b74d09':'#22282e'}" stroke-width="3.4"/>`}`;
+};
+const worxArt=m=>`<svg id="svg" class="worx" viewBox="${m.view==='top'?'45 0 150 150':'20 0 200 150'}" role="img" aria-label="${esc('Worx '+m.name+' '+m.view)}">${worxDefs}
+ <g class="wx-shell" data-model="${m.id}" data-view="${m.view}" data-finish="orange-black" data-width="${m.w}" data-depth="${m.d}" data-height="${m.h}">${m.view==='top'?worxTop(m):worxFront(m)}</g>
+ <g class="wx-report" transform="translate(70 120)"><rect class="wx-border" width="100" height="22" rx="6" fill="#232a32" stroke="#53606b" stroke-width=".7"/>
+ <circle class="wx-dot" cx="11" cy="11" r="3.2" fill="#8f9ba5"/>
+ <text class="wx-status" x="18" y="13.4" font-size="7.2" fill="#c6d1d8" font-weight="600">—</text>
+ <g class="wx-battery" transform="translate(63 6.5)"><rect width="27" height="10" rx="1.5" fill="#38434d" stroke="#788792" stroke-width=".6"/><rect x="27.6" y="3" width="2" height="4" rx=".7" fill="#788792"/>
+ <rect class="wx-level" x="1" y="1" width="0" height="8" rx=".8" fill="#63cf97"/><text class="wx-pct" x="13.5" y="7.3" font-size="6.1" text-anchor="middle" font-weight="bold" fill="#e3edf2">—</text></g>
+ </g></svg>`;
+
 const NO_ERR = /^(|none|no[ _]?error|ok|normal|0|unknown|unavailable)$/i;
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_MOW, cfg, h);
@@ -250,7 +386,8 @@ const ICONS_MOW = {
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotMowerCard extends HTMLElement {
   // option `device` (see core/device.js)
-  static get deviceRules() {
+  static deviceRules(c) {
+    if (worxModel(c)) return [].concat(c.device || []).filter(Boolean).length === 1 ? worxRules : {};
     return {
       _: 'battery', entity: 'lawn_mower', entity_area: 'sensor:stats_area_mower!total', entity_time: 'sensor:stats_time!total', entity_next_start: 'sensor:next_start_timestamp',
       entity_blade: 'sensor:cutting_blade_usage_time|lifespan_blade', entity_status: 'sensor:mode', entity_error: 'sensor:error', entity_zone: 'sensor:work_area',
@@ -268,6 +405,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' },
           ...Array.from(AUTOMOWERS, ([value, model]) => ({ value, label: 'Husqvarna Automower ' + model })),
           ...Array.from(MAMMOTION_MODELS, ([value, label]) => ({ value, label })),
+          ...worxOptions,
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -314,6 +452,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
     if (!config.entity && !(config.device && config.device.length)) throw new Error('entity (lawn_mower.xxx) requise');
     this._config = { show_battery: true, show_area: true, show_time: true, show_next: true, show_status: true,
       show_blade: true, show_buttons: true, ...config };
+    this._config = worxConfig(this._config);
     this._built = false; this._build();
   }
   set hass(h) {
@@ -328,7 +467,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   _call(action) {
-    if (!this._hass) return;
+    if (!this._hass || worxModel(this._config)) return;
     const domain = this._config.entity.split('.')[0];
     const map = domain === 'vacuum'
       ? { start: 'start', pause: 'pause', dock: 'return_to_base' }
@@ -361,6 +500,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot, e = this._st(c.entity);
+    if(worxModel(c)) return this._updateWorx();
     const am = mammotionModel(c) || automowerModel(c);
     if (!e && !am) return;
     const a = e?.attributes || {};
@@ -468,9 +608,75 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
         <path class="ico pz" d="M206 10 h5 v18 h-5z M216 10 h5 v18 h-5z" fill="#ffb300"/>
       </svg>`;
   }
+  _updateWorx() {
+    const c=this._config,r=this.shadowRoot,svg=r.getElementById('svg'),e=this._st(c.entity);
+    const st=worxActivity(c.entity,e),offline=st==='unavailable'||st==='unknown';
+    const batt=offline?null:worxBattery(c.entity_battery,this._st(c.entity_battery));
+    const err=!offline&&worxHasError(c.entity_error,this._st(c.entity_error));
+    const errTxt=err?this._txt(c.entity_error):null;
+    const label=worxExtra.has(st)?this._txt(c.entity):this._t(st);
+    const word=worxExtra.has(st) || lang(this._hass,c)!=='en' ? label : {mowing:'MOW',returning:'RETURN',docked:'DOCK',paused:'PAUSE',idle:'IDLE',error:'ERROR',unavailable:'—',unknown:'?'}[st];
+    svg.setAttribute('class','worx '+st+(err?' has-error':''));
+    const status=svg.querySelector('.wx-status');
+    status.textContent=word;
+    status.removeAttribute('textLength');
+    if (word?.length>8) {
+      status.setAttribute('lengthAdjust','spacingAndGlyphs');
+      status.setAttribute('textLength','41');
+    }
+    svg.querySelector('.wx-report').style.display=c.show_status===false&&c.show_battery===false?'none':'';
+    status.style.display=svg.querySelector('.wx-dot').style.display=c.show_status===false?'none':'';
+    svg.querySelector('.wx-pct').textContent=batt==null?'—':Math.round(batt)+'%';
+    svg.querySelector('.wx-battery').style.display=c.show_battery===false?'none':'';
+    svg.querySelector('.wx-level').style.setProperty('--wx-width',batt==null?'0':String(batt/100));
+    svg.querySelector('.wx-level').setAttribute('width',batt==null?'0':'25');
+    svg.querySelector('.wx-level').setAttribute('fill',batt==null?'#53606b':batt<20?'#e66b64':batt<40?'#deb34e':'#69cd99');
+    r.getElementById('card').dataset.st=st;
+    r.getElementById('cst').textContent=label;
+    r.getElementById('err').textContent=errTxt || (st==='error'?this._t('error'):'');
+    r.getElementById('card').classList.toggle('error',st==='error'||!!err);
+    r.getElementById('batt').textContent=batt==null?'—':Math.round(batt)+' %';
+    r.getElementById('batt-tile').hidden=c.show_battery===false;
+    r.getElementById('status-tile').hidden=c.show_status===false;
+  }
+  _buildWorx() {
+    if(!this.shadowRoot)this.attachShadow({mode:'open'});
+    const c=this._config,m=worxModel(c),compact=c.layout==='compact';
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;container-type:inline-size;height:100%}ha-card{padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;min-width:0;overflow:hidden;height:100%;color:var(--primary-text-color,#ddd)}
+      .wx-title{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
+      .wx-art{width:min(100%,calc(250px * var(--illus-scale,1)));margin:auto;max-width:100%}
+      .wx-art svg{width:100%;height:auto;display:block}
+      .wx-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      .wx-tile{padding:7px;background:var(--ac-tile-bg,rgba(127,127,127,.10));border-radius:8px;min-width:0;overflow-wrap:anywhere}
+      .wx-tile[hidden]{display:none}.wx-v{font-size:14px;font-weight:600}.wx-l{font-size:11px;color:var(--secondary-text-color,#90989d)}
+      #err{font-size:11px;color:#ed7c72;overflow-wrap:anywhere;min-width:0}#err:empty{display:none}
+      .wx-level{transform-box:fill-box;transform-origin:left;transform:scaleX(var(--wx-width,0));transition:transform .5s ease-out,fill .3s}
+      .wx-dot{transition:fill .25s}.mowing .wx-dot{fill:#62d298;animation:wx-pulse 2.2s ease-in-out infinite}
+      .returning .wx-dot{fill:#63baed;animation:wx-pulse 2.2s ease-in-out infinite}.docked .wx-dot{fill:#65c99a}
+      .paused .wx-dot{fill:#f0bd58}.error .wx-dot,.has-error .wx-dot{fill:#f1746d}
+      .error .wx-border,.has-error .wx-border{stroke:#f1746d}.unknown .wx-border,.unavailable .wx-border{stroke-dasharray:1.5 1.5}
+      .unavailable .wx-shell,.unknown .wx-shell{opacity:.52}
+      @keyframes wx-pulse{50%{opacity:.45}}
+      @media(prefers-reduced-motion:reduce){.worx *{animation:none!important;transition:none!important}}
+      .wx-no-motion .worx *{animation:none!important;transition:none!important}
+      .wx-compact{padding:8px;gap:6px}.wx-compact .wx-art{width:min(100%,185px)}
+      @container (max-width:200px){ha-card{padding:8px;gap:6px}.wx-stats{grid-template-columns:minmax(0,1fr)}.wx-tile{padding:6px}.wx-title{font-size:12px}.wx-v{font-size:12px}}
+    </style><ha-card id="card" class="${compact?'wx-compact ':''}${c.animations===false?'wx-no-motion':''}">
+      <div class="wx-title">${esc(c.name||'Worx '+m.name)}</div>
+      <div class="wx-art">${worxArt(m)}</div>
+      <span id="err"></span>
+      <div class="wx-stats">
+        <div class="wx-tile" id="status-tile" ${c.show_status===false?'hidden':''}><div id="cst" class="wx-v">—</div><div class="wx-l">${esc(this._l('status'))}</div></div>
+        <div class="wx-tile" id="batt-tile" ${c.show_battery===false?'hidden':''}><div id="batt" class="wx-v">—</div><div class="wx-l">${esc(this._l('battery'))}</div></div>
+      </div></ha-card>`;
+    this._built=true;
+    if(this._hass)this._updateWorx();
+  }
   _build() {
     // langue de ce rendu : le premier hass ne reconstruit pas le DOM si elle n'a pas changé
     this._lng = lang(this._hass, this._config);
+    if(worxModel(this._config)) return this._buildWorx();
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     const wheel = (x, y, rr) => `<g transform="translate(${x} ${y})"><circle r="${rr}" fill="#1b1b1b"/>
       <g class="spin">${[0, 45, 90, 135].map((a) => `<rect x="${-rr}" y="-.7" width="${rr * 2}" height="1.4" fill="#2e2e2e" transform="rotate(${a})"/>`).join('')}
