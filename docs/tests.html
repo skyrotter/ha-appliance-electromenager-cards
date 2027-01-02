@@ -7208,8 +7208,9 @@ for(const sku of ['7820130P7','7820131P7']){
   'sonoff_l2_5m','sonoff_l2_lite_5m_eu','sonoff_l2_lite_5m_us','sonoff_l3_5m',
   'sonoff_l3_5m_p','hue_play_7820130p7','hue_play_7820131p7',
   ...options.map(v=>'govee_'+v)];
- const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk'];
- ok('Govee and retained LED choices',retained.length===25&&picker.length===27&&new Set(picker).size===27&&[...retained,...added].every(v=>picker.includes(v)));
+ const added=['nanoleaf_nl42_0002hx_9pk','nanoleaf_nl42_0102hx_9pk',
+  'nanoleaf_nl47_0002tw_9pk','nanoleaf_nl47_0102tw_9pk_n','nanoleaf_nl48_0002tw_9pk_uk'];
+ ok('Govee and retained LED choices',retained.length===25&&picker.length===30&&new Set(picker).size===30&&[...retained,...added].every(v=>picker.includes(v)));
  ed.remove();
  for(const key of options){
   const id='light.bars',a={brightness:128,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[8,45,222],effect:'Sunset',segments:[[255,0,0],[0,255,0]]};
@@ -7290,10 +7291,12 @@ for(const sku of ['7820130P7','7820131P7']){
  }
 }
 
-// Nanoleaf Shapes NL42 UK nine-panel kits. One controller, no inferred layout, no commands.
+// Nanoleaf Shapes NL42, NL47 and NL48 UK nine-panel kits. One controller, no inferred layout, no commands.
 {
  const id='light.shapes',type='custom:appliance-led-strip-card',a={brightness:204,color_mode:'hs',hs_color:[180,100],supported_color_modes:['hs','color_temp']};
- for(const [model,sku] of [['nanoleaf_nl42_0002hx_9pk','NL42-0002HX-9PK'],['nanoleaf_nl42_0102hx_9pk','NL42-0102HX-9PK']])for(const compact of [false,true]){
+ for(const [model,sku] of [['nanoleaf_nl42_0002hx_9pk','NL42-0002HX-9PK'],['nanoleaf_nl42_0102hx_9pk','NL42-0102HX-9PK'],
+   ['nanoleaf_nl47_0002tw_9pk','NL47-0002TW-9PK'],['nanoleaf_nl47_0102tw_9pk_n','NL47-0102TW-9PK-N'],
+   ['nanoleaf_nl48_0002tw_9pk_uk','NL48-0002TW-9PK-UK']])for(const compact of [false,true]){
   const cfg={model,type,compact,entity:id,device:['wrong'],extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'},show_controls:true};
   const c=card('led-strip',cfg,[mk(id,'on',a)],'en'),q=s=>c.sr.querySelector(s),cls=s=>q('ha-card').classList.contains(s);
   const put=(st,attrs=a,platform='nanoleaf',device='NL42')=>{
@@ -7315,6 +7318,13 @@ for(const sku of ['7820130P7','7820131P7']){
   put('on',a,'group');ok(model+' platform',cls('unavailable'));
   put('on',a,'nanoleaf','NL59');ok(model+' different controller',cls('unavailable'));
   put('on');ok(model+' recovers',cls('lit'));
+  if(!sku.startsWith('NL42')){
+   ok(model+' nine triangles',c.sr.querySelectorAll('.nl-triangle').length===9);
+   ok(model+' finish and size',q('.title').textContent.includes(sku.includes('0102')?'Black':'White')&&q('.title').textContent.includes('Mini')===sku.startsWith('NL48'));
+   put('on',a,'nanoleaf',sku.slice(0,4));ok(model+' matching device metadata',cls('lit'));
+   put('on',a,'nanoleaf',sku.startsWith('NL48')?'NL47':'NL48');ok(model+' wrong kit metadata',cls('unavailable'));
+   put('on',a,'nanoleaf','NL42');ok(model+' shared Shapes controller',cls('lit'));
+  }
   c.el.setConfig({...cfg,animations:false});ok(model+' motion disabled',getComputedStyle(q('.badge'),'::before').animationName==='none');
   c.el.remove();
   const ed=document.createElement('appliance-led-strip-card-editor');ed.hass=hassOf([],'en');

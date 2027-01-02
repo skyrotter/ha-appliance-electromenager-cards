@@ -2,6 +2,7 @@
 
 `custom:appliance-led-strip-card`
 
+See [Nanoleaf Triangles and Mini Triangles](nanoleaf-triangles.md) for three nine-panel starter kits.
 See [Nanoleaf Shapes Hexagons](nanoleaf-shapes.md) for two read-only NL42 nine-panel kits.
 
 See [Hue Play single bars](hue-play-bars.md) for read-only Hue Bridge light reports.

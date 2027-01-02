@@ -331,16 +331,34 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   // UK nine-panel kits. The selector describes the physical kit, never the installed layout.
   const SHAPES={
     nanoleaf_nl42_0002hx_9pk:{sku:'NL42-0002HX-9PK',finish:'White'},
-    nanoleaf_nl42_0102hx_9pk:{sku:'NL42-0102HX-9PK',finish:'Black'}
+    nanoleaf_nl42_0102hx_9pk:{sku:'NL42-0102HX-9PK',finish:'Black'},
+    nanoleaf_nl47_0002tw_9pk:{sku:'NL47-0002TW-9PK',finish:'White',shape:'Triangles'},
+    nanoleaf_nl47_0102tw_9pk_n:{sku:'NL47-0102TW-9PK-N',finish:'Black',shape:'Triangles'},
+    nanoleaf_nl48_0002tw_9pk_uk:{sku:'NL48-0002TW-9PK-UK',finish:'White',shape:'Mini Triangles'}
   };
   const shapes=c=>Object.hasOwn(SHAPES,c?.model)?SHAPES[c.model]:null;
   const manualLight=c=>huePlay(c)||shapes(c);
-  const shapesName=m=>'Nanoleaf Shapes · Hexagons · '+m.finish;
+  const shapesName=m=>'Nanoleaf Shapes · '+(m.shape||'Hexagons')+' · '+m.finish;
+  // Fixed nine-panel examples, one controller tint. Mini faces have broader rounded corners.
+  function triangleFront(m){
+    const mini=m.shape==='Mini Triangles',dark=m.finish==='Black';
+    const face=mini?'M-6-10Q0-20 6-10L16 7Q21 15 11 15H-11Q-21 15-16 7Z':
+      'M-4-15Q0-22 4-15L19 11Q23 18 15 18H-15Q-23 18-19 11Z';
+    // Coordinates in half-widths and rows. Only edge-adjacent triangles share a link.
+    const layout=mini?
+      [[-1,0,0],[0,0,1],[1,0,0],[-2,1,0],[-1,1,1],[1,1,1],[2,1,0],[-2,2,1],[2,2,1]]:
+      [[0,0,0],[-1,1,0],[0,1,1],[1,1,0],[-2,2,0],[-1,2,1],[0,2,0],[1,2,1],[2,2,0]];
+    return layout.map(([x,y,flip])=>`<g class="nl-panel nl-triangle" transform="translate(${120+26*x} ${24+45*y}) scale(1 ${flip?-1:1})">
+      <path d="M0-21.5L25 21.5H-25Z" stroke-linejoin="round" stroke-width=".8" stroke="${dark?'#606471':'#a3aebd'}" fill="${dark?'#111218':'#f5f7fc'}"/>
+      <path d="${face}" fill="var(--nl-face)"/>
+    </g>`).join('');
+  }
   function buildShapes(root,m){
     const dark=m.finish==='Black';
     // Flat sides, clipped rims and rounded diffusers. One illustrative, edge-connected layout.
     const panels=[];
-    for(let col=-2;col<=2;col++){
+    if(m.shape)panels.push(triangleFront(m));
+    else for(let col=-2;col<=2;col++){
       const count=3-Math.abs(col);
       for(let row=0;row<count;row++){
         const x=120+col*35.4,y=69+(row-(count-1)/2)*40.9;
@@ -372,7 +390,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const reg=h.entities?.[id],device=h.devices?.[reg?.device_id];
     const valid=typeof id==='string'&&/^light\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
       (!reg?.platform||reg.platform==='nanoleaf')&&device?.entry_type!=='service'&&
-      (!device?.model||!/^NL\d/i.test(device.model)||/^NL42(?:-|$)/i.test(device.model))&&
+      (!device?.model||!/^NL\d/i.test(device.model)||/^NL42(?:-|$)/i.test(device.model)||
+        (m.shape&&[m.sku.slice(0,4),m.sku].includes(device.model.toUpperCase())))&&
       !a.assumed_state&&!a.restored&&!s.restored&&!Array.isArray(a.entity_id)&&!Array.isArray(a.lights);
     const state=valid&&['on','off','unknown'].includes(s.state)?s.state:'unavailable';
     const level=state==='on'&&sfStripValid(a.brightness,0,255)?a.brightness:null;
