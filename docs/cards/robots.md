@@ -231,3 +231,7 @@ If you have a separate sensor for leaving the station, set `entity_leaving` to t
 ## Worx Landroid
 
 See the [read-only Worx Landroid and Vision model guide](worx-landroid-models.md) for front and overhead model keys, native telemetry and limitations.
+
+## GARDENA, Bosch and Segway
+
+See the [read-only mower guide](garden-mowers.md) for six additional front and overhead choices, explicit HA mappings and integration limits.

@@ -257,9 +257,97 @@ const worxModel = c => {
  return model ? {...model,id:id[1],view:id[2]} : null;
 };
 const worxOptions = Array.from(WORX_MODELS, ([id,m]) => ['front','top'].map(view=>({value:'worx_'+id+'_'+view,label:'Worx '+m.name+' ('+view+')'}))).flat();
-const worxConfig = c => {
- if (!worxModel(c)) return c;
+// The same status panel serves all read-only mowers. Non-Worx selections use
+// explicit HA mappings so that even installations with multiple brands stay isolated.
+const gardenModels = [
+  ['gardena_sileno_city_500', 'GARDENA smart SILENO city 500', 'city', 'silver-turquoise', '#e3e5e3', '#73777a'],
+  ['bosch_indego_s_plus_500', 'Bosch Indego S+ 500', 'indego', 'green-black', '#64947f', '#12372c'],
+  ['bosch_indego_m_plus_700', 'Bosch Indego M+ 700', 'indego', 'green-black', '#64947f', '#12372c'],
+  ['navimow_i108', 'Segway Navimow i108', 'i', 'graphite-orange', '#475261', '#151920'],
+  ['navimow_h800', 'Segway Navimow H800', 'h', 'grey-orange', '#aaa7a4', '#565355'],
+  ['navimow_x315', 'Segway Navimow X315', 'x', 'silver-black-orange', '#fafbff', '#919dad'],
+];
+const gardenViews = new Map(gardenModels.flatMap(([id,name,shape,finish,light,dark]) =>
+  ['front','top'].map(view => [id+'_'+view,{id,name,shape,finish,light,dark,view}])));
+const gardenModel = c => {
+  const key=String(c?.model || '').toLowerCase();
+  return gardenViews.get(key) || gardenViews.get(key+'_front');
+};
+const gardenOptions = Array.from(gardenViews, ([value,m])=>({value,label:m.name+' ('+m.view+')'}));
+const readOnlyModel = c => gardenModel(c) || worxModel(c);
+
+// Hardware is static. These paths are confined to the illustration, above the HA status panel.
+const gardenDeck = 'url(#garden-deck)', trim = 'url(#wx-plastic)';
+const gardenPanel = (x,y) => `<g transform="translate(${x} ${y})">
+  <rect width="28" height="25" rx="4" fill="${trim}" stroke="#141718"/>
+  <rect x="3" y="2" width="22" height="6" rx="1" fill="#db302d"/>
+  <rect x="5" y="10" width="18" height="6" rx="1" fill="#707980"/>
+  <path d="M6 20H22" stroke="#989e9d" stroke-width="2.6" stroke-dasharray="3 2"/></g>`;
+const gardenDisc = (x,y,r) => `<g transform="translate(${x} ${y})">
+  <circle r="${r}" fill="url(#garden-metal)" stroke="#13181f"/>
+  <circle r="${r*.49}" fill="#25262b" stroke="#535667"/>
+  <circle r="${r*.28}" fill="#171a20"/></g>`;
+const gardenFront = ({shape}) => {
+  const city=shape==='city', bosch=shape==='indego', h=shape==='h', x=shape==='x';
+  const base=`<ellipse cx="120" cy="104" rx="82" ry="9" fill="url(#wx-shadow)"/>
+    ${worxTyre(47,43,19,58)}${worxTyre(174,43,19,58)}
+    ${worxTyre(79,85,11,21)}${worxTyre(150,85,11,21)}`;
+  if(city) return base+`<path d="M42 61Q43 38 72 34H168Q197 38 198 61L190 90Q183 99 120 99Q57 99 50 90Z" fill="${trim}"/>
+    <path d="M44 57Q49 30 79 25Q120 20 161 25Q191 30 196 57Q185 73 120 74Q55 73 44 57Z" fill="${gardenDeck}"/>
+    <path d="M69 39Q77 25 91 24H149Q163 25 171 39L158 50Q120 56 82 50Z" fill="#22272b" stroke="#00adbf" stroke-width="3"/>
+    <path d="M49 69Q120 90 191 69M62 91H178" fill="none" stroke="#626366" stroke-width="1.7"/>
+    <rect x="114" y="45" width="12" height="3" rx="1.5" fill="#080b0c"/>
+    <text x="120" y="39" text-anchor="middle" fill="#ddd" font-size="6">GARDENA</text>`;
+  if(bosch) return base+`<path d="M49 57Q46 39 66 30L85 26H155L174 30Q194 39 191 57L186 86L171 96H69L54 86Z" fill="${trim}"/>
+    <path d="M48 68Q48 36 75 27L90 22H150L165 27Q192 36 192 68L176 81H64Z" fill="${gardenDeck}"/>
+    <path d="M81 26H159L163 55L148 65H92L77 55Z" fill="${trim}"/>
+    <path d="M98 23H142L144 30H96Z" fill="#dc3026"/><path d="M104 34H136L137 42H103Z" fill="#414648"/>
+    <text x="120" y="56" text-anchor="middle" fill="#dfe2e0" font-weight="bold" font-size="7">BOSCH</text>
+    <path d="M61 96L66 76H174L179 96L162 98L155 87H85L78 98Z" fill="#141719" stroke="#363e42" stroke-width="3"/>
+    <path d="M75 96L78 84H162L165 96" stroke="#51585a" fill="none" stroke-width="2"/>`;
+  return base+`<path d="M48 56Q48 33 76 28H164Q192 33 192 56L188 89L169 98H71L52 89Z" fill="${trim}"/>
+    <path d="M45 62Q46 30 76 26H164Q194 30 195 62L187 79Q120 88 53 79Z" fill="${gardenDeck}"/>
+    <path d="M67 35Q82 21 120 22Q158 21 173 35L166 52Q120 60 74 52Z" fill="${trim}"/>
+    ${h?'':`<path d="M47 49L55 43V80L49 76ZM193 49L185 43V80L191 76Z" fill="#e95018"/>`}
+    <rect x="131" y="23" width="19" height="5" rx="1" fill="#ce2526"/>
+    ${h?`<path d="M47 75Q120 89 193 75L189 90Q120 103 51 90Z" fill="#ff6818"/>
+      <path d="M52 79Q120 93 188 79" stroke="#ffab65" fill="none"/>
+      <rect x="92" y="68" width="56" height="5" rx="2" fill="#211f1f"/>`:
+      `<ellipse cx="112" cy="38" rx="24" ry="11" fill="url(#garden-metal)"/><ellipse cx="112" cy="37" rx="12" ry="5" fill="#22252a"/>
+      <rect x="${x?88:108}" y="${x?49:55}" width="${x?64:24}" height="15" rx="6" fill="#12161c" stroke="#40454e"/>
+      ${(x?[97,120,143]:[120]).map(cx=>`<circle cx="${cx}" cy="${x?56:62}" r="4" fill="#070b10" stroke="#485762"/><circle cx="${cx-1}" cy="${x?55:61}" r="1" fill="#7f94a9"/>`).join('')}
+      <path d="M99 95V86Q120 82 141 86V95" stroke="#45494b" fill="#141619"/>`}
+    <text x="120" y="${h?45:75}" font-size="6" text-anchor="middle" fill="${x?'#333':'#eee'}">NAVIMOW</text>`;
+};
+const gardenTop = ({shape}) => {
+  const city=shape==='city', bosch=shape==='indego', h=shape==='h', x=shape==='x';
+  const rim=city?'#00aebe':bosch?'#393f3e':h?'#47494c':'#ef5721';
+  const deck=bosch?'M94 9H146L156 23V92L147 110H93L84 92V23Z':
+    'M120 6Q155 6 157 32L161 79Q162 111 120 112Q78 111 79 79L83 32Q85 6 120 6Z';
+  return `<ellipse cx="120" cy="63" rx="52" ry="57" fill="url(#wx-shadow)"/>
+    <path d="${deck}" fill="${gardenDeck}" stroke="#25292c" stroke-width="3"/>
+    ${[77,152].map(a=>`<g>${worxTyre(a,17,11,41)}<path d="M${a+5} 19v37" stroke="${rim}" stroke-width="2" stroke-dasharray="3 1"/></g>`).join('')}
+    ${city?`<rect x="96" y="14" width="48" height="74" rx="22" fill="#353a3c" stroke="#00adbf" stroke-width="3"/>
+      <rect x="101" y="10" width="38" height="7" rx="3" fill="#df4a21"/><circle cx="120" cy="78" r="3" fill="#111"/>
+      <text x="120" y="64" fill="white" font-size="5" text-anchor="middle">GARDENA</text>`:
+    bosch?`<path d="M100 12H140L145 72L134 84H106L95 72Z" fill="${trim}"/>${gardenPanel(106,16)}
+      <text x="120" y="67" font-size="6" text-anchor="middle" fill="#ddd">BOSCH</text>
+      <path d="M91 107L95 98H145L149 107" stroke="#26292a" stroke-width="5" fill="none"/>`:
+    `<rect x="92" y="14" width="56" height="71" rx="15" fill="${trim}"/>
+      ${gardenPanel(106,17)}${gardenDisc(120,63,17)}
+      <path d="M96 88Q120 92 144 88" fill="none" stroke="#171b22" stroke-width="${x?7:3}"/>
+      ${h?'<path d="M81 79Q82 110 120 110Q158 110 159 79" fill="none" stroke="#ff7317" stroke-width="6"/>':''}`}
+  `;
+};
+const gardenArt = m => `<defs>
+  <linearGradient id="garden-deck" x2="0" y2="1"><stop stop-color="${m.dark}"/><stop offset=".43" stop-color="${m.light}"/><stop offset=".95" stop-color="${m.dark}"/></linearGradient>
+  <linearGradient id="garden-metal"><stop stop-color="#70737a"/><stop offset=".45" stop-color="#e5e9ef"/><stop offset="1" stop-color="#8b9099"/></linearGradient>
+  </defs><g class="wx-shell" data-model="${m.id}" data-view="${m.view}" data-finish="${m.finish}">${m.view==='front'?gardenFront(m):gardenTop(m)}</g>`;
+
+const readOnlyConfig = c => {
+ if (!readOnlyModel(c)) return c;
  const out={...c, show_buttons:false};
+ if (gardenModel(c)) delete out.entity_error;
  for (const k of ['entity_area','entity_time','entity_next_start','entity_blade','entity_rain','entity_status','entity_charging','entity_leaving','entity_progress','entity_zone','extra_tiles','extra_controls','tap_action','hold_action','double_tap_action','image']) delete out[k];
  return out;
 };
@@ -270,13 +358,13 @@ const worxRules = {
 };
 // Additional activities reported by Landroid Cloud 7.2.0. Keep these neutral and static.
 const worxExtra = new Set(['starting','edgecut','zoning','searching_zone','escaped_digital_fence','rain_delayed']);
-const worxActivity = (id,s) => {
+const mowerActivity = (id,s,isWorx) => {
  if (!s) return 'unavailable';
  if (s.attributes?.assumed_state || !/^lawn_mower\./.test(String(id))) return 'unknown';
  const raw=String(s.state).toLowerCase().trim();
- return worxExtra.has(raw) || ['mowing','returning','docked','paused','idle','error','unknown','unavailable'].includes(raw)?raw:'unknown';
+ return (isWorx && worxExtra.has(raw)) || ['mowing','returning','docked','paused','idle','error','unknown','unavailable'].includes(raw)?raw:'unknown';
 };
-const worxBattery=(id,s)=>{
+const mowerBattery=(id,s)=>{
  if(!/^sensor\./.test(String(id)) || !s || s.attributes?.assumed_state || s.attributes?.device_class!=='battery' || s.attributes?.unit_of_measurement!=='%')return null;
  const v=String(s.state).trim(),n=Number(v);
  return /^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(n)&&n>=0&&n<=100?n:null;
@@ -365,8 +453,8 @@ const worxTop=m=>{
  <text x="120" y="${b-D*.20}" font-size="6.1" font-weight="800" text-anchor="middle" fill="${vis?'#c1ccd2':'#202427'}">WORX</text>
  ${vis?`<path d="M${x+W*.1} ${b-D*.12} L${x+W*.36} ${b-D*.11} L${x+W*.36} ${b-2} H${x+W*.14}Z M${x+W*.64} ${b-D*.11} L${x+W*.9} ${b-D*.12} L${x+W*.86} ${b-2}H${x+W*.64}Z" fill="url(#wx-plastic)"/><rect x="114" y="${b-8}" width="12" height="7" rx="2" fill="#24292e"/><circle cx="120" cy="${b-5}" r="2.4" fill="url(#wx-lens)" stroke="#687986" stroke-width=".4"/>`:`<path d="M${x+W*.1} ${b-D*.11} Q120 ${b-D*.04} ${x+W*.9} ${b-D*.11}" fill="none" stroke="${s?'#b74d09':'#22282e'}" stroke-width="3.4"/>`}`;
 };
-const worxArt=m=>`<svg id="svg" class="worx" viewBox="${m.view==='top'?'45 0 150 150':'20 0 200 150'}" role="img" aria-label="${esc('Worx '+m.name+' '+m.view)}">${worxDefs}
- <g class="wx-shell" data-model="${m.id}" data-view="${m.view}" data-finish="orange-black" data-width="${m.w}" data-depth="${m.d}" data-height="${m.h}">${m.view==='top'?worxTop(m):worxFront(m)}</g>
+const readOnlyArt=m=>`<svg id="svg" class="worx" viewBox="${m.view==='top'?'45 0 150 150':'20 0 200 150'}" role="img" aria-label="${esc((m.finish?'':'Worx ')+m.name+' '+m.view)}">${worxDefs}
+ ${m.finish?gardenArt(m):`<g class="wx-shell" data-model="${m.id}" data-view="${m.view}" data-finish="orange-black" data-width="${m.w}" data-depth="${m.d}" data-height="${m.h}">${m.view==='top'?worxTop(m):worxFront(m)}</g>`}
  <g class="wx-report" transform="translate(70 120)"><rect class="wx-border" width="100" height="22" rx="6" fill="#232a32" stroke="#53606b" stroke-width=".7"/>
  <circle class="wx-dot" cx="11" cy="11" r="3.2" fill="#8f9ba5"/>
  <text class="wx-status" x="18" y="13.4" font-size="7.2" fill="#c6d1d8" font-weight="600">—</text>
@@ -387,6 +475,7 @@ const ICONS_MOW = {
 class ApplianceRobotMowerCard extends HTMLElement {
   // option `device` (see core/device.js)
   static deviceRules(c) {
+    if (gardenModel(c)) return {};
     if (worxModel(c)) return [].concat(c.device || []).filter(Boolean).length === 1 ? worxRules : {};
     return {
       _: 'battery', entity: 'lawn_mower', entity_area: 'sensor:stats_area_mower!total', entity_time: 'sensor:stats_time!total', entity_next_start: 'sensor:next_start_timestamp',
@@ -405,7 +494,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' },
           ...Array.from(AUTOMOWERS, ([value, model]) => ({ value, label: 'Husqvarna Automower ' + model })),
           ...Array.from(MAMMOTION_MODELS, ([value, label]) => ({ value, label })),
-          ...worxOptions,
+          ...worxOptions, ...gardenOptions,
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -452,7 +541,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
     if (!config.entity && !(config.device && config.device.length)) throw new Error('entity (lawn_mower.xxx) requise');
     this._config = { show_battery: true, show_area: true, show_time: true, show_next: true, show_status: true,
       show_blade: true, show_buttons: true, ...config };
-    this._config = worxConfig(this._config);
+    this._config = readOnlyConfig(this._config);
     this._built = false; this._build();
   }
   set hass(h) {
@@ -467,7 +556,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   _call(action) {
-    if (!this._hass || worxModel(this._config)) return;
+    if (!this._hass || readOnlyModel(this._config)) return;
     const domain = this._config.entity.split('.')[0];
     const map = domain === 'vacuum'
       ? { start: 'start', pause: 'pause', dock: 'return_to_base' }
@@ -500,7 +589,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot, e = this._st(c.entity);
-    if(worxModel(c)) return this._updateWorx();
+    if(readOnlyModel(c)) return this._updateReadOnly();
     const am = mammotionModel(c) || automowerModel(c);
     if (!e && !am) return;
     const a = e?.attributes || {};
@@ -608,10 +697,10 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
         <path class="ico pz" d="M206 10 h5 v18 h-5z M216 10 h5 v18 h-5z" fill="#ffb300"/>
       </svg>`;
   }
-  _updateWorx() {
+  _updateReadOnly() {
     const c=this._config,r=this.shadowRoot,svg=r.getElementById('svg'),e=this._st(c.entity);
-    const st=worxActivity(c.entity,e),offline=st==='unavailable'||st==='unknown';
-    const batt=offline?null:worxBattery(c.entity_battery,this._st(c.entity_battery));
+    const st=mowerActivity(c.entity,e,!!worxModel(c)),offline=st==='unavailable'||st==='unknown';
+    const batt=offline?null:mowerBattery(c.entity_battery,this._st(c.entity_battery));
     const err=!offline&&worxHasError(c.entity_error,this._st(c.entity_error));
     const errTxt=err?this._txt(c.entity_error):null;
     const label=worxExtra.has(st)?this._txt(c.entity):this._t(st);
@@ -639,9 +728,9 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
     r.getElementById('batt-tile').hidden=c.show_battery===false;
     r.getElementById('status-tile').hidden=c.show_status===false;
   }
-  _buildWorx() {
+  _buildReadOnly() {
     if(!this.shadowRoot)this.attachShadow({mode:'open'});
-    const c=this._config,m=worxModel(c),compact=c.layout==='compact';
+    const c=this._config,m=readOnlyModel(c),compact=c.layout==='compact';
     this.shadowRoot.innerHTML=`<style>
       :host{display:block;container-type:inline-size;height:100%}ha-card{padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;min-width:0;overflow:hidden;height:100%;color:var(--primary-text-color,#ddd)}
       .wx-title{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
@@ -663,20 +752,20 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       .wx-compact{padding:8px;gap:6px}.wx-compact .wx-art{width:min(100%,185px)}
       @container (max-width:200px){ha-card{padding:8px;gap:6px}.wx-stats{grid-template-columns:minmax(0,1fr)}.wx-tile{padding:6px}.wx-title{font-size:12px}.wx-v{font-size:12px}}
     </style><ha-card id="card" class="${compact?'wx-compact ':''}${c.animations===false?'wx-no-motion':''}">
-      <div class="wx-title">${esc(c.name||'Worx '+m.name)}</div>
-      <div class="wx-art">${worxArt(m)}</div>
+      <div class="wx-title">${esc(c.name||(m.finish?'':'Worx ')+m.name)}</div>
+      <div class="wx-art">${readOnlyArt(m)}</div>
       <span id="err"></span>
       <div class="wx-stats">
         <div class="wx-tile" id="status-tile" ${c.show_status===false?'hidden':''}><div id="cst" class="wx-v">—</div><div class="wx-l">${esc(this._l('status'))}</div></div>
         <div class="wx-tile" id="batt-tile" ${c.show_battery===false?'hidden':''}><div id="batt" class="wx-v">—</div><div class="wx-l">${esc(this._l('battery'))}</div></div>
       </div></ha-card>`;
     this._built=true;
-    if(this._hass)this._updateWorx();
+    if(this._hass)this._updateReadOnly();
   }
   _build() {
     // langue de ce rendu : le premier hass ne reconstruit pas le DOM si elle n'a pas changé
     this._lng = lang(this._hass, this._config);
-    if(worxModel(this._config)) return this._buildWorx();
+    if(readOnlyModel(this._config)) return this._buildReadOnly();
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     const wheel = (x, y, rr) => `<g transform="translate(${x} ${y})"><circle r="${rr}" fill="#1b1b1b"/>
       <g class="spin">${[0, 45, 90, 135].map((a) => `<rect x="${-rr}" y="-.7" width="${rr * 2}" height="1.4" fill="#2e2e2e" transform="rotate(${a})"/>`).join('')}

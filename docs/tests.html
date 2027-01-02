@@ -6892,6 +6892,36 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Read-only GARDENA, Bosch and Segway artwork. Mapping uses explicit HA entities only.
+{
+ const choices={gardena_sileno_city_500:'silver-turquoise',bosch_indego_s_plus_500:'green-black',bosch_indego_m_plus_700:'green-black',navimow_i108:'graphite-orange',navimow_h800:'grey-orange',navimow_x315:'silver-black-orange'};
+ const options=customElements.get('appliance-robot-mower-solo-card').getConfigForm().schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ const cfg={entity:'lawn_mower.garden',entity_battery:'sensor.b',entity_error:'sensor.foreign',entity_zone:'sensor.z',image:'/untrusted.svg',extra_controls:['switch.other'],tap_action:{action:'toggle'},show_buttons:true};
+ const states=(state,b=73,attrs={},extra={})=>[mk(cfg.entity,state,{battery_level:99,charging:true,...extra}),mk(cfg.entity_battery,b,{device_class:'battery',unit_of_measurement:'%',...attrs}),mk(cfg.entity_error,'lifted',{device_class:'enum'})];
+ ok('Legacy model and 18 Worx choices retained',options.includes('navimow_i105')&&options.filter(v=>v.startsWith('worx_')).length===18);
+ for(const [id,finish] of Object.entries(choices)){
+  ok('Front listed before overhead '+id,options.indexOf(id+'_front')>=0&&options.indexOf(id+'_top')>options.indexOf(id+'_front'));
+  for(const view of ['front','top']){
+   const model=id+'_'+view,c=card('robot-mower-solo',{...cfg,model},states('mowing'),'en'),q=s=>c.sr.querySelector(s),shell=q('.wx-shell');
+   ok('Exact mower art '+model,shell.dataset.model===id&&shell.dataset.view===view&&shell.dataset.finish===finish&&!q('image,button,.btn,.ac-xc,.blade,.rain,.bolt,.spin'));
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._call('start');c.el._call('dock');
+   ok('Read-only mower '+model,!c.h.calls.length&&!c.el._config.extra_controls&&!c.el._config.tap_action&&!c.el._config.entity_zone&&!c.el._config.entity_error);
+   for(const state of ['mowing','paused','returning','docked','error','unavailable','unknown','charging','starting']){
+    c.el.hass=hassOf(states(state),'en');
+    const expected=['starting','charging'].includes(state)?'unknown':state,offline=['unknown','unavailable'].includes(expected);
+    ok('Reported mower '+model+' '+state,q('#card').dataset.st===expected&&q('#batt').textContent===(offline?'—':'73 %')&&q('#err').textContent===(state==='error'?'Error':'')&&q('.wx-shell')===shell&&getComputedStyle(shell).animationName==='none');
+   }
+   for(const [b,a] of [[101,{}],[0,{assumed_state:true}],[12,{unit_of_measurement:'V'}],[20,{device_class:'humidity'}]]){
+    c.el.hass=hassOf(states('paused',b,a),'en');ok('Rejected mower battery '+model+' '+b,q('#batt').textContent==='—');
+   }
+   c.el.hass=hassOf(states('mowing',0),'en');ok('Real zero '+model,q('#batt').textContent==='0 %');
+   c.el.hass=hassOf(states('mowing',78,{},{assumed_state:true}),'en');ok('Assumed mower '+model,q('#card').dataset.st==='unknown'&&q('#batt').textContent==='—');
+   c.el.hass=hassOf([],'en');ok('Removed mower '+model,q('#card').dataset.st==='unavailable');c.el.remove();
+  }
+  const a=card('robot-mower-solo',{entity:cfg.entity,model:id,animations:false},states('mowing'),'en');
+  ok('Default front, no inferred battery '+id,a.sr.querySelector('.wx-shell').dataset.view==='front'&&a.sr.querySelector('#batt').textContent==='—'&&getComputedStyle(a.sr.querySelector('.wx-dot')).animationName==='none');a.el.remove();
+ }
+}
 // Exact Worx Landroid read-only mower fronts and overhead views: native state and measured battery.
 {
  const models={wr130e:[361,507,205],wr141e:[404,558,205],wr142e:[404,558,205],wr147e1:[428,628,225],wr155e:[445,630,225],wr206e:[460,626,265],wr208e:[460,626,265],wr213e:[487,638,265],wr216e:[487,638,265]};
