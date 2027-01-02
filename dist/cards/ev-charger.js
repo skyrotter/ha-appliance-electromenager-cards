@@ -301,6 +301,45 @@ const hvValid=(h,id,anchor,suffix,deviceClass)=>{
   (!entry?.unique_id||entry.unique_id.endsWith(suffix))&&(!device||!entry?.device_id||device===entry.device_id)&&
   (!deviceClass||!a.device_class||a.device_class===deviceClass);
 };
+// Original Zaptec Go. The badge sits outside the neutral physical light ring.
+const ZAPTEC_GO_MODELS={
+ zaptec_go_asphalt_black:{label:'Zaptec Go · Asphalt Black',light:'#393a3d',dark:'#161719'},
+ zaptec_go_cloud_white:{label:'Zaptec Go · Cloud White',light:'#fff',dark:'#d7d9da'},
+ zaptec_go_rock_grey:{label:'Zaptec Go · Rock Grey',light:'#656366',dark:'#434145'},
+ zaptec_go_midnight_blue:{label:'Zaptec Go · Midnight Blue',light:'#466075',dark:'#253847'},
+ zaptec_go_moss_green:{label:'Zaptec Go · Moss Green',light:'#91937d',dark:'#626453'},
+ zaptec_go_wood_brown:{label:'Zaptec Go · Wood Brown',light:'#79634b',dark:'#453526'},
+};
+const zaptecGoFront=m=>`<svg id="svg" class="zg-front" viewBox="0 0 224 284" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="zg-face" x2=".8" y2="1"><stop stop-color="${m.light}"/><stop offset=".84" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="zg-core" x2=".2" y2="1"><stop stop-color="#303135"/><stop offset="1" stop-color="#101113"/></linearGradient>
+ </defs>
+ <ellipse cx="112" cy="273" rx="88" ry="5" opacity=".11"/>
+ <rect x="16" y="9" width="192" height="260" rx="7" fill="url(#zg-face)" stroke="#1114"/>
+ <rect x="18" y="11" width="188" height="256" rx="6" fill="none" stroke="#fff3"/>
+ <rect x="56" y="34" width="112" height="201" rx="56" fill="url(#zg-core)" stroke="#111"/>
+ <circle cx="112" cy="89" r="37" fill="#232426" stroke="#d2d3d4" stroke-width="2.5"/>
+ <path d="M105 80h14l-15 17 21-7" stroke="#070809" stroke-width="3" fill="none"/>
+ <rect x="99" y="131" width="26" height="14" rx="3" fill="#070809"/>
+ <circle cx="112" cy="180" r="38" fill="url(#zg-core)" stroke="#050607" stroke-width="2"/>
+ <rect x="100" y="214" width="24" height="13" rx="3" fill="#08090b"/>
+ <path d="M102 217h20" stroke="#444"/>
+ <text x="160" y="254" font-family="sans-serif" font-size="9" fill="${m.label.endsWith('White')?'#444':'#eee'}">Zaptec</text>
+ <g class="zg-indicator" transform="translate(201 22)">
+  <circle r="16" fill="#172129" stroke="#fff6"/>
+  <circle r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+  <circle class="zg-pulse" r="6" fill="currentColor"/>
+ </g>
+</svg>`;
+const zgValid=(h,id,mode,key,deviceClass)=>{
+ const a=nativeRead(h,id)?.attributes,reg=h.entities?.[id],base=h.entities?.[mode];
+ if(!a||a.restored||a.assumed_state||a.device_class!==deviceClass)return false;
+ if(reg?.platform&&reg.platform!=='zaptec'||reg?.translation_key&&reg.translation_key!==key)return false;
+ if(base?.device_id&&reg?.device_id&&base.device_id!==reg.device_id)return false;
+ if(reg?.unique_id&&!reg.unique_id.endsWith('_'+key))return false;
+ return !base?.unique_id||!reg?.unique_id||reg.unique_id===base.unique_id.replace(/_charger_operation_mode$/,'_'+key);
+};
 const NATIVE_CHARGER_GROUPS=[
  {id:'easee',models:EASEE_MODELS,front:easeeFront},
  {id:'goe',models:GOE_MODELS,front:goeFront},
@@ -309,6 +348,7 @@ const NATIVE_CHARGER_GROUPS=[
  {id:'nr',models:NRGKICK_MODELS,front:nrgkickFront},
  {id:'anker',models:ANKER_V1_MODELS,front:ankerFront},
  {id:'hv',models:HV_MODELS,front:hvFront},
+ {id:'zg',models:ZAPTEC_GO_MODELS,front:zaptecGoFront},
 ];
 const nativeChargerModel=c=>{
  if(!c || c.charger_image)return null;
@@ -819,10 +859,10 @@ class ApplianceEvChargerCard extends HTMLElement {
       .native-charger .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
       .native-charger .native-tile b{display:block;font-size:.9rem}.native-charger .native-tile span{font-size:.72rem;opacity:.75}
       .native-charger [hidden]{display:none!important}
-      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator{color:#889399}
+      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator,.native-charger .zg-indicator{color:#889399}
       .native-charger [data-state=charging]{color:#20a5d9}.native-charger [data-state=plugged],.native-charger [data-state=nr_connected],.native-charger [data-state=done]{color:#35b783}
       .native-charger [data-state=conflict]{color:#db9241}.native-charger [data-state=fault],.native-charger [data-state=nr_error],.native-charger [data-state=error]{color:#e16b45}
-      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse,.zg-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
       @keyframes native-ev-pulse{50%{opacity:.3;transform:scale(1.24)}}
       :host([offscreen]) .native-charger svg *,:host([no-animation]) .native-charger svg *,.native-charger[data-motion=off] svg *{animation:none!important}
       @media(prefers-reduced-motion:reduce){.native-charger svg *{animation:none!important}}
@@ -844,7 +884,18 @@ class ApplianceEvChargerCard extends HTMLElement {
     const label=k=>this._l(k),add=(flag,k,id,v)=>{if(flag!==false&&id)data.push([label(k),v,id]);};
     const fixed=(n,d,u)=>n===null?'—':n.toFixed(d)+' '+u;
     const powerLabel=power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W';
-    if(p==='hv'){
+    if(p==='zg'){
+      const id=c.entity_status,e=nativeRead(h,id);
+      const mode=zgValid(h,id,id,'charger_operation_mode','enum')?e.state:null;
+      const modes={connected_charging:'charging',connected_requesting:'plugged',connected_finished:'done',disconnected:'disconnected'};
+      const known=Object.hasOwn(modes,mode);
+      state=known?modes[mode]:e?.state==='unavailable'?'v2c_unavailable':'v2c_unknown';
+      status=known?(h.formatEntityState?.(e)||mode.replaceAll('_',' ')):this._t(state);
+      const validPower=known&&zgValid(h,c.entity_power,id,'total_charge_power','power');
+      active=mode==='connected_charging'&&validPower&&power>0;
+      add(c.show_power,'power',c.entity_power,validPower?powerLabel:'—');
+      add(c.show_energy,'energy',c.entity_session_energy,known&&zgValid(h,c.entity_session_energy,id,'total_charge_power_session','energy')?fixed(energy,3,'kWh'):'—');
+    }else if(p==='hv'){
       const id=c.entity_hv_charging;
       const reported=hvValid(h,id,id,'_charging')?nativeRead(h,id,['switch'])?.state:null;
       const known=reported==='on'||reported==='off';

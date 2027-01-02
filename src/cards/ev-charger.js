@@ -524,10 +524,10 @@ class ApplianceEvChargerCard extends HTMLElement {
       .native-charger .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
       .native-charger .native-tile b{display:block;font-size:.9rem}.native-charger .native-tile span{font-size:.72rem;opacity:.75}
       .native-charger [hidden]{display:none!important}
-      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator{color:#889399}
+      .native-charger .v2c-indicator,.native-charger .oe-indicator,.native-charger .nr-indicator,.native-charger .anker-indicator,.native-charger .hv-indicator,.native-charger .zg-indicator{color:#889399}
       .native-charger [data-state=charging]{color:#20a5d9}.native-charger [data-state=plugged],.native-charger [data-state=nr_connected],.native-charger [data-state=done]{color:#35b783}
       .native-charger [data-state=conflict]{color:#db9241}.native-charger [data-state=fault],.native-charger [data-state=nr_error],.native-charger [data-state=error]{color:#e16b45}
-      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      .native-charger [data-active=true] :is(.v2c-pulse,.oe-pulse,.nr-pulse,.anker-pulse,.hv-pulse,.zg-pulse){animation:native-ev-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
       @keyframes native-ev-pulse{50%{opacity:.3;transform:scale(1.24)}}
       :host([offscreen]) .native-charger svg *,:host([no-animation]) .native-charger svg *,.native-charger[data-motion=off] svg *{animation:none!important}
       @media(prefers-reduced-motion:reduce){.native-charger svg *{animation:none!important}}
@@ -549,7 +549,18 @@ class ApplianceEvChargerCard extends HTMLElement {
     const label=k=>this._l(k),add=(flag,k,id,v)=>{if(flag!==false&&id)data.push([label(k),v,id]);};
     const fixed=(n,d,u)=>n===null?'—':n.toFixed(d)+' '+u;
     const powerLabel=power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W';
-    if(p==='hv'){
+    if(p==='zg'){
+      const id=c.entity_status,e=nativeRead(h,id);
+      const mode=zgValid(h,id,id,'charger_operation_mode','enum')?e.state:null;
+      const modes={connected_charging:'charging',connected_requesting:'plugged',connected_finished:'done',disconnected:'disconnected'};
+      const known=Object.hasOwn(modes,mode);
+      state=known?modes[mode]:e?.state==='unavailable'?'v2c_unavailable':'v2c_unknown';
+      status=known?(h.formatEntityState?.(e)||mode.replaceAll('_',' ')):this._t(state);
+      const validPower=known&&zgValid(h,c.entity_power,id,'total_charge_power','power');
+      active=mode==='connected_charging'&&validPower&&power>0;
+      add(c.show_power,'power',c.entity_power,validPower?powerLabel:'—');
+      add(c.show_energy,'energy',c.entity_session_energy,known&&zgValid(h,c.entity_session_energy,id,'total_charge_power_session','energy')?fixed(energy,3,'kWh'):'—');
+    }else if(p==='hv'){
       const id=c.entity_hv_charging;
       const reported=hvValid(h,id,id,'_charging')?nativeRead(h,id,['switch'])?.state:null;
       const known=reported==='on'||reported==='off';

@@ -286,3 +286,30 @@ Map **EV Power** (W or kW) and **Session Energy** (Wh or kWh) manually. Session 
 [Manufacturer dimensions and finishes](https://support.hypervolt.co.uk/en/knowledge-base/home-3-pro-technical-specification) · [Product reference](https://hypervolt.co.uk/assets/images/home-3-pro/product.webp) · [Home 3 Pro owner report](https://github.com/gndean/home-assistant-hypervolt-charger/issues/136) · [Switch state](https://github.com/gndean/home-assistant-hypervolt-charger/blob/d654dd522b7ca5dcdda5b97d663a00044e27acf8/custom_components/hypervolt_charger/switch.py#L31-L35) · [Sensors](https://github.com/gndean/home-assistant-hypervolt-charger/blob/d654dd522b7ca5dcdda5b97d663a00044e27acf8/custom_components/hypervolt_charger/sensor.py#L39-L110)
 
 ![Synthetic Home 3 Pro readings in the actual card, including unavailable state](../hypervolt-native.gif)
+
+### Zaptec Go
+
+Select the front cover fitted to your original Zaptec Go. Check the [manufacturer’s serial prefix table](https://docs.zaptec.com/docs/identify-device-types) for ZAP, ZGB or ZAG. Go 2, Pro and Home are outside this profile. These are six appearances of one charger. The [Zaptec Go product sheet](https://help.zaptec.com/objects/sa-migration-assets/aaffa4be-5f88-4e9a-9a9e-c16298de05c7/6ca5df38770187c2cf11854d4a8e9b9fcf17e0ede3959d14592db330005d02cd.pdf) shows the front on page 1 and the cover range on page 3.
+
+| Cover | `charger_model` |
+|---|---|
+| Asphalt Black | `zaptec_go_asphalt_black` |
+| Cloud White | `zaptec_go_cloud_white` |
+| Rock Grey | `zaptec_go_rock_grey` |
+| Midnight Blue | `zaptec_go_midnight_blue` |
+| Moss Green | `zaptec_go_moss_green` |
+| Wood Brown | `zaptec_go_wood_brown` |
+
+```yaml
+type: custom:appliance-ev-charger-card
+charger_model: zaptec_go_midnight_blue
+entity_status: sensor.example_charger_mode
+entity_power: sensor.example_total_charge_power
+entity_session_energy: sensor.example_total_charge_power_session
+```
+
+Replace the example IDs with sensors from the same charger in the [community Zaptec integration](https://github.com/custom-components/zaptec/blob/24269a52b54906354bab557bec78fd7b8561d8e2/README.md#L23-L28). Use its [charger operation mode enum](https://github.com/custom-components/zaptec/blob/24269a52b54906354bab557bec78fd7b8561d8e2/custom_components/zaptec/sensor.py#L77-L94) for status. For the optional tiles, use [total_charge_power and total_charge_power_session](https://github.com/custom-components/zaptec/blob/24269a52b54906354bab557bec78fd7b8561d8e2/custom_components/zaptec/sensor.py#L285-L302) respectively. Power accepts W or kW and energy accepts Wh or kWh. The card checks device classes and available registry metadata, including [unique IDs](https://github.com/custom-components/zaptec/blob/24269a52b54906354bab557bec78fd7b8561d8e2/custom_components/zaptec/entity.py#L54).
+
+The corner badge pulses only for `connected_charging` with positive measured power and motion enabled. Waiting, finished and disconnected reports remain still. Unknown or unavailable mode clears both tiles and leaves a neutral badge. With a recognized mode, each missing measurement clears only its own tile. The drawing leaves the physical light ring neutral. The profile sends no commands.
+
+![Six front covers showing charging, finished, unavailable and waiting with synthetic Home Assistant data](../zaptec-go.gif)

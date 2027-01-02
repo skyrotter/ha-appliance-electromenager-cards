@@ -161,6 +161,45 @@ const hvValid=(h,id,anchor,suffix,deviceClass)=>{
   (!entry?.unique_id||entry.unique_id.endsWith(suffix))&&(!device||!entry?.device_id||device===entry.device_id)&&
   (!deviceClass||!a.device_class||a.device_class===deviceClass);
 };
+// Original Zaptec Go. The badge sits outside the neutral physical light ring.
+const ZAPTEC_GO_MODELS={
+ zaptec_go_asphalt_black:{label:'Zaptec Go · Asphalt Black',light:'#393a3d',dark:'#161719'},
+ zaptec_go_cloud_white:{label:'Zaptec Go · Cloud White',light:'#fff',dark:'#d7d9da'},
+ zaptec_go_rock_grey:{label:'Zaptec Go · Rock Grey',light:'#656366',dark:'#434145'},
+ zaptec_go_midnight_blue:{label:'Zaptec Go · Midnight Blue',light:'#466075',dark:'#253847'},
+ zaptec_go_moss_green:{label:'Zaptec Go · Moss Green',light:'#91937d',dark:'#626453'},
+ zaptec_go_wood_brown:{label:'Zaptec Go · Wood Brown',light:'#79634b',dark:'#453526'},
+};
+const zaptecGoFront=m=>`<svg id="svg" class="zg-front" viewBox="0 0 224 284" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="zg-face" x2=".8" y2="1"><stop stop-color="${m.light}"/><stop offset=".84" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.light}"/></linearGradient>
+  <linearGradient id="zg-core" x2=".2" y2="1"><stop stop-color="#303135"/><stop offset="1" stop-color="#101113"/></linearGradient>
+ </defs>
+ <ellipse cx="112" cy="273" rx="88" ry="5" opacity=".11"/>
+ <rect x="16" y="9" width="192" height="260" rx="7" fill="url(#zg-face)" stroke="#1114"/>
+ <rect x="18" y="11" width="188" height="256" rx="6" fill="none" stroke="#fff3"/>
+ <rect x="56" y="34" width="112" height="201" rx="56" fill="url(#zg-core)" stroke="#111"/>
+ <circle cx="112" cy="89" r="37" fill="#232426" stroke="#d2d3d4" stroke-width="2.5"/>
+ <path d="M105 80h14l-15 17 21-7" stroke="#070809" stroke-width="3" fill="none"/>
+ <rect x="99" y="131" width="26" height="14" rx="3" fill="#070809"/>
+ <circle cx="112" cy="180" r="38" fill="url(#zg-core)" stroke="#050607" stroke-width="2"/>
+ <rect x="100" y="214" width="24" height="13" rx="3" fill="#08090b"/>
+ <path d="M102 217h20" stroke="#444"/>
+ <text x="160" y="254" font-family="sans-serif" font-size="9" fill="${m.label.endsWith('White')?'#444':'#eee'}">Zaptec</text>
+ <g class="zg-indicator" transform="translate(201 22)">
+  <circle r="16" fill="#172129" stroke="#fff6"/>
+  <circle r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+  <circle class="zg-pulse" r="6" fill="currentColor"/>
+ </g>
+</svg>`;
+const zgValid=(h,id,mode,key,deviceClass)=>{
+ const a=nativeRead(h,id)?.attributes,reg=h.entities?.[id],base=h.entities?.[mode];
+ if(!a||a.restored||a.assumed_state||a.device_class!==deviceClass)return false;
+ if(reg?.platform&&reg.platform!=='zaptec'||reg?.translation_key&&reg.translation_key!==key)return false;
+ if(base?.device_id&&reg?.device_id&&base.device_id!==reg.device_id)return false;
+ if(reg?.unique_id&&!reg.unique_id.endsWith('_'+key))return false;
+ return !base?.unique_id||!reg?.unique_id||reg.unique_id===base.unique_id.replace(/_charger_operation_mode$/,'_'+key);
+};
 const NATIVE_CHARGER_GROUPS=[
  {id:'easee',models:EASEE_MODELS,front:easeeFront},
  {id:'goe',models:GOE_MODELS,front:goeFront},
@@ -169,6 +208,7 @@ const NATIVE_CHARGER_GROUPS=[
  {id:'nr',models:NRGKICK_MODELS,front:nrgkickFront},
  {id:'anker',models:ANKER_V1_MODELS,front:ankerFront},
  {id:'hv',models:HV_MODELS,front:hvFront},
+ {id:'zg',models:ZAPTEC_GO_MODELS,front:zaptecGoFront},
 ];
 const nativeChargerModel=c=>{
  if(!c || c.charger_image)return null;

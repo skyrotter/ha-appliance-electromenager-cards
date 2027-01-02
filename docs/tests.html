@@ -7299,6 +7299,26 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
 }
 
+// Zaptec Go
+for(const finish of ['asphalt_black','cloud_white','rock_grey','midnight_blue','moss_green','wood_brown']){
+ const el=document.createElement('appliance-ev-charger-card');
+ el.setConfig({charger_model:'zaptec_go_'+finish,entity_status:'sensor.mode',entity_power:'sensor.ev',entity_session_energy:'sensor.session'});
+ document.getElementById('g').appendChild(el);
+ for(const [mode,w,active,unit='W',other=false] of [
+  ['connected_charging',3200,true],['connected_requesting',3200,false],['disconnected',3200,false],['connected_finished',0,false],
+  ['unknown',3200,false],['unavailable',3200,false],['charging',3200,false],['connected_charging',0,false],
+  ['connected_charging',-1,false],['connected_charging',4,false,'A'],['connected_charging',4,false,'W',true],['connected_charging',3.2,true,'kW']]){
+  const h=hassOf([mk('sensor.mode',mode,{device_class:'enum'}),mk('sensor.ev',w,{device_class:'power',unit_of_measurement:unit}),mk('sensor.session',1250,{device_class:'energy',unit_of_measurement:'Wh'})],'en');
+  h.entities={'sensor.mode':{device_id:'a',platform:'zaptec'},'sensor.ev':{device_id:other?'b':'a'}};
+  el.hass=h;
+  const r=el.shadowRoot,tiles=[...r.querySelectorAll('.zg-tile b')].map(x=>x.textContent);
+  const neutral=['unknown','unavailable','charging'].includes(mode);
+  ok('Zaptec Go '+finish+' '+[mode,w,unit,other].join(' '),r.querySelector('.zg-front .zg-indicator')?.dataset.active===String(active)
+   &&tiles[1]===(neutral?'—':'1.250 kWh')&&tiles[0]===(neutral||other||unit==='A'||w<0?'—':w===0?'0 W':'3.20 kW')
+   &&!r.querySelector('button,.flow')&&!h.calls.length);
+ }
+ el.remove();
+}
 // Hypervolt Home 3 Pro
 {const el=document.createElement('appliance-ev-charger-card');
  for(const finish of ['ultra_white','ultra_black','space_grey']){
