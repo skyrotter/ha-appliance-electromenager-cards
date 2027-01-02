@@ -21,7 +21,7 @@ ApplianceCardBase.prototype._render = function (m) {
     kind==="oven"&&categoryOvenModel(c)?"ovcat-native":"", m.boschReport ? "bo-reported" : "", m.boschCycle ? "bo-running" : "", m.boschDoor ? "bo-open" : "", m.boschLocked ? "bo-locked" : "",
     m.siemensReport ? "so-reported" : "", m.siemensCycle ? "so-running" : "", m.siemensDoor ? "so-open" : "", m.siemensLocked ? "so-locked" : "",
     m.sovJob2?.active&&m.status==="unavailable"?"sov-partial":"",m.wp ? `wp-${m.wp.cue} wp-door-${m.wp.door}`:"",
-    m.dl ? `dl-${m.dl.cue}` : "", active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
+    m.dl ? `dl-${m.dl.cue}` : "", active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.bkWhole ? "bk-whole" : "", m.bkSync ? "bk-synced" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.bfzOpen?"bfz-open":"",m.brOpenMain?"brf-open-main":"",m.brOpenFree?"brf-open-free":"",m.brOpenLeft?"brf-open-left":"",m.brOpenRight?"brf-open-right":"",m.brAggregate?"brf-aggregate":"",m.scOpenMain?"sc-open-main":"",m.scOpenFree?"sc-open-free":"",m.scAggMain?"sc-agg-main":"",m.scAggFree?"sc-agg-free":"",
     m.neffDoor ? `neff-door-${m.neffDoor}` : "",
     m.boschCf?"bcf-reported":"",m.ncfCycle?"ncf-running":"",m.sl ? `sl-${m.sl.cue} sl-door-${m.sl.door}` : "", m.boschDwReport?"bdw-reported":"", m.boschDwCycle?"bdw-running":"", m.boschDwOpen?"bdw-open":"", m.boschDwLocked?"bdw-locked":"", m.sdwOpen?"sdw-open":"", m.sdwLocked?"sdw-locked":"", m.sdwCycle?"sdw-running":"",
@@ -180,9 +180,11 @@ ApplianceCardBase.prototype._render = function (m) {
   // friteuse : classes et ligne d'écran de chaque bac (sans baskets, la ligne 1 montre l'état de l'appareil)
   if (kind === "air_fryer") {
     [1, 2].forEach((n) => {
-      const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
+      const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[m.bkWhole ? 0 : n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
       const cls = x ? basketClass(x.st) : ""; ["on", "done", "out", "hold"].forEach((k) => g.classList.toggle(k, k === cls));
-      if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
+      // grande zone : température à gauche, temps restant à droite, comme sur l'appareil
+      if (l && m.bkWhole && n === 1 && x.rem != null && (x.temp ?? x.target) != null && ["cooking", "preheating"].includes(x.st)) l.textContent = `${Math.round(x.temp ?? x.target)}°`;
+      else if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
     });
   }
   if(m.boschDouble){
@@ -898,10 +900,10 @@ ApplianceCardBase.prototype._render = function (m) {
       const temp = x.temp != null && x.target != null && st !== "idle" ? `${n(x.temp)} → ${n(x.target)} ${x.unit}` : x.temp ?? x.target ?? null;
       const acts = (busy ? btn(b.pause, "mdi:pause", "pause") : st === "paused" ? btn(b.resume, "mdi:play", "resume") : "") + (busy || ["paused", "bk_out", "ready"].includes(st) ? btn(b.stop, "mdi:stop", "btn_stop") : "");
       const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels[st] : null;
-      return `<div class="bk ${basketClass(st)}" data-entity="${esc(b.entity)}"><div class="bk-h"><b>${esc(b.name || `${tr(hass, "basket")} ${i + 1}`)}</b><span>${esc(sl || tr(hass, st))}</span></div>`
+      return `<div class="bk ${basketClass(st)}" data-entity="${esc(b.entity)}"><div class="bk-h"><b>${esc(m.bkWhole ? tr(hass, "bk_grand") : b.name || `${tr(hass, "basket")} ${i + 1}`)}</b><span>${esc(sl || tr(hass, st))}</span></div>`
         + (x.rem != null || temp != null ? `<div class="bk-v">${x.rem != null ? `<b>${esc(fmtDuration(x.rem))}</b>` : ""}${temp != null ? `<span>${esc(typeof temp === "string" ? temp : `${n(temp)} ${x.unit}`)}</span>` : ""}</div>` : "")
         + (x.pct != null ? `<div class="bk-p"><i style="width:${x.pct.toFixed(1)}%"></i></div>` : "") + (acts ? `<div class="bk-a">${acts}</div>` : "") + "</div>";
-    }).join("");
+    }).join("") + (m.bkSync ? `<div class="bk-sync" data-entity="${esc(c.sync)}"><ha-icon icon="mdi:link-variant"></ha-icon>${esc(tr(hass, "bk_synced"))}</div>` : "");
     if (this._bkHtml !== html || !modesEl.firstChild) { // inchangé : on garde les boutons (focus clavier)
       this._bkHtml = html; modesEl.innerHTML = html;
       modesEl.querySelectorAll("button").forEach((el) => { el.onclick = (ev) => {
