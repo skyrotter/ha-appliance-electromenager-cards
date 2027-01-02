@@ -2122,6 +2122,7 @@
     "distance_empty": "Avstånd när tanken är tom (sensorns enhet)",
     "distance_full": "Avstånd när tanken är full (sensorns enhet)",
     "tile_size": "Textstorlek i rutorna (px, standard 14)",
+    "controls_size": "Storlek på rutor och knappar (%, standard 100)",
     "emitter_dhw": "Varmvattenberedare",
     "entity_dhw_target": "Börvärde varmvatten (valfritt)",
     "bulb_shape_a60": "Päronlampa (E27, standard)",

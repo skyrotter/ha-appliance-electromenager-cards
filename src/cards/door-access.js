@@ -406,7 +406,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .title{f
         ...(shown ? [{ name: 'hub', selector: { select: { mode: 'dropdown', options: fit.map((value) => ({ value, label: devOf(value).title })) } } }] : []),
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
-        ...window.applianceTileFields(this._hass),
+        ...window.applianceTileFields(this._hass), ...(window.applianceControlsSizeField ? [window.applianceControlsSizeField] : []),
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_door', ['binary_sensor', 'cover']), ent('entity_lock', ['lock']), ent('entity_access', ['event'], true), ent('entity_doorbell', ['event', 'binary_sensor'], true),
         { name: 'event_seconds', default: 15, selector: { number: { min: 1, max: 600, step: 1, mode: 'box', unit_of_measurement: 's' } } },

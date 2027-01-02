@@ -2122,6 +2122,7 @@
     "distance_empty": "Distance cuve vide (unité du capteur)",
     "distance_full": "Distance cuve pleine (unité du capteur)",
     "tile_size": "Taille du texte des tuiles (px, 14 par défaut)",
+    "controls_size": "Taille des tuiles et des boutons (%, 100 par défaut)",
     "emitter_dhw": "Ballon d'eau chaude",
     "entity_dhw_target": "Consigne d'eau chaude (optionnelle)",
     "bulb_shape_a60": "Ampoule poire (E27, par défaut)",

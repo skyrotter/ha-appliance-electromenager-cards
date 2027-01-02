@@ -2122,6 +2122,7 @@
     "distance_empty": "Boşken mesafe (sensör birimi)",
     "distance_full": "Doluyken mesafe (sensör birimi)",
     "tile_size": "Kutucuk metin boyutu (px, varsayılan 14)",
+    "controls_size": "Kutucuk ve düğme boyutu (%, varsayılan 100)",
     "emitter_dhw": "Sıcak su tankı",
     "entity_dhw_target": "Sıcak su ayar değeri (isteğe bağlı)",
     "bulb_shape_a60": "Armut ampul (E27, varsayılan)",

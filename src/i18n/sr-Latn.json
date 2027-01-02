@@ -2122,6 +2122,7 @@
     "distance_empty": "Udaljenost kada je prazno (jedinica senzora)",
     "distance_full": "Udaljenost kada je puno (jedinica senzora)",
     "tile_size": "Veličina teksta pločica (px, podrazumevano 14)",
+    "controls_size": "Veličina pločica i dugmadi (%, podrazumevano 100)",
     "emitter_dhw": "Rezervoar tople vode",
     "entity_dhw_target": "Zadata temperatura tople vode (opciono)",
     "bulb_shape_a60": "Kruškasta sijalica (E27, podrazumevano)",
