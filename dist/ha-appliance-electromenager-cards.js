@@ -2906,14 +2906,31 @@ const LG_C44LA=Object.freeze({
   lg_oled77c44la:[1711,982,1035,520],
   lg_oled83c44la:[1851,1062,1092,1199]
 });
-const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA});
+// LG US G4 dimensions in inches. Only ratios enter the SVG.
+// SUB includes a two-position stand. WUA defaults to the supplied wall mount.
+const LG_G4_US=Object.freeze({
+  lg_oled55g4sub:[48.1,27.7,29.2,19.1,30.9],
+  lg_oled65g4sub:[56.7,32.5,34,19.1,36],
+  lg_oled77g4wua:[67.4,38.7,40.9,19.7],
+  lg_oled83g4wua:[72.7,41.6,43.9,19.7],
+  lg_oled97g4wua:[84.8,48.8,48.8,0]
+});
+const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US});
 const lgEvoModel=c=>Object.hasOwn(LG_EVO,c?.model)?LG_EVO[c.model]:null;
 function lgEvoFront(c,[w,h,total,span,raised]){
+  const g4=Object.hasOwn(LG_G4_US,c.model),wallKit=g4&&c.model.endsWith("wua");
   const c4=Object.hasOwn(LG_C44LA,c.model);
   const feet=c.model==="lg_oled42c54la"||c.model==="lg_oled42c44la";
-  const mount=["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
   const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
-  const support=c4&&feet
+  const support=g4
+    ? wallKit
+      ? `<rect x="${-half*.94}" width="${half*1.88}" height="${rise}" fill="#33363b"/>
+         <path d="M-${half} ${rise}l.6 -1.45H${half-.6}L${half} ${rise}Z" fill="url(#ID-g4-alloy)"/>`
+      : `<rect x="-2.5" width="5" height="${rise}" fill="#34353a"/>
+         <path d="M-${half} ${rise}l1.8 -1.75H${half-1.8}L${half} ${rise}Z" fill="#353439"/>
+         <path d="M-${half} ${rise-.26}H${half}" stroke="#76757a" stroke-width=".32"/>`
+    :c4&&feet
     ? [-1,1].map(side=>`<path transform="scale(${side} 1)" d="M${half-4.2} 0H${half-2.7}L${half} ${rise-.65}V${rise}L${half-4.2} 1.3Z"/>`).join("")
     :c4&&w===1851
     ? `<path d="M-${half} 0H${half}L${half-1.8} ${rise}H${1.8-half}Z"/>`
@@ -2925,13 +2942,14 @@ function lgEvoFront(c,[w,h,total,span,raised]){
   return `<defs>
    <linearGradient id="ID-c5-metal"><stop stop-color="#3b3b40"/><stop offset=".48" stop-color="#73757e"/><stop offset="1" stop-color="#404045"/></linearGradient>
    ${c4?`<linearGradient id="ID-c4-metal"><stop stop-color="#272627"/><stop offset=".54" stop-color="#625d5b"/><stop offset="1" stop-color="#292728"/></linearGradient>`:""}
+   ${wallKit&&mount==="stand"?`<linearGradient id="ID-g4-alloy"><stop stop-color="#77787d"/><stop offset=".53" stop-color="#d1d3d9"/><stop offset="1" stop-color="#83848c"/></linearGradient>`:""}
    <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
   </defs>
-  <g class="lgfit lg-exact c5${c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
+  <g class="lgfit lg-exact c5${g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
    <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
    <g transform="translate(60 34)">
     ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-${c4?"c4":"c5"}-metal)">${support}</g>`}
-    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="#47484e" stroke-width=".26"/>
+    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="${g4?"#909194":"#47484e"}" stroke-width="${g4?".42":".26"}"/>
     <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="#080a0e"/>
     <g class="c5-active">
       <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="url(#ID-c5-pane)"/>
@@ -13689,11 +13707,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`})), ...Object.keys(LG_EVO).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS (UK)`}))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`})), ...Object.keys(LG_EVO).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS (${Object.hasOwn(LG_G4_US,value)?"US":"UK"})`}))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }, { value: "brown", label: "Brown" }, { value: "teak", label: "Teak" }, { value: "sand_gold", label: "Sand Gold" }, { value: "ivy_green", label: "Ivy Green" }, { value: "navy_blue", label: "Navy Blue" }, { value: "cotton_blue", label: "Cotton Blue" }, { value: "serif_dark_blue", label: "Serif Dark Blue" }, { value: "burgundy_red", label: "Burgundy Red" }, { value: "silver", label: "Carbon Silver" }, { value: "vivid_lemon", label: "Vivid Lemon (32-inch)" }, { value: "natural_pink", label: "Natural Pink (32-inch)" }, { value: "serif_red", label: "Serif Red" }, { value: "titan_black_hairline", label: "Titan Black (Hairline)" }, { value: "platinum_silver", label: "Platinum Silver" }, { value: "brick_red", label: "Brick Red (bevelled)" }, { value: "white_beveled", label: "Bevelled White" }, { value: "legacy_red", label: "Legacy Red" }, { value: "beige_wood", label: "Beige Wood" }, { value: "oak", label: "Oak" }] } } }, // Exact models limit their own palettes
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "angle", label: "LG webOS · Vue oblique / Angled view" }, { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "portrait", label: "Portrait (The Sero / Frame 32)" }, { value: "portrait_wall", label: "Portrait wall (Frame 32)" }, { value: "feet_narrow", label: "Pieds rapprochés / Narrow feet" }, { value: "feet_soundbar", label: "Raised feet (Sony)" }, { value: "feet_narrow_soundbar", label: "Narrow raised feet (Sony)" }, { value: "feet_inner", label: "Position étroite Hisense (si prise en charge) / Hisense narrow feet (where documented)" }, {value:"lg_raised",label:"LG OLED83C54LA · 1144 mm"}] } } },
+              { value: "angle", label: "LG webOS · Vue oblique / Angled view" }, { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "portrait", label: "Portrait (The Sero / Frame 32)" }, { value: "portrait_wall", label: "Portrait wall (Frame 32)" }, { value: "feet_narrow", label: "Pieds rapprochés / Narrow feet" }, { value: "feet_soundbar", label: "Raised feet (Sony)" }, { value: "feet_narrow_soundbar", label: "Narrow raised feet (Sony)" }, { value: "feet_inner", label: "Position étroite Hisense (si prise en charge) / Hisense narrow feet (where documented)" }, {value:"lg_raised",label:"LG OLED83C54LA · 1144 mm / G4SUB · Position 1"}] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },

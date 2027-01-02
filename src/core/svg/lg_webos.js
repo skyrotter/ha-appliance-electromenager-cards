@@ -28,14 +28,31 @@ const LG_C44LA=Object.freeze({
   lg_oled77c44la:[1711,982,1035,520],
   lg_oled83c44la:[1851,1062,1092,1199]
 });
-const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA});
+// LG US G4 dimensions in inches. Only ratios enter the SVG.
+// SUB includes a two-position stand. WUA defaults to the supplied wall mount.
+const LG_G4_US=Object.freeze({
+  lg_oled55g4sub:[48.1,27.7,29.2,19.1,30.9],
+  lg_oled65g4sub:[56.7,32.5,34,19.1,36],
+  lg_oled77g4wua:[67.4,38.7,40.9,19.7],
+  lg_oled83g4wua:[72.7,41.6,43.9,19.7],
+  lg_oled97g4wua:[84.8,48.8,48.8,0]
+});
+const LG_EVO=Object.freeze({...LG_C54LA,...LG_C44LA,...LG_G4_US});
 const lgEvoModel=c=>Object.hasOwn(LG_EVO,c?.model)?LG_EVO[c.model]:null;
 function lgEvoFront(c,[w,h,total,span,raised]){
+  const g4=Object.hasOwn(LG_G4_US,c.model),wallKit=g4&&c.model.endsWith("wua");
   const c4=Object.hasOwn(LG_C44LA,c.model);
   const feet=c.model==="lg_oled42c54la"||c.model==="lg_oled42c44la";
-  const mount=["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const mount=(wallKit&&(!span||c.style!=="stand"))||["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
   const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
-  const support=c4&&feet
+  const support=g4
+    ? wallKit
+      ? `<rect x="${-half*.94}" width="${half*1.88}" height="${rise}" fill="#33363b"/>
+         <path d="M-${half} ${rise}l.6 -1.45H${half-.6}L${half} ${rise}Z" fill="url(#ID-g4-alloy)"/>`
+      : `<rect x="-2.5" width="5" height="${rise}" fill="#34353a"/>
+         <path d="M-${half} ${rise}l1.8 -1.75H${half-1.8}L${half} ${rise}Z" fill="#353439"/>
+         <path d="M-${half} ${rise-.26}H${half}" stroke="#76757a" stroke-width=".32"/>`
+    :c4&&feet
     ? [-1,1].map(side=>`<path transform="scale(${side} 1)" d="M${half-4.2} 0H${half-2.7}L${half} ${rise-.65}V${rise}L${half-4.2} 1.3Z"/>`).join("")
     :c4&&w===1851
     ? `<path d="M-${half} 0H${half}L${half-1.8} ${rise}H${1.8-half}Z"/>`
@@ -47,13 +64,14 @@ function lgEvoFront(c,[w,h,total,span,raised]){
   return `<defs>
    <linearGradient id="ID-c5-metal"><stop stop-color="#3b3b40"/><stop offset=".48" stop-color="#73757e"/><stop offset="1" stop-color="#404045"/></linearGradient>
    ${c4?`<linearGradient id="ID-c4-metal"><stop stop-color="#272627"/><stop offset=".54" stop-color="#625d5b"/><stop offset="1" stop-color="#292728"/></linearGradient>`:""}
+   ${wallKit&&mount==="stand"?`<linearGradient id="ID-g4-alloy"><stop stop-color="#77787d"/><stop offset=".53" stop-color="#d1d3d9"/><stop offset="1" stop-color="#83848c"/></linearGradient>`:""}
    <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
   </defs>
-  <g class="lgfit lg-exact c5${c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
+  <g class="lgfit lg-exact c5${g4?" lg-g4":c4?" lg-c4":""}" data-model="${c.model}" data-view="front" data-mount="${mount}">
    <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
    <g transform="translate(60 34)">
     ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-${c4?"c4":"c5"}-metal)">${support}</g>`}
-    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="#47484e" stroke-width=".26"/>
+    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="${g4?"#909194":"#47484e"}" stroke-width="${g4?".42":".26"}"/>
     <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="#080a0e"/>
     <g class="c5-active">
       <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="url(#ID-c5-pane)"/>

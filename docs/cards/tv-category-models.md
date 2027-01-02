@@ -10,10 +10,10 @@ All television profiles use the existing `appliance-tv-card`. Select the actual 
 | Panasonic | 16 | [Panasonic VIERA](panasonic-viera.md), [UK DX650B](panasonic-dx650b.md) and [US ST50 plasma](panasonic-st50.md) |
 | Philips | 30 | [Philips Google TV](philips-google-tv.md) |
 | Hisense | 45 | [Hisense UK VIDAA TV](hisense-tv.md) |
-| LG | 20 | [LG webOS exact televisions](lg-webos-exact.md), [UK C44LA](lg-c44la.md) and [UK C54LA](lg-c54la.md) |
+| LG | 25 | [LG webOS exact televisions](lg-webos-exact.md), [UK C44LA](lg-c44la.md), [UK C54LA](lg-c54la.md) and [US G4](lg-g4-us.md) |
 | Epson (same existing TV card, projector fronts) | 18 model keys / 25 model-finish combinations | [Epson exact projector models](epson-projectors.md) |
 
-Total: 236 new selectable front models plus 23 compatible Samsung historical model aliases documented in its guide. The aliases intentionally reuse an OEM-backed matching front without duplicating picker options. All prior brand model definitions and genuine finish/mount options are retained. Each guide distinguishes exact references, supported integrations, any held variants and native/manual entity mapping. Original GIF and visual references are retained.
+Total: 241 new selectable front models plus 23 compatible Samsung historical model aliases documented in its guide. The aliases intentionally reuse an OEM-backed matching front without duplicating picker options. All prior brand model definitions and genuine finish/mount options are retained. Each guide distinguishes exact references, supported integrations, any held variants and native/manual entity mapping. Original GIF and visual references are retained.
 
 ![Actual television card state demo](../tv-category-native-states.gif)
 
@@ -27,7 +27,7 @@ Total: 236 new selectable front models plus 23 compatible Samsung historical mod
 
 ## Category release scope
 
-The category contains 236 television and projector models plus [23 standalone streaming players](tv-box-consolidated.md) on the existing TV-box card, for 259 profiles across both cards. The original television and projector contributions came from #1173, #1177, #1186, #1192 and regional TCL/Roku and Hisense branches. The twenty exact LG webOS models complement the legacy LG family drawings. Standalone Roku players remain separate from Roku televisions.
+The category contains 241 television and projector models plus [23 standalone streaming players](tv-box-consolidated.md) on the existing TV-box card, for 264 profiles across both cards. The original television and projector contributions came from #1173, #1177, #1186, #1192 and regional TCL/Roku and Hisense branches. The twenty-five exact LG webOS models complement the legacy LG family drawings. Standalone Roku players remain separate from Roku televisions.
 
 ### Native Epson projector behavior
 The physical model is distinct from the reported projector power: no inferred playback or channel navigation, separate explicit blanking, and only actual advertised power/source/volume/mute controls on the mapped projector. A known casting-player or explicitly assumed state cannot itself establish native projector power; independent real measured power can drive a read-only symbolic glow. No fake measured lamp intensity, duration or warm-up. The optical cue has a short normal-state opacity transition, with a corrected reduced-motion specificity override that removes it entirely when motion is disabled. The corrected TV stage is the exact prerequisite; its halted door-open animation fix remains unchanged.
