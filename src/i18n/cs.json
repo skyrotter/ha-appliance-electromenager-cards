@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belgický (komunikující plynoměr G4, fotografie)"
   },
   "electric_meter": {
+    "fm_measured_power": "Měřený činný výkon",
+    "fm_consumed": "Spotřebovaná energie",
+    "fm_produced": "Vyrobená energie",
+    "fm_unknown": "Neznámé",
     "name": "Elektroměr",
     "idle": "Bez odběru",
     "consuming": "Odběr",

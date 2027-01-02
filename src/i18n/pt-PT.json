@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belga (contador comunicante G4, fotografia)"
   },
   "electric_meter": {
+    "fm_measured_power": "Potência ativa medida",
+    "fm_consumed": "Energia consumida",
+    "fm_produced": "Energia produzida",
+    "fm_unknown": "Desconhecido",
     "name": "Contador elétrico",
     "idle": "Sem consumo",
     "consuming": "A consumir",

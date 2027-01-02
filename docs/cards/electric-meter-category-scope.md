@@ -1,5 +1,7 @@
 # Consolidated electric-meter category
 
+The [combined candidate](home-controls-irrigation-survivor.md) adds [five individual Fronius meters](../fronius-smart-meter-verified-models.md) to the original category scope below. It has 50 new meter choices in total.
+
 This category-only candidate combines the **45 exact existing electric-meter model choices** from mixed #1176 and #1182 while preserving the existing disc, P1 and Landis+Gyr E360 modes and saved aliases. It does not implement the other appliance cards from those manufacturer-wide branches.
 
 | Scope | Exact donor commit | Choices |

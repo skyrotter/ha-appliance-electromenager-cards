@@ -448,6 +448,45 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
     <circle class="em-led" cx="226.7" cy="63.9" r="2.6" stroke="#7a1313" stroke-width=".5"/>
   </svg>`;
 
+  // Verified Fronius individual meters. Four DIN-module legacy unit, two/three-module TS,
+  // one/two/three-phase labels are hardware choices, never a live wiring/relay indication.
+  const FM_MODELS={
+    fronius_meter_63a_1:{label:'Fronius Smart Meter 63A-1',w:93,phases:1,style:'legacy1',mark:''},
+    fronius_meter_63a_3:{label:'Fronius Smart Meter 63A-3',w:186,phases:3,style:'legacy3',mark:''},
+    fronius_meter_ts_100a_1:{label:'Fronius Smart Meter TS 100A-1',w:93,phases:1,style:'ts',mark:'100A-1'},
+    fronius_meter_ts_65a_3:{label:'Fronius Smart Meter TS 65A-3',w:140,phases:3,style:'ts',mark:'65A-3'},
+    fronius_meter_ts_5ka_3:{label:'Fronius Smart Meter TS 5kA-3',w:140,phases:3,style:'ts',mark:'5kA-3'},
+  };
+  const fmArt=m=>{
+    const x=(300-m.w)/2,w=m.w,lag=m.style.startsWith('legacy'),one=m.style==='legacy1',mid=lag?86:83,h=lag?112:139,screenX=x+8,screenW=w-(lag&&!one?51:21),screenH=lag?48:m.phases===1?95:82,screenY=mid+19;
+    return `<svg class="fm-portrait" viewBox="0 0 300 290" role="img" aria-label="${esc(m.label)}">
+      <defs>
+        <linearGradient id="fm-body" x2="1" y2="1"><stop stop-color="#fafafa"/><stop offset=".35" stop-color="#efefeb"/><stop offset="1" stop-color="#c6c9c9"/></linearGradient>
+        <linearGradient id="fm-face" x2="1" y2="1"><stop stop-color="#363c3d"/><stop offset=".6" stop-color="#202526"/><stop offset="1" stop-color="#11191a"/></linearGradient>
+        <linearGradient id="fm-screen" x2="1" y2="1"><stop stop-color="${lag?'#73867e':'#41606a'}"/><stop offset="1" stop-color="${lag?'#4c655a':'#253b42'}"/></linearGradient>
+        <linearGradient id="fm-lip" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#c1c4c3"/></linearGradient>
+      </defs>
+      <ellipse cx="150" cy="270" rx="${w*.57}" ry="9" fill="#17242e" opacity=".13"/>
+      <rect x="${x+6}" y="13" width="${w-12}" height="254" rx="3" fill="#b7bcbd"/>
+      <rect x="${x}" y="11" width="${w}" height="250" rx="3" fill="url(#fm-body)" stroke="#a4a9a9"/>
+      <rect x="${x+4}" y="16" width="${w-8}" height="54" rx="2" fill="url(#fm-lip)" stroke="#d6d8d5"/>
+      <path d="M${x+7} 36h${w-14}v31H${x+7}Z" fill="#e5e6e2" stroke="#bfc1be" stroke-width=".7"/>
+      <path d="M${x+w*.3} 38v-6m${w*.4} 6v-6" stroke="#aaaead" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="${x+1}" y="${mid-5}" width="${w-2}" height="${h+10}" rx="3" fill="#dfe1dd" stroke="#8e9596"/>
+      <rect x="${x+5}" y="${mid}" width="${w-10}" height="${h}" rx="2" fill="url(#fm-face)"/>
+      <path d="M${x+7} ${mid+3}h${w-14}" stroke="#fff" opacity=".38" stroke-width="1.2"/>
+      <text x="150" y="${mid+12}" font-family="Arial,sans-serif" font-size="${m.phases===1?7.8:9}" fill="#cbd0cf" text-anchor="middle" font-weight="700">SMART METER</text>
+      <rect x="${screenX}" y="${screenY}" width="${screenW}" height="${screenH}" rx="1" fill="url(#fm-screen)" stroke="#839b9d" stroke-width=".75"/>
+      <path d="M${screenX+2} ${screenY+2}h${screenW-4}v6H${screenX+2}Z" fill="#e9f7f8" opacity=".12"/>
+      ${!lag?`<g transform="translate(${screenX+3} ${screenY+screenH-8})" fill="#29475c" stroke="#91abb4" stroke-width=".5"><rect width="${(screenW-8)/3}" height="6"/><rect x="${(screenW-8)/3+1}" width="${(screenW-8)/3}" height="6"/><rect x="${2*(screenW-8)/3+2}" width="${(screenW-8)/3}" height="6"/></g><text x="${x+w-11}" y="${mid+h-26}" transform="rotate(-90 ${x+w-11} ${mid+h-26})" font-family="Arial,sans-serif" font-size="7" fill="#b8c0c0">${m.mark}</text>`:one?`<circle cx="${x+w-19}" cy="${mid+h-18}" r="10" fill="#7d8584" stroke="#e2e6dd"/><circle cx="${x+w-19}" cy="${mid+h-18}" r="5" fill="#303637" stroke="#c2c8c3"/>`:`<g fill="#303638" stroke="#e1e4e2"><rect x="${x+w-38}" y="${mid+29}" width="27" height="25" rx="3"/><rect x="${x+w-38}" y="${mid+57}" width="27" height="25" rx="3"/></g><text x="${x+w-24}" y="${mid+45}" fill="#fff" font-size="12" text-anchor="middle">P</text><text x="${x+w-24}" y="${mid+73}" fill="#fff" font-size="12" text-anchor="middle">&gt;</text>`}
+      <ellipse cx="${lag&&one?x+w*.41:150}" cy="${mid+h-12}" rx="${Math.min(28,w*.26)}" ry="8" fill="#d73734"/>
+      <text x="${lag&&one?x+w*.41:150}" y="${mid+h-9}" font-family="Arial,sans-serif" font-style="italic" font-weight="700" font-size="${Math.min(12,w*.105)}" fill="#fff" text-anchor="middle">Fronius</text>
+      <rect x="${x+4}" y="235" width="${w-8}" height="22" rx="2" fill="url(#fm-lip)" stroke="#c3c6c3"/>
+      <path d="M${x+6} 247h${w-12}" stroke="#babfbc"/>
+      <!-- External card-only measured-power marker, not the meter LCD or physical LED. -->
+      <g class="fm-indicator" transform="translate(270 42)"><circle r="12" fill="#758590" opacity=".15"/><circle class="fm-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.5" fill="currentColor"/></g>
+    </svg>`;
+  };
   const TILES = [['power', 'mdi:flash', 'show_power'], ['today', 'mdi:calendar-today', 'show_today'], ['index', 'mdi:counter', 'show_index'], ['cost', 'mdi:cash', 'show_cost'],
     ['tariff', 'mdi:tag-outline', 'show_tariff'], ['l1', 'mdi:numeric-1-box-outline', 'show_phases'], ['l2', 'mdi:numeric-2-box-outline', 'show_phases'], ['l3', 'mdi:numeric-3-box-outline', 'show_phases'],
     ['import_t1', 'mdi:transmission-tower-import', 'show_tariffs'], ['import_t2', 'mdi:transmission-tower-import', 'show_tariffs'],
@@ -493,18 +532,30 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
       };
     }
     setConfig(c) {
+      if (Object.hasOwn(FM_MODELS,c?.model) && this._dvIn) c=this._dvIn; // explicit individual-meter mappings only
       c = meterConfig(c);
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_power: true, show_today: true, show_index: true, show_cost: true, show_tariff: true, show_phases: true, show_tariffs: true, show_peak: true, show_electrics: true, show_battery: true, power_threshold: 5, ...c };
       if (this._lcdTimer) { clearInterval(this._lcdTimer); this._lcdTimer = null; }
       if(waveMeter(this._c)||Object.hasOwn(INSTRUMENTS,this._c.model)){for(const key of ['extra_controls','tap_action','hold_action','double_tap_action'])delete this._c[key];}
+      if (Object.hasOwn(FM_MODELS,this._c.model)) {
+        for (const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action']) delete this._c[k];
+      }
       this._built = false;
       if (this._hass) this._render();
+      if(this.isConnected)this._setupFmVisibility();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
-    connectedCallback() { this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 20000); }
-    disconnectedCallback() { clearInterval(this._tick); clearInterval(this._lcdTimer); this._lcdTimer = null; }
+    connectedCallback() { this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 20000); this._setupFmVisibility(); }
+    disconnectedCallback() { clearInterval(this._tick); clearInterval(this._lcdTimer); this._lcdTimer = null;this._fmObserver?.disconnect();this._fmObserver=null; }
+    _setupFmVisibility() {
+      this._fmObserver?.disconnect();this._fmObserver=null;this.removeAttribute('offscreen');
+      if(Object.hasOwn(FM_MODELS,this._c?.model)&&typeof IntersectionObserver!=='undefined'){
+        this._fmObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});
+        this._fmObserver.observe(this);
+      }
+    }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -581,6 +632,65 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
       // Only change the dashboard highlight when a new, nonzero power reading arrives.
       this._card.classList.toggle('flow',Number.isFinite(values.power) && values.power !== 0);
     }
+    _buildFm(){
+      const c=this._c,m=FM_MODELS[c.model],root=this.shadowRoot||this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>
+        :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+        .title{font-size:1rem;font-weight:600;text-align:center;overflow-wrap:anywhere;margin:0 0 5px}
+        .fm-portrait{display:block;width:min(100%,220px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+        ha-card.compact .fm-portrait{width:min(100%,135px)}
+        .fm-indicator{color:#89959e}.fm-indicator[data-state="positive"]{color:#dc923b}.fm-indicator[data-state="negative"]{color:#2198be}
+        .fm-indicator[data-active="true"] .fm-pulse{animation:fm-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+        @keyframes fm-pulse {50%{opacity:.3;transform:scale(1.24)}}
+        :host([offscreen]) .fm-pulse,:host([no-animation]) .fm-pulse,ha-card.noanim .fm-pulse{animation:none!important}
+        @media(prefers-reduced-motion:reduce){.fm-pulse{animation:none!important}}
+        .fm-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+        .fm-stats[hidden]{display:none}.fm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr));gap:5px}
+        .fm-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+        .fm-tile b{display:block;font-size:.9rem}.fm-tile span{font-size:.72rem;opacity:.75}
+        @container(max-width:180px){ha-card{padding:5px}.title{font-size:.82rem}.fm-status{font-size:.75rem}.fm-tile b{font-size:.8rem}}
+      </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${fmArt(m)}<div class="fm-status" role="status"></div><div class="fm-stats"></div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+    }
+    _renderFm(){
+      if(!this._built)this._buildFm();
+      const c=this._c,m=FM_MODELS[c.model],r=this._root,S=this._hass.states||{};
+      const registry = this._hass.entities || {};
+      const sources = [c.entity_power,c.entity_index,c.entity_export];
+      for(let n=1;n<=m.phases;n++) sources.push(c['entity_power_l'+n],c['entity_voltage_l'+n],c['entity_current_l'+n]);
+      const meter = sources.map(id=>registry[id]?.device_id).find(Boolean);
+      const measure=(id,units,signed=false)=>{
+        const device = registry[id]?.device_id;
+        if (meter && device && meter !== device) return null;
+        if(typeof id!=='string'||!id.startsWith('sensor.'))return null;
+        const s=S[id];if(!s||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(String(s.state??'').trim())||!Object.hasOwn(units,s.attributes?.unit_of_measurement))return null;
+        // last_updated can stay unchanged while a meter keeps reporting the same value.
+        if(s.attributes?.restored || s.attributes?.stale || (s.last_reported != null &&
+          !(Date.parse(s.last_reported) >= Date.now()-300000))) return null;
+        const v=Number(s.state)*units[s.attributes.unit_of_measurement];return Number.isFinite(v)&&(signed||v>=0)?v:null;
+      };
+      const power=measure(c.entity_power,{W:1,kW:1000,MW:1e6},true),consumed=measure(c.entity_index,{Wh:.001,kWh:1,MWh:1000}),produced=measure(c.entity_export,{Wh:.001,kWh:1,MWh:1000});
+      const source=typeof c.entity_power==='string'?S[c.entity_power]?.state:undefined;
+      const state=power===null?(source==='unavailable'?'unavailable':'unknown'):power>0?'positive':power<0?'negative':'zero';
+      const ind=r.querySelector('.fm-indicator');ind.dataset.state=state;ind.dataset.active=String(state==='positive'||state==='negative');
+      this._card.classList.toggle('compact',!!c.compact);
+      this._card.classList.toggle('noanim',c.animations===false);
+      const fmt=(x,d,u)=>x===null?'—':x.toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:d})+' '+u;
+      const displayPower=x=>Math.abs(x??0)>=1000?fmt(x/1000,2,'kW'):fmt(x,1,'W');
+      const status=r.querySelector('.fm-status');status.textContent=power===null?this._t(state==='unavailable'?'unavailable':'fm_unknown'):this._t('fm_measured_power')+' · '+displayPower(power);status.hidden=c.show_status===false;
+      const tiles=[];
+      if(c.show_power!==false&&c.entity_power)tiles.push([this._l('fm_measured_power'),displayPower(power)]);
+      if(c.show_index!==false&&c.entity_index)tiles.push([this._l('fm_consumed'),fmt(consumed,3,'kWh')]);
+      if(c.show_tariffs!==false&&c.entity_export)tiles.push([this._l('fm_produced'),fmt(produced,3,'kWh')]);
+      if(c.show_phases!==false||c.show_electrics!==false)for(let i=1;i<=m.phases;i++){
+        const p=c['entity_power_l'+i],v=c['entity_voltage_l'+i],a=c['entity_current_l'+i];
+        if(p&&c.show_phases!==false)tiles.push(['L'+i+' '+this._t('power'),displayPower(measure(p,{W:1,kW:1000,MW:1e6},true))]);
+        if(v&&c.show_electrics!==false)tiles.push(['L'+i+' '+this._t('voltage'),fmt(measure(v,{V:1,kV:1000}),1,'V')]);
+        if(a&&c.show_electrics!==false)tiles.push(['L'+i+' '+this._t('current'),fmt(measure(a,{A:1,mA:.001}),2,'A')]);
+      }
+      const box=r.querySelector('.fm-stats');box.hidden=c.show_tiles===false;
+      box.innerHTML=tiles.map(([l,v])=>`<div class="fm-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+    }
     _build() {
       const instrument = Object.hasOwn(INSTRUMENTS,this._c.model);
       const tiles = instrument ? Object.entries(CHANNELS).filter(([k]) => (!Object.hasOwn(CB_MODELS,this._c.model)||k==='voltage') && this._c['entity_'+k] && this._c['show_'+k] !== false)
@@ -626,6 +736,7 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
     }
 
     _render() {
+      if (Object.hasOwn(FM_MODELS,this._c.model)) return this._renderFm();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (Object.hasOwn(INSTRUMENTS,c.model)) return this._readInstrument();
@@ -728,7 +839,7 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
         ...(waveMeter(this._c)?[]:(window.applianceControlFields || [])), // extra_controls (#1027)
         ent('entity_power', 'sensor'), ent('entity_index', 'sensor'), ent('entity_today', 'sensor'), ent('entity_cost', ['sensor', 'input_number']), ent('entity_tariff', ['sensor', 'select', 'input_select']),
         ent('entity_power_l1', 'sensor'), ent('entity_power_l2', 'sensor'), ent('entity_power_l3', 'sensor'),
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }, ...Object.entries(INSTRUMENTS).map(([value,label])=>({value,label})),...Object.entries(WAVE_METERS).map(([value,m])=>({value,label:'Shelly '+m.label}))] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }, ...Object.entries(FM_MODELS).map(([value,m])=>({value,label:m.label})), ...Object.entries(INSTRUMENTS).map(([value,label])=>({value,label})),...Object.entries(WAVE_METERS).map(([value,m])=>({value,label:'Shelly '+m.label}))] } } },
         ...['entity_import_t1', 'entity_import_t2', 'entity_export_t1', 'entity_export_t2', 'entity_export', 'entity_peak', 'entity_avg', 'entity_voltage', 'entity_current', 'entity_voltage_l1', 'entity_voltage_l2', 'entity_voltage_l3', 'entity_current_l1', 'entity_current_l2', 'entity_current_l3', 'entity_battery'].map((n) => ent(n, 'sensor')),
         { type: 'grid', name: '', schema: [num('subscribed_power', 0, 100, 0.5, 0, 'kVA')] },
         ...window.applianceActionFields,
@@ -748,8 +859,20 @@ svg.wave-meter{max-width:calc(170px * var(--illus-scale,1));display:block;margin
       if(waveMeter(this._c)){
         this._form.schema=[...this._form.schema.filter(f=>['device','name','labels','model','illustration_position','illustration_size','transparent','entity_power','entity_index','entity_voltage','entity_current'].includes(f.name)),bool('compact',false),bool('show_status'),bool('show_power'),bool('show_index'),bool('show_electrics'),bool('animations'),window.applianceLanguageField(T)];
       }
+      const fm = Object.hasOwn(FM_MODELS,this._c.model) && FM_MODELS[this._c.model];
+      if (fm) {
+        this._form.schema = [
+          ...this._form.schema.filter(field => ['name','labels','model'].includes(field.name)),
+          ...['power','index','export'].map(k => ent('entity_'+k,'sensor')),
+          ...Array.from({length:fm.phases}, (_,i) => ['power','voltage','current'].map(k => ent('entity_'+k+'_l'+(i+1),'sensor'))).flat(),
+          ...['compact','animations','show_status','show_power','show_index','show_tariffs','show_phases','show_electrics'].map(k => ({...bool(k),default:k!=='compact'})),
+          window.applianceLanguageField(T)
+        ];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => s.name==='view'?locale.view:s.name==='entity_breaker_output'?locale.breaker_output:window.applianceEditorLabel(s.name, this._hass);
+      const fmLabels = {entity_power:'fm_measured_power',entity_index:'fm_consumed',entity_export:'fm_produced',
+        show_power:'fm_measured_power',show_index:'fm_consumed',show_tariffs:'fm_produced'};
+      this._form.computeLabel = (s) => fm && fmLabels[s.name] ? locale[fmLabels[s.name]] : s.name==='view'?locale.view:s.name==='entity_breaker_output'?locale.breaker_output:window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceElectricMeterCardEditor);

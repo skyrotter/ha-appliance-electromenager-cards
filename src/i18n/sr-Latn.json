@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belgijski (komunikacioni gasomer G4, fotografija)"
   },
   "electric_meter": {
+    "fm_measured_power": "Izmerena aktivna snaga",
+    "fm_consumed": "Potrošena energija",
+    "fm_produced": "Proizvedena energija",
+    "fm_unknown": "Nepoznato",
     "name": "Električno brojilo",
     "idle": "Nema protoka",
     "consuming": "Troši",

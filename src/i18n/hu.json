@@ -1282,6 +1282,10 @@
     "variant_belgian": "Belga (kommunikáló G4 mérő, fotó)"
   },
   "electric_meter": {
+    "fm_measured_power": "Mért hatásos teljesítmény",
+    "fm_consumed": "Fogyasztott energia",
+    "fm_produced": "Termelt energia",
+    "fm_unknown": "Ismeretlen",
     "name": "Villanyóra",
     "idle": "Nincs fogyasztás",
     "consuming": "Fogyaszt",

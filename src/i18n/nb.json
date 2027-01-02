@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belgisk (kommuniserende G4-måler, foto)"
   },
   "electric_meter": {
+    "fm_measured_power": "Målt aktiv effekt",
+    "fm_consumed": "Forbrukt energi",
+    "fm_produced": "Produsert energi",
+    "fm_unknown": "Ukjent",
     "name": "Strømmåler",
     "idle": "Ikke noe forbruk",
     "consuming": "Forbruk pågår",

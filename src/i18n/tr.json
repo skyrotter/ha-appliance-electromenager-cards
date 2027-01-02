@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belçika (akıllı G4 sayaç, fotoğraf)"
   },
   "electric_meter": {
+    "fm_measured_power": "Ölçülen aktif güç",
+    "fm_consumed": "Tüketilen enerji",
+    "fm_produced": "Üretilen enerji",
+    "fm_unknown": "Bilinmiyor",
     "name": "Elektrik sayacı",
     "idle": "Akış yok",
     "consuming": "Tüketiyor",

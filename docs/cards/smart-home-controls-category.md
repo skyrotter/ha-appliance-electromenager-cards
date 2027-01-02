@@ -1,5 +1,7 @@
 # Consolidated smart-home controls
 
+The [combined candidate](home-controls-irrigation-survivor.md) adds [five individual Fronius meters](../fronius-smart-meter-verified-models.md) to the original category scope below. It has 50 new meter choices in total.
+
 Four existing card categories are coordinated in a single candidate. The original card tags and selected model/finish/configuration keys remain unchanged. No new hardware integration or additional actuator is introduced.
 
 | Card group | Existing verified category scope | Exact new manual model/finish choices |

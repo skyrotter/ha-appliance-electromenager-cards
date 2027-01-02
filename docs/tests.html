@@ -8568,6 +8568,33 @@ for(const m of models){const c=card('electric-meter',{model:m.value,compact:true
  ok('Hydro assumed state and flow rejected',c.sr.querySelector('.sn-state').dataset.state==='unknown'&&!c.sr.querySelector('.sn-info').textContent);c.el.remove();
  const x=card('irrigation',{model:'rainmachine_mini8',zones:['switch.zone']},[mk('switch.zone','on',{status:'Running',activity_type:'zone',id:1,assumed_state:true})],'en');x.el._set('switch.zone',true);ok('RainMachine assumed running rejected and no actuation',x.sr.querySelector('ha-card').dataset.state==='unknown'&&!x.h.calls.length);x.el.remove();
 }
+// Fronius individual meter native fronts: signed actual power, not grid/site or inferred index flow
+{const models=['fronius_meter_63a_1','fronius_meter_63a_3','fronius_meter_ts_100a_1','fronius_meter_ts_65a_3','fronius_meter_ts_5ka_3'];
+ const cfg={entity_power:'sensor.meter_power',entity_index:'sensor.consumed',entity_export:'sensor.produced',entity_power_l1:'sensor.l1_power',entity_current_l1:'sensor.l1_current',entity_voltage_l1:'sensor.l1_voltage',entity_power_l2:'sensor.l2_power',entity_current_l2:'sensor.l2_current',entity_voltage_l2:'sensor.l2_voltage',entity_power_l3:'sensor.l3_power',entity_current_l3:'sensor.l3_current',entity_voltage_l3:'sensor.l3_voltage',extra_controls:[{entity:'switch.start'}],tap_action:{action:'call-service',service:'switch.turn_on'}};
+ const make=(model,w,u,o={})=>card('electric-meter',{...cfg,model,...o},[mk('sensor.meter_power',w,{unit_of_measurement:u}),mk('sensor.consumed',12000,{unit_of_measurement:'Wh'}),mk('sensor.produced',23,{unit_of_measurement:'kWh'}),...['l1','l2','l3'].flatMap((x,i)=>[mk('sensor.'+x+'_power',100*(i+1),{unit_of_measurement:'W'}),mk('sensor.'+x+'_current',i+1,{unit_of_measurement:'A'}),mk('sensor.'+x+'_voltage',230+i,{unit_of_measurement:'V'})]),mk('switch.start','off')],'en');
+ const expect=[[650,'W','positive',true,'650 W'],[-1250,'W','negative',true,'-1.25 kW'],[0,'W','zero',false,'0 W'],[1.5,'kW','positive',true,'1.5 kW'],['unknown','W','unknown',false,'—'],['unavailable','W','unavailable',false,'—'],[230,'V','unknown',false,'—'],[12,'VA','unknown',false,'—'],['12abc','W','unknown',false,'—']];
+ for(const m of models)for(const [w,u,state,active,shown] of expect){const {el,sr,h}=make(m,w,u),ind=sr.querySelector('.fm-indicator'),vals=[...sr.querySelectorAll('.fm-tile b')].map(e=>e.textContent),n=m.endsWith('_1')?6:12;ok('Fronius individual meter '+m+' '+w+u,ind.dataset.state===state&&ind.dataset.active===String(active)&&vals.slice(0,3).join('|')===shown+'|12 kWh|23 kWh'&&vals.length===n&&!!sr.querySelector('.fm-portrait')&&!sr.querySelector('button,.em-disc,.p1-lcd')&&h.calls.length===0,JSON.stringify({state:ind.dataset.state,active:ind.dataset.active,vals}));el.remove();}
+ const a=make(models[0],7200,'W',{entity_power:undefined});ok('Fronius individual meter index alone never derives active power',a.sr.querySelector('.fm-indicator').dataset.active==='false'&&!a.sr.querySelector('.fm-status').textContent.includes(' kW'));a.el.remove();
+ const b=make(models[0],7200,'W',{entity_power:'switch.start',show_tiles:false});await new Promise(r=>setTimeout(r,20));ok('Fronius individual meter invalid power domain and generic controls blocked',b.sr.querySelector('.fm-indicator').dataset.active==='false'&&b.sr.querySelector('.fm-stats').hidden&&!b.sr.querySelector('button')&&b.h.calls.length===0);b.el.remove();
+ const c=make(models[0],7200,'W',{animations:false});ok('Fronius individual meter explicit animation opt-out',c.sr.querySelector('ha-card').classList.contains('noanim'));c.el.remove();
+ const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-electric-meter-card'});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options;ok('Fronius individual meter five options coexist with legacy',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='sagemcom_xs212'));
+ for(const model of models){
+   const {el,sr,h}=make(model,450,'W',{compact:true});
+   const vals=()=>[...sr.querySelectorAll('.fm-tile b')].map(e=>e.textContent);
+   const one=model.endsWith('_1');
+   ok(model+' compact front and explicit phase units',sr.querySelector('ha-card.compact .fm-portrait')&&vals().slice(3).join('|')==='100 W|230 V|1 A'+(one?'':'|200 W|231 V|2 A|300 W|232 V|3 A'),vals());
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(model+' reduced motion',getComputedStyle(sr.querySelector('.fm-pulse')).animationName==='none');
+   const old={...h.states['sensor.meter_power'],last_reported:new Date(Date.now()-600000).toISOString()};
+   el.hass={...h,entities:{'sensor.meter_power':{device_id:'meter'},'sensor.produced':{device_id:'other'}},states:{...h.states,'sensor.meter_power':old,'sensor.l1_current':mk('sensor.l1_current',230,{unit_of_measurement:'V'})}};
+   ok(model+' expired power, foreign counter and invalid current suppressed',vals().slice(0,6).join('|')==='—|12 kWh|—|100 W|230 V|—'&&sr.querySelector('.fm-indicator').dataset.active==='false',vals());
+   el.hass={...h,states:{...h.states,'sensor.meter_power':mk('sensor.meter_power','unavailable',W)}};
+   ok(model+' unavailable clears marker',sr.querySelector('.fm-indicator').dataset.state==='unavailable'&&vals()[0]==='—'&&!h.calls.length);
+   ed.setConfig({model});
+   const schema=ed.querySelector('ha-form').schema;
+   ok(model+' explicit source fields only',!schema.some(f=>['extra_controls','device','tap_action'].includes(f.name))&&schema.some(f=>f.name==='entity_current_l3')===!one);
+   el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

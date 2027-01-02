@@ -2316,6 +2316,10 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
+    "fm_measured_power": "Gemessene Wirkleistung",
+    "fm_consumed": "Verbrauchte Energie",
+    "fm_produced": "Erzeugte Energie",
+    "fm_unknown": "Unbekannt",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",
