@@ -4,7 +4,7 @@ const NEFF_TTX = new Map([
   ["neff_t66ttx4l0",{sku:"T66TTX4L0",width:610,banks:2}],
   ["neff_t69ttx4l0",{sku:"T69TTX4L0",width:930,banks:3}]
 ]);
-function ttxConfig(c){
+function localControlHobConfig(c){
   const fields=["type","model","name","language","layout","animations","controls_size","transparent",
     "illustration_size","illustration_background","illustration_only","illustration_position",
     "title_layout","title_size","show_state","show_tiles","grid_options","labels","entity","online"];

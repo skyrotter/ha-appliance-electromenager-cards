@@ -2335,6 +2335,14 @@
     {
       "value": "neff_t69ttx4l0",
       "label": "NEFF T69TTX4L0 · 930 mm"
+    },
+    {
+      "value": "siemens_ed651hsb1e",
+      "label": "Siemens ED651HSB1E · 592 mm"
+    },
+    {
+      "value": "siemens_ex675hxc1e",
+      "label": "Siemens EX675HXC1E · 602 mm"
     }
   ],
   "range_hood": [

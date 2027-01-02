@@ -437,7 +437,7 @@ ApplianceCardBase.prototype._compute = function () {
     m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
     m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
   }
-  if(kind==="hob"&&NEFF_TTX.has(c.model)){
+  if(kind==="hob"&&localControlHob(c.model)){
     // Local control indicates a user interaction. No heat, zone or power state follows from it.
     const registry=id=>hass.entities?.[id];
     const read=(id,local)=>{

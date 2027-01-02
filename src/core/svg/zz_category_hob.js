@@ -112,7 +112,7 @@ const hobCat_gagHob = m => {
     <path class="gg-phase" d="M25 ${bottom+9}h70"/>
   </g>`;
 };
-const nativeHob=c=>!!(NEFF_TTX.has(c?.model)||Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||hobCat_honHobModel(c)||hobCat_gagModel("hob",c));
+const nativeHob=c=>!!(localControlHob(c?.model)||Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||hobCat_honHobModel(c)||hobCat_gagModel("hob",c));
 const nativeHobConfig=c=>{if(!nativeHob(c))return c;const n=hobCat_gagModel("hob",c)?hobCat_gagConfig("hob",c):{...c};n.tap_action={action:"none"};n.hold_action={action:"none"};n.double_tap_action={action:"none"};n.extra_controls=[];n.extra_tiles=Array.isArray(n.extra_tiles)?n.extra_tiles.map(x=>typeof x==="string"?{entity:x,dropdown:false}:{...x,dropdown:false}):n.extra_tiles;n.view="top";return n;};
 const categoryHobBase=SVG.hob;
 SVG.hob=c=>Object.hasOwn(hobCat_BOSCH_HOBS,c?.model)||c?.view==="top"&&!nativeHob(c)?hobCat_hobTop(c.model):hobCat_honHobView(c)||(hobCat_gagModel("hob",c)?hobCat_gagHob(hobCat_gagModel("hob",c)):categoryHobBase(c));

@@ -194,7 +194,7 @@ const deviceRules = (kind,c) => {
     freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
   }:kind==="drawer_freezer"&&c?.model===BOSCH_FREEZER_MODEL ? {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"} :kind==="drawer_freezer"&&siemensFreezerModel(c,kind)?{...DV_FREEZER,online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",door:DV_FREEZER.door+";sensor:freezer_door_state|door_state"}:legacy;
   const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
-  if(kind==="hob"&&nativeHob(c))return NEFF_TTX.has(c.model)||hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
+  if(kind==="hob"&&nativeHob(c))return localControlHob(c.model)||hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
   if(kind==="range_hood"&&nativeHood(c))return connectedWallHood(c)||hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
   if(kind!=="oven")return rules;
   if(ovCat_samsungBespokeOven(c))return ovCat_samsungBespokeRules(c,rules);
