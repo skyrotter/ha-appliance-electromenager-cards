@@ -9,12 +9,12 @@ const EQ700 = new Map([
   ["TQ717D03","Edelstahl","#34383b"]
 ].map(([sku,finish,paint])=>["siemens_"+sku.toLowerCase(),{sku,finish,paint,integral:sku.startsWith("TQ")}]));
 
-const eq700Config = c => {
+const siemensEQConfig = c => {
   const fields=["type","style","entity","online","progress","view","name","language","labels","layout",
     "animations","transparent","illustration_size","illustration_only","illustration_background",
     "illustration_position","title_layout","title_size","show_state","show_tiles","grid_options"];
   return {...Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])),
-    name:c.name||"Siemens "+EQ700.get(c.style).sku,view:c.view==="side"?"side":"front",
+    name:c.name||"Siemens "+siemensEQ(c.style).sku,view:c.view==="side"?"side":"front",
     tap_action:{action:"more-info"},hold_action:false,double_tap_action:false,switch:false,extra_controls:[],estimate:false};
 };
 
@@ -63,5 +63,66 @@ const eq700Front = c => {
     <path class="ncf-cycle" d="M39 131H81" stroke="#43a9e5" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
   </g>`;
 };
-const beforeEQ700=SVG.coffee_maker;
-SVG.coffee_maker=c=>EQ700.has(c?.style)?eq700Front(c):beforeEQ700(c);
+
+// EQ900 — 315 mm wide, 392 mm high, 470 mm deep. No drink, level or display state implied.
+const EQ900 = new Map([
+  ["TQ903D03","Edelstahl"], ["TQ903D09","Schwarz"], ["TQ905D03","Edelstahl"],
+  ["TQ907D03","Edelstahl"], ["TQ907R03","Edelstahl"], ["TQ907GB3","Stainless steel"]
+].map(([sku,finish])=>["siemens_"+sku.toLowerCase(),{sku,finish,dual:sku.startsWith("TQ907")}]));
+
+const eq900Front = c => {
+  const {sku,finish,dual}=EQ900.get(c.style), side=c.view==="side", black=finish==="Schwarz";
+  const hopper=dual?54:39, metal="url(#ID-eq9-metal)", dark="url(#ID-eq9-dark)";
+  return `<defs>${DEFS}
+    <linearGradient id="ID-eq9-metal">
+      <stop stop-color="#83868a"/><stop offset=".22" stop-color="#e0e1df"/>
+      <stop offset=".52" stop-color="#aaaeb1"/><stop offset=".81" stop-color="#f3f2ef"/><stop offset="1" stop-color="#8a8b8d"/>
+    </linearGradient>
+    <linearGradient id="ID-eq9-dark" x2=".86" y2=".4">
+      <stop stop-color="#0c0d10"/><stop offset=".53" stop-color="#22262a"/><stop offset=".55" stop-color="#131619"/><stop offset="1" stop-color="#040506"/>
+    </linearGradient>
+    <linearGradient id="ID-eq9-wall" x2="0" y2="1">
+      <stop stop-color="#27292b"/><stop offset=".32" stop-color="#96999b"/>
+      <stop offset=".72" stop-color="#dcdedc"/><stop offset="1" stop-color="#787a7b"/>
+    </linearGradient>
+    <pattern id="ID-eq9-slots" width="2" height="1.7" patternUnits="userSpaceOnUse"><path d="M0 0H2" stroke="#515459" stroke-width=".64"/></pattern>
+  </defs>
+  <g class="siemens-coffee eq900" data-model="${sku}" data-finish="${finish}" data-hoppers="${dual?2:1}" data-view="${side?'side':'front'}" role="img" aria-label="Siemens ${sku}">
+    <ellipse cx="60" cy="123" rx="47" ry="3" fill="url(#ID-shadow)"/>
+    <g transform="translate(${side?25:16} 13)">
+      ${side?`<path d="M10 10L-12 1H64L86 10Z" fill="${metal}" stroke="#777"/>
+      <path d="M-12 1L10 10V105L-12 96Z" fill="${metal}" stroke="#696b6e"/>
+      <path d="M0 48L-10 43V97L0 106Z" fill="#989a9b" stroke="#525658"/>
+      <path d="M0 48L-10 43L2 41L12 46Z" fill="#212224"/>`:""}
+      <g transform="translate(${48-hopper/2} 0)">
+        <rect width="${hopper}" height="12" rx="1.5" fill="#3a3f44" stroke="#141619"/>
+        <rect width="${hopper}" height="2.4" rx="1" fill="#666b70"/>
+        ${dual?'<path d="M27 1v10" stroke="#15191c" stroke-width="1.6"/>':""}
+      </g>
+      <rect x="10" y="10" width="76" height="96" rx="2" fill="${metal}" stroke="#65676a"/>
+      <rect x="14" y="42" width="69" height="53" fill="${black?dark:'url(#ID-eq9-wall)'}"/>
+      <rect x="0" y="47" width="12" height="58" rx="1" fill="${metal}" stroke="#5e6263"/>
+      <rect x="0" y="46" width="12" height="5" rx="1" fill="#222426"/>
+      <rect x="1" y="51" width="10" height="6" fill="#717980"/>
+      <g transform="translate(48 42)">
+        <rect x="-14" width="28" height="22" fill="${sku.startsWith("TQ903")?dark:metal}" stroke="#343537" stroke-width=".55"/>
+        <path d="M-14 22H14" stroke="#161719" stroke-width="1.7"/>
+        <path d="M-7 23v3m4-3v3m6-3v3m4-3v3" stroke="#373a3c" stroke-width="2.2"/>
+      </g>
+      <rect x="11" y="11" width="75" height="34" rx=".7" fill="${dark}" stroke="#121315"/>
+      <rect x="25" y="14" width="47" height="20" rx=".4" fill="#0a0d10" stroke="#303338" stroke-width=".5"/>
+      <path d="M12 38H85" stroke="#65676a" stroke-width=".45"/>
+      <text x="48" y="43" fill="#f0f2f3" font-size="3.7" font-weight="bold" text-anchor="middle">SIEMENS</text>
+      <path d="M14 93H83L88 103H10Z" fill="${metal}" stroke="#525558"/>
+      <rect x="19" y="94" width="59" height="8" rx=".5" fill="#121417"/>
+      <rect x="19" y="94" width="59" height="8" fill="url(#ID-eq9-slots)"/>
+      <path d="M10 103H88L84 109H14Z" fill="#24272a"/>
+      <path d="M32 109l2-3h29l2 3" fill="#101213"/>
+    </g>
+    <path class="ncf-cycle" d="M39 131H81" stroke="#43a9e5" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
+  </g>`;
+};
+
+const siemensEQ = style => EQ700.get(style) || EQ900.get(style);
+const beforeSiemensEQ = SVG.coffee_maker;
+SVG.coffee_maker=c=>EQ900.has(c?.style)?eq900Front(c):EQ700.has(c?.style)?eq700Front(c):beforeSiemensEQ(c);

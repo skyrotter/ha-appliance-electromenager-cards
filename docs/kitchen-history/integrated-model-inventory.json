@@ -2049,6 +2049,30 @@
     {
       "value": "siemens_tq717d03",
       "label": "Siemens EQ700 TQ717D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq903d03",
+      "label": "Siemens EQ900 TQ903D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq903d09",
+      "label": "Siemens EQ900 TQ903D09 · Schwarz"
+    },
+    {
+      "value": "siemens_tq905d03",
+      "label": "Siemens EQ900 TQ905D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907d03",
+      "label": "Siemens EQ900 TQ907D03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907r03",
+      "label": "Siemens EQ900 TQ907R03 · Edelstahl"
+    },
+    {
+      "value": "siemens_tq907gb3",
+      "label": "Siemens EQ900 TQ907GB3 · Stainless steel"
     }
   ],
   "hob": [

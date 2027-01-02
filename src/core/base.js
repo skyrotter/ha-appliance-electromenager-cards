@@ -91,7 +91,7 @@ class ApplianceCardBase extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     if (this.constructor.kind==="oven" && HBG_DE.has(config.model)) config=categoryOvenConfig(config);
-    if (this.constructor.kind==="coffee_maker" && EQ700.has(config.style)) config=eq700Config(config);
+    if (this.constructor.kind==="coffee_maker" && siemensEQ(config.style)) config=siemensEQConfig(config);
     const gag = cfGagModel(this.constructor.kind, config);
     if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
@@ -164,7 +164,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (this._kind==="coffee_maker" && EQ700.has(this._cfgIn.style)) this._lastKey=null;
+      if (this._kind==="coffee_maker" && siemensEQ(this._cfgIn.style)) this._lastKey=null;
       if (this._kind==="oven" && HBG_DE.has(this._cfgIn.model)) this._lastKey=null;
       if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._cfgIn.model)) this._lastKey = null;
       if (stale) this._dv = deviceFill(categoryLaundryModel(this._kind,this._cfgIn)||(this._kind==="dishwasher"&&categoryDishModel(this._cfgIn))?null:this._kind === "coffee_maker" && lmModel(this._cfgIn) ? null : (this._kind === "coffee_maker" && (neffCoffeeModel(this._cfgIn)||siemensCoffeeModel(this._cfgIn)) ? {entity:"home_connect.sensor:operation_state",online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",remaining:"home_connect.sensor:finish_time|program_finish_time|remaining_time",progress:"home_connect.sensor:program_progress",program:"home_connect.select:active_program"} : deviceRules(this._kind,this._cfgIn)), this._cfgIn, hass);
@@ -257,7 +257,7 @@ class ApplianceCardBase extends HTMLElement {
       .concat(this._kind === "coffee_maker" && dlCoffeeModel(c) ? ["dl_connection", "dl_dispensing", "dl_descale", "dl_filter", "dl_counter"].map((k) => this._cfgIn[k]).filter((id) => typeof id === "string") : [])
       .concat(cfGagModel(this._kind,c) ? cfGagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
-      .concat(this._kind === "coffee_maker" && (EQ700.has(c.style)||juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
+      .concat(this._kind === "coffee_maker" && (siemensEQ(c.style)||juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))
@@ -719,7 +719,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     if (this._kind === "dishwasher" && BOSCH_SMI4.has(this._config.model)) ATTRS.push("restored","assumed_state");
     if (this._kind==="oven" && HBG_DE.has(this._config.model)) ATTRS.push("assumed_state");
-    if (this._kind==="coffee_maker" && EQ700.has(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
+    if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";

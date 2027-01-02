@@ -223,7 +223,7 @@ const ovCat_samsungOvenTemperature = (st,target=false) => st && (domainOf(st.ent
   (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
   /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 // Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
-const eq700Report=(c,m,hass)=>{
+const siemensEQReport=(c,m,hass)=>{
   const sensor=(id,key)=>{
     const s=hass.states[id], reg=hass.entities?.[id], device=hass.entities?.[c.entity]?.device_id;
     if (!id || !s || domainOf(id)!==(key?"sensor":"binary_sensor") ||
@@ -232,6 +232,12 @@ const eq700Report=(c,m,hass)=>{
         (reg?.platform && reg.platform!=="home_connect") ||
         (key && reg?.translation_key && reg.translation_key!==key) ||
         (device && reg?.device_id && device!==reg.device_id)) return null;
+    if (EQ900.has(c.style)) {
+      const attr=s.attributes||{};
+      if (key==="operation_state" && (attr.unit_of_measurement || (attr.device_class && attr.device_class!=="enum"))) return null;
+      if (key==="program_progress" && attr.device_class && attr.device_class!=="progress") return null;
+      if (!key && (attr.unit_of_measurement || (reg?.translation_key && !["connected","connectivity","appliance_connected"].includes(reg.translation_key)))) return null;
+    }
     return s;
   };
   const states={inactive:"idle",ready:"ready",delayedstart:"idle",run:"running",pause:"paused",
@@ -448,7 +454,7 @@ ApplianceCardBase.prototype._compute = function () {
     return m; // never fall through to generic power-based heat/brew/wash/zone estimations
   }
   if(kind==="oven"&&ovCat_whirlpoolModel(kind,c))return ovCat_whirlpoolReport(kind,this._cfgIn||c,m,hass);
-  if(kind==="coffee_maker" && EQ700.has(c.style))return eq700Report(c,m,hass);
+  if(kind==="coffee_maker" && siemensEQ(c.style))return siemensEQReport(c,m,hass);
   if(kind==="coffee_maker"&&(neffCoffeeModel(c)||siemensCoffeeModel(c)))return nativeCoffeeReport(c,m,hass);
   if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);

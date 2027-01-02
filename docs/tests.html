@@ -7197,6 +7197,57 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
+// Siemens EQ900 UK and Germany, explicit Home Connect operation only.
+{
+ const styles=[['TQ903D03','Edelstahl'],['TQ903D09','Schwarz'],['TQ905D03','Edelstahl'],['TQ907D03','Edelstahl'],['TQ907R03','Edelstahl'],['TQ907GB3','Stainless steel']];
+ const flat=a=>a.flatMap(f=>f.schema?flat(f.schema):[f]),opts=flat(customElements.get('appliance-coffee-maker-card').getConfigForm().schema).find(f=>f.name==='style').selector.select.options;
+ for(const [sku,finish] of styles)for(const view of [undefined,'side']){
+  const style='siemens_'+sku.toLowerCase(),name=sku+' '+view;
+  const cfg={type:'custom:appliance-coffee-maker-card',name:'Kitchen',title_layout:'stacked',layout:view?'split':'normal',style,view,finish:'red',entity:'sensor.operation',online:'binary_sensor.link',progress:'sensor.progress',program:'select.selected_program',power:'sensor.watts',switch:'switch.test',extra_controls:['switch.test'],tap_action:{action:'toggle'}};
+  const form=customElements.get('appliance-coffee-maker-card').getConfigForm(), saved=JSON.parse(JSON.stringify(cfg));
+  form.assertConfig?.(saved);
+  const names=flat(form.schema).map(f=>f.name);
+  ok(name+' editor fields and type',['entity','online','progress','style','title_layout'].every(k=>names.includes(k))&&saved.layout===cfg.layout&&saved.type===cfg.type&&saved.style===style,names.join(','));
+  const reports=(op='run',link='on',pct='38',unit='%')=>[mk(cfg.entity,op),mk(cfg.online,link,{device_class:'connectivity'}),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.power,1700,W),mk(cfg.switch,'on'),mk(cfg.program,'Latte')];
+  const c=card('coffee-maker',saved,reports(),'en'),q=s=>c.sr.querySelector(s),art=q('.eq900');
+  ok(name+' saved mappings and layout',['type','layout','title_layout','name','entity','online','progress','style'].every(k=>c.el._config[k]===cfg[k]));
+  const update=(...args)=>{c.el.hass=hassOf(reports(...args),'en');return c.el._compute()};
+  const motion=()=>getComputedStyle(q('.ncf-cycle')).animationName!=='none';
+  ok(name+' unique option',opts.filter(x=>x.value===style&&x.label==='Siemens EQ900 '+sku+' · '+finish).length===1);
+  ok(name+' front and finish',art?.dataset.model===sku&&art.dataset.finish===finish&&art.dataset.view===(view||'front')&&art.dataset.hoppers===(sku.startsWith('TQ907')?'2':'1')&&!q('.cf-stream,.cf-steam,.cf-level,.lcd,.cup'));
+  const b=art.getBBox();ok(name+' inside frame',b.x>=0&&b.y>=0&&b.x+b.width<=120&&b.y+b.height<=140);
+  for(const [op,status] of [['inactive','idle'],['ready','ready'],['run','running'],['delayedstart','idle'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','idle'],['on','unavailable'],['brewing','unavailable'],['unknown','unavailable'],['unavailable','unavailable']]){
+   const m=update(op);
+   ok(name+' '+op,has(c,'st-'+status)&&motion()===(op==='run'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)&&m.progress===(op==='run'?38:null)&&!m.program&&!m.remaining,c.wrap.className);
+  }
+  for(const [pct,unit] of [['01x','%'],['-1','%'],['101','%'],['42','W']])ok(name+' invalid progress '+pct,update('run','on',pct,unit).progress===null);
+  for(const link of ['off','unknown','unavailable'])ok(name+' offline '+link,update('run',link).status==='unavailable'&&!motion());
+  const h=hassOf(reports(),'en');h.entities={[cfg.entity]:{platform:'home_connect',device_id:'one'},[cfg.progress]:{device_id:'two'}};c.el.hass=h;
+  ok(name+' separate device ignored',c.el._compute().progress===null);
+  const other=hassOf(reports(),'en');other.states[cfg.entity].attributes.restored=true;c.el.hass=other;
+  ok(name+' restored status ignored',has(c,'st-unavailable')&&!motion());
+  const valid=()=>{
+   const h=hassOf(reports(),'en');
+   h.entities=Object.fromEntries([[cfg.entity,'operation_state'],[cfg.progress,'program_progress'],[cfg.online,null]].map(([id,translation_key])=>[id,{device_id:'one',platform:'home_connect',translation_key}]));
+   return h;
+  };
+  for(const field of ['entity','online','progress']){
+   for(const bad of ['platform','translation_key','assumed_state','restored','unit_of_measurement','device_class']){
+    const h=valid(),id=cfg[field];
+    if(['platform','translation_key'].includes(bad))h.entities[id][bad]='unrelated';
+    else h.states[id].attributes[bad]=bad==='unit_of_measurement'?'W':bad==='device_class'?'power':true;
+    c.el.hass=h;const m=c.el._compute();
+    ok(name+' reject '+field+' '+bad,m.progress===null&&(field==='progress'?m.status==='running':m.status==='unavailable'&&!motion()));
+   }
+  }
+  const otherLink=valid();otherLink.entities[cfg.online].device_id='other';c.el.hass=otherLink;
+  ok(name+' unrelated connectivity',has(c,'st-unavailable')&&!motion());
+  c.el.hass=valid();ok(name+' correct registry recovers',c.el._compute().progress===38);
+  update();q('.illus').click();ok(name+' recovery read only',has(c,'st-running')&&!c.el._hass.calls.length&&!c.el._config.switch&&!c.el._config.power&&!c.el._config.extra_controls.length);
+  c.el.remove();
+ }
+}
+
 // Siemens EQ700 Germany, explicit Home Connect operation only.
 {
  const styles=[['TP705D01','Grau'],['TP707D06','Silber'],['TQ703D07','Inox silver metallic'],['TQ707D03','Edelstahl'],['TQ713D03','Edelstahl'],['TQ715D03','Edelstahl, Weiß'],['TQ717D03','Edelstahl']];

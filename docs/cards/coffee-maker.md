@@ -267,7 +267,7 @@ See [Bosch exact connected models](bosch-uk-coffee.md).
 
 See [NEFF exact connected models](neff-coffee.md).
 
-See [Siemens UK built-in models](siemens-coffee.md) and [Siemens EQ700 Classic and Integral models](siemens-eq700.md).
+See [Siemens UK built-in models](siemens-coffee.md) and [Siemens EQ700 Classic and Integral models](siemens-eq700.md). See [EQ900 UK and German models](siemens-eq900.md) for the new freestanding range.
 
 See [Miele exact connected models](miele-coffee.md).
 
@@ -277,7 +277,7 @@ See [Gaggenau exact connected coffee models](gaggenau-coffee.md).
 
 <p align="center"><img src="../coffee-maker-verified-category.gif" width="720" alt="Actual card renderer with nine verified connected coffee brands and distinct explicitly reported activity cues"></p>
 
-The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **91 new style options and 97 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 10, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 5, Melitta 5, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
+The existing six coffee styles and aliases remain available, including Philips LatteGo and the original Eletta Explore photograph. The consolidated addition has **97 new style options and 103 exact front/finish selections** (NEFF Flex has four genuine trim choices on each of two models). Source-backed ranges: Bosch 2, NEFF 4 models/10 trim selections, Siemens 16, Miele 19 model/finish options, Sage 2, La Marzocco 27, JURA 5, Melitta 5, De’Longhi 12, Gaggenau 5. Scope is bounded by exact manufacturer and integration evidence, not a statement that every current global variant is supported. The De’Longhi BLE and Wi-Fi status profiles remain separate, Miele source status enums are not Home Connect enums, and La Marzocco brew or De’Longhi BLE dispensing is animated only if provided by the actual mapped sensor. Jura native connection and poll failures invalidate the displayed state immediately. No newly inferred brewing, heat or dispensing or new native machine controls have been added.
 
 The consolidated branch extracts coffee-only portions of existing mixed kitchen branches Bosch #1172 and Siemens/NEFF #1175, and Gaggenau staging. Original branches and unrelated appliances stay unchanged. Do not merge this category alongside redundant coffee sections without semantic reconciliation; if those kitchen PRs land first, reconcile by exact key and preserve every already merged model and unrelated category. The original multi-category Gaggenau evidence and unpublished branch are preserved separately. All images are actual card renderings with simulated reported HA states; no real-device validation. Existing model-specific previews are retained.
 
