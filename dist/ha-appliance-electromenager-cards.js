@@ -9731,7 +9731,9 @@ const neffDwFront = ({sku, excellent}) => {
 };
 
 // Shared 598 × 815 mm fitted front, illustrated fascia and external status cues.
-const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
+const semiIntegratedFront = (cls, brand, sku, finish, fascia, width = 598) => {
+  const w = width === 598 ? 85.12 : 116 * width / 815;
+  const x = width === 598 ? 17.44 : 60 - w / 2;
   return `<defs>${DEFS}
     <linearGradient id="ID-ndw-inox">
       <stop stop-color="#7b7f82"/><stop offset=".25" stop-color="#bcbfc3"/>
@@ -9748,13 +9750,13 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
     </pattern>
   </defs>
   <g class="${cls}" data-model="${sku}" data-view="front" data-finish="${finish}" role="img" aria-label="${brand} ${sku}">
-    <ellipse cx="60" cy="130" rx="46" ry="3" fill="url(#ID-shadow)"/>
-    <rect x="19" y="115" width="82" height="13" fill="#807c76"/>
-    <rect x="17.44" y="12" width="85.12" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
-    <path d="M17.5 117H102.5V128H17.5Z" fill="#302c27" opacity=".29"/>
-    <path d="M17.5 117H102.5" stroke="#4c4944" stroke-width="1.1"/>
-    <rect x="17.44" y="12" width="85.12" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
-    <rect x="17.5" y="12" width="85" height="16.5" fill="url(#ID-ndw-brush)"/>
+    <ellipse cx="60" cy="130" rx="${width===598?46:w/2+3}" ry="3" fill="url(#ID-shadow)"/>
+    <rect x="${width===598?19:x+1.5}" y="115" width="${width===598?82:w-3}" height="13" fill="#807c76"/>
+    <rect x="${x}" y="12" width="${w}" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
+    <path d="M${width===598?17.5:x} 117H${width===598?102.5:x+w}V128H${width===598?17.5:x}Z" fill="#302c27" opacity=".29"/>
+    <path d="M${width===598?17.5:x} 117H${width===598?102.5:x+w}" stroke="#4c4944" stroke-width="1.1"/>
+    <rect x="${x}" y="12" width="${w}" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
+    <rect x="${width===598?17.5:x}" y="12" width="${width===598?85:w}" height="16.5" fill="url(#ID-ndw-brush)"/>
     ${fascia}
     <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
       <path d="M29 135H81" stroke-dasharray="8 6"/>
@@ -9856,7 +9858,7 @@ const BOSCH_SMI6 = new Map([
 ].map(([sku, badge, buttons, grip]) => ["bosch_" + sku.toLowerCase(), {
   sku, badge, buttons, grip, finish: sku === "SMI6ZBS02D" ? "Edelstahl" : "Gebürsteter Stahl"
 }]));
-const bshSemiModel = key => BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key);
+const bshSemiModel = key => BOSCH_SMI4.has(key) || BOSCH_SMI6.has(key) || SIEMENS_SN53.has(key) || BOSCH_SPI.has(key);
 
 const smi6Front = ({sku, badge, buttons, grip, finish}) => {
   const bank = x => Array.from({length:buttons ? 6 : 4}, (_,i) => `
@@ -9881,6 +9883,47 @@ const smi6Front = ({sku, badge, buttons, grip, finish}) => {
 };
 const BEFORE_SMI6 = SVG.dishwasher;
 SVG.dishwasher = c => BOSCH_SMI6.has(c.model) ? smi6Front(BOSCH_SMI6.get(c.model)) : BEFORE_SMI6(c);
+
+// 448 mm Bosch semi-integrated dishwashers. The furniture below the fascia is illustrative.
+const BOSCH_SPI = new Map([
+  "SPI2HKS42E", "SPI2IKS10E", "SPI4HKS49E", "SPI4HMS49E",
+  "SPI6YMS14E", "SPI6ZMS29E", "SPI6ZMS35E"
+].map(sku => ["bosch_" + sku.toLowerCase(), sku]));
+
+const spiFront = sku => {
+  const touch = sku.startsWith("SPI6"), series4 = sku.startsWith("SPI4");
+  const buttonCount = series4 ? 6 : 4;
+  const bank = x => Array.from({length:buttonCount}, (_, i) => {
+    const step = 15.2 / buttonCount;
+    return `<g transform="translate(${x+i*step} 0)">
+      <rect width="${step-.14}" height="1.4" rx=".16" fill="url(#ID-ndw-grip)"/>
+      <path d="M.32 2.2h${step-.78}m${.78-step} .65h${step-1}" stroke="#b6b7b8" stroke-width=".18"/>
+    </g>`;
+  }).join("");
+  const keys = x => Array.from({length:8}, (_, i) => `
+    <g transform="translate(${x+(i%4)*3.48} ${Math.floor(i/4)*2.35})">
+      <circle r=".43" fill="none" stroke="#afafb3" stroke-width=".17"/>
+      <path d="M-1 .92H1" stroke="#a9aaad" stroke-width=".17"/>
+    </g>`).join("");
+  const y = touch ? 14 : 15.35, rail = touch ? 21.1 : 20.1;
+  return semiIntegratedFront("spi-dw", "Bosch", sku, "brushed-steel", `
+    <g transform="translate(60 0)">
+      <rect x="-20.3" y="${y}" width="40.6" height="${26.2-y}" rx=".25" fill="#18191b" stroke="#545557" stroke-width=".25"/>
+      <rect x="-20" y="${rail}" width="40" height="1.95" fill="url(#ID-ndw-inox)"/>
+      <text y="${rail+1.55}" text-anchor="middle" font-size="1.65" font-weight="bold" fill="#515153">BOSCH</text>
+      <rect x="-20" y="${rail+2}" width="40" height="${24.1-rail}" fill="${sku==='SPI6ZMS35E'?'url(#ID-ndw-inox)':'url(#ID-ndw-grip)'}"/>
+      <rect x="-3.55" y="${y+.5}" width="7.1" height="${rail-y-1}" rx=".34" fill="#2b2c2f"/>
+      ${touch ? `<g transform="translate(0 15.7)">${keys(-16)}${keys(5.6)}</g>
+        <path d="M-17.9 14.2v6.6M17.9 14.2v6.6" stroke="#65656a" stroke-width=".2"/>` :
+        `<g transform="translate(0 16)">${bank(-19.5)}${bank(4.3)}</g>
+        <g fill="url(#ID-ndw-inox)" stroke="#53565b" stroke-width=".28">
+          <circle cx="-23.1" cy="17.7" r="1.58"/><circle cx="23.1" cy="17.7" r="1.58"/>
+        </g>`}
+      <text x="-21.05" y="26" text-anchor="end" font-size=".97" fill="#323439">${touch?"PerfectDry":series4?"SilencePlus":"Silence"}</text>
+    </g>`, 448);
+};
+const BEFORE_SPI = SVG.dishwasher;
+SVG.dishwasher = c => BOSCH_SPI.has(c.model) ? spiFront(BOSCH_SPI.get(c.model)) : BEFORE_SPI(c);
 
 // Siemens EQ700 Germany. Front widths 309 mm (classic) or 352 mm (integral).
 const EQ700 = new Map([
@@ -12349,7 +12392,7 @@ const semiIntegratedReport = (c, m, hass) => {
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
     if (!bshSemiModel(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
     const device = hass.entities?.[c.entity]?.device_id;
@@ -16170,7 +16213,8 @@ const lgKitchenForm = (kind) => {
       ...Object.entries(HON_DISH).map(([value,m])=>({value,label:value.replace(/_/g," ").toUpperCase()+" · "+(m.finish||"Integrated cabinet").replaceAll("_"," ")})),
       ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
-      ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
+      ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
+      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -17358,11 +17402,11 @@ margin-top: 1.5px !important;
 .wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
-:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
 .neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
-.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
 @keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
-@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) .ndw-cycle { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { animation:none!important; } }
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }

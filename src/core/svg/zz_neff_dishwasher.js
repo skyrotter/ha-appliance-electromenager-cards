@@ -22,7 +22,9 @@ const neffDwFront = ({sku, excellent}) => {
 };
 
 // Shared 598 × 815 mm fitted front, illustrated fascia and external status cues.
-const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
+const semiIntegratedFront = (cls, brand, sku, finish, fascia, width = 598) => {
+  const w = width === 598 ? 85.12 : 116 * width / 815;
+  const x = width === 598 ? 17.44 : 60 - w / 2;
   return `<defs>${DEFS}
     <linearGradient id="ID-ndw-inox">
       <stop stop-color="#7b7f82"/><stop offset=".25" stop-color="#bcbfc3"/>
@@ -39,13 +41,13 @@ const semiIntegratedFront = (cls, brand, sku, finish, fascia) => {
     </pattern>
   </defs>
   <g class="${cls}" data-model="${sku}" data-view="front" data-finish="${finish}" role="img" aria-label="${brand} ${sku}">
-    <ellipse cx="60" cy="130" rx="46" ry="3" fill="url(#ID-shadow)"/>
-    <rect x="19" y="115" width="82" height="13" fill="#807c76"/>
-    <rect x="17.44" y="12" width="85.12" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
-    <path d="M17.5 117H102.5V128H17.5Z" fill="#302c27" opacity=".29"/>
-    <path d="M17.5 117H102.5" stroke="#4c4944" stroke-width="1.1"/>
-    <rect x="17.44" y="12" width="85.12" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
-    <rect x="17.5" y="12" width="85" height="16.5" fill="url(#ID-ndw-brush)"/>
+    <ellipse cx="60" cy="130" rx="${width===598?46:w/2+3}" ry="3" fill="url(#ID-shadow)"/>
+    <rect x="${width===598?19:x+1.5}" y="115" width="${width===598?82:w-3}" height="13" fill="#807c76"/>
+    <rect x="${x}" y="12" width="${w}" height="116" rx=".65" fill="url(#ID-ndw-front)" stroke="#656666" stroke-width=".45"/>
+    <path d="M${width===598?17.5:x} 117H${width===598?102.5:x+w}V128H${width===598?17.5:x}Z" fill="#302c27" opacity=".29"/>
+    <path d="M${width===598?17.5:x} 117H${width===598?102.5:x+w}" stroke="#4c4944" stroke-width="1.1"/>
+    <rect x="${x}" y="12" width="${w}" height="16.5" rx=".45" fill="url(#ID-ndw-inox)" stroke="#45474a" stroke-width=".32"/>
+    <rect x="${width===598?17.5:x}" y="12" width="${width===598?85:w}" height="16.5" fill="url(#ID-ndw-brush)"/>
     ${fascia}
     <g class="ndw-cycle" fill="none" stroke="#45b6e8" stroke-width="1.5" stroke-linecap="round">
       <path d="M29 135H81" stroke-dasharray="8 6"/>

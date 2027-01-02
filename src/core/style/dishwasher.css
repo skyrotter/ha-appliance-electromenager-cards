@@ -93,8 +93,8 @@
 .wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
 .wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}
 
-:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
+:is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) :is(.ndw-cycle,.ndw-lock,.ndw-open) { opacity:0; }
 .neff-door-open .ndw-open, .neff-door-locked .ndw-lock { opacity:1; }
-.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
+.st-running:not(.halted) :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { opacity:1; animation:ndw-cycle 1.6s linear infinite; }
 @keyframes ndw-cycle { to { stroke-dashoffset:-28; } }
-@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw) .ndw-cycle { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { :is(.neff-dw,.smi4-dw,.smi6-dw,.sn53-dw,.spi-dw) .ndw-cycle { animation:none!important; } }

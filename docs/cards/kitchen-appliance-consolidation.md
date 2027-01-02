@@ -8,6 +8,7 @@ This single kitchen-appliance contribution integrates connected ovens, refrigera
 - [Laundry and dishwasher models](laundry-category-consolidation.md)
 - [Bosch Serie 4 SMI4 semi-integrated dishwashers](bosch-smi4.md)
 - [Bosch Serie 6 SMI6 semi-integrated dishwashers](bosch-smi6.md)
+- [Bosch SPI slimline semi-integrated dishwashers](bosch-spi.md)
 - [Siemens iQ300 SN53 semi-integrated dishwashers](siemens-sn53.md)
 - [NEFF S145 semi-integrated dishwashers](neff-s145.md)
 - [Refrigerator models](fridge-category-models.md)

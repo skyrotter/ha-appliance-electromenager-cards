@@ -338,7 +338,7 @@ const semiIntegratedReport = (c, m, hass) => {
     pause:"paused", actionrequired:"attention", finished:"finished", error:"error", aborting:"idle" };
   const reported = (id, key) => {
     if (!bshSemiModel(c.model)) return true;
-    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
+    if ((BOSCH_SMI6.has(c.model) || SIEMENS_SN53.has(c.model) || BOSCH_SPI.has(c.model)) && ((hass.states[id]?.entity_id ?? id) !== id ||
         (key !== "program_progress" && hass.states[id]?.attributes?.unit_of_measurement))) return false;
     const attr = hass.states[id]?.attributes, reg = hass.entities?.[id];
     const device = hass.entities?.[c.entity]?.device_id;

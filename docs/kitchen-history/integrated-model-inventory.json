@@ -1499,6 +1499,34 @@
     {
       "value": "siemens_sn53hs60ce",
       "label": "Siemens SN53HS60CE · 598 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi2hks42e",
+      "label": "Bosch SPI2HKS42E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi2iks10e",
+      "label": "Bosch SPI2IKS10E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi4hks49e",
+      "label": "Bosch SPI4HKS49E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi4hms49e",
+      "label": "Bosch SPI4HMS49E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6yms14e",
+      "label": "Bosch SPI6YMS14E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6zms29e",
+      "label": "Bosch SPI6ZMS29E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "bosch_spi6zms35e",
+      "label": "Bosch SPI6ZMS35E · 448 mm · Gebürsteter Stahl"
     }
   ],
   "fridge": [
