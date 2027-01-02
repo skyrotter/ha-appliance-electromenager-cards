@@ -8,6 +8,7 @@ The earlier Eufy source and demo files are retained for provenance. The current 
 - [Tapo and Reolink front views, sources and entity mapping](camera-reported-fronts.md) · [Synthetic preview](camera-reported-fronts.png)
 - **camera**: [camera-native-category-sources.md](camera-native-category-sources.md), [camera-native-category.gif](camera-native-category.gif)
 - **video-doorbell**: [eufy-video-doorbell-native-category.gif](eufy-video-doorbell-native-category.gif), [video-doorbell-native-category-sources.md](video-doorbell-native-category-sources.md)
+- [Aqara contact fronts and HA reports](cards/aqara-contacts.md) · [Synthetic demo](aqara-contacts.gif)
 - **door-sensor**: [door-sensor-native-category-sources.md](door-sensor-native-category-sources.md), [door-sensor-native-category.gif](door-sensor-native-category.gif)
 - **motion-sensor**: [motion-sensor-native-category-sources.md](motion-sensor-native-category-sources.md), [motion-sensor-native-category.gif](motion-sensor-native-category.gif)
 - **smoke-detector**: [smoke-detector-native-category-sources.md](smoke-detector-native-category-sources.md), [smoke-detector-native-category.gif](smoke-detector-native-category.gif)

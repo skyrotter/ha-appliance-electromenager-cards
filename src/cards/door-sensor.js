@@ -521,8 +521,44 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     ? { ...c, model: packIds[c.model] } : c;
 
   const isSS=m=>SS.has(m,'entry'),isHue=m=>HD.has(m,'contact'),isAbode=m=>ABODE.opts('door').some(x=>x.value===m);
-  const namedContact=c=>efEntry(c.model)||Object.hasOwn(SHELLY_CONTACT,c.model)||!!waveDoor(c)||Object.hasOwn(contacts,c.model)||isSS(c.model)||isHue(c.model)||isAbode(c.model);
+  const aqContacts={
+    aqara_mccgq11lm_white:{label:'Aqara MCCGQ11LM',platform:'mqtt'},
+    aqara_p2_white:{label:'Aqara P2',platform:'matter'}
+  };
+  const aq=m=>Object.hasOwn(aqContacts,m)?aqContacts[m]:null;
+  const aqFront=m=>{
+    const p2=m.platform==='matter';
+    return `<svg class="aq-contact" viewBox="0 0 240 190" role="img" aria-label="${m.label}" data-view="front">
+      <defs>
+        <linearGradient id="aq-shell"><stop stop-color="#c4c8cc"/><stop offset=".18" stop-color="#f4f5f6"/><stop offset=".5" stop-color="#fff"/><stop offset=".82" stop-color="#f5f5f6"/><stop offset="1" stop-color="#c5c8cc"/></linearGradient>
+        <linearGradient id="aq-cap" x2="0" y2="1"><stop stop-color="#90949b" stop-opacity=".35"/><stop offset=".18" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#90949b" stop-opacity=".3"/></linearGradient>
+      </defs>
+      <g fill="url(#aq-shell)" stroke="#b5b8bd" stroke-width=".8">
+      ${p2?`
+        <rect x="76" y="10" width="44" height="154" rx="22"/>
+        <rect x="76" y="10" width="44" height="154" rx="22" fill="url(#aq-cap)"/>
+        <rect x="149" y="81" width="23" height="72" rx="11.5"/>
+        <rect x="149" y="81" width="23" height="72" rx="11.5" fill="url(#aq-cap)"/>
+        <circle cx="89" cy="137" r="9.5" fill="#f5f5f5"/><circle cx="89" cy="118" r="1" fill="#aaa"/>`:`
+        <rect x="55" y="20" width="77" height="144" rx="20"/>
+        <rect x="58" y="21" width="71" height="140" rx="18" fill="#fafafb"/>
+        <rect x="153" y="47" width="38" height="90" rx="13"/>
+        <rect x="155" y="48" width="34" height="86" rx="11" fill="#fafafb"/>
+        <circle cx="94" cy="121" r="1.15" fill="#aaa"/>
+        <path d="M129 92h3m21 0h2" stroke="#999"/>`}
+      </g>
+      <path class="aq-report" d="M96 178h48" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </svg>`;
+  };
+  const aqCss=`
+    .unknown .aq-report,.unavailable .aq-report{display:none}
+    .open .aq-report{stroke-dasharray:18 12}
+    @keyframes aq-report-pulse{50%{opacity:.35}}
+    @media(prefers-reduced-motion:no-preference){.open:not(.noanim) .aq-report{animation:aq-report-pulse 2.4s ease-in-out infinite}}
+  `;
+  const namedContact=c=>!!aq(c.model)||efEntry(c.model)||Object.hasOwn(SHELLY_CONTACT,c.model)||!!waveDoor(c)||Object.hasOwn(contacts,c.model)||isSS(c.model)||isHue(c.model)||isAbode(c.model);
   const nativeOptions=()=>[
+    ...Object.entries(aqContacts).map(([value,m])=>({value,label:m.label+" · White"})),
     {value:EUFY_ENTRY,label:'eufy Entry Sensor T8900 (white)'},{value:EUFY_ENTRY_E20,label:'eufy Entry Sensor E20 T90E0 (white)'},
     ...Object.entries(SHELLY_CONTACT).map(([value,p])=>({value,label:p[0]})),
     ...Object.entries(WAVE_DOOR).map(([value,p])=>({value,label:'Shelly '+p.label})),
@@ -533,6 +569,11 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     if(!namedContact(c))return ABODE.m(c)?{...c,model:'front_door'}:c;
     if(isAbode(c.model)){const out=ABODE.config(c);if(selectedDevices(c).length>1)out.entity=false;return out;}
     const out=Object.fromEntries(Object.entries(c).filter(([k])=>['type','model','name','device','entity','entity_battery','entity_tamper','entity_illuminance','entity_tilt','view','compact','language','locale','animations','illustration_size','transparent','tile_background','tile_order','labels','show_status','show_battery','show_since','open_alert_minutes','battery_low'].includes(k)));
+    if(aq(c.model)){
+      delete out.entity_battery;
+      out.show_battery=false;
+      out.open_alert_minutes=0;
+    }
     if(!waveDoor(c)){delete out.entity_illuminance;delete out.entity_tilt;}if(c.model!==EUFY_ENTRY_E20)delete out.entity_tamper;return out;
   };
   const selectedDevices=c=>Array.isArray(c.device)?c.device:c.device?[c.device]:[];
@@ -540,6 +581,12 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     if(typeof id!=='string'||!domain.some(d=>id.startsWith(d+'.')))return null;
     const c=self._c,ids=selectedDevices(c),entry=self._hass?.entities?.[id];
     if(ids.length>1||entry&&ids.length===1&&entry.device_id!==ids[0])return null;
+    const profile=aq(c.model);
+    if(profile){
+      const s=self._st(id);
+      if(!/^binary_sensor\.[a-z0-9_]+$/.test(id)||s?.entity_id!==id||s.attributes?.assumed_state||
+        s.attributes?.device_class!=='door'||(entry?.platform&&entry.platform!==profile.platform))return null;
+    }
     if(entry&&isSS(c.model)&&entry.platform&&entry.platform!=='simplisafe')return null;
     if(entry&&isHue(c.model)&&entry.platform&&entry.platform!=='hue')return null;
     return self._st(id);
@@ -568,6 +615,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
   class ApplianceDoorSensorCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(c={}) {
+      if (aq(c.model)) return {};
       if (isAbode(c.model)) return ABODE.rules(c);
       if (namedContact(c)) return selectedDevices(c).length>1?{}:{entity:'binary_sensor@door+one;binary_sensor@window+one;binary_sensor@opening+one;binary_sensor@garage_door+one',entity_battery:'binary_sensor@battery+one;sensor@battery+one'};
       return {
@@ -626,13 +674,13 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
-    _title() { const m = this._c.model; return this._c.name || (Object.hasOwn(SHELLY_CONTACT,m)?SHELLY_CONTACT[m][0]:waveDoor(this._c)?'Shelly '+waveDoor(this._c).label:Object.hasOwn(contacts,m)?'SONOFF '+contacts[m]:isSS(m)?SS.name(m):isHue(m)?HD.name(m):m === EUFY_ENTRY ? 'eufy Entry Sensor T8900' : m===EUFY_ENTRY_E20 ? 'eufy Entry Sensor E20 T90E0' : USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
+    _title() { const m = this._c.model; return this._c.name || aq(m)?.label || (Object.hasOwn(SHELLY_CONTACT,m)?SHELLY_CONTACT[m][0]:waveDoor(this._c)?'Shelly '+waveDoor(this._c).label:Object.hasOwn(contacts,m)?'SONOFF '+contacts[m]:isSS(m)?SS.name(m):isHue(m)?HD.name(m):m === EUFY_ENTRY ? 'eufy Entry Sensor T8900' : m===EUFY_ENTRY_E20 ? 'eufy Entry Sensor E20 T90E0' : USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
 
     _build() {
       const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model], eufy = efEntry(this._c.model), e20=this._c.model===EUFY_ENTRY_E20,wd=waveDoor(this._c);
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${eufy ? EF_ENTRY_CSS : ''}${e20?EF_E20_CSS:''}${wd?WAVE_DOOR_CSS:''}${Object.hasOwn(contacts,this._c.model)?sonoffStyle:''}${isSS(this._c.model)?SS.css:''}${isHue(this._c.model)?HD.css:''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${aq(this._c.model)?aqCss:""}${ring ? RING_CSS : ''}${eufy ? EF_ENTRY_CSS : ''}${e20?EF_E20_CSS:''}${wd?WAVE_DOOR_CSS:''}${Object.hasOwn(contacts,this._c.model)?sonoffStyle:''}${isSS(this._c.model)?SS.css:''}${isHue(this._c.model)?HD.css:''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        ${eufy ? (e20?EF_E20:EF_ENTRY) : Object.hasOwn(SHELLY_CONTACT,this._c.model)?shellyContactArt(this._c.model,this._c.view):wd?waveDoorArt(wd,this._title()):Object.hasOwn(contacts,this._c.model)?contactFace(contacts[this._c.model]):isSS(this._c.model)?SS.svg(this._c.model):isHue(this._c.model)?HD.svg(this._c.model):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${aq(this._c.model)?aqFront(aq(this._c.model)):eufy ? (e20?EF_E20:EF_ENTRY) : Object.hasOwn(SHELLY_CONTACT,this._c.model)?shellyContactArt(this._c.model,this._c.view):wd?waveDoorArt(wd,this._title()):Object.hasOwn(contacts,this._c.model)?contactFace(contacts[this._c.model]):isSS(this._c.model)?SS.svg(this._c.model):isHue(this._c.model)?HD.svg(this._c.model):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
           ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
         <div class="chips" id="dschips"></div>${wd?'<div class="wave-door-extra"><span id="wdlux"></span><span id="wdtilt"></span></div>':''}
@@ -690,10 +738,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const ts=e20?nativeRead(this,c.entity_tamper,['binary_sensor']):null,tamper=ts&&(!ts.attributes?.device_class||ts.attributes.device_class==='tamper')?ts:null;
       const tamperClass=e20&&c.entity_tamper?(tamper?.state==='on'?' ef-tampered':!tamper||tamper.state==='unavailable'?' ef-tamper-offline':tamper.state!=='off'?' ef-tamper-missing':''):'';
       if(e20){const title=r.querySelector('.ef-tamper-sign title');if(title)title.textContent=window.applianceEditorLabel(RK.label('entity_tamper'),this._hass);}
-      card.className = `${st}${tamperClass}${native?' native-contact':''}${(Object.hasOwn(SHELLY_CONTACT,c.model)||wd)&&c.compact?' shelly-compact':''}${Object.hasOwn(contacts,c.model)&&c.compact?' compact':''}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${tamperClass}${native?' native-contact':''}${(aq(c.model)||Object.hasOwn(SHELLY_CONTACT,c.model)||wd)&&c.compact?' shelly-compact':''}${Object.hasOwn(contacts,c.model)&&c.compact?' compact':''}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       if(wd){const lux=waveDoorMeasure(nativeRead(this,c.entity_illuminance,['sensor']),'illuminance',['lx'],0,1000000),tilt=waveDoorMeasure(nativeRead(this,c.entity_tilt,['sensor']),'angle',['°'],0,180);r.getElementById('wdlux').textContent=Number.isFinite(lux)?Math.round(lux)+' lx':'';r.getElementById('wdtilt').textContent=Number.isFinite(tilt)?Math.round(tilt)+'°':'';}
       r.getElementById('dstitle').textContent = this._title();
-      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st==='unknown'&&Object.hasOwn(contacts,c.model)?'reported_unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st==='unknown'&&(aq(c.model)||Object.hasOwn(contacts,c.model))?'reported_unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left || wet); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0) && !rS); // hauteur réservée : la tuile ne change plus de taille à l'alerte
       al.querySelector('ha-icon').setAttribute('icon', wet ? 'mdi:weather-pouring' : 'mdi:clock-alert-outline');
       al.querySelector('span').textContent = wet ? this._t('rain_open') : left ? this._t('open_for').replace('{time}', this._dur(s)) : '';
@@ -767,18 +815,18 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
       this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
-        { name: 'device', selector: { device: { multiple: !namedContact(this._c) } } },
+        ...(aq(this._c.model)?[]:[{ name: 'device', selector: { device: { multiple: !namedContact(this._c) } } }]),
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS), ...nativeOptions()] } } },
         ...(namedContact(this._c)?[
           ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}]:[]),
-          ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)||waveDoor(this._c)||Object.hasOwn(contacts,this._c.model)?[{name:'compact',selector:{boolean:{}}}]:[]),
+          ...(aq(this._c.model)||Object.hasOwn(SHELLY_CONTACT,this._c.model)||waveDoor(this._c)||Object.hasOwn(contacts,this._c.model)?[{name:'compact',selector:{boolean:{}}}]:[]),
           {name:'entity',required:true,selector:{entity:{domain:'binary_sensor'}}},
-          ...(!isAbode(this._c.model)?[{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}},{name:'open_alert_minutes',selector:{number:{min:0,max:1440,step:1,mode:'box',unit_of_measurement:'min'}}}]:[]),
+          ...(!aq(this._c.model)&&!isAbode(this._c.model)?[{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}},{name:'open_alert_minutes',selector:{number:{min:0,max:1440,step:1,mode:'box',unit_of_measurement:'min'}}}]:[]),
           ...(this._c.model===EUFY_ENTRY_E20?RK.fields('tamper'):[]),
           ...(waveDoor(this._c)?[{name:'entity_illuminance',selector:{entity:{domain:'sensor',device_class:'illuminance'}}},{name:'entity_tilt',selector:{entity:{domain:'sensor'}}}]:[]),
           {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
-          {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),bool('show_since'),bool('animations')]},
+          {type:'grid',name:'',schema:[bool('show_status'),...(aq(this._c.model)?[]:[bool('show_battery')]),bool('show_since'),bool('animations')]},
         ]:[
         ...RK.finish(RINGS, this._c),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },

@@ -1,6 +1,7 @@
 # Door and window sensor
 
 `custom:appliance-door-sensor-card`
+See [Aqara EU contact sensors](aqara-contacts.md) for the white MCCGQ11LM and P2 fronts.
 
 <p align="center"><img src="../door-sensor.gif" width="320" alt="Door sensor card"></p>
 
