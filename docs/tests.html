@@ -2129,6 +2129,21 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('plant-monitor',E,S(12)); ok('plant dry (min_moisture 20 par défaut)',/^dry/.test(hc(c))&&bd(c)==="Besoin d'eau"&&c.sr.querySelector('.tile[data-k=moisture]').classList.contains('bad'),hc(c)+bd(c));
  c=card('plant-monitor',{...E,min_moisture:10},S(12)); ok('plant min_moisture option',/^ok/.test(hc(c)),hc(c));
  c=card('plant-monitor',{...E,min_temperature:10},S(45,6)); ok('plant cold alert',/^alert/.test(hc(c))&&/froid/.test(bd(c))&&c.sr.querySelector('.tile[data-k=temperature]').classList.contains('warn'),hc(c)+bd(c));
+ for(const [reading,unit,min,scale,expected] of [
+   [10,'°C',10,undefined,'ok'],[35,'°C',10,undefined,'ok'],['9,8','°C','10,5',undefined,'alert'],
+   [-1,'°C',0,undefined,'alert'],[49,'°F',50,undefined,'alert'],[45,'°F',10,'°C','alert'],
+   [50,'°F',10,'°C','ok'],[9,'°C',50,'°F','alert'],[10,'°C',50,'°F','ok'],
+   [1,'%',10,undefined,'unavailable'],[6,'°C','10x',undefined,'unavailable'],
+   ...['unknown','unavailable','','6abc','Infinity'].map(v=>[v,'°C',10,undefined,'unavailable'])
+ ]){
+   c=card('plant-monitor',{...E,min_temperature:min,min_temperature_unit:scale},[mk('sensor.m',45,P),mk('sensor.t',reading,{unit_of_measurement:unit})],'en');
+   ok('plant '+reading+unit+' min '+min+(scale||'')+' '+expected,hc(c).startsWith(expected)&&c.sr.querySelector('[data-k=temperature]').classList.contains('warn')===(expected==='alert'),hc(c));
+ }
+ c=card('plant-monitor',{entity_moisture:'sensor.m',min_temperature:10},S(45));
+ ok('plant missing temperature mapping',hc(c)==='unavailable',hc(c));
+ c=card('plant-monitor',{...E,min_temperature:10,model:'lg_tiiun',lamps:['sensor.status']},[...S(45,6),mk('sensor.status','power_on')],'en');
+ for(let i=0;i<200&&!c.sr.querySelector('.lgh-shelf');i++)await new Promise(resolve=>setTimeout(resolve,20));
+ ok('plant LG status preserves cold warning',bd(c)==='Too cold'&&c.sr.querySelector('.lgh-shelf'),bd(c));
  c=card('plant-monitor',E,S(45,6)); ok('plant no threshold -> no alert',/^ok/.test(hc(c)),hc(c));
  c=card('plant-monitor',{...E,min_brightness:1000},S(45,21,400,300)); ok('plant dark alert',/^alert/.test(hc(c))&&/lumière/.test(bd(c)),hc(c)+bd(c));
  c=card('plant-monitor',{...E,min_conductivity:200},S(45,21,90)); ok('plant fertiliser alert',/^alert/.test(hc(c))&&/engrais/.test(bd(c)),hc(c)+bd(c));
@@ -2139,6 +2154,33 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ok('plant tile values',/45/.test(c.sr.querySelector('.tile[data-k=moisture] .v').textContent));
  ['plant','sensor','plant_photo','sensor_photo','inconnu'].forEach((st)=>{c=card('plant-monitor',{...E,style:st},S(45)); ok(`plant style ${st}`,st==='plant'||st==='inconnu'?!!c.sr.querySelector('.lf'):st==='sensor'?!!c.sr.querySelector('.led'):/data:image\/webp/.test(c.sr.querySelector('image').getAttribute('href')),st);});
  c=card('plant-monitor',{...E,compact:true,transparent:true},S(45)); ok('plant compact + transparent',/compact/.test(hc(c))&&c.sr.host.style.getPropertyValue('--ha-card-background')==='transparent',hc(c));
+ // Simulate HA /local/ using real repository images without sending requests to an HA instance.
+ const nativeFetch=window.fetch,requests=[];
+ try {
+   window.fetch=async(url,options)=>{
+     if(!(url instanceof URL)||!url.pathname.startsWith('/local/'))return nativeFetch(url,options);
+     requests.push({url,options});
+     if(url.pathname==='/local/missing.jpg')return new Response('',{status:404});
+     if(url.pathname==='/local/broken.jpg')return new Response('broken',{headers:{'Content-Type':'image/jpeg'}});
+     const gif=url.pathname.endsWith('.gif');
+     const data=await nativeFetch(gif?'plant-monitor.gif':'gallery-pets-air-plants.png');
+     return new Response(await data.blob(),{headers:{'Content-Type':gif?'image/gif':'image/png'}});
+   };
+   for(const path of ['//example.invalid/p.gif','javascript:bad','/local/../p.png','/local/%2e%2e/p.png','/local/a.svg','/local/a.png?x=1','/local/a\\b.jpg']){
+     c=card('plant-monitor',{...E,plant_image:path},S(45));
+     ok('plant rejects '+path,!requests.length&&!c.sr.querySelector('.portrait'));
+   }
+   for(const file of ['fern.png','fern.gif','missing.jpg','broken.jpg']){
+     const compact=file==='fern.gif',valid=file.startsWith('fern');
+     c=card('plant-monitor',{...E,plant_image:'/local/'+file,compact,animations:!compact,min_temperature:10},S(45,6));
+     c.el.style.cssText='display:block;width:'+(compact?160:400)+'px';
+     const {url,options}=requests.at(-1)||{};
+     ok('plant local request '+file,url?.href===location.origin+'/local/'+file&&options.mode==='same-origin'&&options.redirect==='error'&&options.credentials==='omit'&&options.referrerPolicy==='no-referrer');
+     for(let i=0;i<(valid?200:5)&&!c.sr.querySelector('.portrait');i++)await new Promise(resolve=>setTimeout(resolve,20));
+     const shown=c.sr.querySelector('img.portrait'),still=c.sr.querySelector('canvas.portrait');
+     ok('plant image '+file,!!c.sr.querySelector('svg')&&hc(c).includes('cold')&&(valid?shown?.naturalWidth>0&&still&&(compact?still:shown).offsetWidth>0&&(!compact||!shown.offsetWidth):!shown),hc(c));
+   }
+ } finally {window.fetch=nativeFetch;}
  document.querySelectorAll('appliance-plant-monitor-card').forEach((e)=>e.remove());
 }
 // imprimante Brother MFC-J5955DW : état texte, niveaux d'encre (barres), message, seuil d'encre faible (modèle Brother seulement)
