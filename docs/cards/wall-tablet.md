@@ -30,3 +30,28 @@ orientation: landscape                           # or portrait
 | `show_controls`, `show_status`, `show_brightness`, `show_battery`, `show_cpu`, `show_ram`, `show_uptime`, `show_power`, `show_energy`, `compact`, `animations`, `extra_tiles`, `labels`, `language`, `illustration_size`, `transparent`, `tile_background`, `tile_order`, `tap_action`, `hold_action` | the usual options |
 
 States: **Screen on**, **Slideshow**, **Screen off**, **Unavailable** (no entity answers). Tapping the tablet opens the details of the screen entity.
+
+### Shelly wall panel read-only profiles
+The native [Shelly integration](https://www.home-assistant.io/integrations/shelly/) exposes display brightness **configuration**, including the manual level (unavailable when automatic brightness is active). This is not actual emitted brightness, touchscreen UI state or screen-power telemetry. Select the model and finish, then optionally map a genuine `number` display brightness level with percentage units. Optionally map an actual relay switch as `entity_output` for read-only output status, not screen state. These profiles deliberately do not show a fake live dashboard/clock, send switch/brightness/reboot commands, or infer activity from unrelated sensors. The abstract setting bar outside the glass shows only valid 0–100% configuration. Other wall tablet models retain existing behavior. Front default, optional `view: side` and `compact: true`.
+- `shelly_wall_display_white`, `shelly_wall_display_black`
+- `shelly_wall_display_x2_silver`, `shelly_wall_display_x2_black`
+- `shelly_wall_display_x1i_silver`, `shelly_wall_display_x1i_black`
+- `shelly_wall_display_x2i_silver`, `shelly_wall_display_x2i_black`
+- `shelly_wall_display_xl_grey`, `shelly_wall_display_xl_black`
+Power-base/stand/bundled H&T accessories do not create duplicate panels. See exact OEM product and finish identification. Real firmware feature availability varies.
+
+### SONOFF NSPanel Pro
+
+The front elevation distinguishes the 86 and 120 enclosures and the Gen2 86. Use `sonoff_nspanel_pro_86_dim_gray`, `sonoff_nspanel_pro_120_dim_gray` or `sonoff_nspanel_pro_gen2_86_dim_gray`. Replace `dim_gray` with `white` for the white finish.
+
+Use the panel's own mapped entities. [Firmware v4.3 release notes](https://sonoff.tech/en-uk/blogs/news/sonoff-nspanel-pro-version-update-information-and-faq) describe MQTT screen wake/sleep, brightness and speaker startup volume. Check the actual units exposed by the installed firmware. This read-only view accepts on/off or awake/asleep, and optional brightness and volume readings with explicit % units from 0 to 100. Map startup volume if that is what the firmware provides. The illuminated surface indicates an awake screen. It does not reproduce screen content. An offline screen never determines a child device state. No reboot, audio, security or Gen2 relay commands are sent.
+
+```yaml
+type: custom:appliance-wall-tablet-card
+model: sonoff_nspanel_pro_120_white
+entity_screen: switch.panel_screen
+entity_brightness: number.panel_brightness
+entity_volume: number.panel_startup_volume
+```
+
+[Combined 16 native model/finish choices and actual wall-panel state preview](wall-tablet-category-models.md).

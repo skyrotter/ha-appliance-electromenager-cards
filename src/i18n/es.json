@@ -2177,7 +2177,12 @@
     "same_height": "Misma altura de dibujo que una tarjeta con puerta",
     "power_toggle": "Un solo botón de encendido / apagado",
     "show_power_buttons": "Mostrar los botones de encendido / apagado",
-    "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»"
+    "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»",
+    "entity_top_rail": "Riel superior",
+    "entity_bottom_rail": "Riel inferior",
+    "shade_width_cm": "Anchura",
+    "shade_height_cm": "Altura",
+    "shade_rails_absolute": "Posiciones absolutas de los rieles (0 abajo, 100 arriba)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2267,7 +2272,13 @@
     "wm_window": "Ventana de una hoja",
     "wm_double_window": "Ventana de dos hojas",
     "wm_service_door": "Puerta de balcón acristalada",
-    "wm_sliding_door": "Puerta corredera"
+    "wm_sliding_door": "Puerta corredera",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "shade_top_rail": "Riel superior",
+    "shade_bottom_rail": "Riel inferior"
   },
   "water_meter": {
     "name": "Contador de agua",
@@ -2312,6 +2323,10 @@
     "variant_belgian": "Belga (contador comunicante G4, foto)"
   },
   "electric_meter": {
+    "fm_measured_power": "Potencia activa medida",
+    "fm_consumed": "Energía consumida",
+    "fm_produced": "Energía producida",
+    "fm_unknown": "Desconocido",
     "name": "Contador eléctrico",
     "idle": "Sin consumo",
     "consuming": "Consumiendo",
@@ -2335,7 +2350,14 @@
     "avg": "Demanda media",
     "voltage": "Tensión",
     "current": "Corriente",
-    "battery": "Baterías"
+    "battery": "Baterías",
+    "breaker_output": "Salida",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral"
   },
   "trv": {
     "name": "Válvula de radiador",
@@ -3371,6 +3393,14 @@
     "f_show": "Mostrar: {v}"
   },
   "irrigation": {
+    "program": "Programa",
+    "running": "En marcha",
+    "unknown": "Desconocido",
+    "remaining": "Restante",
+    "queued": "En cola",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "volume": "Volumen",
     "name": "Riego",
     "idle": "Inactivo",
     "watering": "Regando",
@@ -3958,6 +3988,15 @@
     "f_entity_devices": "Nº de dispositivos emparejados (sensor, opcional)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unavailable": "No disponible",
+    "output": "Salida",
+    "volume": "Volumen",
     "name": "Tableta de pared",
     "st_on": "Pantalla encendida",
     "st_off": "Pantalla apagada",
@@ -4642,6 +4681,15 @@
     "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
   },
   "simple_switch": {
+    "input_event": "Último evento de entrada",
+    "input_state": "Estado de entrada",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconocido",
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+    "external_power": "Potencia externa",
     "name": "Interruptor simple",
     "on": "Encendido",
     "off": "Apagado",

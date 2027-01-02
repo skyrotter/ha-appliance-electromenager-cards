@@ -16,10 +16,100 @@
 (() => {
   if ((window.__acHasReal||customElements.get.bind(customElements))('appliance-roller-shutter-card')) return;
 
-  const T = {"en":{"sliding_curtain":"Sliding curtains","roller_shutter":"Roller shutter","venetian_blind":"Venetian blind","swing_shutter":"Swing shutters","open":"Open","closed":"Closed","opening":"Opening","closing":"Closing","partial":"Open","unavailable":"Unavailable","btn_open":"Open","btn_stop":"Stop","btn_close":"Close","btn_half":"Half-open","position":"Position","tilt":"Tilt","power":"Motor","since":"Last change","pergola":"Bioclimatic pergola","pg_open":"Open","pg_closed":"Closed","pg_partial":"Open","pg_position":"Louvres","rain":"Rain","wind":"Wind","yes":"Yes","no":"No","btn_light":"LED","roof_window":"Roof window","window":"Window","rw_open":"Open","rw_closed":"Closed","rw_partial":"Open","rw_position":"Opening","rw_tilted":"Tilted","blind":"Blind","blind_down":"Blind down","btn_blind":"Blind","awning":"Retractable awning","double_awning":"Free-standing double awning","aw_open":"Extended","aw_closed":"Retracted","aw_partial":"Extended","aw_opening":"Extending","aw_closing":"Retracting","aw_position":"Extension","aw_btn_open":"Extend","aw_btn_close":"Retract","aw_wind_alert":"Strong wind","lux":"Sunlight","temperature":"Temperature","wm_window":"Window, one leaf","wm_double_window":"Window, two leaves","wm_service_door":"Glazed balcony door","wm_sliding_door":"Sliding patio door"},"cs":{"sliding_curtain":"Posuvné závěsy","roller_shutter":"Venkovní roleta","venetian_blind":"Žaluzie","swing_shutter":"Okenice","open":"Otevřeno","closed":"Zavřeno","opening":"Otevírá se","closing":"Zavírá se","partial":"Otevřeno","unavailable":"Nedostupné","btn_open":"Otevřít","btn_stop":"Stop","btn_close":"Zavřít","btn_half":"Napůl otevřeno","position":"Poloha","tilt":"Náklon","power":"Motor","since":"Poslední změna","pergola":"Bioklimatická pergola","pg_open":"Otevřeno","pg_closed":"Zavřeno","pg_partial":"Otevřeno","pg_position":"Lamely","rain":"Déšť","wind":"Vítr","yes":"Ano","no":"Ne","btn_light":"LED","roof_window":"Střešní okno","window":"Okno","rw_open":"Otevřeno","rw_closed":"Zavřeno","rw_partial":"Otevřeno","rw_position":"Otevření","rw_tilted":"Vyklopeno","blind":"Žaluzie","blind_down":"Žaluzie stažená","btn_blind":"Žaluzie","awning":"Markýza","double_awning":"Samostatně stojící dvojitá markýza","aw_open":"Vysunutá","aw_closed":"Zasunutá","aw_partial":"Vysunutá","aw_opening":"Vysouvá se","aw_closing":"Zasouvá se","aw_position":"Vysunutí","aw_btn_open":"Vysunout","aw_btn_close":"Zasunout","aw_wind_alert":"Silný vítr","lux":"Osvit","temperature":"Teplota","wm_window":"Jednokřídlé okno","wm_double_window":"Dvoukřídlé okno","wm_service_door":"Prosklené balkonové dveře","wm_sliding_door":"Posuvné dveře"},"da":{"sliding_curtain":"Skydegardiner","roller_shutter":"Rulleskodde","venetian_blind":"Persienne","swing_shutter":"Skodder","open":"Åben","closed":"Lukket","opening":"Åbner","closing":"Lukker","partial":"Åben","unavailable":"Utilgængelig","btn_open":"Åbn","btn_stop":"Stop","btn_close":"Luk","btn_half":"Halvåben","position":"Position","tilt":"Vinkling","power":"Motor","since":"Seneste ændring","pergola":"Bioklimatisk pergola","pg_open":"Åben","pg_closed":"Lukket","pg_partial":"Åben","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nej","btn_light":"LED","roof_window":"Ovenlysvindue","window":"Vindue","rw_open":"Åben","rw_closed":"Lukket","rw_partial":"Åben","rw_position":"Åbning","rw_tilted":"På klem","blind":"Rullegardin","blind_down":"Rullegardin nede","btn_blind":"Rullegardin","awning":"Markise","double_awning":"Fritstående dobbelt markise","aw_open":"Rullet ud","aw_closed":"Rullet ind","aw_partial":"Rullet ud","aw_opening":"Ruller ud","aw_closing":"Ruller ind","aw_position":"Udrulning","aw_btn_open":"Rul ud","aw_btn_close":"Rul ind","aw_wind_alert":"Kraftig vind","lux":"Sollys","temperature":"Temperatur","wm_window":"Vindue, én ramme","wm_double_window":"Vindue, to rammer","wm_service_door":"Altandør med glas","wm_sliding_door":"Skydedør"},"de":{"sliding_curtain":"Schiebevorhänge","roller_shutter":"Rollladen","venetian_blind":"Jalousie","swing_shutter":"Klappläden","open":"Offen","closed":"Geschlossen","opening":"Öffnet","closing":"Schließt","partial":"Offen","unavailable":"Nicht verfügbar","btn_open":"Öffnen","btn_stop":"Stopp","btn_close":"Schließen","btn_half":"Halb offen","position":"Position","tilt":"Neigung","power":"Motor","since":"Letzte Änderung","pergola":"Bioklimatische Pergola","pg_open":"Offen","pg_closed":"Geschlossen","pg_partial":"Offen","pg_position":"Lamellen","rain":"Regen","wind":"Wind","yes":"Ja","no":"Nein","btn_light":"LED","roof_window":"Dachfenster","window":"Fenster","rw_open":"Offen","rw_closed":"Geschlossen","rw_partial":"Offen","rw_position":"Öffnung","rw_tilted":"Gekippt","blind":"Rollladen","blind_down":"Rollladen unten","btn_blind":"Rollladen","awning":"Markise","double_awning":"Freistehende Doppelmarkise","aw_open":"Ausgefahren","aw_closed":"Eingefahren","aw_partial":"Ausgefahren","aw_opening":"Fährt aus","aw_closing":"Fährt ein","aw_position":"Ausfahrweite","aw_btn_open":"Ausfahren","aw_btn_close":"Einfahren","aw_wind_alert":"Starker Wind","lux":"Sonnenlicht","temperature":"Temperatur","wm_window":"Fenster, einflügelig","wm_double_window":"Fenster, zweiflügelig","wm_service_door":"Balkontür mit Glas","wm_sliding_door":"Schiebetür"},"es":{"sliding_curtain":"Cortinas correderas","roller_shutter":"Persiana enrollable","venetian_blind":"Persiana veneciana","swing_shutter":"Contraventanas","open":"Abierta","closed":"Cerrada","opening":"Abriendo","closing":"Cerrando","partial":"Abierta","unavailable":"No disponible","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Cerrar","btn_half":"Media altura","position":"Posición","tilt":"Inclinación","power":"Motor","since":"Último cambio","pergola":"Pérgola bioclimática","pg_open":"Abierta","pg_closed":"Cerrada","pg_partial":"Abierta","pg_position":"Lamas","rain":"Lluvia","wind":"Viento","yes":"Sí","no":"No","btn_light":"LED","roof_window":"Ventana de tejado","window":"Ventana","rw_open":"Abierta","rw_closed":"Cerrada","rw_partial":"Abierta","rw_position":"Apertura","rw_tilted":"Abatida","blind":"Estor","blind_down":"Estor bajado","btn_blind":"Estor","awning":"Toldo retráctil","double_awning":"Toldo doble independiente","aw_open":"Extendido","aw_closed":"Recogido","aw_partial":"Extendido","aw_opening":"Extendiendo","aw_closing":"Recogiendo","aw_position":"Extensión","aw_btn_open":"Extender","aw_btn_close":"Recoger","aw_wind_alert":"Viento fuerte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Ventana de una hoja","wm_double_window":"Ventana de dos hojas","wm_service_door":"Puerta de balcón acristalada","wm_sliding_door":"Puerta corredera"},"fr":{"sliding_curtain":"Rideaux coulissants","roller_shutter":"Volet roulant","venetian_blind":"Store vénitien","swing_shutter":"Volets battants","open":"Ouvert","closed":"Fermé","opening":"Ouverture","closing":"Fermeture","partial":"Ouvert à","unavailable":"Indisponible","btn_open":"Ouvrir","btn_stop":"Stop","btn_close":"Fermer","btn_half":"Mi-ouvert","position":"Position","tilt":"Inclinaison","power":"Moteur","since":"Depuis","pergola":"Pergola bioclimatique","pg_open":"Ouverte","pg_closed":"Fermée","pg_partial":"Ouverte à","pg_position":"Lames","rain":"Pluie","wind":"Vent","yes":"Oui","no":"Non","btn_light":"LED","roof_window":"Fenêtre de toit","window":"Fenêtre","rw_open":"Ouverte","rw_closed":"Fermée","rw_partial":"Ouverte à","rw_position":"Ouverture","rw_tilted":"Basculée","blind":"Volet","blind_down":"Volet baissé","btn_blind":"Volet","awning":"Store banne","double_awning":"Store double sur pied","aw_open":"Déployé","aw_closed":"Rentré","aw_partial":"Déployé","aw_opening":"Déploiement","aw_closing":"Rentrée","aw_position":"Déploiement","aw_btn_open":"Déployer","aw_btn_close":"Rentrer","aw_wind_alert":"Vent fort","lux":"Ensoleillement","temperature":"Température","wm_window":"Fenêtre à un vantail","wm_double_window":"Fenêtre à deux vantaux","wm_service_door":"Porte-fenêtre","wm_sliding_door":"Baie coulissante"},"hu":{"sliding_curtain":"Elhúzható függönyök","roller_shutter":"Redőny","venetian_blind":"Reluxa","swing_shutter":"Nyíló zsalugáter","open":"Nyitva","closed":"Zárva","opening":"Nyitás","closing":"Zárás","partial":"Nyitva","unavailable":"Nem elérhető","btn_open":"Nyitás","btn_stop":"Stop","btn_close":"Zárás","btn_half":"Félig nyitva","position":"Pozíció","tilt":"Döntés","power":"Motor","since":"Utolsó változás","pergola":"Bioklimatikus pergola","pg_open":"Nyitva","pg_closed":"Zárva","pg_partial":"Nyitva","pg_position":"Lamellák","rain":"Eső","wind":"Szél","yes":"Igen","no":"Nem","btn_light":"LED","roof_window":"Tetőtéri ablak","window":"Ablak","rw_open":"Nyitva","rw_closed":"Zárva","rw_partial":"Nyitva","rw_position":"Nyitás","rw_tilted":"Bukóra nyitva","blind":"Reluxa","blind_down":"Reluxa le","btn_blind":"Reluxa","awning":"Kihúzható napellenző","double_awning":"Szabadon álló dupla napellenző","aw_open":"Kihúzva","aw_closed":"Behúzva","aw_partial":"Kihúzva","aw_opening":"Kihúzás","aw_closing":"Behútás","aw_position":"Kihúzás","aw_btn_open":"Kihúzás","aw_btn_close":"Behútás","aw_wind_alert":"Erős szél","lux":"Napfény","temperature":"Hőmérséklet","wm_window":"Egyszárnyú ablak","wm_double_window":"Kétszárnyú ablak","wm_service_door":"Üvegezett erkélyajtó","wm_sliding_door":"Tolóajtó"},"it":{"sliding_curtain":"Tende scorrevoli","roller_shutter":"Tapparella","venetian_blind":"Veneziana","swing_shutter":"Persiane a battente","open":"Aperta","closed":"Chiusa","opening":"In apertura","closing":"In chiusura","partial":"Aperta al","unavailable":"Non disponibile","btn_open":"Apri","btn_stop":"Stop","btn_close":"Chiudi","btn_half":"Mezza apertura","position":"Posizione","tilt":"Inclinazione","power":"Motore","since":"Da","pergola":"Pergola bioclimatica","pg_open":"Aperta","pg_closed":"Chiusa","pg_partial":"Aperta al","pg_position":"Lamelle","rain":"Pioggia","wind":"Vento","yes":"Sì","no":"No","btn_light":"LED","roof_window":"Finestra da tetto","window":"Finestra","rw_open":"Aperta","rw_closed":"Chiusa","rw_partial":"Aperta al","rw_position":"Apertura","rw_tilted":"A ribalta","blind":"Tenda","blind_down":"Tenda abbassata","btn_blind":"Tenda","awning":"Tenda da sole","double_awning":"Doppia tenda da sole autoportante","aw_open":"Aperta","aw_closed":"Chiusa","aw_partial":"Aperta","aw_opening":"In apertura","aw_closing":"In chiusura","aw_position":"Estensione","aw_btn_open":"Apri","aw_btn_close":"Chiudi","aw_wind_alert":"Vento forte","lux":"Luminosità","temperature":"Temperatura","wm_window":"Finestra a un’anta","wm_double_window":"Finestra a due ante","wm_service_door":"Portafinestra","wm_sliding_door":"Porta scorrevole"},"nb":{"sliding_curtain":"Skyvegardiner","roller_shutter":"Rullegardin","venetian_blind":"Persienne","swing_shutter":"Vinduslemmer","open":"Åpen","closed":"Lukket","opening":"Åpner","closing":"Lukker","partial":"Åpen","unavailable":"Utilgjengelig","btn_open":"Åpne","btn_stop":"Stopp","btn_close":"Lukk","btn_half":"Halvåpen","position":"Posisjon","tilt":"Vinkel","power":"Motor","since":"Sist endret","pergola":"Bioklimatisk pergola","pg_open":"Åpen","pg_closed":"Lukket","pg_partial":"Åpen","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nei","btn_light":"LED","roof_window":"Takvindu","window":"Vindu","rw_open":"Åpent","rw_closed":"Lukket","rw_partial":"Åpent","rw_position":"Åpning","rw_tilted":"På klem","blind":"Rullegardin","blind_down":"Rullegardin nede","btn_blind":"Rullegardin","awning":"Markise","double_awning":"Frittstående dobbel markise","aw_open":"Utfelt","aw_closed":"Inntrukket","aw_partial":"Utfelt","aw_opening":"Trekker ut","aw_closing":"Trekker inn","aw_position":"Utfelling","aw_btn_open":"Trekk ut","aw_btn_close":"Trekk inn","aw_wind_alert":"Sterk vind","lux":"Sollys","temperature":"Temperatur","wm_window":"Vindu, én ramme","wm_double_window":"Vindu, to rammer","wm_service_door":"Balkongdør med glass","wm_sliding_door":"Skyvedør"},"nl":{"sliding_curtain":"Schuifgordijnen","roller_shutter":"Rolluik","venetian_blind":"Jaloezie","swing_shutter":"Luiken","open":"Open","closed":"Gesloten","opening":"Gaat open","closing":"Sluit","partial":"Open","unavailable":"Niet beschikbaar","btn_open":"Openen","btn_stop":"Stop","btn_close":"Sluiten","btn_half":"Half open","position":"Positie","tilt":"Kanteling","power":"Motor","since":"Laatste wijziging","pergola":"Bioklimatische pergola","pg_open":"Open","pg_closed":"Gesloten","pg_partial":"Open","pg_position":"Lamellen","rain":"Regen","wind":"Wind","yes":"Ja","no":"Nee","btn_light":"LED","roof_window":"Dakraam","window":"Raam","rw_open":"Open","rw_closed":"Gesloten","rw_partial":"Open","rw_position":"Opening","rw_tilted":"Gekanteld","blind":"Rolluik","blind_down":"Rolluik dicht","btn_blind":"Rolluik","awning":"Zonnescherm","double_awning":"Vrijstaand dubbel zonnescherm","aw_open":"Uitgerold","aw_closed":"Ingerold","aw_partial":"Uitgerold","aw_opening":"Rolt uit","aw_closing":"Rolt in","aw_position":"Uitrolling","aw_btn_open":"Uitrollen","aw_btn_close":"Inrollen","aw_wind_alert":"Harde wind","lux":"Zonlicht","temperature":"Temperatuur","wm_window":"Raam, één vleugel","wm_double_window":"Raam, twee vleugels","wm_service_door":"Balkondeur met glas","wm_sliding_door":"Schuifpui"},"pl":{"sliding_curtain":"Zasłony przesuwne","roller_shutter":"Roleta zewnętrzna","venetian_blind":"Żaluzja","swing_shutter":"Okiennice skrzydłowe","open":"Otwarta","closed":"Zamknięta","opening":"Otwieranie","closing":"Zamykanie","partial":"Otwarta","unavailable":"Niedostępny","btn_open":"Otwarta","btn_stop":"Stop","btn_close":"Zamknij","btn_half":"Półotwarte","position":"Pozycja","tilt":"Pochylenie","power":"Silnik","since":"Ostatnia zmiana","pergola":"Pergola bioklimatyczna","pg_open":"Otwarta","pg_closed":"Zamknięta","pg_partial":"Otwarta","pg_position":"Lamele","rain":"Deszcz","wind":"Wiatr","yes":"Tak","no":"Nie","btn_light":"LED","roof_window":"Okno dachowe","window":"Okno","rw_open":"Otwarta","rw_closed":"Zamknięta","rw_partial":"Otwarta","rw_position":"Otwieranie","rw_tilted":"Uchylona","blind":"Roleta","blind_down":"Roleta opuszczona","btn_blind":"Roleta","awning":"Markiza","double_awning":"Wolnostojąca markiza podwójna","aw_open":"Rozwinięta","aw_closed":"Zwinięta","aw_partial":"Rozwinięta","aw_opening":"Rozwija się","aw_closing":"Zwija się","aw_position":"Rozwinięcie","aw_btn_open":"Rozwiń","aw_btn_close":"Zwiń","aw_wind_alert":"Silny wiatr","lux":"Nasłonecznienie","temperature":"Temperatura","wm_window":"Okno jednoskrzydłowe","wm_double_window":"Okno dwuskrzydłowe","wm_service_door":"Przeszklone drzwi balkonowe","wm_sliding_door":"Drzwi przesuwne"},"pt-BR":{"sliding_curtain":"Cortinas deslizantes","roller_shutter":"Persiana de enrolar","venetian_blind":"Persiana veneziana","swing_shutter":"Persianas de abrir","open":"Aberta","closed":"Fechada","opening":"Abrindo","closing":"Fechando","partial":"Aberta","unavailable":"Indisponível","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_half":"Meio aberto","position":"Posição","tilt":"Inclinação","power":"Motor","since":"Última alteração","pergola":"Pérgula bioclimática","pg_open":"Aberta","pg_closed":"Fechada","pg_partial":"Aberta","pg_position":"Lâminas","rain":"Chuva","wind":"Vento","yes":"Sim","no":"Não","btn_light":"LED","roof_window":"Janela de telhado","window":"Janela","rw_open":"Aberta","rw_closed":"Fechada","rw_partial":"Aberta","rw_position":"Abertura","rw_tilted":"Basculada","blind":"Persiana","blind_down":"Persiana abaixada","btn_blind":"Persiana","awning":"Toldo retrátil","double_awning":"Toldo duplo autoportante","aw_open":"Estendido","aw_closed":"Retraído","aw_partial":"Estendido","aw_opening":"Estendendo","aw_closing":"Recolhendo","aw_position":"Extensão","aw_btn_open":"Estender","aw_btn_close":"Recolher","aw_wind_alert":"Vento forte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Janela de uma folha","wm_double_window":"Janela de duas folhas","wm_service_door":"Porta de vidro da varanda","wm_sliding_door":"Porta de correr"},"pt-PT":{"sliding_curtain":"Cortinas deslizantes","roller_shutter":"Estore de enrolar","venetian_blind":"Persiana veneziana","swing_shutter":"Portadas","open":"Aberto","closed":"Fechado","opening":"A abrir","closing":"A fechar","partial":"Aberto","unavailable":"Indisponível","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_half":"Meio aberto","position":"Posição","tilt":"Inclinação","power":"Motor","since":"Última alteração","pergola":"Pérgula bioclimática","pg_open":"Aberta","pg_closed":"Fechada","pg_partial":"Aberta","pg_position":"Lâminas","rain":"Chuva","wind":"Vento","yes":"Sim","no":"Não","btn_light":"LED","roof_window":"Janela de telhado","window":"Janela","rw_open":"Aberta","rw_closed":"Fechada","rw_partial":"Aberta","rw_position":"Abertura","rw_tilted":"Basculada","blind":"Estore","blind_down":"Estore descido","btn_blind":"Estore","awning":"Toldo retrátil","double_awning":"Toldo duplo autoportante","aw_open":"Estendido","aw_closed":"Recolhido","aw_partial":"Estendido","aw_opening":"A estender","aw_closing":"A recolher","aw_position":"Extensão","aw_btn_open":"Estender","aw_btn_close":"Recolher","aw_wind_alert":"Vento forte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Janela de uma folha","wm_double_window":"Janela de duas folhas","wm_service_door":"Porta envidraçada da varanda","wm_sliding_door":"Porta de correr"},"ro":{"sliding_curtain":"Perdele glisante","roller_shutter":"Rulou exterior","venetian_blind":"Jaluzea","swing_shutter":"Obloane","open":"Deschis","closed":"Închis","opening":"Se deschide","closing":"Se închide","partial":"Deschis","unavailable":"Indisponibil","btn_open":"Deschide","btn_stop":"Stop","btn_close":"Închide","btn_half":"Pe jumătate","position":"Poziție","tilt":"Înclinare","power":"Motor","since":"Ultima schimbare","pergola":"Pergolă bioclimatică","pg_open":"Deschisă","pg_closed":"Închisă","pg_partial":"Deschisă","pg_position":"Lamele","rain":"Ploaie","wind":"Vânt","yes":"Da","no":"Nu","btn_light":"LED","roof_window":"Fereastră de mansardă","window":"Fereastră","rw_open":"Deschisă","rw_closed":"Închisă","rw_partial":"Deschisă","rw_position":"Deschidere","rw_tilted":"Rabatată","blind":"Rulou","blind_down":"Rulou coborât","btn_blind":"Rulou","awning":"Copertină retractabilă","double_awning":"Copertină dublă independentă","aw_open":"Desfăcută","aw_closed":"Strânsă","aw_partial":"Desfăcută","aw_opening":"Se desface","aw_closing":"Se strânge","aw_position":"Desfacere","aw_btn_open":"Desface","aw_btn_close":"Strânge","aw_wind_alert":"Vânt puternic","lux":"Luminozitate","temperature":"Temperatură","wm_window":"Fereastră cu un canat","wm_double_window":"Fereastră cu două canate","wm_service_door":"Ușă de balcon vitrată","wm_sliding_door":"Ușă glisantă"},"ru":{"sliding_curtain":"Раздвижные шторы","roller_shutter":"Рольставни","venetian_blind":"Жалюзи","swing_shutter":"Распашные ставни","open":"Открыто","closed":"Закрыто","opening":"Открывание","closing":"Закрывание","partial":"Открыто","unavailable":"Недоступно","btn_open":"Открыть","btn_stop":"Стоп","btn_close":"Закрыть","btn_half":"Приоткрыть","position":"Позиция","tilt":"Наклон","power":"Мотор","since":"Последнее изменение","pergola":"Биоклиматическая пергола","pg_open":"Открыта","pg_closed":"Закрыта","pg_partial":"Открыта на","pg_position":"Ламели","rain":"Дождь","wind":"Ветер","yes":"Да","no":"Нет","btn_light":"LED","roof_window":"Мансардное окно","window":"Окно","rw_open":"Открыто","rw_closed":"Закрыто","rw_partial":"Открыто на","rw_position":"Открытие","rw_tilted":"Откинуто","blind":"Рольставня","blind_down":"Рольставня опущена","btn_blind":"Ставня","awning":"Маркиза","double_awning":"Отдельно стоящая двойная маркиза","aw_open":"Раскрыта","aw_closed":"Убрана","aw_partial":"Раскрыта","aw_opening":"Раскрывается","aw_closing":"Убирается","aw_position":"Вылет","aw_btn_open":"Раскрыть","aw_btn_close":"Убрать","aw_wind_alert":"Сильный ветер","lux":"Освещённость","temperature":"Температура","wm_window":"Одностворчатое окно","wm_double_window":"Двустворчатое окно","wm_service_door":"Остеклённая балконная дверь","wm_sliding_door":"Раздвижная дверь"},"sr":{"sliding_curtain":"Клизне завесе","roller_shutter":"Ролетна","venetian_blind":"Венецијанер","swing_shutter":"Крилни капци","open":"Отворено","closed":"Затворено","opening":"Отвара се","closing":"Затвара се","partial":"Отворено","unavailable":"Недоступно","btn_open":"Отвори","btn_stop":"Заустави","btn_close":"Затвори","btn_half":"Полуотворено","position":"Положај","tilt":"Нагиб","power":"Мотор","since":"Последња промена","pergola":"Биоклиматска пергола","pg_open":"Отворено","pg_closed":"Затворено","pg_partial":"Отворено","pg_position":"Ламеле","rain":"Киша","wind":"Ветар","yes":"Да","no":"Не","btn_light":"LED","roof_window":"Кровни прозор","window":"Прозор","rw_open":"Отворено","rw_closed":"Затворено","rw_partial":"Отворено","rw_position":"Отвореност","rw_tilted":"На кип","blind":"Завеса","blind_down":"Завеса спуштена","btn_blind":"Завеса","awning":"Тенда на увлачење","double_awning":"Самостојећа двострука тенда","aw_open":"Извучено","aw_closed":"Увучено","aw_partial":"Извучено","aw_opening":"Извлачи се","aw_closing":"Увлачи се","aw_position":"Извученост","aw_btn_open":"Извуци","aw_btn_close":"Увуци","aw_wind_alert":"Јак ветар","lux":"Сунчева светлост","temperature":"Температура","wm_window":"Једнокрилни прозор","wm_double_window":"Двокрилни прозор","wm_service_door":"Застакљена балконска врата","wm_sliding_door":"Клизна врата"},"sr-Latn":{"sliding_curtain":"Klizne zavese","roller_shutter":"Roletna","venetian_blind":"Venecijaner","swing_shutter":"Krilni kapci","open":"Otvoreno","closed":"Zatvoreno","opening":"Otvara se","closing":"Zatvara se","partial":"Otvoreno","unavailable":"Nedostupno","btn_open":"Otvori","btn_stop":"Zaustavi","btn_close":"Zatvori","btn_half":"Poluotvoreno","position":"Položaj","tilt":"Nagib","power":"Motor","since":"Poslednja promena","pergola":"Bioklimatska pergola","pg_open":"Otvoreno","pg_closed":"Zatvoreno","pg_partial":"Otvoreno","pg_position":"Lamele","rain":"Kiša","wind":"Vetar","yes":"Da","no":"Ne","btn_light":"LED","roof_window":"Krovni prozor","window":"Prozor","rw_open":"Otvoreno","rw_closed":"Zatvoreno","rw_partial":"Otvoreno","rw_position":"Otvorenost","rw_tilted":"Na kip","blind":"Zavesa","blind_down":"Zavesa spuštena","btn_blind":"Zavesa","awning":"Tenda na uvlačenje","double_awning":"Samostojeća dvostruka tenda","aw_open":"Izvučeno","aw_closed":"Uvučeno","aw_partial":"Izvučeno","aw_opening":"Izvlači se","aw_closing":"Uvlači se","aw_position":"Izvučenost","aw_btn_open":"Izvuci","aw_btn_close":"Uvuci","aw_wind_alert":"Jak vetar","lux":"Sunčeva svetlost","temperature":"Temperatura","wm_window":"Jednokrilni prozor","wm_double_window":"Dvokrilni prozor","wm_service_door":"Zastakljena balkonska vrata","wm_sliding_door":"Klizna vrata"},"sv":{"sliding_curtain":"Skjutgardiner","roller_shutter":"Rullgardin","venetian_blind":"Persienn","swing_shutter":"Svängluckor","open":"Öppen","closed":"Stängd","opening":"Öppnar","closing":"Stänger","partial":"Öppen","unavailable":"Otillgänglig","btn_open":"Öppna","btn_stop":"Stopp","btn_close":"Stäng","btn_half":"Halvöppen","position":"Position","tilt":"Lutning","power":"Motor","since":"Senaste ändring","pergola":"Bioklimatisk pergola","pg_open":"Öppen","pg_closed":"Stängd","pg_partial":"Öppen","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nej","btn_light":"LED","roof_window":"Takfönster","window":"Fönster","rw_open":"Öppen","rw_closed":"Stängd","rw_partial":"Öppen","rw_position":"Öppnar","rw_tilted":"På glänt","blind":"Rullgardin","blind_down":"Rullgardin nedfälld","btn_blind":"Rullgardin","awning":"Utdragbar markis","double_awning":"Fristående dubbelmarkis","aw_open":"Utfälld","aw_closed":"Indragen","aw_partial":"Utfälld","aw_opening":"Fälls ut","aw_closing":"Dras in","aw_position":"Utfällning","aw_btn_open":"Fäll ut","aw_btn_close":"Dra in","aw_wind_alert":"Kraftig vind","lux":"Solljus","temperature":"Temperatur","wm_window":"Fönster, en båge","wm_double_window":"Fönster, två bågar","wm_service_door":"Balkongdörr med glas","wm_sliding_door":"Skjutdörr"},"tr":{"sliding_curtain":"Sürgülü perdeler","roller_shutter":"Panjur","venetian_blind":"Jaluzi","swing_shutter":"Kanatlı panjur","open":"Açık","closed":"Kapalı","opening":"Açılıyor","closing":"Kapanıyor","partial":"Açık","unavailable":"Kullanılamıyor","btn_open":"Aç","btn_stop":"Durdur","btn_close":"Kapat","btn_half":"Yarı açık","position":"Konum","tilt":"Eğim","power":"Motor","since":"Son değişiklik","pergola":"Biyoklimatik pergola","pg_open":"Açık","pg_closed":"Kapalı","pg_partial":"Açık","pg_position":"Lameller","rain":"Yağmur","wind":"Rüzgar","yes":"Evet","no":"Hayır","btn_light":"LED","roof_window":"Çatı penceresi","window":"Pencere","rw_open":"Açık","rw_closed":"Kapalı","rw_partial":"Açık","rw_position":"Açıklık","rw_tilted":"Vasistas","blind":"Perde","blind_down":"Perde inik","btn_blind":"Perde","awning":"Tente","double_awning":"Çift açılır tente","aw_open":"Açık","aw_closed":"Kapalı","aw_partial":"Açık","aw_opening":"Açılıyor","aw_closing":"Kapanıyor","aw_position":"Açıklık","aw_btn_open":"Aç","aw_btn_close":"Kapat","aw_wind_alert":"Kuvvetli rüzgar","lux":"Güneş ışığı","temperature":"Sıcaklık","wm_window":"Tek kanatlı pencere","wm_double_window":"Çift kanatlı pencere","wm_service_door":"Camlı balkon kapısı","wm_sliding_door":"Sürgülü kapı"},"uk":{"sliding_curtain":"Розсувні штори","roller_shutter":"Рольставні","venetian_blind":"Жалюзі","swing_shutter":"Віконниці","open":"Відчинено","closed":"Зачинено","opening":"Відчиняється","closing":"Зачиняється","partial":"Відчинено","unavailable":"Недоступно","btn_open":"Відчинити","btn_stop":"Стоп","btn_close":"Зачинити","btn_half":"Напіввідкрито","position":"Положення","tilt":"Нахил","power":"Двигун","since":"Остання зміна","pergola":"Біокліматична пергола","pg_open":"Відчинено","pg_closed":"Зачинено","pg_partial":"Відчинено","pg_position":"Ламелі","rain":"Дощ","wind":"Вітер","yes":"Так","no":"Ні","btn_light":"LED","roof_window":"Мансардне вікно","window":"Вікно","rw_open":"Відчинено","rw_closed":"Зачинено","rw_partial":"Відчинено","rw_position":"Відкриття","rw_tilted":"Відкинуто","blind":"Штора","blind_down":"Штора опущена","btn_blind":"Штора","awning":"Висувна маркіза","double_awning":"Подвійна вільностояча маркіза","aw_open":"Висунуто","aw_closed":"Складено","aw_partial":"Висунуто","aw_opening":"Висувається","aw_closing":"Складається","aw_position":"Висування","aw_btn_open":"Висунути","aw_btn_close":"Скласти","aw_wind_alert":"Сильний вітер","lux":"Сонячне світло","temperature":"Температура","wm_window":"Одностулкове вікно","wm_double_window":"Двостулкове вікно","wm_service_door":"Засклені балконні двері","wm_sliding_door":"Розсувні двері"}};
+// Read-only native shades. The motor is concealed; Eve style is an honest
+// representative window covering with user-selected size/fabric, not a fabric SKU.
+const NATIVE_SHADE_MODELS = Object.fromEntries([
+ ...['CM-03-E','CM-05-E','CM-06-E-R','CM-07-E-R','CM-45-E','CM-50-E-R'].map(id=>['eve_'+id.toLowerCase().replaceAll('-','_'),{label:'Eve Motionblinds '+id+' · Roller',type:'roller',eve:true}]),
+ ...['CM-06-E-V','CM-07-E-V','CM-50-E-V'].map(id=>['eve_'+id.toLowerCase().replaceAll('-','_'),{label:'Eve Motionblinds '+id+' · Venetian',type:'venetian',eve:true}]),
+ ['eve_cm_08_e',{label:'Eve Motionblinds CM-08-E · Honeycomb',type:'cellular',eve:true}],
+ ['eve_cm_08_e_tdbu',{label:'Eve Motionblinds CM-08-E ×2 · Top-down bottom-up',type:'tdbu',eve:true}],
+ ...[['fyrtur','FYRTUR','roller','#929397',false],['kadrilj','KADRILJ','roller','#77787a',true],['praktlysing','PRAKTLYSING','cellular','#f1eee8',true],['tredansen','TREDANSEN','cellular','#eeece8',false]].flatMap(([id,name,type,color,filter])=>[
+   ...[60,80,100,120,140].map(w=>['ikea_'+id+'_'+w+'cm',{label:'IKEA '+name+' · '+w+' × 195 cm · '+(type==='roller'?'Grey':'White'),type,ikea:true,color,filter,w,h:195}]),
+   ...(id==='kadrilj'?[]:[23,27,30,32,34,36,38,48].map(w=>['ikea_'+id+'_'+w+'in',{label:'IKEA '+name+' · '+w+' × 76¾ in · '+(type==='roller'?'Light grey':'White'),type,ikea:true,color,filter,w:w*2.54,h:76.75*2.54}]))
+ ])
+]);
+const nativeShade=(c,kind,strict=false)=>{
+ const m=c&&Object.hasOwn(NATIVE_SHADE_MODELS,c.model)&&NATIVE_SHADE_MODELS[c.model];
+ return m&&(!strict||kind==='roller_shutter'&&m.type!=='venetian'||kind==='venetian_blind'&&m.type==='venetian')?m:null;
+};
+const shadePct=v=>{
+ if(typeof v!=='number'&&typeof v!=='string'||!/^\d+(?:\.\d+)?$/.test(String(v)))return null;
+ const n=Number(v);return isFinite(n)&&n>=0&&n<=100?n:null;
+};
+const shadeEntity=(h,id)=>typeof id==='string'&&/^cover\.[a-z0-9_]+$/.test(id)&&['open','closed','opening','closing'].includes(h?.states?.[id]?.state)&&h.states[id].attributes?.assumed_state!==true?h.states[id]:null;
+const shadeDimension=(v,defaultValue)=>{
+ const n=typeof v==='number'||typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)?Number(v):NaN;
+ return isFinite(n)&&n>=20&&n<=1000?n:defaultValue;
+};
+const shadeGeometry=(m,c)=>{
+ const w=m.w||shadeDimension(c.shade_width_cm,120),h=m.h||shadeDimension(c.shade_height_cm,150),s=Math.min(206/w,222/h);
+ return {w,h,x:(240-w*s)/2,y:37+(222-h*s)/2,W:w*s,H:h*s};
+};
+const shadeRead=(m,c,h)=>{
+ if(m.type==='tdbu'){
+  const t=shadeEntity(h,c.entity_top_rail),b=shadeEntity(h,c.entity_bottom_rail);
+  // A regular cover's position may be relative to the other bar. Never use
+  // it unless the installer explicitly confirms absolute full-window calibration.
+  const distinct=!!c.entity_top_rail&&!!c.entity_bottom_rail&&c.entity_top_rail!==c.entity_bottom_rail,
+    top=distinct&&c.shade_rails_absolute===true?shadePct(t?.attributes?.current_position):null,
+    bottom=distinct&&c.shade_rails_absolute===true?shadePct(b?.attributes?.current_position):null;
+  return {top,bottom,known:top!==null&&bottom!==null&&top>=bottom,st:(!t||!b||!distinct)?'unavailable':null,states:[t?.state,b?.state]};
+ }
+ const e=shadeEntity(h,c.entity),pos=shadePct(e?.attributes?.current_position),tilt=m.type==='venetian'?shadePct(e?.attributes?.current_tilt_position):null;
+ return {pos,tilt,known:pos!==null&&(m.type!=='venetian'||tilt!==null),st:e?.state||'unavailable'};
+};
+const shadeFront=(m,c)=>{
+ const g=shadeGeometry(m,c),{x,y,W,H}=g,roller=m.type==='roller',ven=m.type==='venetian',tdbu=m.type==='tdbu',rail=m.ikea&&roller?'#a4a6a8':'#deded9',
+  fabric=m.eve&&typeof c.color==='string'&&/^#[0-9a-f]{6}$/i.test(c.color)?c.color:m.color|| (ven?'#b6a088':'#c9bfae'),
+  trans=m.ikea&&m.filter?'.80':'.98',
+  safeW=W.toFixed(3), safeH=H.toFixed(3),sx=x.toFixed(3),sy=y.toFixed(3);
+ const folds=Array.from({length:40},(_,i)=>`<path d="M${sx} ${(y+(i+.5)*H/40).toFixed(3)}H${(x+W).toFixed(3)}" stroke="#74726e" stroke-opacity=".28" stroke-width=".65"/><path d="M${sx} ${(y+(i+.7)*H/40).toFixed(3)}H${(x+W).toFixed(3)}" stroke="#fff" stroke-opacity=".42" stroke-width=".6"/>`).join('');
+ return `<svg viewBox="0 0 240 295" class="native-shade-art" data-type="${m.type}" data-width="${g.w}" data-height="${g.h}" role="img" aria-label="${esc(m.label)}">
+ <defs><linearGradient id="ns-window" x2="0" y2="1"><stop stop-color="#dae8ec"/><stop offset="1" stop-color="#99b2ba"/></linearGradient>
+ <linearGradient id="ns-rail" x2="0" y2="1"><stop stop-color="#fbfbfa"/><stop offset=".48" stop-color="${rail}"/><stop offset="1" stop-color="#7c7e7f"/></linearGradient>
+ <linearGradient id="ns-fabric" x2="1" y2="0"><stop stop-color="${fabric}"/><stop offset=".48" stop-color="${fabric}"/><stop offset="1" stop-color="${fabric}"/></linearGradient>
+ <pattern id="ns-weave" patternUnits="userSpaceOnUse" width="2.5" height="2.5"><path d="M0 0H2.5M0 0V2.5" stroke="#fff" stroke-opacity=".085" stroke-width=".55"/></pattern>
+ <linearGradient id="ns-shade" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".13"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
+ <clipPath id="ns-aperture"><rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}"/></clipPath>
+ <pattern id="ns-unknown" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e5e7e9"/><path d="M0 0V8" stroke="#9fa4a9" stroke-opacity=".28" stroke-width="1"/></pattern></defs>
+ <!-- Neutral schematic frame, not the user's actual room or sunlight. -->
+ <rect x="${x-5}" y="${y-4}" width="${W+10}" height="${H+9}" rx="3" fill="#e7e6e2" stroke="#abaeaf" stroke-width="1"/>
+ <rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}" fill="url(#ns-window)" stroke="#869ba2" stroke-opacity=".42"/>
+ <g clip-path="url(#ns-aperture)" class="ns-known" hidden>
+ <g class="ns-covering" style="transform-origin:${sx}px ${sy}px">
+ ${ven?`<g>${Array.from({length:24},(_,i)=>{let yy=y+i*H/24,hh=H/24;return `<g class="ns-slat" style="transform-origin:${sx}px ${(yy+hh/2).toFixed(3)}px"><rect x="${sx}" y="${yy.toFixed(3)}" width="${safeW}" height="${(hh*.95).toFixed(3)}" rx=".65" fill="${fabric}" stroke="#6f6558" stroke-opacity=".53" stroke-width=".4"/><path d="M${sx} ${(yy+.6).toFixed(3)}H${x+W}" stroke="#fff" stroke-opacity=".5" stroke-width=".55"/></g>`}).join('')}</g><path d="M${x+W*.23} ${sy}V${y+H}M${x+W*.77} ${sy}V${y+H}" stroke="#827c71" stroke-width=".7" opacity=".65"/>`:
+ `<rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}" fill="url(#ns-fabric)" opacity="${trans}"/><rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}" fill="url(#ns-shade)"/>${roller?`<rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}" fill="url(#ns-weave)"/>`:folds}`}
+ </g>
+ </g>
+ <g class="ns-unknown"><rect x="${sx}" y="${sy}" width="${safeW}" height="${safeH}" fill="url(#ns-unknown)"/><text x="120" y="${y+H/2}" text-anchor="middle" font-size="18" font-family="system-ui" fill="#65707a">—</text></g>
+ <g class="ns-rails" hidden>
+ ${tdbu?`<rect class="ns-top-rail" x="${x-1}" y="${y-2}" width="${W+2}" height="4" rx="1.2" fill="url(#ns-rail)" stroke="#999a98" stroke-width=".4"/>`:''}
+ <rect class="ns-bottom-rail" x="${x-1}" y="${y-2}" width="${W+2}" height="${roller?3.6:4.8}" rx="1.1" fill="url(#ns-rail)" stroke="#878a8a" stroke-width=".5"/>
+ </g>
+ <g><rect x="${x-3}" y="${y-10}" width="${W+6}" height="${roller?10:8}" rx="${roller?2:1}" fill="url(#ns-rail)" stroke="#a2a3a4" stroke-width=".7"/>
+ ${m.ikea&&roller?`<rect x="${x-4}" y="${y-9}" width="5.5" height="8.5" rx="1.4" fill="#777a7d"/><path d="M${x-2.4} ${y-6.5}h2M${x-2.4} ${y-4}h2" stroke="#d7d7d8" stroke-width=".6"/><path d="M${x+3} ${y-1.8}H${x+W-2}" stroke="#494c4e" stroke-width="1.3"/>`:''}
+ ${m.ikea&&!roller?`<path d="M${x+1} ${y-6.2}h3m-3 2.4h3" stroke="#b5b8b8" stroke-width=".8"/>`:''}</g>
+ </svg>`;
+};
+const nativeShadeCSS=`
+.native-shade-card .scene{cursor:default;max-width:calc(250px * var(--illus-scale,1))}
+.native-shade-card [hidden]{display:none!important}
+.native-shade-card .ns-covering,.native-shade-card .ns-slat,.native-shade-card .ns-top-rail,.native-shade-card .ns-bottom-rail{transition:transform .65s ease-in-out}
+.native-shade-card .ns-slat{transform:scaleY(var(--ns-slat,1))}
+.native-shade-card .badge{white-space:normal;overflow-wrap:anywhere}
+.native-shade-card .tile{cursor:default}
+.native-shade-card .tile .v{white-space:normal;overflow-wrap:anywhere}
+.native-shade-card.noanim .ns-covering,.native-shade-card.noanim .ns-slat,.native-shade-card.noanim .ns-top-rail,.native-shade-card.noanim .ns-bottom-rail{transition:none!important}
+.native-shade-card[data-known="false"] .ns-covering,.native-shade-card[data-known="false"] .ns-slat,.native-shade-card[data-known="false"] .ns-top-rail,.native-shade-card[data-known="false"] .ns-bottom-rail{transition:none!important}
+@media(prefers-reduced-motion:reduce){.native-shade-card .ns-covering,.native-shade-card .ns-slat,.native-shade-card .ns-top-rail,.native-shade-card .ns-bottom-rail{transition:none!important}}
+`;
+  const T = {"en":{"sliding_curtain":"Sliding curtains","roller_shutter":"Roller shutter","venetian_blind":"Venetian blind","swing_shutter":"Swing shutters","open":"Open","closed":"Closed","opening":"Opening","closing":"Closing","partial":"Open","unavailable":"Unavailable","btn_open":"Open","btn_stop":"Stop","btn_close":"Close","btn_half":"Half-open","position":"Position","tilt":"Tilt","power":"Motor","since":"Last change","pergola":"Bioclimatic pergola","pg_open":"Open","pg_closed":"Closed","pg_partial":"Open","pg_position":"Louvres","rain":"Rain","wind":"Wind","yes":"Yes","no":"No","btn_light":"LED","roof_window":"Roof window","window":"Window","rw_open":"Open","rw_closed":"Closed","rw_partial":"Open","rw_position":"Opening","rw_tilted":"Tilted","blind":"Blind","blind_down":"Blind down","btn_blind":"Blind","awning":"Retractable awning","double_awning":"Free-standing double awning","aw_open":"Extended","aw_closed":"Retracted","aw_partial":"Extended","aw_opening":"Extending","aw_closing":"Retracting","aw_position":"Extension","aw_btn_open":"Extend","aw_btn_close":"Retract","aw_wind_alert":"Strong wind","lux":"Sunlight","temperature":"Temperature","wm_window":"Window, one leaf","wm_double_window":"Window, two leaves","wm_service_door":"Glazed balcony door","wm_sliding_door":"Sliding patio door","view":"View","v_front":"Front","v_side":"Side","unknown":"Unknown","shade_top_rail":"Top rail","shade_bottom_rail":"Bottom rail"},"cs":{"sliding_curtain":"Posuvné závěsy","roller_shutter":"Venkovní roleta","venetian_blind":"Žaluzie","swing_shutter":"Okenice","open":"Otevřeno","closed":"Zavřeno","opening":"Otevírá se","closing":"Zavírá se","partial":"Otevřeno","unavailable":"Nedostupné","btn_open":"Otevřít","btn_stop":"Stop","btn_close":"Zavřít","btn_half":"Napůl otevřeno","position":"Poloha","tilt":"Náklon","power":"Motor","since":"Poslední změna","pergola":"Bioklimatická pergola","pg_open":"Otevřeno","pg_closed":"Zavřeno","pg_partial":"Otevřeno","pg_position":"Lamely","rain":"Déšť","wind":"Vítr","yes":"Ano","no":"Ne","btn_light":"LED","roof_window":"Střešní okno","window":"Okno","rw_open":"Otevřeno","rw_closed":"Zavřeno","rw_partial":"Otevřeno","rw_position":"Otevření","rw_tilted":"Vyklopeno","blind":"Žaluzie","blind_down":"Žaluzie stažená","btn_blind":"Žaluzie","awning":"Markýza","double_awning":"Samostatně stojící dvojitá markýza","aw_open":"Vysunutá","aw_closed":"Zasunutá","aw_partial":"Vysunutá","aw_opening":"Vysouvá se","aw_closing":"Zasouvá se","aw_position":"Vysunutí","aw_btn_open":"Vysunout","aw_btn_close":"Zasunout","aw_wind_alert":"Silný vítr","lux":"Osvit","temperature":"Teplota","wm_window":"Jednokřídlé okno","wm_double_window":"Dvoukřídlé okno","wm_service_door":"Prosklené balkonové dveře","wm_sliding_door":"Posuvné dveře","view":"Pohled","v_front":"Zepředu","v_side":"Z boku","unknown":"Neznámé","shade_top_rail":"Horní lišta","shade_bottom_rail":"Dolní lišta"},"da":{"sliding_curtain":"Skydegardiner","roller_shutter":"Rulleskodde","venetian_blind":"Persienne","swing_shutter":"Skodder","open":"Åben","closed":"Lukket","opening":"Åbner","closing":"Lukker","partial":"Åben","unavailable":"Utilgængelig","btn_open":"Åbn","btn_stop":"Stop","btn_close":"Luk","btn_half":"Halvåben","position":"Position","tilt":"Vinkling","power":"Motor","since":"Seneste ændring","pergola":"Bioklimatisk pergola","pg_open":"Åben","pg_closed":"Lukket","pg_partial":"Åben","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nej","btn_light":"LED","roof_window":"Ovenlysvindue","window":"Vindue","rw_open":"Åben","rw_closed":"Lukket","rw_partial":"Åben","rw_position":"Åbning","rw_tilted":"På klem","blind":"Rullegardin","blind_down":"Rullegardin nede","btn_blind":"Rullegardin","awning":"Markise","double_awning":"Fritstående dobbelt markise","aw_open":"Rullet ud","aw_closed":"Rullet ind","aw_partial":"Rullet ud","aw_opening":"Ruller ud","aw_closing":"Ruller ind","aw_position":"Udrulning","aw_btn_open":"Rul ud","aw_btn_close":"Rul ind","aw_wind_alert":"Kraftig vind","lux":"Sollys","temperature":"Temperatur","wm_window":"Vindue, én ramme","wm_double_window":"Vindue, to rammer","wm_service_door":"Altandør med glas","wm_sliding_door":"Skydedør","view":"Visning","v_front":"Forfra","v_side":"Fra siden","unknown":"Ukendt","shade_top_rail":"Øverste skinne","shade_bottom_rail":"Nederste skinne"},"de":{"sliding_curtain":"Schiebevorhänge","roller_shutter":"Rollladen","venetian_blind":"Jalousie","swing_shutter":"Klappläden","open":"Offen","closed":"Geschlossen","opening":"Öffnet","closing":"Schließt","partial":"Offen","unavailable":"Nicht verfügbar","btn_open":"Öffnen","btn_stop":"Stopp","btn_close":"Schließen","btn_half":"Halb offen","position":"Position","tilt":"Neigung","power":"Motor","since":"Letzte Änderung","pergola":"Bioklimatische Pergola","pg_open":"Offen","pg_closed":"Geschlossen","pg_partial":"Offen","pg_position":"Lamellen","rain":"Regen","wind":"Wind","yes":"Ja","no":"Nein","btn_light":"LED","roof_window":"Dachfenster","window":"Fenster","rw_open":"Offen","rw_closed":"Geschlossen","rw_partial":"Offen","rw_position":"Öffnung","rw_tilted":"Gekippt","blind":"Rollladen","blind_down":"Rollladen unten","btn_blind":"Rollladen","awning":"Markise","double_awning":"Freistehende Doppelmarkise","aw_open":"Ausgefahren","aw_closed":"Eingefahren","aw_partial":"Ausgefahren","aw_opening":"Fährt aus","aw_closing":"Fährt ein","aw_position":"Ausfahrweite","aw_btn_open":"Ausfahren","aw_btn_close":"Einfahren","aw_wind_alert":"Starker Wind","lux":"Sonnenlicht","temperature":"Temperatur","wm_window":"Fenster, einflügelig","wm_double_window":"Fenster, zweiflügelig","wm_service_door":"Balkontür mit Glas","wm_sliding_door":"Schiebetür","view":"Ansicht","v_front":"Vorne","v_side":"Seite","unknown":"Unbekannt","shade_top_rail":"Oberschiene","shade_bottom_rail":"Unterschiene"},"es":{"sliding_curtain":"Cortinas correderas","roller_shutter":"Persiana enrollable","venetian_blind":"Persiana veneciana","swing_shutter":"Contraventanas","open":"Abierta","closed":"Cerrada","opening":"Abriendo","closing":"Cerrando","partial":"Abierta","unavailable":"No disponible","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Cerrar","btn_half":"Media altura","position":"Posición","tilt":"Inclinación","power":"Motor","since":"Último cambio","pergola":"Pérgola bioclimática","pg_open":"Abierta","pg_closed":"Cerrada","pg_partial":"Abierta","pg_position":"Lamas","rain":"Lluvia","wind":"Viento","yes":"Sí","no":"No","btn_light":"LED","roof_window":"Ventana de tejado","window":"Ventana","rw_open":"Abierta","rw_closed":"Cerrada","rw_partial":"Abierta","rw_position":"Apertura","rw_tilted":"Abatida","blind":"Estor","blind_down":"Estor bajado","btn_blind":"Estor","awning":"Toldo retráctil","double_awning":"Toldo doble independiente","aw_open":"Extendido","aw_closed":"Recogido","aw_partial":"Extendido","aw_opening":"Extendiendo","aw_closing":"Recogiendo","aw_position":"Extensión","aw_btn_open":"Extender","aw_btn_close":"Recoger","aw_wind_alert":"Viento fuerte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Ventana de una hoja","wm_double_window":"Ventana de dos hojas","wm_service_door":"Puerta de balcón acristalada","wm_sliding_door":"Puerta corredera","view":"Vista","v_front":"Frente","v_side":"Lateral","unknown":"Desconocido","shade_top_rail":"Riel superior","shade_bottom_rail":"Riel inferior"},"fr":{"sliding_curtain":"Rideaux coulissants","roller_shutter":"Volet roulant","venetian_blind":"Store vénitien","swing_shutter":"Volets battants","open":"Ouvert","closed":"Fermé","opening":"Ouverture","closing":"Fermeture","partial":"Ouvert à","unavailable":"Indisponible","btn_open":"Ouvrir","btn_stop":"Stop","btn_close":"Fermer","btn_half":"Mi-ouvert","position":"Position","tilt":"Inclinaison","power":"Moteur","since":"Depuis","pergola":"Pergola bioclimatique","pg_open":"Ouverte","pg_closed":"Fermée","pg_partial":"Ouverte à","pg_position":"Lames","rain":"Pluie","wind":"Vent","yes":"Oui","no":"Non","btn_light":"LED","roof_window":"Fenêtre de toit","window":"Fenêtre","rw_open":"Ouverte","rw_closed":"Fermée","rw_partial":"Ouverte à","rw_position":"Ouverture","rw_tilted":"Basculée","blind":"Volet","blind_down":"Volet baissé","btn_blind":"Volet","awning":"Store banne","double_awning":"Store double sur pied","aw_open":"Déployé","aw_closed":"Rentré","aw_partial":"Déployé","aw_opening":"Déploiement","aw_closing":"Rentrée","aw_position":"Déploiement","aw_btn_open":"Déployer","aw_btn_close":"Rentrer","aw_wind_alert":"Vent fort","lux":"Ensoleillement","temperature":"Température","wm_window":"Fenêtre à un vantail","wm_double_window":"Fenêtre à deux vantaux","wm_service_door":"Porte-fenêtre","wm_sliding_door":"Baie coulissante","view":"Vue","v_front":"Face","v_side":"Côté","unknown":"Inconnu","shade_top_rail":"Barre supérieure","shade_bottom_rail":"Barre inférieure"},"hu":{"sliding_curtain":"Elhúzható függönyök","roller_shutter":"Redőny","venetian_blind":"Reluxa","swing_shutter":"Nyíló zsalugáter","open":"Nyitva","closed":"Zárva","opening":"Nyitás","closing":"Zárás","partial":"Nyitva","unavailable":"Nem elérhető","btn_open":"Nyitás","btn_stop":"Stop","btn_close":"Zárás","btn_half":"Félig nyitva","position":"Pozíció","tilt":"Döntés","power":"Motor","since":"Utolsó változás","pergola":"Bioklimatikus pergola","pg_open":"Nyitva","pg_closed":"Zárva","pg_partial":"Nyitva","pg_position":"Lamellák","rain":"Eső","wind":"Szél","yes":"Igen","no":"Nem","btn_light":"LED","roof_window":"Tetőtéri ablak","window":"Ablak","rw_open":"Nyitva","rw_closed":"Zárva","rw_partial":"Nyitva","rw_position":"Nyitás","rw_tilted":"Bukóra nyitva","blind":"Reluxa","blind_down":"Reluxa le","btn_blind":"Reluxa","awning":"Kihúzható napellenző","double_awning":"Szabadon álló dupla napellenző","aw_open":"Kihúzva","aw_closed":"Behúzva","aw_partial":"Kihúzva","aw_opening":"Kihúzás","aw_closing":"Behútás","aw_position":"Kihúzás","aw_btn_open":"Kihúzás","aw_btn_close":"Behútás","aw_wind_alert":"Erős szél","lux":"Napfény","temperature":"Hőmérséklet","wm_window":"Egyszárnyú ablak","wm_double_window":"Kétszárnyú ablak","wm_service_door":"Üvegezett erkélyajtó","wm_sliding_door":"Tolóajtó","view":"Nézet","v_front":"Elölről","v_side":"Oldalról","unknown":"Ismeretlen","shade_top_rail":"Felső sín","shade_bottom_rail":"Alsó sín"},"it":{"sliding_curtain":"Tende scorrevoli","roller_shutter":"Tapparella","venetian_blind":"Veneziana","swing_shutter":"Persiane a battente","open":"Aperta","closed":"Chiusa","opening":"In apertura","closing":"In chiusura","partial":"Aperta al","unavailable":"Non disponibile","btn_open":"Apri","btn_stop":"Stop","btn_close":"Chiudi","btn_half":"Mezza apertura","position":"Posizione","tilt":"Inclinazione","power":"Motore","since":"Da","pergola":"Pergola bioclimatica","pg_open":"Aperta","pg_closed":"Chiusa","pg_partial":"Aperta al","pg_position":"Lamelle","rain":"Pioggia","wind":"Vento","yes":"Sì","no":"No","btn_light":"LED","roof_window":"Finestra da tetto","window":"Finestra","rw_open":"Aperta","rw_closed":"Chiusa","rw_partial":"Aperta al","rw_position":"Apertura","rw_tilted":"A ribalta","blind":"Tenda","blind_down":"Tenda abbassata","btn_blind":"Tenda","awning":"Tenda da sole","double_awning":"Doppia tenda da sole autoportante","aw_open":"Aperta","aw_closed":"Chiusa","aw_partial":"Aperta","aw_opening":"In apertura","aw_closing":"In chiusura","aw_position":"Estensione","aw_btn_open":"Apri","aw_btn_close":"Chiudi","aw_wind_alert":"Vento forte","lux":"Luminosità","temperature":"Temperatura","wm_window":"Finestra a un’anta","wm_double_window":"Finestra a due ante","wm_service_door":"Portafinestra","wm_sliding_door":"Porta scorrevole","view":"Vista","v_front":"Fronte","v_side":"Lato","unknown":"Sconosciuto","shade_top_rail":"Barra superiore","shade_bottom_rail":"Barra inferiore"},"nb":{"sliding_curtain":"Skyvegardiner","roller_shutter":"Rullegardin","venetian_blind":"Persienne","swing_shutter":"Vinduslemmer","open":"Åpen","closed":"Lukket","opening":"Åpner","closing":"Lukker","partial":"Åpen","unavailable":"Utilgjengelig","btn_open":"Åpne","btn_stop":"Stopp","btn_close":"Lukk","btn_half":"Halvåpen","position":"Posisjon","tilt":"Vinkel","power":"Motor","since":"Sist endret","pergola":"Bioklimatisk pergola","pg_open":"Åpen","pg_closed":"Lukket","pg_partial":"Åpen","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nei","btn_light":"LED","roof_window":"Takvindu","window":"Vindu","rw_open":"Åpent","rw_closed":"Lukket","rw_partial":"Åpent","rw_position":"Åpning","rw_tilted":"På klem","blind":"Rullegardin","blind_down":"Rullegardin nede","btn_blind":"Rullegardin","awning":"Markise","double_awning":"Frittstående dobbel markise","aw_open":"Utfelt","aw_closed":"Inntrukket","aw_partial":"Utfelt","aw_opening":"Trekker ut","aw_closing":"Trekker inn","aw_position":"Utfelling","aw_btn_open":"Trekk ut","aw_btn_close":"Trekk inn","aw_wind_alert":"Sterk vind","lux":"Sollys","temperature":"Temperatur","wm_window":"Vindu, én ramme","wm_double_window":"Vindu, to rammer","wm_service_door":"Balkongdør med glass","wm_sliding_door":"Skyvedør","view":"Visning","v_front":"Forfra","v_side":"Fra siden","unknown":"Ukjent","shade_top_rail":"Øvre skinne","shade_bottom_rail":"Nedre skinne"},"nl":{"sliding_curtain":"Schuifgordijnen","roller_shutter":"Rolluik","venetian_blind":"Jaloezie","swing_shutter":"Luiken","open":"Open","closed":"Gesloten","opening":"Gaat open","closing":"Sluit","partial":"Open","unavailable":"Niet beschikbaar","btn_open":"Openen","btn_stop":"Stop","btn_close":"Sluiten","btn_half":"Half open","position":"Positie","tilt":"Kanteling","power":"Motor","since":"Laatste wijziging","pergola":"Bioklimatische pergola","pg_open":"Open","pg_closed":"Gesloten","pg_partial":"Open","pg_position":"Lamellen","rain":"Regen","wind":"Wind","yes":"Ja","no":"Nee","btn_light":"LED","roof_window":"Dakraam","window":"Raam","rw_open":"Open","rw_closed":"Gesloten","rw_partial":"Open","rw_position":"Opening","rw_tilted":"Gekanteld","blind":"Rolluik","blind_down":"Rolluik dicht","btn_blind":"Rolluik","awning":"Zonnescherm","double_awning":"Vrijstaand dubbel zonnescherm","aw_open":"Uitgerold","aw_closed":"Ingerold","aw_partial":"Uitgerold","aw_opening":"Rolt uit","aw_closing":"Rolt in","aw_position":"Uitrolling","aw_btn_open":"Uitrollen","aw_btn_close":"Inrollen","aw_wind_alert":"Harde wind","lux":"Zonlicht","temperature":"Temperatuur","wm_window":"Raam, één vleugel","wm_double_window":"Raam, twee vleugels","wm_service_door":"Balkondeur met glas","wm_sliding_door":"Schuifpui","view":"Aanzicht","v_front":"Voorkant","v_side":"Zijkant","unknown":"Onbekend","shade_top_rail":"Bovenrail","shade_bottom_rail":"Onderrail"},"pl":{"sliding_curtain":"Zasłony przesuwne","roller_shutter":"Roleta zewnętrzna","venetian_blind":"Żaluzja","swing_shutter":"Okiennice skrzydłowe","open":"Otwarta","closed":"Zamknięta","opening":"Otwieranie","closing":"Zamykanie","partial":"Otwarta","unavailable":"Niedostępny","btn_open":"Otwarta","btn_stop":"Stop","btn_close":"Zamknij","btn_half":"Półotwarte","position":"Pozycja","tilt":"Pochylenie","power":"Silnik","since":"Ostatnia zmiana","pergola":"Pergola bioklimatyczna","pg_open":"Otwarta","pg_closed":"Zamknięta","pg_partial":"Otwarta","pg_position":"Lamele","rain":"Deszcz","wind":"Wiatr","yes":"Tak","no":"Nie","btn_light":"LED","roof_window":"Okno dachowe","window":"Okno","rw_open":"Otwarta","rw_closed":"Zamknięta","rw_partial":"Otwarta","rw_position":"Otwieranie","rw_tilted":"Uchylona","blind":"Roleta","blind_down":"Roleta opuszczona","btn_blind":"Roleta","awning":"Markiza","double_awning":"Wolnostojąca markiza podwójna","aw_open":"Rozwinięta","aw_closed":"Zwinięta","aw_partial":"Rozwinięta","aw_opening":"Rozwija się","aw_closing":"Zwija się","aw_position":"Rozwinięcie","aw_btn_open":"Rozwiń","aw_btn_close":"Zwiń","aw_wind_alert":"Silny wiatr","lux":"Nasłonecznienie","temperature":"Temperatura","wm_window":"Okno jednoskrzydłowe","wm_double_window":"Okno dwuskrzydłowe","wm_service_door":"Przeszklone drzwi balkonowe","wm_sliding_door":"Drzwi przesuwne","view":"Widok","v_front":"Przód","v_side":"Bok","unknown":"Nieznany","shade_top_rail":"Górna listwa","shade_bottom_rail":"Dolna listwa"},"pt-BR":{"sliding_curtain":"Cortinas deslizantes","roller_shutter":"Persiana de enrolar","venetian_blind":"Persiana veneziana","swing_shutter":"Persianas de abrir","open":"Aberta","closed":"Fechada","opening":"Abrindo","closing":"Fechando","partial":"Aberta","unavailable":"Indisponível","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_half":"Meio aberto","position":"Posição","tilt":"Inclinação","power":"Motor","since":"Última alteração","pergola":"Pérgula bioclimática","pg_open":"Aberta","pg_closed":"Fechada","pg_partial":"Aberta","pg_position":"Lâminas","rain":"Chuva","wind":"Vento","yes":"Sim","no":"Não","btn_light":"LED","roof_window":"Janela de telhado","window":"Janela","rw_open":"Aberta","rw_closed":"Fechada","rw_partial":"Aberta","rw_position":"Abertura","rw_tilted":"Basculada","blind":"Persiana","blind_down":"Persiana abaixada","btn_blind":"Persiana","awning":"Toldo retrátil","double_awning":"Toldo duplo autoportante","aw_open":"Estendido","aw_closed":"Retraído","aw_partial":"Estendido","aw_opening":"Estendendo","aw_closing":"Recolhendo","aw_position":"Extensão","aw_btn_open":"Estender","aw_btn_close":"Recolher","aw_wind_alert":"Vento forte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Janela de uma folha","wm_double_window":"Janela de duas folhas","wm_service_door":"Porta de vidro da varanda","wm_sliding_door":"Porta de correr","view":"Vista","v_front":"Frente","v_side":"Lateral","unknown":"Desconhecido","shade_top_rail":"Trilho superior","shade_bottom_rail":"Trilho inferior"},"pt-PT":{"sliding_curtain":"Cortinas deslizantes","roller_shutter":"Estore de enrolar","venetian_blind":"Persiana veneziana","swing_shutter":"Portadas","open":"Aberto","closed":"Fechado","opening":"A abrir","closing":"A fechar","partial":"Aberto","unavailable":"Indisponível","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_half":"Meio aberto","position":"Posição","tilt":"Inclinação","power":"Motor","since":"Última alteração","pergola":"Pérgula bioclimática","pg_open":"Aberta","pg_closed":"Fechada","pg_partial":"Aberta","pg_position":"Lâminas","rain":"Chuva","wind":"Vento","yes":"Sim","no":"Não","btn_light":"LED","roof_window":"Janela de telhado","window":"Janela","rw_open":"Aberta","rw_closed":"Fechada","rw_partial":"Aberta","rw_position":"Abertura","rw_tilted":"Basculada","blind":"Estore","blind_down":"Estore descido","btn_blind":"Estore","awning":"Toldo retrátil","double_awning":"Toldo duplo autoportante","aw_open":"Estendido","aw_closed":"Recolhido","aw_partial":"Estendido","aw_opening":"A estender","aw_closing":"A recolher","aw_position":"Extensão","aw_btn_open":"Estender","aw_btn_close":"Recolher","aw_wind_alert":"Vento forte","lux":"Luz solar","temperature":"Temperatura","wm_window":"Janela de uma folha","wm_double_window":"Janela de duas folhas","wm_service_door":"Porta envidraçada da varanda","wm_sliding_door":"Porta de correr","view":"Vista","v_front":"Frente","v_side":"Lado","unknown":"Desconhecido","shade_top_rail":"Calha superior","shade_bottom_rail":"Calha inferior"},"ro":{"sliding_curtain":"Perdele glisante","roller_shutter":"Rulou exterior","venetian_blind":"Jaluzea","swing_shutter":"Obloane","open":"Deschis","closed":"Închis","opening":"Se deschide","closing":"Se închide","partial":"Deschis","unavailable":"Indisponibil","btn_open":"Deschide","btn_stop":"Stop","btn_close":"Închide","btn_half":"Pe jumătate","position":"Poziție","tilt":"Înclinare","power":"Motor","since":"Ultima schimbare","pergola":"Pergolă bioclimatică","pg_open":"Deschisă","pg_closed":"Închisă","pg_partial":"Deschisă","pg_position":"Lamele","rain":"Ploaie","wind":"Vânt","yes":"Da","no":"Nu","btn_light":"LED","roof_window":"Fereastră de mansardă","window":"Fereastră","rw_open":"Deschisă","rw_closed":"Închisă","rw_partial":"Deschisă","rw_position":"Deschidere","rw_tilted":"Rabatată","blind":"Rulou","blind_down":"Rulou coborât","btn_blind":"Rulou","awning":"Copertină retractabilă","double_awning":"Copertină dublă independentă","aw_open":"Desfăcută","aw_closed":"Strânsă","aw_partial":"Desfăcută","aw_opening":"Se desface","aw_closing":"Se strânge","aw_position":"Desfacere","aw_btn_open":"Desface","aw_btn_close":"Strânge","aw_wind_alert":"Vânt puternic","lux":"Luminozitate","temperature":"Temperatură","wm_window":"Fereastră cu un canat","wm_double_window":"Fereastră cu două canate","wm_service_door":"Ușă de balcon vitrată","wm_sliding_door":"Ușă glisantă","view":"Vedere","v_front":"Față","v_side":"Lateral","unknown":"Necunoscut","shade_top_rail":"Șină superioară","shade_bottom_rail":"Șină inferioară"},"ru":{"sliding_curtain":"Раздвижные шторы","roller_shutter":"Рольставни","venetian_blind":"Жалюзи","swing_shutter":"Распашные ставни","open":"Открыто","closed":"Закрыто","opening":"Открывание","closing":"Закрывание","partial":"Открыто","unavailable":"Недоступно","btn_open":"Открыть","btn_stop":"Стоп","btn_close":"Закрыть","btn_half":"Приоткрыть","position":"Позиция","tilt":"Наклон","power":"Мотор","since":"Последнее изменение","pergola":"Биоклиматическая пергола","pg_open":"Открыта","pg_closed":"Закрыта","pg_partial":"Открыта на","pg_position":"Ламели","rain":"Дождь","wind":"Ветер","yes":"Да","no":"Нет","btn_light":"LED","roof_window":"Мансардное окно","window":"Окно","rw_open":"Открыто","rw_closed":"Закрыто","rw_partial":"Открыто на","rw_position":"Открытие","rw_tilted":"Откинуто","blind":"Рольставня","blind_down":"Рольставня опущена","btn_blind":"Ставня","awning":"Маркиза","double_awning":"Отдельно стоящая двойная маркиза","aw_open":"Раскрыта","aw_closed":"Убрана","aw_partial":"Раскрыта","aw_opening":"Раскрывается","aw_closing":"Убирается","aw_position":"Вылет","aw_btn_open":"Раскрыть","aw_btn_close":"Убрать","aw_wind_alert":"Сильный ветер","lux":"Освещённость","temperature":"Температура","wm_window":"Одностворчатое окно","wm_double_window":"Двустворчатое окно","wm_service_door":"Остеклённая балконная дверь","wm_sliding_door":"Раздвижная дверь","view":"Вид","v_front":"Спереди","v_side":"Сбоку","unknown":"Неизвестно","shade_top_rail":"Верхняя планка","shade_bottom_rail":"Нижняя планка"},"sr":{"sliding_curtain":"Клизне завесе","roller_shutter":"Ролетна","venetian_blind":"Венецијанер","swing_shutter":"Крилни капци","open":"Отворено","closed":"Затворено","opening":"Отвара се","closing":"Затвара се","partial":"Отворено","unavailable":"Недоступно","btn_open":"Отвори","btn_stop":"Заустави","btn_close":"Затвори","btn_half":"Полуотворено","position":"Положај","tilt":"Нагиб","power":"Мотор","since":"Последња промена","pergola":"Биоклиматска пергола","pg_open":"Отворено","pg_closed":"Затворено","pg_partial":"Отворено","pg_position":"Ламеле","rain":"Киша","wind":"Ветар","yes":"Да","no":"Не","btn_light":"LED","roof_window":"Кровни прозор","window":"Прозор","rw_open":"Отворено","rw_closed":"Затворено","rw_partial":"Отворено","rw_position":"Отвореност","rw_tilted":"На кип","blind":"Завеса","blind_down":"Завеса спуштена","btn_blind":"Завеса","awning":"Тенда на увлачење","double_awning":"Самостојећа двострука тенда","aw_open":"Извучено","aw_closed":"Увучено","aw_partial":"Извучено","aw_opening":"Извлачи се","aw_closing":"Увлачи се","aw_position":"Извученост","aw_btn_open":"Извуци","aw_btn_close":"Увуци","aw_wind_alert":"Јак ветар","lux":"Сунчева светлост","temperature":"Температура","wm_window":"Једнокрилни прозор","wm_double_window":"Двокрилни прозор","wm_service_door":"Застакљена балконска врата","wm_sliding_door":"Клизна врата","view":"Поглед","v_front":"Спреда","v_side":"Са стране","unknown":"Непознато","shade_top_rail":"Горња шина","shade_bottom_rail":"Доња шина"},"sr-Latn":{"sliding_curtain":"Klizne zavese","roller_shutter":"Roletna","venetian_blind":"Venecijaner","swing_shutter":"Krilni kapci","open":"Otvoreno","closed":"Zatvoreno","opening":"Otvara se","closing":"Zatvara se","partial":"Otvoreno","unavailable":"Nedostupno","btn_open":"Otvori","btn_stop":"Zaustavi","btn_close":"Zatvori","btn_half":"Poluotvoreno","position":"Položaj","tilt":"Nagib","power":"Motor","since":"Poslednja promena","pergola":"Bioklimatska pergola","pg_open":"Otvoreno","pg_closed":"Zatvoreno","pg_partial":"Otvoreno","pg_position":"Lamele","rain":"Kiša","wind":"Vetar","yes":"Da","no":"Ne","btn_light":"LED","roof_window":"Krovni prozor","window":"Prozor","rw_open":"Otvoreno","rw_closed":"Zatvoreno","rw_partial":"Otvoreno","rw_position":"Otvorenost","rw_tilted":"Na kip","blind":"Zavesa","blind_down":"Zavesa spuštena","btn_blind":"Zavesa","awning":"Tenda na uvlačenje","double_awning":"Samostojeća dvostruka tenda","aw_open":"Izvučeno","aw_closed":"Uvučeno","aw_partial":"Izvučeno","aw_opening":"Izvlači se","aw_closing":"Uvlači se","aw_position":"Izvučenost","aw_btn_open":"Izvuci","aw_btn_close":"Uvuci","aw_wind_alert":"Jak vetar","lux":"Sunčeva svetlost","temperature":"Temperatura","wm_window":"Jednokrilni prozor","wm_double_window":"Dvokrilni prozor","wm_service_door":"Zastakljena balkonska vrata","wm_sliding_door":"Klizna vrata","view":"Pogled","v_front":"Spreda","v_side":"Sa strane","unknown":"Nepoznato","shade_top_rail":"Gornja šina","shade_bottom_rail":"Donja šina"},"sv":{"sliding_curtain":"Skjutgardiner","roller_shutter":"Rullgardin","venetian_blind":"Persienn","swing_shutter":"Svängluckor","open":"Öppen","closed":"Stängd","opening":"Öppnar","closing":"Stänger","partial":"Öppen","unavailable":"Otillgänglig","btn_open":"Öppna","btn_stop":"Stopp","btn_close":"Stäng","btn_half":"Halvöppen","position":"Position","tilt":"Lutning","power":"Motor","since":"Senaste ändring","pergola":"Bioklimatisk pergola","pg_open":"Öppen","pg_closed":"Stängd","pg_partial":"Öppen","pg_position":"Lameller","rain":"Regn","wind":"Vind","yes":"Ja","no":"Nej","btn_light":"LED","roof_window":"Takfönster","window":"Fönster","rw_open":"Öppen","rw_closed":"Stängd","rw_partial":"Öppen","rw_position":"Öppnar","rw_tilted":"På glänt","blind":"Rullgardin","blind_down":"Rullgardin nedfälld","btn_blind":"Rullgardin","awning":"Utdragbar markis","double_awning":"Fristående dubbelmarkis","aw_open":"Utfälld","aw_closed":"Indragen","aw_partial":"Utfälld","aw_opening":"Fälls ut","aw_closing":"Dras in","aw_position":"Utfällning","aw_btn_open":"Fäll ut","aw_btn_close":"Dra in","aw_wind_alert":"Kraftig vind","lux":"Solljus","temperature":"Temperatur","wm_window":"Fönster, en båge","wm_double_window":"Fönster, två bågar","wm_service_door":"Balkongdörr med glas","wm_sliding_door":"Skjutdörr","view":"Vy","v_front":"Framifrån","v_side":"Från sidan","unknown":"Okänd","shade_top_rail":"Övre skena","shade_bottom_rail":"Nedre skena"},"tr":{"sliding_curtain":"Sürgülü perdeler","roller_shutter":"Panjur","venetian_blind":"Jaluzi","swing_shutter":"Kanatlı panjur","open":"Açık","closed":"Kapalı","opening":"Açılıyor","closing":"Kapanıyor","partial":"Açık","unavailable":"Kullanılamıyor","btn_open":"Aç","btn_stop":"Durdur","btn_close":"Kapat","btn_half":"Yarı açık","position":"Konum","tilt":"Eğim","power":"Motor","since":"Son değişiklik","pergola":"Biyoklimatik pergola","pg_open":"Açık","pg_closed":"Kapalı","pg_partial":"Açık","pg_position":"Lameller","rain":"Yağmur","wind":"Rüzgar","yes":"Evet","no":"Hayır","btn_light":"LED","roof_window":"Çatı penceresi","window":"Pencere","rw_open":"Açık","rw_closed":"Kapalı","rw_partial":"Açık","rw_position":"Açıklık","rw_tilted":"Vasistas","blind":"Perde","blind_down":"Perde inik","btn_blind":"Perde","awning":"Tente","double_awning":"Çift açılır tente","aw_open":"Açık","aw_closed":"Kapalı","aw_partial":"Açık","aw_opening":"Açılıyor","aw_closing":"Kapanıyor","aw_position":"Açıklık","aw_btn_open":"Aç","aw_btn_close":"Kapat","aw_wind_alert":"Kuvvetli rüzgar","lux":"Güneş ışığı","temperature":"Sıcaklık","wm_window":"Tek kanatlı pencere","wm_double_window":"Çift kanatlı pencere","wm_service_door":"Camlı balkon kapısı","wm_sliding_door":"Sürgülü kapı","view":"Görünüm","v_front":"Önden","v_side":"Yandan","unknown":"Bilinmiyor","shade_top_rail":"Üst ray","shade_bottom_rail":"Alt ray"},"uk":{"sliding_curtain":"Розсувні штори","roller_shutter":"Рольставні","venetian_blind":"Жалюзі","swing_shutter":"Віконниці","open":"Відчинено","closed":"Зачинено","opening":"Відчиняється","closing":"Зачиняється","partial":"Відчинено","unavailable":"Недоступно","btn_open":"Відчинити","btn_stop":"Стоп","btn_close":"Зачинити","btn_half":"Напіввідкрито","position":"Положення","tilt":"Нахил","power":"Двигун","since":"Остання зміна","pergola":"Біокліматична пергола","pg_open":"Відчинено","pg_closed":"Зачинено","pg_partial":"Відчинено","pg_position":"Ламелі","rain":"Дощ","wind":"Вітер","yes":"Так","no":"Ні","btn_light":"LED","roof_window":"Мансардне вікно","window":"Вікно","rw_open":"Відчинено","rw_closed":"Зачинено","rw_partial":"Відчинено","rw_position":"Відкриття","rw_tilted":"Відкинуто","blind":"Штора","blind_down":"Штора опущена","btn_blind":"Штора","awning":"Висувна маркіза","double_awning":"Подвійна вільностояча маркіза","aw_open":"Висунуто","aw_closed":"Складено","aw_partial":"Висунуто","aw_opening":"Висувається","aw_closing":"Складається","aw_position":"Висування","aw_btn_open":"Висунути","aw_btn_close":"Скласти","aw_wind_alert":"Сильний вітер","lux":"Сонячне світло","temperature":"Температура","wm_window":"Одностулкове вікно","wm_double_window":"Двостулкове вікно","wm_service_door":"Засклені балконні двері","wm_sliding_door":"Розсувні двері","view":"Вигляд","v_front":"Спереду","v_side":"Збоку","unknown":"Невідомо","shade_top_rail":"Верхня планка","shade_bottom_rail":"Нижня планка"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
+ha-card.shelly-compact,ha-card.wave-cover-compact,ha-card.shelly-lock-compact{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:3px;padding:6px}ha-card.shelly-compact>.head,ha-card.wave-cover-compact>.head,ha-card.shelly-lock-compact>.head{grid-column:1/-1;grid-row:1;min-width:0}ha-card.shelly-compact>.scene,ha-card.wave-cover-compact>.scene,ha-card.shelly-compact>svg,ha-card.shelly-lock-compact>svg{grid-column:1;grid-row:2;min-height:0;height:100%;max-height:100%;width:100%;margin:0;align-self:center}ha-card.shelly-compact>.scene>svg,ha-card.wave-cover-compact>.scene>svg{width:100%;height:100%;max-height:100%}.shelly-layout-controls{display:contents}ha-card.shelly-compact>.shelly-layout-controls,ha-card.wave-cover-compact>.shelly-layout-controls,ha-card.shelly-lock-compact>.shelly-layout-controls{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}ha-card.shelly-compact>.shelly-layout-controls>*,ha-card.wave-cover-compact>.shelly-layout-controls>*,ha-card.shelly-lock-compact>.shelly-layout-controls>*{flex:none;min-width:0;margin:0}ha-card.shelly-compact .shelly-layout-controls .ctl:not(.hide),ha-card.wave-cover-compact .shelly-layout-controls .ctl:not(.hide),ha-card.shelly-lock-compact .shelly-layout-controls .ctl:not(.hide){display:flex;flex-wrap:wrap;gap:2px}ha-card.shelly-compact .shelly-layout-controls .ctl button,ha-card.wave-cover-compact .shelly-layout-controls .ctl button,ha-card.shelly-lock-compact .shelly-layout-controls .ctl button{padding:3px 2px;min-width:0;font-size:10px;flex:1 1 43%}ha-card.shelly-compact .shelly-layout-controls .tile,ha-card.wave-cover-compact .shelly-layout-controls .tile,ha-card.shelly-lock-compact .shelly-layout-controls .tile{padding:2px 3px}
+.shelly-layout-controls #shctl{order:-2}.shelly-layout-controls #shpos{order:-1}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--appliance-heat-color,#ff8a3d);--sh-ok:var(--appliance-ok-color,#43a047);
   --sh-cold:var(--appliance-cold-color,#2b9af9);--sc:#d5dbe1;--p:0;--t:100;--sh-d:1.2s}
@@ -32,6 +122,26 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .scene{position:relative;max-width:calc(250px * var(--illus-scale,1));margin:4px auto 0;cursor:pointer}
 .scene>svg{display:block;width:100%;height:auto}
 .scene.somfy-view{max-width:calc(328px * var(--illus-scale,1))}
+
+/* Named compact controller views stack at narrow auto-height widths; keep legacy layouts unchanged. */
+:host{container-type:inline-size}
+@container(max-width:220px){
+ha-card.native-cover-device.shelly-compact,ha-card.native-cover-device.wave-cover-compact{display:flex;flex-direction:column;align-items:stretch;align-content:normal;height:auto;gap:4px}
+ha-card.native-cover-device.shelly-compact>.scene,ha-card.native-cover-device.wave-cover-compact>.scene{grid-area:auto;flex:none;align-self:center;width:100%;height:auto;max-height:none;min-height:0;margin:2px auto 0}
+ha-card.native-cover-device.shelly-compact>.scene>svg,ha-card.native-cover-device.wave-cover-compact>.scene>svg{width:100%;height:auto;max-height:none;min-height:0}
+ha-card.native-cover-device.shelly-compact>.shelly-layout-controls,ha-card.native-cover-device.wave-cover-compact>.shelly-layout-controls{grid-area:auto;flex:none;min-width:0;min-height:0;height:auto;overflow:visible}
+ha-card.native-cover-device.shelly-compact .tiles,ha-card.native-cover-device.wave-cover-compact .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Narrow OEM DIN cover controller remains fully legible without distorting its aspect ratio. */
+ha-card[data-native-model="shelly_pro_2pm_cover"].native-cover-device.shelly-compact .shelly-cover{transform-box:view-box;transform-origin:0 0;transform:translate(219px,3px) scale(1.4)}
+}
+.native-cover-device.noanim .scene *, .native-cover-device.native-cover-reset .scene *{transition:none!important;animation:none!important}
+.native-cover-device.native-cover-unknown-art .scene svg>:not(defs):not(.shelly-cover):not(.wave-cover-front),.native-cover-device.native-cover-unknown-art .scene svg>:not(defs):not(.shelly-cover):not(.wave-cover-front) *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.native-cover-device .scene *{transition:none!important;animation:none!important}}
+.shelly-compact{padding:6px 7px}
+.shelly-compact .title{font-size:12px}.shelly-compact .scene.somfy-view{max-width:calc(210px * var(--illus-scale,1));margin-top:2px}
+.shelly-compact .ctl{gap:3px;margin-top:3px}.shelly-compact .ctl button{padding:3px 2px;font-size:11px}
+.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px 4px}
+.shelly-compact .rng{margin-top:4px}.shelly-cover{pointer-events:none}
 .opening .sh-up,.closing .sh-down{stroke:var(--sh-move);stroke-width:2.3}
 .scene.pg{max-width:calc(360px * var(--illus-scale,1))}
 .scene.pg>svg{border-radius:10px}
@@ -623,6 +733,106 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
   // couleur du tablier / des lamelles / des vantaux par défaut, et motifs de nom pour l'éditeur
   // Les commandes sont des repères visuels. Seule la cover fournit l'état et reçoit les actions.
+
+  const SHELLY_COVERS={shelly_pro_dual_cover_pm:'Shelly Pro Dual Cover / Shutter PM',shelly_shutter_gen3:'Shelly Shutter Gen3',shelly_plus_2pm_cover:'Shelly Plus 2PM (cover profile)',shelly_2pm_gen3_cover:'Shelly 2PM Gen3 (cover profile)',shelly_2pm_gen4_cover:'Shelly 2PM Gen4 (cover profile)',shelly_pro_2pm_cover:'Shelly Pro 2PM (cover profile)',shelly_25_gen1_cover:'Shelly 2.5 (cover profile)',shelly_2_gen1_cover:'Shelly 2 (cover profile)'};
+  const shellyCoverModel='shelly_pro_dual_cover_pm';
+  const isShellyCover=(model)=>Object.hasOwn(SHELLY_COVERS,model);
+  const shellyCoverRelayArt=(model,view)=>{
+    const side=view==='side',g4=model==='shelly_2pm_gen4_cover',plus=model==='shelly_plus_2pm_cover',legacy=model==='shelly_25_gen1_cover',pro=model==='shelly_pro_2pm_cover';
+    if(model==='shelly_2_gen1_cover')return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(204 47)" aria-hidden="true"><g transform="${side?'matrix(.87 .05 0 .92 0 2)':'translate(0 0)'}">${side?'<path d="M15 5l12 -4h42l8 8v55l-8 11H27Z" fill="#222629"/>':''}<path d="M15 5Q34 -1 53 5L63 12V62L53 70Q34 76 15 70L5 62V12Z" fill="#34383a" stroke="#17191b"/><rect x="14" y="8" width="40" height="8" rx="1" fill="#141617"/><rect x="25" y="62" width="18" height="6" rx="1" fill="#141617"/><rect x="13" y="20" width="42" height="38" rx="2" fill="#55595b"/><text x="34" y="39" font-size="8" text-anchor="middle" fill="#eee" font-weight="bold">Shelly 2</text><text x="34" y="48" font-size="5" text-anchor="middle" fill="#ddd">SHSW-21</text></g></g>`;
+    if(pro)return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(219 25)" aria-hidden="true"><g transform="${side?'matrix(.87 .05 0 .93 0 2)':'translate(0 0)'}">${side?'<rect x="13" y="1" width="32" height="116" rx="2" fill="#171a1c"/>':''}<rect x="2" y="5" width="32" height="116" rx="2.5" fill="#303337" stroke="#151618"/><rect x="4" y="5" width="28" height="15" fill="#38845c"/><rect x="3" y="31" width="30" height="72" fill="#282b2e"/><text x="18" y="73" text-anchor="middle" font-size="7" font-style="italic" fill="#eee">Shelly</text><text x="18" y="84" text-anchor="middle" font-size="5" fill="#ccc">Pro 2PM</text><rect x="4" y="106" width="28" height="12" fill="#216ca6"/></g></g>`;
+    return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(204 47)" aria-hidden="true">
+      <g transform="${side?'matrix(.87 .05 0 .92 0 2)':'translate(0 0)'}">
+      ${side?'<path d="M7 5l12 -7h57v60l-18 19H18Z" fill="#1c2025"/>':''}
+      <path d="M7 4H61Q65 4 65 9V58L51 74H17L3 58V9Q3 4 7 4Z" fill="#292d31" stroke="#141619"/>
+      <rect x="5" y="3" width="58" height="16" rx="2" fill="${g4?'#a4a8ab':plus||legacy?'#217bc5':'#1d2025'}"/>
+      ${Array.from({length:7},(_,i)=>`<circle cx="${9+i*8.3}" cy="11" r="2.8" fill="#b5b8bb" stroke="#686c71" stroke-width=".7"/>`).join('')}
+      <text x="34" y="36" font-size="5.4" text-anchor="middle" fill="#ddd">${model==='shelly_shutter_gen3'?'Shutter':legacy?'2.5':plus?'Plus 2PM':'2PM '+(g4?'Gen4':'Gen3')}</text>
+      <text x="34" y="65" font-size="12" text-anchor="middle" font-style="italic" font-weight="bold" fill="#f0f0f0">Shelly</text></g></g>`;
+  };
+
+  const shellyCoverArt = (view) => `<g class="shelly-cover" data-view="${view==='side'?'side':'front'}" transform="translate(204 25)" aria-hidden="true">
+    ${view==='side'?'<path d="M2 2L15 -5H72V106L58 121H2Z" fill="#1b1d20" stroke="#555"/>':''}
+    <g transform="${view==='side'?'matrix(.88 .06 0 .94 -1 1)':'translate(0 0)'}">
+    <rect x="2" y="0" width="63" height="122" rx="2.5" fill="#242629" stroke="#4a4b4d"/>
+    <rect x="4" y="4" width="59" height="15" fill="#17191c"/>
+    ${Array.from({length:5},(_,i)=>`<circle cx="${10+i*11}" cy="11" r="3.2" fill="#111214" stroke="#66686b" stroke-width=".5"/>`).join('')}
+    <rect x="0" y="21" width="65" height="82" rx="2" fill="#212325" stroke="#535458"/>
+    <rect x="12" y="29" width="47" height="53" rx="1" fill="#121619" stroke="#393e41"/>
+    <path d="M14 30H58V80H14Z" fill="#848a8a" opacity=".08"/>
+    <text x="8" y="77" transform="rotate(-90 8 77)" text-anchor="middle" font-size="8.3" font-style="italic" fill="#e0e0df">Shelly</text>
+    ${['⌃','⌄','OK'].map((v,i)=>`<g><rect x="${14+i*15}" y="86" width="13" height="9" rx="1.4" fill="#34363a"/><text x="${20.5+i*15}" y="92.5" font-size="5.5" text-anchor="middle" fill="#bbb">${v}</text></g>`).join('')}
+    <rect x="4" y="105" width="59" height="14" fill="#141618"/>
+    ${Array.from({length:5},(_,i)=>`<circle cx="${10+i*11}" cy="112" r="3" fill="#0e1012" stroke="#595b5e" stroke-width=".5"/>`).join('')}
+    </g></g>`;
+  const WAVE_COVERS=Object.freeze({"shelly_wave_pro_shutter_lr":{"label":"Wave Pro Shutter LR","type":"cover","shape":"pro","case":"#282b2d","pm":true,"channels":1,"n":3,"codes":["QUSH-0A1P10US","QUSH-0A1P10EU"],"lr":true},"shelly_wave_shutter_eu_au":{"label":"Wave Shutter EU/AU","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QNSH-001P10EU","QNSH-001P10AU"],"lr":false},"shelly_wave_shutter_eu_lr":{"label":"Wave Shutter EU LR","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QLSH-001P10EU"],"lr":false},"shelly_wave_shutter_us":{"label":"Wave Shutter US (mesh/LR)","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QNSH-001P07US","QLSH-001P07US"],"lr":false}});
+  const waveCover=c=>{const k=String(c?.model||"").toLowerCase();return Object.hasOwn(WAVE_COVERS,k)?WAVE_COVERS[k]:Object.values(WAVE_COVERS).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
+  // Physically front-on, not an electrical diagram. The surrounding indicator is card telemetry,
+  // not the printed LEDs or relay contacts. Regional aliases are documented separately.
+  const wrModuleArt=(m,cx=84,cy=75,maxH=112)=>{
+    const mini=m.shape==='mini',pro=m.shape==='pro'||m.shape==='pro3',wide=m.shape==='pro3',compact=m.shape==='compact',h=pro?maxH:mini?maxH*.71:maxH*.81,w=pro?h*(wide?53/96:19/94):h*(mini?35/29:42/37),x=cx-w/2,y=cy-h/2;
+    const color=m.case,dark=color==='#222426'||color==='#282b2d'||color==='#4a4d50';
+    const rect=(x,y,w,h,r,fill,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".55"/>';
+    const text=(x,y,t,sz,fill)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" text-anchor="middle" font-size="'+sz+'">'+t+'</text>';
+    const screws=(start,yy,ww,n)=>Array.from({length:n},(_,i)=>{const sx=start+(i+.5)*ww/n,r=Math.min(3.7,ww/n*.32);return '<circle cx="'+sx+'" cy="'+yy+'" r="'+r+'" fill="#d5d8d9" stroke="#73787c" stroke-width=".5"/><path d="M'+(sx-r*.65)+' '+(yy-r*.45)+'l'+(r*1.3)+' '+(r*.9)+'" stroke="#7a7f82" stroke-width=".65"/>';}).join('');
+    let art='';
+    if(pro){
+      const n=wide?6:2,terminalW=w*.86;
+      if(m.lr)art+='<path d="M'+x+' '+(y+h*.36)+'q-8 -3 -9 -11v-23" fill="none" stroke="#383c41" stroke-width="1.7" stroke-linecap="round"/>';
+      art+=rect(x,y,w,h,1.7,color,'#64696d')+rect(x+w*.07,y+1,terminalW,h*.14,1,'#38945e','#3c4b45')+screws(x+w*.07,y+h*.07,terminalW,n)+rect(x+w*.07,y+h*.86,terminalW,h*.13,1,'#2f8856','#535d55')+screws(x+w*.07,y+h*.92,terminalW,wide?6:2)+rect(x+w*.05,y+h*.23,w*.9,h*.58,1,dark?'#24272a':color,'#60656b');
+      art+=text(cx,y+h*.53,'Shelly',wide?10:6.3,'#e5e8ea')+text(cx,y+h*.60,m.label.includes('3')?'Pro 3':m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('Shutter')?'Shutter':m.label.includes('Pro 2')?'Pro 2':'Pro 1',wide?6:4,'#e2e6e7');
+      art+=Array.from({length:m.channels||1},(_,i)=>'<circle cx="'+(cx+(i-(Math.max(m.channels,1)-1)/2)*Math.min(10,w*.2))+'" cy="'+(y+h*.34)+'" r="1.0" fill="#5e6368"/>').join('');
+      art+='<circle cx="'+cx+'" cy="'+(y+h*.72)+'" r="'+(wide?3.5:2.8)+'" fill="#555a5e" stroke="#777c80" stroke-width=".5"/>';
+    }else{
+      art=(compact?'<path d="M'+x+' '+y+'H'+(x+w)+'V'+(y+h*.76)+'L'+(x+w*.78)+' '+(y+h)+'H'+(x+w*.22)+'L'+x+' '+(y+h*.76)+'Z" fill="'+color+'" stroke="#626c74" stroke-width=".8"/>':rect(x,y,w,h,4,color,'#7a848d'));
+      art+=rect(x+3,y+3,w-6,h*.20,2,'#e9ebeb','#a1a7ab')+screws(x+5,y+3+h*.1,w-10,m.n);
+      art+=text(cx,y+h*.46,m.label.replace(/^Wave /,'').replace(/ \(mesh\/LR\)/,''),Math.min(7,w*.082),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+=text(cx,y+h*.72,'Shelly',Math.min(13,w*.15),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+='<path d="M'+(x+4)+' '+(y+h*.29)+'H'+(x+w-4)+'" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width=".7"/>';
+    }
+    return art;
+  };
+
+  const waveCoverKnown=(s)=>!!s&&String(s.entity_id||'').startsWith('cover.')&&['open','closed','opening','closing'].includes(s.state)&&s.attributes?.assumed_state!==true;
+  const wavePct=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+  const waveCoverCap=(s,bit)=>waveCoverKnown(s)&&Number.isInteger(s.attributes?.supported_features)&&s.attributes.supported_features>0&&(s.attributes.supported_features&bit)===bit;
+  const waveCoverMeasure=s=>{const a=s?.attributes||{},raw=String(s?.state??'');if(!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!=='power')||!['W','kW'].includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(raw))return NaN;const x=Number(raw)*(a.unit_of_measurement==='kW'?1000:1);return Number.isFinite(x)?x:NaN;};
+  const WAVE_COVER_CSS=`
+.wave-cover-front{pointer-events:none}
+.wave-cover-compact{padding:6px}.wave-cover-compact .scene{max-width:calc(210px * var(--illus-scale,1))}
+.wave-cover-pos,.wave-cover-tilt{transform-box:fill-box;transform-origin:left center;transition:transform .35s;fill:var(--sh-move)}
+.wave-cover-pos{transform:scaleX(var(--wave-pos,0))}.wave-cover-tilt{transform:scaleX(var(--wave-tilt,0))}
+.wave-cover-moving{opacity:0;fill:none;stroke:var(--sh-move);stroke-width:2.1;stroke-linecap:round}
+.opening .wave-cover-up,.closing .wave-cover-down{opacity:1;animation:wave-cover-pulse 1.2s ease-in-out infinite alternate}
+@keyframes wave-cover-pulse{to{opacity:.3}}
+.wave-no-pos .wave-pos-track,.wave-no-pos .wave-cover-pos,.wave-no-tilt .wave-tilt-track,.wave-no-tilt .wave-cover-tilt{opacity:0}
+.noanim .wave-cover-front *,.unavailable .wave-cover-front *,.unknown .wave-cover-front *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.wave-cover-front *{transition:none!important;animation:none!important}}
+`;
+  const waveCoverArt=(m)=>'<g class="wave-cover-front" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'">'+wrModuleArt(m,138,70,112)+'<path class="wave-cover-moving wave-cover-up" d="M212 70v-22m-6 6 6-6 6 6"/><path class="wave-cover-moving wave-cover-down" d="M212 70v22m-6 -6 6 6 6-6"/><rect class="wave-pos-track" x="96" y="139" width="84" height="4" rx="2" fill="#808890" opacity=".4"/><rect class="wave-cover-pos" x="96" y="139" width="84" height="4" rx="2"/><rect class="wave-tilt-track" x="96" y="151" width="84" height="3" rx="1.5" fill="#808890" opacity=".4"/><rect class="wave-cover-tilt" x="96" y="151" width="84" height="3" rx="1.5"/></g>';
+
+  const sonoffCovers = {
+    "sonoff_6920075743449": [
+        "SONOFF MINI-ZBRBS-E",
+        true,
+        true
+    ],
+    "sonoff_6920075743432": [
+        "SONOFF MINI-RBS-E",
+        true,
+        false
+    ],
+    "sonoff_6920075743333": [
+        "SONOFF MINI-ZBRBS",
+        false,
+        true
+    ],
+    "sonoff_6920075743180": [
+        "SONOFF MINI-RBS",
+        false,
+        false
+    ]
+};
   const somfyKinds = ['roller_shutter', 'venetian_blind'];
   const somfyControl = (model) => {
     if (!['somfy_smoove_origin_io', 'somfy_situo_1_io'].includes(model)) return '';
@@ -686,6 +896,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_slider: true, show_position: true, show_tilt: true, show_power: true, show_since: true,
         show_rain: true, show_wind: true, show_blind: true, show_lux: true, show_temperature: true, sun_entity: 'sun.sun', ...c };
+      if (isShellyCover(this._c.model)) {
+        for (const key of ['extra_controls','tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light','entity_window','tilt_from_position','tilt_only']) delete this._c[key];
+        if (!/^cover[.][a-z0-9_]+$/.test(this._c.entity)) delete this._c.entity;
+      }
+      if(waveCover(this._c)){for(const k of ['extra_controls','tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light','entity_window','tilt_from_position','tilt_only'])delete this._c[k];if(!/^cover[.][a-z0-9_]+$/.test(this._c.entity||''))delete this._c.entity;}
+      if (nativeShade(this._c,this.kind)) this._c={...this._c,extra_controls:[],extra_tiles:[]};
+      if (nativeShade(this._c,this.kind)||Object.hasOwn(sonoffCovers,this._c.model)){this._c.extra_controls=[];this._c.extra_tiles=[];for(const key of ['tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position'])delete this._c[key];}
       // volet extérieur = la fenêtre elle-même : sans objet, on l'ignore (sinon bouton et tuile « Volet » en double)
       if (this._c.entity_blind && this._c.entity_blind === this._c.entity) delete this._c.entity_blind;
       // fenêtre de toit sans ouvrant motorisé, seulement un volet roulant (Velux solaire…) : les commandes pilotent le volet
@@ -714,7 +931,16 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
     _num(id) { return window.applianceNum(this._st(id)); }
-    _watts(id) { const v = this._num(id); return /^kw$/i.test(this._unit(id, 'W')) ? v * 1000 : v; }
+    _watts(id) {
+      if(waveCover(this._c))return this._dvIn&&this._dvIn.entity_power!==id?NaN:waveCoverMeasure(this._st(id));
+      if (isShellyCover(this._c.model)) {
+        if ((this._dvIn && this._dvIn.entity_power!==id)||!/^sensor[.][a-z0-9_]+$/.test(id)) return NaN;
+        const s=this._st(id),a=s?.attributes||{},u=a.unit_of_measurement,raw=String(s?.state??'').trim();
+        if ((a.device_class!=null&&a.device_class!=='power')||!['W','kW'].includes(u)||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)))return NaN;
+        const n=Number(raw)*(u==='kW'?1000:1);return Number.isFinite(n)?n:NaN;
+      }
+      const v = this._num(id); return /^kw$/i.test(this._unit(id, 'W')) ? v * 1000 : v;
+    }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     // vitesse du vent en km/h, quelle que soit l'unité du capteur (m/s, mph, nœuds)
@@ -735,15 +961,16 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
-      this._rs = this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
+      const wc=somfyKinds.includes(this.kind)?waveCover(this._c):null;
+      const control = somfyKinds.includes(this.kind) ? (wc?waveCoverArt(wc):isShellyCover(this._c.model)?(this._c.model===shellyCoverModel?shellyCoverArt(this._c.view):shellyCoverRelayArt(this._c.model,this._c.view)):somfyControl(this._c.model)) : '';
+      this._rs = !wc&&this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
       const vh = (this._rs && this._rs.door) || (this.kind === 'roller_shutter' && this._c.same_height === true) ? 194 : 172; // porte, ou same_height : dessin plus haut (le mur descend, la fenêtre garde sa taille)
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${wc?WAVE_COVER_CSS:''}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
-        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? `0 0 276 ${vh}` : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : `0 0 200 ${vh}`}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
+        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? `0 0 276 ${vh}` : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : `0 0 200 ${vh}`}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${wc?'':pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
           ${swing ? `<div class="leaf l mv">${LEAF(false)}</div><div class="leaf r mv">${LEAF(true)}</div>` : ''}</div>
-        <div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
+        ${(wc||isShellyCover(this._c.model))?'<div class="shelly-layout-controls">':''}<div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="rng tl" id="shtilt"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="ctl" id="shpre">${this._tiltPresets().map((v) => `<button data-tilt="${v}"><span>${v} %</span></button>`).join('')}</div>
         <div class="ctl" id="shtbt">
@@ -760,9 +987,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           ${roof ? '<button data-a="blind"><ha-icon icon="mdi:window-shutter"></ha-icon><span></span></button>' : ''}
         </div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${curtain && k === 'position' ? 'mdi:arrow-expand-horizontal' : ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
-      </ha-card>`;
+      ${(wc||isShellyCover(this._c.model))?'</div>':''}</ha-card>`;
       if (curtain) root.getElementById('shctl').after(root.getElementById('shpos'));
-      window.applianceBindIllus(this, root.querySelector('.scene'), () => this._more(this._main()));
+      if(wc)root.querySelector('.scene').addEventListener('click',()=>this._more(this._main()));else if(!isShellyCover(this._c.model))window.applianceBindIllus(this, root.querySelector('.scene'), () => this._more(this._main()));
       root.querySelectorAll('#shctl button').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.a === 'blind') {
           const id = this._c.entity_blind; if (!this._hass || !id) return;
@@ -775,10 +1002,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         // dispositifs indépendants : un bouton / script / interrupteur par commande (volets sans entité cover, ou commandes à part)
         const own = this._c['entity_' + a];
         if (own && ['open', 'close', 'stop'].includes(a)) { this._fire(own, a); this._remember(a); return; }
-        if (this._hass && this._main()) this._hass.callService('cover', `${a}_cover`, { entity_id: this._main() });
+        if (this._hass && this._main()&&this._combinedCoverTarget({open:1,close:2,stop:8}[a]||0)) this._hass.callService('cover', `${a}_cover`, { entity_id: this._main() });
       }));
       root.querySelector('#shpos input').addEventListener('change', (e) => {
-        if (!this._hass) return;
+        if (!this._hass||!this._combinedCoverTarget(this._tiltDriven?128:4)||wc&&(!wavePct(Number(e.target.value))||!wavePct(this._st(this._c.entity)?.attributes?.current_position))) return;
         const v = this._c.invert ? 100 - Number(e.target.value) : Number(e.target.value);
         // pergola pilotée par l'inclinaison des lames
         if (this._tiltDriven) this._hass.callService('cover', 'set_cover_tilt_position', { entity_id: this._c.entity, tilt_position: v });
@@ -791,7 +1018,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       // cover sans set_cover_tilt_position : commandes d'inclinaison ouvrir / stop / fermer
       root.querySelectorAll('#shtbt button').forEach((b) => b.addEventListener('click', () => {
         // angle porté par la position : ouvrir / stop / fermer la cover elle-même
-        if (this._hass) this._hass.callService('cover', this._tiltFromPos ? `${b.dataset.k}_cover` : b.dataset.a, { entity_id: this._c.entity });
+        if (this._hass&&this._combinedCoverTarget(this._tiltFromPos?({open:1,close:2,stop:8}[b.dataset.k]||0):({open:16,close:32,stop:64}[b.dataset.k]||0))) this._hass.callService('cover', this._tiltFromPos ? `${b.dataset.k}_cover` : b.dataset.a, { entity_id: this._c.entity });
       }));
       root.querySelector('#shtilt input').addEventListener('change', (e) => {
         this._setTilt(Number(e.target.value));
@@ -804,7 +1031,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
     // règle l'angle des lames : set_cover_tilt_position, ou set_cover_position quand l'angle est porté par la position (invert respecté)
     _setTilt(v) {
-      if (!this._hass) return;
+      if (!this._hass||!this._combinedCoverTarget(this._tiltFromPos?4:128)||waveCover(this._c)&&(!wavePct(v)||!wavePct(this._st(this._c.entity)?.attributes?.current_tilt_position))) return;
       if (this._tiltFromPos) this._hass.callService('cover', 'set_cover_position', { entity_id: this._c.entity, position: this._c.invert ? 100 - v : v });
       else this._hass.callService('cover', 'set_cover_tilt_position', { entity_id: this._c.entity, tilt_position: v });
     }
@@ -836,11 +1063,20 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     // position mi-ouvert : entity_half (bouton / script), sinon set_cover_position à half_position (la cover doit savoir se placer)
     _half() {
       const c = this._c;
-      if (c.entity_half) { this._fire(c.entity_half); this._remember('half'); return; }
+      if (c.entity_half&&!waveCover(c)&&!isShellyCover(c.model)) { this._fire(c.entity_half); this._remember('half'); return; }
       const hp = Number(c.half_position);
-      if (this._hass && this._main() && isFinite(hp)) this._hass.callService('cover', 'set_cover_position', { entity_id: this._main(), position: c.invert ? 100 - hp : hp });
+      if (this._hass && this._main() && isFinite(hp)&&this._combinedCoverTarget(4)&&(!waveCover(c)||(wavePct(hp)&&wavePct(this._st(c.entity)?.attributes?.current_position)))) this._hass.callService('cover', 'set_cover_position', { entity_id: this._main(), position: c.invert ? 100 - hp : hp });
     }
     // entité pilotée par les boutons et le curseur : l'ouvrant, ou le volet en mode « volet seul »
+    _waveCoverTarget(bit){const c=this._c;if(!waveCover(c))return true;return c.show_controls!==false&&bit>0&&(!this._dvIn||this._dvIn.entity===c.entity)&&waveCoverCap(this._st(c.entity),bit);}
+    _shellyTarget(bit) {
+      if (!isShellyCover(this._c.model)) return true;
+      const c=this._c,id=c.entity,s=this._st(id),sf=s?.attributes?.supported_features;
+      return c.show_controls!==false && (!this._dvIn || this._dvIn.entity===id)
+        && /^cover[.][a-z0-9_]+$/.test(id) && ['open','closed','opening','closing'].includes(s?.state)
+        && s?.attributes?.assumed_state!==true && Number.isInteger(sf) && sf>0 && bit>0 && (sf&bit)===bit;
+    }
+    _combinedCoverTarget(bit){return this._waveCoverTarget(bit)&&this._shellyTarget(bit);}
     _main() { return this._c.entity || (this._blindOnly ? this._c.entity_blind : ''); }
 
     // fenêtre oscillo-battante (#1209) : true basculée, false non, null capteur absent ou indisponible
@@ -875,6 +1111,25 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         return { st: ok ? 'closed' : 'unavailable', pos: 0, known: true, tilt: NaN, s: b };
       }
       const s = this._st(c.entity);
+      if(waveCover(c)){
+        const good=(!this._dvIn||this._dvIn.entity===c.entity)&&waveCoverKnown(s),raw=s?.attributes?.current_position,rt=s?.attributes?.current_tilt_position,known=good&&wavePct(raw),tilt=good&&wavePct(rt)?rt:NaN;
+        let st=good?s.state:s?.state==='unknown'?'unknown':'unavailable',pos=known?(c.invert?100-raw:raw):0;
+        if(good&&c.invert&&['opening','closing'].includes(st))st=st==='opening'?'closing':'opening';
+        if(known&&!['opening','closing'].includes(st))st=pos===0?'closed':pos===100?'open':'partial';
+        return {st,pos,known,tilt,s:good?s:null,sensed:false};
+      }
+      if (isShellyCover(c.model)) {
+        const raw=s?.attributes?.current_position, rt=s?.attributes?.current_tilt_position;
+        const good=(!this._dvIn||this._dvIn.entity===c.entity)&&/^cover[.][a-z0-9_]+$/.test(c.entity||'')&&['open','closed','opening','closing'].includes(s?.state) && s?.attributes?.assumed_state!==true;
+        const known=good&&wavePct(raw);
+        const tilt=good&&wavePct(rt)?rt:NaN;
+        let st=good?s.state:s?.state==='unknown'?'unknown':'unavailable';
+        let pos=known?raw:0;
+        if(c.invert&&good&&['opening','closing'].includes(st))st=st==='opening'?'closing':'opening';
+        if(known&&c.invert)pos=100-pos;
+        if (known && !['opening','closing'].includes(st)) st=pos===0?'closed':pos===100?'open':'partial';
+        return {st,pos,known,tilt,s:good?s:null,sensed:false};
+      }
       let st = 'unavailable', pos = NaN, tilt = NaN;
       // unknown : HA ne connaît pas l'état (ex. après redémarrage), mais la cover reste pilotable
       if (s && /^unknown$/i.test(String(s.state))) {
@@ -972,15 +1227,113 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._winRaf = requestAnimationFrame(step);
     }
 
+    _sonoffCover() {
+      const c=this._c, [name,plate,zig]=sonoffCovers[c.model], side=c.view==='side';
+      const root=this.shadowRoot||this.attachShadow({mode:'open'}), id=c.entity;
+      const state=()=>typeof id==='string' && /^cover\.[a-z0-9_]+$/.test(id) && (!this._dvIn||this._dvIn.entity===id) && this._hass.states[id];
+      const valid=s=>['open','closed','opening','closing'].includes(s?.state);
+      const commands=c.invert_buttons?[['close',2],['stop',8],['open',1]]:[['open',1],['stop',8],['close',2]];
+      const allowed=bit=>{
+        const s=state(), mask=s?.attributes?.supported_features;
+        return this._c===c && c.entity===id && c.show_controls===true && valid(s) && Number.isInteger(mask) && mask>=0 && !!(mask&bit);
+      };
+      if(!this._built){
+        const shell=plate?'<rect x="18" y="4" width="124" height="124" rx="2"':'<rect x="10" y="8" width="140" height="116" rx="15"';
+        const face=plate?`<circle cx="80" cy="66" r="44" fill="url(#rim)"/><circle cx="80" cy="66" r="34" stroke="#9a999b" stroke-width=".7" fill="url(#cap)"/>
+          <path d="M46 66h68M76 47l4-2 4 2M76 85l4 2 4-2" fill="none" stroke="#b9b8bd" stroke-width=".8"/>`:
+          `<text x="21" y="35" font-weight="bold" font-size="13" fill="#979797">Sonoff</text>
+          <circle cx="132" cy="31" r="9" fill="url(#cap)" stroke="#bbb"/>
+          <path d="M10 95H150v14q0 15-15 15H25q-15 0-15-15Z" fill="${zig?'#bc323b':'#9266d1'}"/>
+          ${['N','L','Lout1','Lout2','S1','S2'].map((v,i)=>`<g transform="translate(${35+18*i} 108)">
+          <text y="-18" text-anchor="middle" font-size="5" fill="#626367">${v}</text>
+          <circle r="6.6" fill="#383339"/><circle r="4.6" fill="url(#rim)"/><path d="M-4 0h8M0-4v8" stroke="#5e5552" transform="rotate(${19*i})"/></g>`).join('')}`;
+        root.innerHTML=`<style>ha-card{display:grid;padding:12px;gap:8px;text-align:center;justify-items:center}strong{overflow-wrap:anywhere}svg{width:min(100%,${c.compact?128:194}px)}
+        .rail{width:75%;height:5px;background:var(--divider-color,#ddd);border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--primary-color,#2683ca)}
+        @media(prefers-reduced-motion:no-preference){.known .fill{transition:width .3s}}
+        button{background:var(--secondary-background-color,#eee);border:none;border-radius:14px;color:inherit;padding:10px;margin:2px}button:disabled{opacity:.48}</style>
+        <ha-card><strong></strong><svg viewBox="0 0 160 134" data-view="${side?'side':'front'}" aria-hidden="true">
+        <defs><linearGradient id="cap" x2=".22" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dddde0"/></linearGradient>
+        <linearGradient id="rim" x2=".75" y2=".9"><stop stop-color="#aaa"/><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="#acabb0"/></linearGradient></defs>
+        <g transform="${side?'matrix(.84 .07 0 .87 1 9)':''}">
+        ${side?Array.from({length:29},(_,i)=>`${shell} transform="translate(${29-i} ${(i-29)*.27})" fill="${i===22?'#91929a':'#c5c5ca'}"/>`).join(''):''}
+        ${shell} fill="url(#cap)" stroke="#c4c5c9" stroke-width=".7"/>${face}</g></svg>
+        <span role="status"></span><div class="rail"><div class="fill"></div></div><div class="cmd"></div></ha-card>`;
+        commands.forEach(([action,bit],i)=>{
+          const b=document.createElement('button'); b.textContent=this._l('btn_'+['open','stop','close'][i]);
+          b.onclick=()=>{if(root.contains(b)&&!b.disabled&&allowed(bit))this._hass.callService('cover',action+'_cover',{entity_id:id});};
+          root.querySelector('.cmd').append(b);
+        });
+        this._built=true;
+      }
+      const s=state(), a=s?.attributes, raw=a?.current_position, p=c.invert&&Number.isFinite(raw)?100-raw:raw, ok=valid(s)&&!a?.assumed_state&&c.show_position&&Number.isFinite(p)&&p>=0&&p<=100;
+      let status=valid(s)?s.state:s?.state==='unknown'?'unknown':'unavailable';
+      if(c.invert&&valid(s)){
+        if(status==='opening'||status==='closing')status=status==='opening'?'closing':'opening';
+        else status=ok?(p===0?'closed':p===100?'open':'partial'):status==='open'?'closed':'open';
+      }
+      root.querySelector('strong').textContent=c.name||name;
+      const badge=root.querySelector('span');badge.dataset.state=status;
+      badge.textContent=this._l(status)+(ok?' · '+p+'%':'');
+      const rail=root.querySelector('.rail');rail.classList.toggle('known',ok&&!rail.hidden&&c.animations!==false);rail.hidden=!ok;
+      rail.firstChild.style.width=ok?p+'%':'';
+      root.querySelectorAll('button').forEach((b,i)=>{b.disabled=!allowed(commands[i][1]);b.hidden=b.disabled;});
+    }
+
+    _renderNativeShade() {
+      const c=this._c,m=nativeShade(c,this.kind),d=shadeRead(m,c,this._hass);
+      if(!this._built){
+        const root=this.shadowRoot||this.attachShadow({mode:'open'});
+        root.innerHTML=`<style>${CSS}${nativeShadeCSS}</style><ha-card class="native-shade-card" data-known="false"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div><div class="scene">${shadeFront(m,c)}</div><div class="tiles" id="native-shade-tiles"></div></ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const r=this._root,card=this._card,geom=shadeGeometry(m,c),tdbu=m.type==='tdbu';
+      const wasKnown=card.dataset.known==='true';
+      card.dataset.known=String(d.known);card.className='native-shade-card'+(c.animations===false?' noanim':'')+' '+(d.st||'');
+      r.getElementById('shtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('shbadge');badge.hidden=c.show_status===false;
+      badge.textContent=tdbu?(d.st?this._t(d.st):d.known?d.states.map(st=>this._t(st)).join(' / '):this._t('unknown')):this._t(d.st);
+      badge.hidden=badge.hidden||!badge.textContent;
+      r.querySelector('.ns-known').toggleAttribute('hidden',!d.known);r.querySelector('.ns-rails').toggleAttribute('hidden',!d.known);r.querySelector('.ns-unknown').toggleAttribute('hidden',d.known);
+      const art=r.querySelector('.native-shade-art'),body=r.querySelector('.ns-covering'),bottom=r.querySelector('.ns-bottom-rail'),top=r.querySelector('.ns-top-rail');
+      if(d.known){
+        const from=tdbu?(100-d.top)/100:0,to=tdbu?(100-d.bottom)/100:(100-d.pos)/100;
+        if(!wasKnown){body.style.transition='none';bottom.style.transition='none';if(top)top.style.transition='none';}
+        body.style.transform=`translateY(${geom.H*from}px) scaleY(${Math.max(0,to-from)})`;
+        bottom.style.transform=`translateY(${geom.H*to}px)`;if(top)top.style.transform=`translateY(${geom.H*from}px)`;
+        if(m.type==='venetian')art.style.setProperty('--ns-slat',String(1-d.tilt/100*.82));
+        if(!wasKnown){body.getBoundingClientRect();body.style.transition='';bottom.style.transition='';if(top)top.style.transition='';}
+      }
+      const rows=[];
+      const put=(k,v,vis=true)=>{if(vis)rows.push([k,v]);};
+      if(tdbu){put('shade_top_rail',d.top,c.show_position!==false);put('shade_bottom_rail',d.bottom,c.show_position!==false);}
+      else {put('position',d.pos,c.show_position!==false);if(m.type==='venetian')put('tilt',d.tilt,c.show_tilt!==false);}
+      r.getElementById('native-shade-tiles').innerHTML=rows.map(([k,v])=>`<div class="tile" data-k="${k}"><div class="l"><span>${esc(this._l(k))}</span></div><div class="v">${v===null?'—':esc(this._fmt(v,1))+' %'}</div></div>`).join('');
+    }
+
     _render() {
+      if(this.kind==='roller_shutter' && Object.hasOwn(sonoffCovers,this._c.model)) return this._sonoffCover();
+      if(nativeShade(this._c,this.kind))return this._renderNativeShade();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, pos, known, tilt, s, sensed } = this._compute();
+      const { st, pos, known, tilt, s, sensed } = this._compute(),wc=waveCover(c);
       const sun = this._st(c.sun_entity), night = !!sun && sun.state === 'below_horizon';
       const rainS = this._st(c.entity_rain), rain = !!rainS && (/^(on|true|wet|rain|pluie|raining)$/i.test(String(rainS.state)) || this._num(c.entity_rain) > 0);
       const lightS = this._st(c.entity_light), leds = !!lightS && /^on$/i.test(String(lightS.state));
       const wk = this._aw ? this._windKmh() : NaN, windy = !isNaN(wk) && wk >= (Number(c.wind_max) > 0 ? Number(c.wind_max) : 40);
       card.className = `${st}${windy ? ' windy' : ''}${night ? ' isnight' : ''}${c.animations === false ? ' noanim' : ''}${this._tiltOnly ? ' tonly' : ''}${rain ? ' rain' : ''}${leds ? ' leds' : ''}`;
+      const namedCover=!!wc||isShellyCover(c.model),knownArt=known&&(this.kind!=='venetian_blind'||wavePct(tilt)),priorKnownArt=card.dataset.nativeKnownArt==='true';
+      if(namedCover){card.classList.add('native-cover-device');card.dataset.nativeModel=c.model;card.classList.toggle('native-cover-unknown-art',!knownArt);card.classList.toggle('native-cover-reset',knownArt&&!priorKnownArt);card.dataset.nativeKnownArt=String(knownArt);}
+      if (isShellyCover(c.model)) {
+        card.classList.toggle('shelly-compact',c.compact===true);
+        const svg=r.querySelector('.scene svg');
+        for (const el of svg.children) if (el.tagName.toLowerCase()!=='defs' && !el.classList.contains('shelly-cover')) el.style.visibility=knownArt?'':'hidden';
+        card.classList.toggle('shelly-no-position',!known);
+      }
+      if(wc){card.classList.toggle('wave-cover-compact',c.compact===true);card.classList.toggle('wave-no-pos',!known);card.classList.toggle('wave-no-tilt',!wavePct(tilt));card.style.setProperty('--wave-pos',String(known?pos/100:0));card.style.setProperty('--wave-tilt',String(wavePct(tilt)?tilt/100:0));}
+      if(wc){
+        const svg=r.querySelector('.scene svg');
+        for(const el of svg.children)if(el.tagName.toLowerCase()!=='defs'&&!el.classList.contains('wave-cover-front'))el.style.visibility=knownArt?'':'hidden';
+      }
       if (this._rs) {
         // capteur absent ou indisponible : fenêtre dessinée fermée, sans voyant
         const ws = this._st(c.entity_window), wo = !!ws && /^(on|open|opening|closing)$/i.test(String(ws.state));
@@ -998,7 +1351,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const tilted = st === 'tilted', swing = tilted ? 0 : pos;
       if (swing !== this._pos) {
         const tt = Number(c.travel_time);
-        const dur = this._pos == null ? 0 : tt > 0 ? Math.abs(swing - this._pos) / 100 * tt : 1.2;
+        const dur = this._pos == null || namedCover&&(!knownArt||!priorKnownArt) ? 0 : tt > 0 ? Math.abs(swing - this._pos) / 100 * tt : 1.2;
         card.style.setProperty('--sh-d', `${dur.toFixed(2)}s`);
         // avec un temps de course, la cover envoie sa position par paliers : mouvement linéaire pour enchaîner sans à-coups
         card.style.setProperty('--sh-e', tt > 0 ? 'linear' : 'ease-in-out');
@@ -1021,6 +1374,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       card.style.setProperty('--lt', String(Math.round((1 - dev) * 100)));
       card.style.setProperty('--sc', /^[#a-z0-9(),.\s%]+$/i.test(String(c.color || '').trim()) ? String(c.color).trim() : KINDS[this.kind].color);
 
+      if(namedCover&&card.classList.contains('native-cover-reset')){card.getBoundingClientRect();card.classList.remove('native-cover-reset');}
       const name = c.name || this._t(this.kind);
       r.getElementById('shtitle').textContent = name;
       const badge = r.getElementById('shbadge');
@@ -1037,12 +1391,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         badge.textContent = this._blindDown >= 100 ? g('blind_down') : this._blindDown <= 0 && !/ing$/.test(bst) ? `${g('blind')} · ${g('open')}`
           : /ing$/.test(bst) ? `${g('blind')} · ${g(bst)}… ${Math.round(blPos)} %` : `${g('blind')} · ${g('partial')} ${Math.round(blPos)} %`;
       }
-      badge.style.display = c.show_status === false || st === 'unknown' ? 'none' : '';
+      badge.style.display = c.show_status === false || (st === 'unknown' && !wc && !isShellyCover(c.model)) ? 'none' : '';
 
       // commandes et curseurs selon ce que la cover sait faire (supported_features)
       const isCover = this._main().startsWith('cover.');
       const sf = Number(s && s.attributes && s.attributes.supported_features);
-      const has = (bit) => !isFinite(sf) || sf <= 0 || !!(sf & bit);
+      const has = (bit) => wc||isShellyCover(c.model)?this._combinedCoverTarget(bit):!isFinite(sf) || sf <= 0 || !!(sf & bit);
       const assumed = !!(s && s.attributes && s.attributes.assumed_state === true);
       const posKnown = this._blindOnly ? blA.current_position != null && isFinite(Number(blA.current_position)) : known || sensed;
       const ctl = r.getElementById('shctl');
@@ -1064,6 +1418,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       ctl.querySelectorAll('button').forEach((b) => {
         const a = b.dataset.a;
         b.querySelector('span').textContent = this._t(`btn_${a}`);
+        if(wc){const ea=c.invert_buttons?({open:'close',close:'open'}[a]||a):a,bit={open:1,close:2,stop:8,half:4}[ea]||0,bad=!this._waveCoverTarget(bit)||(a==='half'&&(!known||!wavePct(Number(c.half_position))));b.classList.toggle('hide',bad);b.disabled=bad||(ea==='open'&&st==='open')||(ea==='close'&&st==='closed');return;}
         // stop : fonction STOP de la cover, ou entity_stop ; mi-ouvert : seulement si configuré (entity_half, ou half_position avec une cover qui se place)
         b.classList.toggle('hide', (a === 'stop' && !(c.entity_stop || (isCover && has(8)))) || (a === 'half' && !(c.entity_half || (isCover && has(4) && isFinite(Number(c.half_position))))) || (a === 'light' && !c.entity_light) || (a === 'blind' && (!c.entity_blind || this._blindOnly)));
         if (a === 'blind') { b.classList.toggle('on', this._blindDown > 0); b.disabled = !blS; return; }
@@ -1072,11 +1427,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         // sauf si la cover remonte une position (current_position) : on s'y fie et on grise Ouvrir à 100 %, Fermer à 0 %
         // Avec un capteur externe (entity_state / entity_position), l'état affiché est l'état réel du store : on grise selon le bouton affiché.
         // Sans capteur, l'état vient de la cover, qui suit la commande envoyée : on grise selon l'action réellement envoyée.
-        if (a === 'half') { const hp = Number(c.half_position); b.classList.toggle('on', isFinite(hp) && known && Math.abs(pos - hp) <= 3); b.disabled = st === 'unavailable'; return; }
+        if (a === 'half') { const hp = Number(c.half_position); b.classList.toggle('on', isFinite(hp) && known && Math.abs(pos - hp) <= 3); b.disabled = st === 'unavailable' || !this._shellyTarget(4); return; }
         // commandes seules, sans retour d'état : toujours cliquables (l'état affiché n'est que supposé)
         if (this._cmdOnly()) { b.disabled = false; return; }
         const ea = c.invert_buttons && !sensed ? { open: 'close', close: 'open' }[a] || a : a;
-        b.disabled = st === 'unavailable' || ((!assumed || posKnown) && ((ea === 'open' && (bst === 'open' || bst === 'opening')) || (ea === 'close' && (bst === 'closed' || bst === 'closing'))));
+        b.disabled = !this._shellyTarget({open:1,close:2,stop:8,half:4}[ea]||0) || st === 'unavailable' || ((!assumed || posKnown) && ((ea === 'open' && (bst === 'open' || bst === 'opening')) || (ea === 'close' && (bst === 'closed' || bst === 'closing'))));
       });
       const rng = (id, show, label, val) => {
         const el = r.getElementById(id), inp = el.querySelector('input');
@@ -1084,9 +1439,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         el.querySelector('span').textContent = label;
         if (this._root.activeElement !== inp) inp.value = String(Math.round(val));
       };
-      rng('shpos', isCover && !this._tiltOnly && known && (this._tiltDriven ? has(128) : has(4)) && c.show_slider !== false && st !== 'unavailable', this._blindOnly ? this._l('blind') : this._l('position'), this._blindOnly ? blPos : pos);
+      rng('shpos', isCover && this._combinedCoverTarget(this._tiltDriven?128:4) && !this._tiltOnly && known && (this._tiltDriven ? has(128) : has(4)) && c.show_slider !== false && st !== 'unavailable', this._blindOnly ? this._l('blind') : this._l('position'), this._blindOnly ? blPos : pos);
       // en inclinaison seule le curseur reste affiché même si la cover ne remonte pas current_tilt_position
-      rng('shtilt', isCover && (this.kind === 'venetian_blind' || this.kind === 'awning') && (this._tiltOnly || !isNaN(tilt)) && (this._tiltOnly ? tiltSet : has(128)) && c.show_slider !== false && st !== 'unavailable', this._l('tilt'), isNaN(tilt) ? 0 : tilt);
+      rng('shtilt', isCover && this._combinedCoverTarget(this._tiltFromPos?4:128) && (this.kind === 'venetian_blind' || this.kind === 'awning') && (this._tiltOnly || !isNaN(tilt)) && (this._tiltOnly ? tiltSet : has(128)) && c.show_slider !== false && st !== 'unavailable', this._l('tilt'), isNaN(tilt) ? 0 : tilt);
 
       const pw = this._watts(c.entity_power);
       const V = {
@@ -1119,7 +1474,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const changed=this._c.model!==e.detail.value.model;
           this._c = e.detail.value;
+          if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1128,7 +1485,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      this._form.data = isShellyCover(this._c.model) ? {...this._c,view:this._c.view==='side'?'side':'front'} : this._c;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -1142,7 +1499,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           { value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) },
           { value: 'somfy_smoove_origin_io', label: 'Somfy Smoove Origin io' },
           { value: 'somfy_situo_1_io', label: 'Somfy Situo 1 io Pure II' },
+          ...Object.entries(SHELLY_COVERS).map(([value,label])=>({value,label})),
+          ...Object.entries(WAVE_COVERS).map(([value,m])=>({value,label:'Shelly '+m.label})),
+          ...Object.entries(NATIVE_SHADE_MODELS).filter(([value])=>nativeShade({model:value},this.kind,true)).map(([value,m])=>({value,label:m.label})),
         ] } } }] : []),
+        ...(isShellyCover(this._c.model) ? [{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}] : []),
+        ...(nativeShade(this._c,this.kind)?.eve ? [{name:'shade_width_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}},{name:'shade_height_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}}] : []),
+        ...(nativeShade(this._c,this.kind)?.type==='tdbu' ? [ent('entity_top_rail','cover'),ent('entity_bottom_rail','cover'),bool('shade_rails_absolute',false)] : []),
         ent('entity', 'cover'), ent('entity_open', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_close', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_stop', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_half', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']),
         { name: 'half_position', selector: { number: { min: 1, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_state'), ent('entity_position', 'sensor'), ent('entity_power', 'sensor'), ent('sun_entity', 'sun'),
@@ -1173,9 +1536,28 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           ...(this.kind === 'roof_window' ? [bool('show_blind'), bool('show_rain')] : []), ...(this.kind === 'window' ? [bool('show_rain')] : []), bool('show_since'), bool('animations'),
         ] },
       ];
+      if(this.kind==='roller_shutter'){
+        const model=this._form.schema.find(x=>x.name==='model');
+        model.selector.select.options.push(...Object.entries(sonoffCovers).map(([value,[label]])=>({value,label})));
+        if(Object.hasOwn(sonoffCovers,this._c.model)){
+          this._form.data={view:'front',...this._c};
+          this._form.schema=[model,ent('entity','cover'),{name:'name',selector:{text:{}}},
+            {name:'view',selector:{select:{options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},
+            bool('show_position'),bool('show_controls'),bool('animations'),bool('invert',false),bool('invert_buttons',false),bool('compact',false)];
+          this._form.computeLabel=x=>x.name==='view'?tr.view:window.applianceEditorLabel(x.name==='model'?'mini_pc_model':x.name,this._hass);
+          return;
+        }
+      }
+      const shade=nativeShade(this._c,this.kind);
+      if(shade){
+        const keep=['model','name','labels','illustration_size','transparent','shade_width_cm','shade_height_cm','entity_top_rail','entity_bottom_rail','shade_rails_absolute','entity'];
+        const main=this._form.schema.filter(f=>keep.includes(f.name)&&(shade.type==='tdbu'?f.name!=='entity':!['entity_top_rail','entity_bottom_rail','shade_rails_absolute'].includes(f.name)));
+        this._form.schema=[...main,...(shade.eve?[{name:'color',selector:{text:{}}}]:[]),bool('show_status'),bool('show_position'),...(shade.type==='venetian'?[bool('show_tilt')]:[]),bool('animations'),window.applianceLanguageField(T)];
+      }
       // « color » a le libellé « couleur de la lumière » pour les lampes : ici, couleur du volet
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
+      if (isShellyCover(this._c.model)) this._form.schema=[bool('compact',false),...this._form.schema].filter(field=>!['entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','device','extra_controls','tap_action','hold_action','double_tap_action'].includes(field.name));
+      this._form.computeLabel = (s) => s.name==='view'?tr.view:window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
     }
   }
 

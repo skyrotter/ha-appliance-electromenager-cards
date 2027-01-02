@@ -2177,7 +2177,12 @@
     "same_height": "Ta sama wysokość rysunku co na karcie z drzwiami",
     "power_toggle": "Jeden przycisk wł. / wył.",
     "show_power_buttons": "Pokaż przyciski wł. / wył.",
-    "show_door_alert": "Pokaż czerwone ostrzeżenie „Drzwi otwarte”"
+    "show_door_alert": "Pokaż czerwone ostrzeżenie „Drzwi otwarte”",
+    "entity_top_rail": "Górna listwa",
+    "entity_bottom_rail": "Dolna listwa",
+    "shade_width_cm": "Szerokość",
+    "shade_height_cm": "Wysokość",
+    "shade_rails_absolute": "Bezwzględne pozycje listew (0 na dole, 100 na górze)"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -2267,7 +2272,13 @@
     "wm_window": "Okno jednoskrzydłowe",
     "wm_double_window": "Okno dwuskrzydłowe",
     "wm_service_door": "Przeszklone drzwi balkonowe",
-    "wm_sliding_door": "Drzwi przesuwne"
+    "wm_sliding_door": "Drzwi przesuwne",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "shade_top_rail": "Górna listwa",
+    "shade_bottom_rail": "Dolna listwa"
   },
   "water_meter": {
     "name": "Wodomierz",
@@ -2312,6 +2323,10 @@
     "variant_belgian": "Belgijski (komunikujący licznik G4, zdjęcie)"
   },
   "electric_meter": {
+    "fm_measured_power": "Zmierzona moc czynna",
+    "fm_consumed": "Zużyta energia",
+    "fm_produced": "Wyprodukowana energia",
+    "fm_unknown": "Nieznany",
     "name": "Licznik energii elektrycznej",
     "idle": "Brak przepływu",
     "consuming": "Pobór",
@@ -2335,7 +2350,14 @@
     "avg": "Średnie zapotrzebowanie",
     "voltage": "Napięcie",
     "current": "Prąd",
-    "battery": "Baterie"
+    "battery": "Baterie",
+    "breaker_output": "Wyjście",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok"
   },
   "trv": {
     "name": "Zawór grzejnikowy",
@@ -4061,6 +4083,14 @@
     "f_show": "Pokaż: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Pracuje",
+    "unknown": "Nieznany",
+    "remaining": "Pozostało",
+    "queued": "W kolejce",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "volume": "Głośność",
     "name": "Nawadnianie",
     "idle": "Bezczynne",
     "watering": "Podlewanie",
@@ -4648,6 +4678,15 @@
     "f_entity_devices": "Liczba sparowanych urządzeń (sensor, opcjonalnie)"
   },
   "wall_tablet": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unavailable": "Niedostępny",
+    "output": "Wyjście",
+    "volume": "Głośność",
     "name": "Tablet ścienny",
     "st_on": "Ekran włączony",
     "st_off": "Ekran wyłączony",
@@ -4925,6 +4964,15 @@
     "alarm_alert": "Zadziałało zabezpieczenie przed przegrzaniem lub usterką"
   },
   "simple_switch": {
+    "input_event": "Ostatnie zdarzenie wejścia",
+    "input_state": "Stan wejścia",
+    "view": "Widok",
+    "v_side": "Bok",
+    "v_front": "Przód",
+    "unknown": "Nieznany",
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "external_power": "Moc zewnętrzna",
     "name": "Prosty przełącznik",
     "on": "Włączony",
     "off": "Wyłączony",

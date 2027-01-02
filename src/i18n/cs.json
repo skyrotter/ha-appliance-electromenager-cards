@@ -2177,7 +2177,12 @@
     "same_height": "Stejná výška kresby jako u karty s dveřmi",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
     "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout",
-    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“"
+    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“",
+    "entity_top_rail": "Horní lišta",
+    "entity_bottom_rail": "Dolní lišta",
+    "shade_width_cm": "Šířka",
+    "shade_height_cm": "Výška",
+    "shade_rails_absolute": "Absolutní polohy lišt (0 dole, 100 nahoře)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2267,7 +2272,13 @@
     "wm_window": "Jednokřídlé okno",
     "wm_double_window": "Dvoukřídlé okno",
     "wm_service_door": "Prosklené balkonové dveře",
-    "wm_sliding_door": "Posuvné dveře"
+    "wm_sliding_door": "Posuvné dveře",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "shade_top_rail": "Horní lišta",
+    "shade_bottom_rail": "Dolní lišta"
   },
   "water_meter": {
     "name": "Vodoměr",
@@ -2312,6 +2323,10 @@
     "variant_belgian": "Belgický (komunikující plynoměr G4, fotografie)"
   },
   "electric_meter": {
+    "fm_measured_power": "Měřený činný výkon",
+    "fm_consumed": "Spotřebovaná energie",
+    "fm_produced": "Vyrobená energie",
+    "fm_unknown": "Neznámé",
     "name": "Elektroměr",
     "idle": "Bez odběru",
     "consuming": "Odběr",
@@ -2335,7 +2350,14 @@
     "avg": "Průměrný odběr",
     "voltage": "Napětí",
     "current": "Proud",
-    "battery": "Baterie"
+    "battery": "Baterie",
+    "breaker_output": "Výstup",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "unknown": "Neznámé",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku"
   },
   "trv": {
     "name": "Termostatická hlavice",
@@ -4061,6 +4083,14 @@
     "f_show": "Zobrazit: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Běží",
+    "unknown": "Neznámé",
+    "remaining": "Zbývá",
+    "queued": "Ve frontě",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "volume": "Hlasitost",
     "name": "Zavlažování",
     "idle": "Nečinné",
     "watering": "Zalévá",
@@ -4648,6 +4678,15 @@
     "f_entity_devices": "Počet spárovaných zařízení (sensor, volitelné)"
   },
   "wall_tablet": {
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "unavailable": "Nedostupné",
+    "output": "Výstup",
+    "volume": "Hlasitost",
     "name": "Nástěnný tablet",
     "st_on": "Obrazovka zapnuta",
     "st_off": "Obrazovka vypnuta",
@@ -4925,6 +4964,15 @@
     "alarm_alert": "Aktivovala se ochrana proti přehřátí nebo poruše"
   },
   "simple_switch": {
+    "input_event": "Poslední událost vstupu",
+    "input_state": "Stav vstupu",
+    "view": "Pohled",
+    "v_side": "Z boku",
+    "v_front": "Zepředu",
+    "unknown": "Neznámé",
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "external_power": "Externí výkon",
     "name": "Jednoduchý spínač",
     "on": "Zapnuto",
     "off": "Vypnuto",

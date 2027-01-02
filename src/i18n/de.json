@@ -2177,7 +2177,12 @@
     "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
     "show_power_buttons": "Ein/Aus-Tasten anzeigen",
-    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen",
+    "entity_top_rail": "Oberschiene",
+    "entity_bottom_rail": "Unterschiene",
+    "shade_width_cm": "Breite",
+    "shade_height_cm": "Höhe",
+    "shade_rails_absolute": "Absolute Schienenpositionen (0 unten, 100 oben)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2267,7 +2272,13 @@
     "wm_window": "Fenster, einflügelig",
     "wm_double_window": "Fenster, zweiflügelig",
     "wm_service_door": "Balkontür mit Glas",
-    "wm_sliding_door": "Schiebetür"
+    "wm_sliding_door": "Schiebetür",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "shade_top_rail": "Oberschiene",
+    "shade_bottom_rail": "Unterschiene"
   },
   "water_meter": {
     "name": "Wasserzähler",
@@ -2312,6 +2323,10 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
+    "fm_measured_power": "Gemessene Wirkleistung",
+    "fm_consumed": "Verbrauchte Energie",
+    "fm_produced": "Erzeugte Energie",
+    "fm_unknown": "Unbekannt",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",
@@ -2335,7 +2350,14 @@
     "avg": "Durchschnittslast",
     "voltage": "Spannung",
     "current": "Strom",
-    "battery": "Batterien"
+    "battery": "Batterien",
+    "breaker_output": "Ausgang",
+    "on": "An",
+    "off": "Aus",
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite"
   },
   "trv": {
     "name": "Heizkörperthermostat",
@@ -3265,6 +3287,14 @@
     "f_show": "Anzeigen: {v}"
   },
   "irrigation": {
+    "program": "Programm",
+    "running": "Läuft",
+    "unknown": "Unbekannt",
+    "remaining": "Restzeit",
+    "queued": "In Warteschlange",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "volume": "Lautstärke",
     "name": "Bewässerung",
     "idle": "Bereit",
     "watering": "Bewässert",
@@ -4041,6 +4071,15 @@
     "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
   },
   "simple_switch": {
+    "input_event": "Letztes Eingabeereignis",
+    "input_state": "Eingangszustand",
+    "view": "Ansicht",
+    "v_side": "Seite",
+    "v_front": "Vorne",
+    "unknown": "Unbekannt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "external_power": "Externe Leistung",
     "name": "Einfacher Schalter",
     "on": "An",
     "off": "Aus",
@@ -5123,6 +5162,15 @@
     "f_entity_devices": "Anzahl angelernter Geräte (sensor, optional)"
   },
   "wall_tablet": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "on": "An",
+    "off": "Aus",
+    "unavailable": "Nicht verfügbar",
+    "output": "Ausgang",
+    "volume": "Lautstärke",
     "name": "Wandtablet",
     "st_on": "Display an",
     "st_off": "Display aus",

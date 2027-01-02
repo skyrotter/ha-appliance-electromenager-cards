@@ -2177,7 +2177,12 @@
     "same_height": "Samme tegningshøjde som et kort med dør",
     "power_toggle": "Én tænd/sluk-knap",
     "show_power_buttons": "Vis tænd/sluk-knapperne",
-    "show_door_alert": "Vis den røde advarsel »Dør åben«"
+    "show_door_alert": "Vis den røde advarsel »Dør åben«",
+    "entity_top_rail": "Øverste skinne",
+    "entity_bottom_rail": "Nederste skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Højde",
+    "shade_rails_absolute": "Absolutte skinnepositioner (0 nederst, 100 øverst)"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2267,7 +2272,13 @@
     "wm_window": "Vindue, én ramme",
     "wm_double_window": "Vindue, to rammer",
     "wm_service_door": "Altandør med glas",
-    "wm_sliding_door": "Skydedør"
+    "wm_sliding_door": "Skydedør",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "shade_top_rail": "Øverste skinne",
+    "shade_bottom_rail": "Nederste skinne"
   },
   "water_meter": {
     "name": "Vandmåler",
@@ -2312,6 +2323,10 @@
     "variant_belgian": "Belgisk (kommunikerende G4-måler, foto)"
   },
   "electric_meter": {
+    "fm_measured_power": "Målt aktiv effekt",
+    "fm_consumed": "Forbrugt energi",
+    "fm_produced": "Produceret energi",
+    "fm_unknown": "Ukendt",
     "name": "Elmåler",
     "idle": "Intet forbrug",
     "consuming": "Forbruger",
@@ -2335,7 +2350,14 @@
     "avg": "Gns. belastning",
     "voltage": "Spænding",
     "current": "Strøm",
-    "battery": "Batterier"
+    "battery": "Batterier",
+    "breaker_output": "Udgang",
+    "on": "Tændt",
+    "off": "Slukket",
+    "unknown": "Ukendt",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "trv": {
     "name": "Radiatortermostat",
@@ -4214,6 +4236,14 @@
     "f_show": "Vis: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Kører",
+    "unknown": "Ukendt",
+    "remaining": "Tilbage",
+    "queued": "I kø",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "volume": "Lydstyrke",
     "name": "Vanding",
     "idle": "Hviler",
     "watering": "Vander",
@@ -4648,6 +4678,15 @@
     "f_entity_devices": "Antal parrede enheder (sensor, valgfri)"
   },
   "wall_tablet": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "on": "Tændt",
+    "off": "Slukket",
+    "unavailable": "Utilgængelig",
+    "output": "Udgang",
+    "volume": "Lydstyrke",
     "name": "Vægtablet",
     "st_on": "Skærm tændt",
     "st_off": "Skærm slukket",
@@ -4925,6 +4964,15 @@
     "alarm_alert": "Beskyttelse mod overophedning eller fejl er udløst"
   },
   "simple_switch": {
+    "input_event": "Seneste inputhændelse",
+    "input_state": "Inputstatus",
+    "view": "Visning",
+    "v_side": "Fra siden",
+    "v_front": "Forfra",
+    "unknown": "Ukendt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "external_power": "Ekstern effekt",
     "name": "Simpel switch",
     "on": "Tændt",
     "off": "Slukket",

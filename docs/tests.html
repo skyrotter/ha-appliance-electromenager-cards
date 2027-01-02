@@ -6995,6 +6995,1721 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly standalone plugs
+{
+ const plugs = [
+  [
+    "shelly_plug_m_gen3_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_m_gen3_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_s_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_s",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plug_s_gen3_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plug_s_gen3_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_us",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plug_us_gen4",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plug_us_gen4",
+    3,
+    "black"
+  ],
+  [
+    "shelly_plus_plug_it",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_s_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_uk",
+    3,
+    "white"
+  ],
+  [
+    "shelly_1l_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_2l_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1l_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_2pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1_mini",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1pm_mini",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_2pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_2pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_1l_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_25_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_1",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_1pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_2",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_2pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_3",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_4pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_uni",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_uni",
+    0,
+    ""
+  ],
+  [
+    "shelly_the_pill",
+    0,
+    ""
+  ]
+];
+ for (const [model,slots,finish] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,...(model==='shelly_plug_us_gen4'?{finish}:{}),entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===false);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('apertures',c.sr.querySelectorAll('.slot').length===slots);
+   if(model==='shelly_plug_us_gen4')check('finish',q('[data-finish]').dataset.finish===finish);
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===false);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['','W'],['1,2oops','W'],['1','KW'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   for(const w of ['0','-17','+2.5e1']){
+    c.el.hass=hassOf([mk('switch.manual','off'),mk('sensor.watts',w,{unit_of_measurement:'W'})],'en');
+    check('power independent of output '+w,c.el._compute().pw===Number(w)&&q('#ssbadge').textContent.toLowerCase()==='off');
+   }
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});
+   c.el.hass=hassOf([mk('climate.fake','20',{unit_of_measurement:'W'}),...readings('on')],'en');
+   check('wrong domain',Number.isNaN(c.el._compute().pw));
+   c.el.setConfig(cfg);c.el._dvIn={model,device:'fixture'};
+   const device=hassOf(readings('on','21'),'en');c.el.hass=device;q('.pw').click();
+   check('no implicit command or power',!device.calls.length&&Number.isNaN(c.el._compute().pw));
+   c.el._dvIn=null;
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();check('read only',!ro.calls.length);
+   c.el.setConfig({...cfg,entity:'light.outlet'});const lit=hassOf([mk('light.outlet','off'),...readings('on')],'en');c.el.hass=lit;q('.pw').click();check('light target',JSON.stringify(lit.calls)===JSON.stringify([['light','toggle',{entity_id:'light.outlet'}]]));
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+}
+// Explicit Plus US alias: OEM photos of old and Plus are byte-identical.
+{
+ const cfg={model:'shelly_plus_plug_us',entity:'switch.manual',view:'side'};
+ const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form');
+ ok('US alias unique',form.data.model==='shelly_plug_us'&&!form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='shelly_plus_plug_us')&&cfg.model==='shelly_plus_plug_us');
+ const c=card('simple-switch',cfg,[mk('switch.manual','on')],'en');
+ ok('US alias rendered',c.sr.querySelector('svg').dataset.view==='side'&&c.sr.querySelectorAll('.slot').length===3);
+ c.el.remove();
+}
+// Actual configured Pill output only.
+{
+ const model='shelly_the_pill',cfg={model,entity:'switch.output'};
+ const c=card('simple-switch',cfg,[mk('switch.output','on')],'en'),q=s=>c.sr.querySelector(s);
+ ok('Pill actual output',q('ha-card').classList.contains('on')&&q('svg').dataset.view==='front');
+ c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on')],'en');c.el.hass=h;q('.pw').click();
+ ok('Pill rejects input event',q('.pw').disabled&&!h.calls.length);c.el.remove();
+}
+
+
+// Native i4 input only: real event timestamps and binary inputs, never state inference or output service.
+{
+ for(const model of ['shelly_plus_i4','shelly_plus_i4dc','shelly_i4_gen3','shelly_i4_gen4'])for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity:'event.input',tap_action:{action:'toggle'}};
+   const date=new Date(Date.now()-5000).toISOString(),c=card('simple-switch',cfg,[mk('event.input',date,{event_type:'single_push',event_types:['single_push','double_push']})],'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('true front/angle',q('.shelly-input-art').dataset.view===view&&q('ha-card').classList.contains('compact')===compact);
+   ck('last input event',q('ha-card').dataset.state==='event'&&q('#ssinputevent').textContent==='single_push'&&!q('button,.rk,.contact'));
+   const h=hassOf([mk('event.input',new Date().toISOString(),{event_type:'double_push',event_types:['single_push','double_push']})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ck('real new event no service',q('#ssinputevent').textContent==='double_push'&&!h.calls.length&&!c.el._moduleTarget());
+   c.el.hass=hassOf([mk('event.input','unavailable',{event_type:'double_push'})],'en');ck('unavailable no stale event',q('ha-card').dataset.state==='unavailable'&&q('#ssinputevent').textContent==='--');
+   c.el.setConfig({...cfg,entity:'binary_sensor.input'});c.el.hass=hassOf([mk('binary_sensor.input','on')],'en');ck('actual input on',q('ha-card').dataset.state==='input-on');
+   c.el.hass=hassOf([mk('binary_sensor.input','off')],'en');ck('actual input off',q('ha-card').dataset.state==='input-off');
+   c.el.setConfig({...cfg,entity:'switch.decoy'});const s=hassOf([mk('switch.decoy','on')],'en');c.el.hass=s;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('wrong domain no action',q('ha-card').dataset.state==='unavailable'&&!s.calls.length);
+   c.el.remove();
+ }
+}
+// Shelly legacy and BLU controls, read-only actual reported event per explicitly mapped channel.
+{
+ const inputModels=[["shelly_blu_button1_white", "white"], ["shelly_blu_button1_black", "black"], ["shelly_blu_button1_red", "red"], ["shelly_blu_button1_blue", "blue"], ["shelly_blu_tough1_ivory", "ivory"], ["shelly_blu_tough1_black", "black"], ["shelly_blu_tough1_mocha", "mocha"], ["shelly_blu_tough1_zb_ivory", "ivory"], ["shelly_blu_tough1_zb_black", "black"], ["shelly_blu_tough1_zb_mocha", "mocha"], ["shelly_button1_gen1_black", "black"], ["shelly_button1_gen1_white", "white"], ["shelly_blu_remote_zb_white", "white"], ["shelly_blu_remote_zb_black", "black"], ["shelly_i3_gen1", "orange"], ["shelly_blu_rc4", "white"], ["shelly_blu_rc4_zb", "white"], ["shelly_blu_wall_switch4", "white"], ["shelly_blu_wall_switch4_zb", "white"], ["shelly_blu_wall_switch4_zb_dk_white", "white"]];
+ for(const [model,finish] of inputModels)for(const view of ['front','side'])for(const compact of [true,false]){
+  const cfg={model,view,compact,entity:'event.input',tap_action:{action:'toggle'}},DateOld=new Date(Date.now()-5000).toISOString();
+  const c=card('simple-switch',cfg,[mk('event.input',DateOld,{event_type:'press',event_types:['press','double_press']})],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('exact front finish',q('.shelly-input-art').dataset.view===view&&q('.shelly-input-art').dataset.finish===finish);
+  ck('actual event, no action',q('ha-card').dataset.state==='event'&&q('#ssinputevent').textContent==='press'&&!q('button,.rk,.contact'));
+  const h=hassOf([mk('event.input',new Date().toISOString(),{event_type:'double_press',event_types:['press','double_press']})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ck('fresh event only no service',q('#ssinputevent').textContent==='double_press'&&!h.calls.length&&!c.el._moduleTarget());
+  c.el.hass=hassOf([mk('event.input','unavailable',{event_type:'press'})],'en');ck('unavailable clears stale',q('#ssinputevent').textContent==='--'&&q('ha-card').dataset.state==='unavailable');
+  c.el.setConfig({...cfg,entity:'binary_sensor.decoy'});c.el.hass=hassOf([mk('binary_sensor.decoy','on')],'en');ck('binary valid only real i3 profile',q('ha-card').dataset.state===(model==='shelly_i3_gen1'?'input-on':'unavailable'));
+  c.el.setConfig({...cfg,entity:'switch.decoy'});const bad=hassOf([mk('switch.decoy','on')],'en');c.el.hass=bad;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('wrong domain never switch',q('ha-card').dataset.state==='unavailable'&&!bad.calls.length);
+  c.el.remove();
+ }
+}
+// Additional Shelly actual selected output only; strip never invents sockets/USB state.
+{
+ for(const model of ['shelly_plug_gen1','shelly_outdoor_plug_s_gen3','shelly_power_strip_gen4_white','shelly_power_strip_gen4_black','shelly_2l_gen4'])for(const view of ['front','side'])for(const compact of [true,false]){
+  const cfg={model,view,compact,entity:'switch.selected',entity_power:'sensor.selected'},c=card('simple-switch',cfg,[mk('switch.selected','off'),mk('sensor.selected','unavailable')],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('true view one selected channel',q('svg.module').dataset.view===view&&q('ha-card').classList.contains('off'));
+  const on=hassOf([mk('switch.selected','on'),mk('sensor.selected','12',{device_class:'power',unit_of_measurement:'W'})],'en');c.el.hass=on;ck('actual switch and power',q('ha-card').classList.contains('on')&&c.el._compute().pw===12);
+  q('.pw').click();ck('selected explicit switch action',on.calls.length===1);
+  const unavailable=hassOf([mk('switch.selected','unavailable'),mk('sensor.selected','unknown')],'en');c.el.hass=unavailable;q('.pw').click();ck('unavailable and no command',q('ha-card').classList.contains('unavailable')&&!unavailable.calls.length&&!Number.isFinite(c.el._compute().pw));
+  if(model.startsWith('shelly_power_strip')){
+   c.el.setConfig({...cfg,entity:'light.decoy'});const wrong=hassOf([mk('light.decoy','on')],'en');c.el.hass=wrong;q('.pw').click();ck('strip rejects light mapping',q('ha-card').classList.contains('unavailable')&&!wrong.calls.length);
+  }
+  c.el.remove();
+ }
+}
+
+
+// Exact regional Shelly UL cases; verified individual output only, preserve manual overrides.
+{
+ for(const model of ["shelly_plus_1_ul", "shelly_plus_1pm_ul", "shelly_plus_2pm_ul", "shelly_1_gen4_ul", "shelly_1pm_gen4_ul", "shelly_2pm_gen4_ul", "shelly_pro_1_ul", "shelly_pro_1pm_ul", "shelly_pro_2_ul", "shelly_pro_2pm_ul"])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'switch.ul'},c=card('simple-switch',cfg,[mk('switch.ul','off')],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view and physical selector',q('svg.module').dataset.view===view&&q('svg.module').getAttribute('aria-label').includes('UL'));
+   ck('off state',q('ha-card').classList.contains('off'));
+   const h=hassOf([mk('switch.ul','on')],'en');c.el.hass=h;ck('reported on',q('ha-card').classList.contains('on'));q('.pw').click();ck('manual one output',h.calls.length===1);
+   const dead=hassOf([mk('switch.ul','unavailable')],'en');c.el.hass=dead;q('.pw').click();ck('unavailable no write',q('ha-card').classList.contains('unavailable')&&!dead.calls.length);c.el.remove();
+ }
+ for(const [alias,canonical] of [['shelly_1_gen4_anz','shelly_1_gen4'],['shelly_1pm_gen4_anz','shelly_1pm_gen4'],['shelly_2pm_gen4_anz','shelly_2pm_gen4'],['shelly_mini_1_gen4_anz','shelly_mini_1_gen4']]){
+  const cfg={model:alias,entity:'switch.ul'},c=card('simple-switch',cfg,[mk('switch.ul','off')],'en');ok(alias+' canonical model',c.el._c.model===canonical&&cfg.model===alias);c.el.remove();
+ }
+}
+
+// Shelly Wave plug and relay scopes
+{ // Exact Wave plug Z-Wave radio variants; front face and actual relay state only.
+ const models={shelly_wave_plug_s:['white'],shelly_wave_plug_s_lr:['white','black'],shelly_wave_plug_uk:['white'],shelly_wave_plug_uk_lr:['white'],shelly_wave_plug_us:['white'],shelly_wave_plug_us_lr:['white'],shelly_wave_outdoor_plug_s_lr:['beige']};
+ for(const [model,finishes] of Object.entries(models))for(const finish of finishes)for(const compact of [false,true]){
+   const id='switch.wave',p='sensor.wave_power',a={device_class:'power',unit_of_measurement:'W'},label=model+' '+finish+' '+(compact?'compact':'normal');
+   const c=card('simple-switch',{model,finish,entity:id,entity_power:p,compact},[mk(id,'off'),mk(p,'72',a)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,pw,attrs=a)=>{const h=hassOf([mk(id,state),mk(p,pw,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' front real finish',!!q('.wave-plug[data-view="front"][data-finish="'+finish+'"]'));
+   ok(label+' real measured watts do not infer on',cr.classList.contains('off')&&q('.tile[data-k="power"] .v').textContent.includes('72'));
+   const h=feed('on','0');ok(label+' on with actual zero load',cr.classList.contains('on')&&q('.tile[data-k="power"] .v').textContent.includes('0'));
+   q('.pw').click();ok(label+' explicit available switch toggle',h.calls.length===1&&h.calls[0][0]==='switch'&&h.calls[0][1]==='toggle');
+   for(const state of ['unknown','unavailable','open','garbage']){
+     const hu=feed(state,'50');q('.pw').click();q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(label+' '+state+' no default service',cr.classList.contains('unavailable')&&!hu.calls.length&&q('.pw').disabled);
+   }
+   feed('on','12',{unit_of_measurement:'VA'});ok(label+' invalid meter unit no invented watts',q('.tile[data-k="power"] .v').textContent.includes('--'));
+   feed('off','1.2',{unit_of_measurement:'kW'});ok(label+' actual kW conversion',q('.tile[data-k="power"] .v').textContent.includes('1.2'));
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-output')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+{ // Exact 29 Wave relay/meter/cover selector examples; 59 code aliases tested in compiled static runner.
+ const relay={"shelly_wave_1_au": false, "shelly_wave_1_eu": false, "shelly_wave_1_mini": false, "shelly_wave_1_mini_lr": false, "shelly_wave_1_us": false, "shelly_wave_1pm_au": true, "shelly_wave_1pm_eu": true, "shelly_wave_1pm_mini": true, "shelly_wave_1pm_mini_lr": true, "shelly_wave_1pm_us": true, "shelly_wave_2pm_au": true, "shelly_wave_2pm_eu": true, "shelly_wave_2pm_us": true, "shelly_wave_pro_1": false, "shelly_wave_pro_1_lr": false, "shelly_wave_pro_1pm": true, "shelly_wave_pro_1pm_lr": true, "shelly_wave_pro_2": false, "shelly_wave_pro_2_lr": false, "shelly_wave_pro_2pm": true, "shelly_wave_pro_2pm_lr": true, "shelly_wave_pro_3": false, "shelly_wave_pro_3_lr": false};
+ for(const [model,pm] of Object.entries(relay))for(const compact of [false,true]){
+   const id='switch.wave_r',p='sensor.wave_w',a={device_class:'power',unit_of_measurement:'W'},label=model+' '+(compact?'compact':'normal');
+   const c=card('simple-switch',{model,entity:id,entity_power:p,compact},[mk(id,'off'),mk(p,'72',a)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,pw,attrs=a)=>{const h=hassOf([mk(id,state),mk(p,pw,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' real orthographic front',!!q('.wave-relay[data-view="front"]'));
+   ok(label+' off independent of power, only PM measured tile',cr.classList.contains('off')&&q('.tile[data-k="power"]').classList.contains('hide')===!pm);
+   if(pm)ok(label+' measured W',q('.tile[data-k="power"] .v').textContent.includes('72'));
+   const h=feed('on','0');ok(label+' real on at zero measured load',cr.classList.contains('on'));q('.pw').click();ok(label+' available actual switch toggled',h.calls.length===1&&h.calls[0][2].entity_id===id);
+   for(const state of ['unknown','unavailable','garbage']){const hu=feed(state,'100');q('.pw').click();q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(label+' '+state+' no inferred action',cr.classList.contains('unavailable')&&!hu.calls.length&&q('.pw').disabled);}
+   if(pm){feed('on','72',{unit_of_measurement:'VA'});ok(label+' wrong unit neutral',q('.tile[data-k="power"] .v').textContent.includes('--'));}
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wr-ind')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+// Shelly Wave input scopes
+{
+ for(const model of ["shelly_wave_i4", "shelly_wave_i4_dc", "shelly_wave_i4_dc_lr", "shelly_wave_i4_lr"])for(const compact of [false,true]){
+  const i1='binary_sensor.wave_input1',i2='binary_sensor.wave_input2',ev='event.wave_input3',t=new Date(Date.now()-10000).toISOString(),label=model+' '+(compact?'compact':'normal');
+  const c=card('simple-switch',{model,compact,entity_input_1:i1,entity_input_2:i2,entity_event_3:ev,entity:'switch.unrelated'},[mk(i1,'on'),mk(i2,'off'),mk(ev,t,{event_type:'KeyPressed'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');
+  if(compact)c.el.style.width='240px';
+  ok(label+' true front no controls',!!q('.wave-input[data-view="front"]')&&!q('button')&&!q('.rk[role=button]'));
+  ok(label+' actual independent binary input indicators',q('#wi1').classList.contains('on')&&q('#wi2').classList.contains('off')&&q('#wi4').classList.contains('unknown'));
+  ok(label+' actual last event not active relay',q('#wi3').textContent.includes('KeyPressed')&&q('#wi3').classList.contains('unknown')&&!q('#wi3').classList.contains('new-event'));
+  const h=hassOf([mk(i1,'unknown'),mk(i2,'on'),mk(ev,new Date().toISOString(),{event_type:'KeyPressed2x'})],'en');c.el.hass=h;q('.wave-input').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(label+' new reported event and no side-effect',q('#wi1').classList.contains('unknown')&&q('#wi2').classList.contains('on')&&q('#wi3').textContent.includes('KeyPressed2x')&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('#wi3')).animationName==='none');
+  c.el.remove();
+ }
+}
+
+// Late exact verified Shelly historical devices: real on/off, alarm, contact and native cover.
+{
+ for(const model of ['shelly_plug_cn_gen3','shelly_2_gen1'])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'switch.actual',entity_power:'sensor.power'},a={device_class:'power',unit_of_measurement:'W'},c=card('simple-switch',cfg,[mk('switch.actual','off'),mk('sensor.power','0',a)],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('exact front or angle',q('svg.module').dataset.view===view&&q('ha-card').classList.contains('off'));
+   if(model==='shelly_plug_cn_gen3')ck('exact CN face',q('svg .slot')&&c.sr.querySelectorAll('.slot').length===5);
+   const h=hassOf([mk('switch.actual','on'),mk('sensor.power','12',a)],'en');c.el.hass=h;ck('real output and measured W',q('ha-card').classList.contains('on')&&c.el._compute().pw===12);q('.pw').click();ck('explicit selected output',h.calls.length===1&&h.calls[0][2].entity_id==='switch.actual');
+   const bad=hassOf([mk('switch.actual','unavailable')],'en');c.el.hass=bad;q('.pw').click();ck('unavailable not controllable',q('ha-card').classList.contains('unavailable')&&!bad.calls.length);c.el.remove();
+ }
+}
+// Every exact supported radio order code resolves through the actual card, not only static lookup.
+{
+ const aliases=[["QNSW-001X15US", "shelly_wave_1_us", "relay"], ["QLSW-001X16EU", "shelly_wave_1_eu", "relay"], ["QLSW-001X15US", "shelly_wave_1_us", "relay"], ["QNSW-001P15US", "shelly_wave_1pm_us", "relay"], ["QLSW-001P16EU", "shelly_wave_1pm_eu", "relay"], ["QLSW-001P15US", "shelly_wave_1pm_us", "relay"], ["QNSW-002P14US", "shelly_wave_2pm_us", "relay"], ["QLSW-002P16EU", "shelly_wave_2pm_eu", "relay"], ["QLSW-002P14US", "shelly_wave_2pm_us", "relay"], ["QLSH-001P10EU", "shelly_wave_shutter_eu_lr", "cover"], ["QNSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QLSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QPDM-0A1P01EU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A1P01US", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A1P01AU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QUDM-0A1P01EU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QUDM-0A1P01US", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A2P01EU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QPDM-0A2P01US", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QPDM-0A2P01AU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QUDM-0A2P01EU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QUDM-0A2P01US", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QNDW-002CEU", "shelly_wave_door_window", "door"], ["QLDW-002CUS", "shelly_wave_door_window", "door"], ["QLDW-002CEU", "shelly_wave_door_window", "door"], ["QLHT-0U2ZEU", "shelly_wave_ht", "ht"], ["QLHT-0U2ZUS", "shelly_wave_ht", "ht"], ["QNHT-0U2ZAU", "shelly_wave_ht", "ht"], ["QLDM-0A101EUL", "shelly_wave_dimmer_eu_lr", "dimmer"], ["QNDM-0A101AUL", "shelly_wave_dimmer_anz", "dimmer"], ["QNDM-0A101USL", "shelly_wave_dimmer_us_lr", "dimmer"], ["QTSW-0A1X8US", "shelly_wave_1_mini_lr", "relay"], ["QTSW-0A1X8EU", "shelly_wave_1_mini_lr", "relay"], ["QTSW-0A1P8EU", "shelly_wave_1pm_mini_lr", "relay"], ["QTSW-0A1P8US", "shelly_wave_1pm_mini_lr", "relay"], ["QTEM-0A1PC16EU", "shelly_wave_pm_mini_lr", "meter"], ["QTEM-0A1PC16US", "shelly_wave_pm_mini_lr", "meter"], ["QLSN-0A24XEU", "shelly_wave_i4_lr", "input"], ["QLSN-0A24XUS", "shelly_wave_i4_lr", "input"], ["QLSN-0D24XEU", "shelly_wave_i4_dc_lr", "input"], ["QLSN-0D24XUS", "shelly_wave_i4_dc_lr", "input"], ["QUSW-0A1P15US", "shelly_wave_pro_1pm_lr", "relay"], ["QUSW-0A2P16EU", "shelly_wave_pro_2pm_lr", "relay"], ["QUSW-0A2P25US", "shelly_wave_pro_2pm_lr", "relay"], ["QLMO-003FUS", "shelly_wave_motion", "motion"], ["QLMO-003FEU", "shelly_wave_motion", "motion"], ["QUSW-0A1X15US", "shelly_wave_pro_1_lr", "relay"], ["QUSW-0A2X25US", "shelly_wave_pro_2_lr", "relay"], ["QUSW-0A3X16US", "shelly_wave_pro_3_lr", "relay"], ["QUSW-0A3X16EU", "shelly_wave_pro_3_lr", "relay"], ["QNPL-0A112EU", "shelly_wave_plug_s", "plug"], ["QLPL-0A112EU", "shelly_wave_plug_s_lr", "plug"], ["QLPL-001X16US", "shelly_wave_plug_us_lr", "plug"], ["QLPL-001X12UK", "shelly_wave_plug_uk_lr", "plug"], ["QUSH-0A1P10US", "shelly_wave_pro_shutter_lr", "cover"], ["QUSH-0A1P10EU", "shelly_wave_pro_shutter_lr", "cover"], ["QLPL-2A112EU", "shelly_wave_outdoor_plug_s_lr", "plug"], ["QNSW-001X16EU", "shelly_wave_1_eu", "relay"], ["QNSW-001X16AU", "shelly_wave_1_au", "relay"], ["QNSW-001P16EU", "shelly_wave_1pm_eu", "relay"], ["QNSW-001P16AU", "shelly_wave_1pm_au", "relay"], ["QNSW-002P16EU", "shelly_wave_2pm_eu", "relay"], ["QNSW-002P16AU", "shelly_wave_2pm_au", "relay"], ["QNSH-001P10EU", "shelly_wave_shutter_eu_au", "cover"], ["QNSH-001P10AU", "shelly_wave_shutter_eu_au", "cover"], ["QNSN-0A24XEU", "shelly_wave_i4", "input"], ["QNSN-0A24XUS", "shelly_wave_i4", "input"], ["QNSN-0A24XAU", "shelly_wave_i4", "input"], ["QNSN-0D24XEU", "shelly_wave_i4_dc", "input"], ["QNSN-0D24XUS", "shelly_wave_i4_dc", "input"], ["QNSN-0D24XAU", "shelly_wave_i4_dc", "input"], ["QPSW-0A1X16EU", "shelly_wave_pro_1", "relay"], ["QPSW-0A1X16US", "shelly_wave_pro_1", "relay"], ["QPSW-0A1X16AU", "shelly_wave_pro_1", "relay"], ["QPSW-0A2X16EU", "shelly_wave_pro_2", "relay"], ["QPSW-0A2X16US", "shelly_wave_pro_2", "relay"], ["QPSW-0A2X16AU", "shelly_wave_pro_2", "relay"], ["QPSW-0A1P16EU", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A1P16US", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A1P16AU", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A2P16EU", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A2P16US", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A2P16AU", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A3X16EU", "shelly_wave_pro_3", "relay"], ["QPSW-0A3X16US", "shelly_wave_pro_3", "relay"], ["QPSW-0A3X16AU", "shelly_wave_pro_3", "relay"], ["QMSW-0A1X8EU", "shelly_wave_1_mini", "relay"], ["QMSW-0A1X8US", "shelly_wave_1_mini", "relay"], ["QMSW-0A1X8AU", "shelly_wave_1_mini", "relay"], ["QMSW-0A1P8EU", "shelly_wave_1pm_mini", "relay"], ["QMSW-0A1P8US", "shelly_wave_1pm_mini", "relay"], ["QMSW-0A1P8AU", "shelly_wave_1pm_mini", "relay"], ["QMEM-0A1PC16EU", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16US", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16AU", "shelly_wave_pm_mini", "meter"], ["QNPL-001X12UK", "shelly_wave_plug_uk", "plug"], ["QNPL-001X16US", "shelly_wave_plug_us", "plug"]];
+ const ctype={plug:['simple-switch','.wave-plug'],relay:['simple-switch','.wave-relay'],input:['simple-switch','.wave-input'],meter:['electric-meter','.wave-meter'],cover:['roller-shutter','.wave-cover-front'],door:['door-sensor','.wave-door'],motion:['motion-sensor','.wave-motion'],ht:['room-climate','.wave-ht'],dimmer:['light-bulb','.wave-dimmer']};
+ function cfgFor(t,key,compact){
+   const cfg={model:key,compact};let states,alternate;
+   if(['relay','plug'].includes(t)){cfg.entity='switch.wave';states=[mk(cfg.entity,'on')];alternate=[mk(cfg.entity,'off')];}
+   if(t==='input'){cfg.entity_input_1='binary_sensor.wave';states=[mk(cfg.entity_input_1,'on')];alternate=[mk(cfg.entity_input_1,'off')];}
+   if(t==='meter'){cfg.entity_power='sensor.wave';const a={device_class:'power',unit_of_measurement:'W'};states=[mk(cfg.entity_power,'24',a)];alternate=[mk(cfg.entity_power,'0',a)];}
+   if(t==='cover'){cfg.entity='cover.wave';states=[mk(cfg.entity,'open',{current_position:40,supported_features:15})];alternate=[mk(cfg.entity,'closed',{current_position:0,supported_features:15})];}
+   if(t==='door'||t==='motion'){cfg.entity='binary_sensor.wave';const a={device_class:t==='door'?'door':'motion'};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   if(t==='ht'){cfg.variant=key;cfg.entity_temperature='sensor.wave';cfg.show_graph=false;const a={device_class:'temperature',unit_of_measurement:'°C'};states=[mk(cfg.entity_temperature,'22',a)];alternate=[mk(cfg.entity_temperature,'18',a)];}
+   if(t==='dimmer'){cfg.entity='light.wave';const a={brightness:128,color_mode:'brightness',supported_color_modes:['brightness']};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   return {cfg,states,alternate};
+ }
+ for(const [code,key,t] of aliases.filter(x=>['relay','plug','input'].includes(x[2])))for(const compact of [false,true]){
+  const [kind,selector]=ctype[t],a=cfgFor(t,code,compact),b=cfgFor(t,key,compact),x=card(kind,a.cfg,a.states,'en'),y=card(kind,b.cfg,b.states,'en'),xr=x.sr.querySelector(selector),yr=y.sr.querySelector(selector),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(a.alternate,'en');y.el.hass=hassOf(b.alternate,'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+
+// Mini relays – one explicit output only
+const relayPins={"sonoff_s26r2tpg": 0, "sonoff_s26r2tpf": 0, "sonoff_s26r2tpe": 0, "sonoff_s26r2tpl": 0, "sonoff_s26r2zbtpg": 0, "sonoff_s26r2zbtpf": 0, "sonoff_s26r2zbtpe": 0, "sonoff_s31_lite_zigbee": 0, "sonoff_s40_lite_zigbee_type_a": 0, "sonoff_s40_lite_zigbee_type_b": 0, "sonoff_s60_wi_fi_type_e_f": 0, "sonoff_s60_wi_fi_type_g": 0, "sonoff_s60_zigbee_type_e_f": 0, "sonoff_s60_zigbee_type_g": 0, "sonoff_s60tpg_m": 0, "sonoff_basicr4": 0, "sonoff_dual_dualr3": 7, "sonoff_dual_dualr3_lite": 7, "sonoff_pow_elite_16a": 0, "sonoff_pow_elite_20a": 0, };
+{
+ const models=["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ];
+ for(const model of models)for(const compact of [true,false]){
+  const cfg={model,compact,entity:'switch.load',entity_power:'sensor.watts'};
+  const states=(s,v=0,u='W')=>[...(s?[mk('switch.load',s)]:[]),mk('sensor.watts',v,{unit_of_measurement:u}),mk('switch.other','off')];
+  const c=card('simple-switch',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);
+  const check=(k,b)=>ok(model+' '+compact+' '+k,b,q('ha-card').className);
+  check('front',!!q('svg.module'));
+  check('terminal count',c.sr.querySelectorAll('.terminal').length===(relayPins[model]??(model==='sonoff_zbminil2'?4:6)));
+  check('inactive',q('.rk').getAttribute('aria-pressed')==='false');
+  for(const state of ['on','unknown','unavailable',null,'open','off']){
+   const h=hassOf(states(state,1.2,'kW'),'en');c.el.hass=h;
+   const good=['on','off'].includes(state);
+   check('no automatic action',h.calls.length===0);
+   check('state '+state,q('ha-card').classList.contains(good?state:'unavailable'));
+   check('disabled '+state,q('.pw').disabled===!good);
+   check('no inferred state',q('.rk').getAttribute('aria-pressed')===(good?String(state==='on'):null));
+   q('.pw').click();q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+   check('targets '+state,h.calls.length===(good?2:0)&&h.calls.every(([d,a,o])=>d==='switch'&&a==='toggle'&&o.entity_id==='switch.load'));
+  }
+  check('kW reading',q('[data-k=power] .v').textContent.includes('1.2'));
+  c.el.hass=hassOf(states('on',29,'°C'),'en');check('reject other units',!q('[data-k=power] .v').textContent.includes('29'));c.el.remove();
+  for(const entity of ['binary_sensor.load','lock.door','switch.load',undefined]){
+   const r=card('simple-switch',{...cfg,entity,show_buttons:entity!=='switch.load',animations:false},[...states('on',370),mk('binary_sensor.load','on'),mk('lock.door','locked')],'en');
+   r.sr.querySelector('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   check('read-only '+entity,!r.h.calls.length&&r.sr.querySelector('.pw').disabled);
+   check('sensor state '+entity,r.sr.querySelector('ha-card').classList.contains(entity==='switch.load'?'on':'unavailable'));
+   check('no animation',getComputedStyle(r.sr.querySelector('.contact')).transitionDuration==='0s');r.el.remove();
+  }
+ }
+}
+{
+ const model='sonoff_minir4', device='d';
+ const h=hassOf([mk('switch.d_relay','off'),mk('switch.outside','on'),mk('sensor.p',15,W)],'en');
+ h.entities={'switch.d_relay':{device_id:device,entity_id:'switch.d_relay',translation_key:'relay'},'sensor.p':{device_id:device,entity_id:'sensor.p',translation_key:'power'}};
+ h.devices={d:{id:'d',name:'Relay'}};
+ const el=document.createElement('appliance-simple-switch-card');
+ document.getElementById('g').appendChild(el);el.setConfig({device,model});el.hass=h;
+ const q=s=>el.shadowRoot.querySelector(s);
+ ok('device discovered, read only',el._c.entity==='switch.d_relay'&&q('.pw').disabled,JSON.stringify(el._c));
+ q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok('no implicit output',!h.calls.length);
+ el.setConfig({device,model,entity:'switch.outside'});el.hass=h;
+ q('.pw').click();ok('manual output wins',h.calls.length===1&&h.calls[0][2].entity_id==='switch.outside');
+ const prev=q('.rk');el.setConfig({device,model,entity:'switch.d_relay'});el.hass=h;
+ prev.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));ok('stale element ignored',h.calls.length===1);el.remove();
+ const edit=document.createElement('appliance-simple-switch-card-editor');edit.hass=h;edit.setConfig({model});
+ const values=edit.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(x=>x.value);
+ ok('all 139 modules unique, Ring and default preserved',values.filter(x=>/^sonoff_/.test(x)).length===139&&values.includes('')&&values.includes('ring_outdoor_plug')&&values.length===new Set(values).size,JSON.stringify(values));
+}
+{
+ for(const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]){
+  const output='switch.output';
+  const attrs=model==='sonoff_zbminir2'?{detach_relay_mode:true,action:'toggle'}:{};
+  const entities=[mk(output,'on',attrs),mk('event.input','2026-01-01T00:00:00Z',{event_type:'single_push'}),mk('binary_sensor.input','off'),mk('switch.detach_relay_mode','on')];
+  const c=card('simple-switch',{model,entity:output},entities,'en');
+  const q=s=>c.sr.querySelector(s);
+  ok(model+' selected output only',q('ha-card').classList.contains('on')&&q('[data-k=power]').classList.contains('hide'));
+  q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
+  ok(model+' correct domain',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:output}]]));
+  for(const state of ['unknown','unavailable','off']){
+   c.el.hass=hassOf([mk(output,state),...entities.slice(1)],'en');
+   ok(model+' distinguish '+state,q('#ssbadge').textContent.toLowerCase()===state,q('#ssbadge').textContent);
+  }
+  c.el.remove();
+  for(const entity of ['event.input','binary_sensor.input','cover.motor','button.restart','light.output']){
+   const v=card('simple-switch',{model,entity},[...entities,mk('cover.motor','open'),mk('button.restart','on'),mk('light.output','on')],'en');
+   v.sr.querySelector('.pw').click();
+   ok(model+' ignore '+entity,v.sr.querySelector('ha-card').classList.contains('unavailable')&&!v.h.calls.length);
+   v.el.remove();
+  }
+ }
+}
+{
+ for (const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]) {
+  const h=hassOf([mk('switch.out','on')],'en'), el=document.createElement('appliance-simple-switch-card-editor');
+  el.hass=h;el.setConfig({model,entity:'switch.out'});
+  const form=el.querySelector('ha-form'),domains=form.schema.find(v=>v.name==='entity').selector.entity.domain;
+  ok(model+' editor output domains',domains.join(',')==='switch',domains);
+  ok(model+' no estimated state',!form.schema.some(v=>v.name==='off_threshold'));
+  const c=card('simple-switch',{model,entity:'switch.out',show_led:false,tap_action:{action:'more-info'}},[mk('switch.out','off')],'en');
+  c.sr.querySelector('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+  ok(model+' explicit artwork action overrides and hides cue',!c.h.calls.length&&!c.sr.querySelector('.contact'));c.el.remove();
+ }
+ for(const model of ['ring_outdoor_plug','ring_transformer']){
+  const c=card('simple-switch',{model,entity:'switch.o1',entity_2:'switch.o2'},[mk('switch.o1','off'),mk('switch.o2','on')],'en');
+  ok(model+' Ring art retained',!!c.sr.querySelector('.rkv')&&!c.sr.querySelector('.module'));
+  ok(model+' independent socket state',c.sr.querySelector('ha-card').classList.contains(model==='ring_outdoor_plug'?'on':'off'));
+  c.el.remove();
+ }
+}
+{
+ for(const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]){
+  const editor=document.createElement('appliance-simple-switch-card-editor');
+  editor.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.external',show_buttons:true};
+  editor.setConfig(cfg);
+  const form=editor.querySelector('ha-form'), field=form.schema.find(f=>f.name==='view');
+  ok(model+' view presence',!!field);
+  const fallback='front', alternate='side';
+  ok(model+' default projection',form.data.view===fallback&&!('view' in cfg));
+  ok(model+' view labels',form.computeLabel(field)==='View'&&field.selector.select.options.map(o=>o.label).join(',')==='Side,Front');
+  let saved;editor.addEventListener('config-changed',e=>saved=e.detail.config);
+  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...form.data,view:alternate}}}));
+  editor.setConfig(saved);
+  ok(model+' saved overrides',form.data.entity===cfg.entity&&form.data.entity_power===cfg.entity_power&&form.data.view===alternate&&form.data.model===model);
+  for(const view of [undefined,'side','front'])for(const compact of [false,true]){
+   const states=s=>[mk('switch.manual',s),mk('switch.other','on'),mk('sensor.external',10,W)];
+   const c=card('simple-switch',{...cfg,compact,...(view?{view}:{})},states('off'),'en'), q=s=>c.sr.querySelector(s);
+   const check=(msg,b)=>ok(model+' '+view+' '+compact+' '+msg,b);
+   check('projection',q('svg').dataset.view===(view||fallback)&&!!q('.module-side')===((view||fallback)==='side'));
+   check('wiring face',c.sr.querySelectorAll('.terminal').length===(relayPins[model]??(model==='sonoff_zbminil2'?4:6)));
+   for(const state of ['on','unknown','unavailable','off','on']){
+    const h=hassOf(states(state),'en');c.el.hass=h;
+    check('explicit '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===['on','off'].includes(state));
+    q('.pw').click();check('command '+state,['on','off'].includes(state)?h.calls.length===1&&h.calls[0][2].entity_id==='switch.manual':!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+}
+for(const model of ['sonoff_dual_dualr3','sonoff_dual_dualr3_lite']){
+ for(const view of ['front','side']){
+  const cfg={model,view,entity:'switch.channel_2',entity_power:'sensor.channel_2'};
+  const states=[mk('switch.channel_1','on'),mk('switch.channel_2','off'),mk('event.input','on'),mk('sensor.channel_1',532,W),mk('sensor.channel_2','unavailable',W)];
+  const c=card('simple-switch',cfg,states,'en');
+  ok(model+view+' isolated output',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.sr.textContent.includes('532')&&!c.h.calls.length);
+  c.sr.querySelector('.pw').click();
+  ok(model+view+' second relay only',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:cfg.entity}]]));
+  c.el.remove();
+ }
+}
+for (const [model,slots] of Object.entries({"sonoff_s31_lite_zigbee": 3, "sonoff_s40_lite_zigbee_type_a": 2, "sonoff_s40_lite_zigbee_type_b": 3, "sonoff_s60_wi_fi_type_e_f": 2, "sonoff_s60_wi_fi_type_g": 3, "sonoff_s60_zigbee_type_e_f": 2, "sonoff_s60_zigbee_type_g": 3, "sonoff_s60tpg_m": 3, })){
+ for(const view of ['front','side'])for(const compact of [true,false]){
+  const c=card('simple-switch',{model,view,compact,entity:'switch.load'},[mk('switch.load','off'),mk('switch.child_lock','on'),mk('switch.network_indicator','on')],'en');
+  ok(model+view+' outlet geometry',c.sr.querySelectorAll('.slot').length===slots);
+  ok(model+view+' indicator ignored',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.h.calls.length);
+  c.sr.querySelector('.pw').click();ok(model+view+' no secondary target',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:'switch.load'}]]));
+  c.el.remove();
+ }
+}
+for (const [model,slots] of Object.entries({"sonoff_s26r2tpg": 3, "sonoff_s26r2tpf": 2, "sonoff_s26r2tpe": 2, "sonoff_s26r2tpl": 3, "sonoff_s26r2zbtpg": 3, "sonoff_s26r2zbtpf": 2, "sonoff_s26r2zbtpe": 2, })){
+ for(const view of ['front','side'])for(const compact of [true,false]){
+  const c=card('simple-switch',{model,view,compact,entity:'switch.load'},[mk('switch.load','off'),mk('switch.child_lock','on'),mk('switch.network_indicator','on')],'en');
+  ok(model+view+' outlet geometry',c.sr.querySelectorAll('.slot').length===slots);
+  ok(model+view+' indicator ignored',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.h.calls.length);
+  c.sr.querySelector('.pw').click();ok(model+view+' no secondary target',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:'switch.load'}]]));
+  c.el.remove();
+ }
+}
+{
+ for(const model of ['sonoff_s60_wi_fi_type_g','sonoff_s60_wi_fi_type_e_f','sonoff_s60_zigbee_type_g','sonoff_s60_zigbee_type_e_f','sonoff_s26r2tpe','sonoff_s26r2zbtpe']){
+  for(const view of [undefined,'side']){
+   const c=card('simple-switch',{model,view,entity:'switch.load'},[mk('switch.load','on')],'en');
+   const button=c.sr.querySelector('.case-key');
+   ok(model+' static side button',view&&model.includes('s60')?button?.getAttribute('pointer-events')==='none'&&!button.getAnimations().length:!button);
+   ok(model+' projecting earth',!!c.sr.querySelector('.earth-pin')===model.endsWith('tpe'));c.el.remove();
+  }
+ }
+ for(const model of ['sonoff_s26r2tpg','sonoff_minir4m','sonoff_s60_zigbee_type_g']){
+  for(const [id,raw,unit,cls,expected] of [
+    ['climate.fake','12','W','power'],['sensor.p','12','W','temperature'],['sensor.p','12','kWh','energy'],['sensor.p','2','W','energy'],['sensor.p','2','kWh'],
+    ...['12junk','1,2oops',' ','','unknown','unavailable','Infinity','0x10','1e999','1e308'].map(v=>['sensor.p',v,'kW']),
+    ['sensor.p',' 0 ','W','power',0],['sensor.p','-2.5','W',undefined,-2.5],['sensor.p',' +1.5 ','kW','power',1500],['sensor.p','-0.01','kW','power',-10],['sensor.p','2e1','W','power',20]
+  ]){
+   const c=card('simple-switch',{model,entity:'switch.out',entity_power:id},[mk('switch.out','off'),mk(id,raw,{unit_of_measurement:unit,device_class:cls})],'en');
+   const watts=c.el._compute().pw, v=c.sr.querySelector('[data-k=power] .v').textContent;
+   ok(model+' measured only '+id+raw,expected===undefined?Number.isNaN(watts)&&v.includes('--'):watts===expected&&!v.includes('--'),v);
+   ok(model+' watts never switch '+raw,c.el._compute().st==='off'&&!c.h.calls.length);
+   c.el.remove();
+  }
+ }
+}
+// SONOFF standalone plugs
+{
+ const plugs = [
+  ["sonoff_s26r2tpg", 3, true],
+  ["sonoff_s26r2tpf", 2, true],
+  ["sonoff_s26r2tpe", 2, true],
+  ["sonoff_s26r2tpl", 3, true],
+  ["sonoff_s26r2zbtpg", 3, true],
+  ["sonoff_s26r2zbtpf", 2, true],
+  ["sonoff_s26r2zbtpe", 2, true],
+  ["sonoff_s31_lite_zigbee", 3, true],
+  ["sonoff_s40_lite_zigbee_type_a", 2, true],
+  ["sonoff_s40_lite_zigbee_type_b", 3, true],
+  ["sonoff_s60_wi_fi_type_e_f", 2, false],
+  ["sonoff_s60_wi_fi_type_g", 3, false],
+  ["sonoff_s60_zigbee_type_e_f", 2, false],
+  ["sonoff_s60_zigbee_type_g", 3, false],
+  ["sonoff_s60tpg_m", 3, false],
+  ["sonoff_iplug_s31", 3, false],
+  ["sonoff_iplug_s31_lite", 3, true],
+  ["sonoff_iplug_s40_type_a", 2, false],
+  ["sonoff_iplug_s40_type_b", 3, false],
+  ["sonoff_iplug_s40_lite_type_a", 2, true],
+  ["sonoff_iplug_s40_lite_type_b", 3, true],
+  ["sonoff_s41stpb", 3, true],
+  ["sonoff_s61stpb", 3, false],
+  ["sonoff_s61szbtpb", 3, false],
+  ["sonoff_s61stpf", 2, false],
+  ["sonoff_s61stpf_pm_o", 2, false]
+ ];
+ for (const [model,slots,external] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===external);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('apertures',c.sr.querySelectorAll('.slot').length===slots);
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===external);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+ for (const [alias,model] of [
+  ["sonoff_6920075775433", "sonoff_iplug_s31"],
+  ["sonoff_6920075775440", "sonoff_iplug_s31_lite"],
+  ["sonoff_6920075777291", "sonoff_iplug_s40_lite_type_a"],
+  ["sonoff_6920075777284", "sonoff_iplug_s40_lite_type_b"],
+  ["sonoff_6920075777277", "sonoff_iplug_s40_type_a"],
+  ["sonoff_6920075777260", "sonoff_iplug_s40_type_b"],
+  ["sonoff_6920075775631", "sonoff_s31_lite_zigbee"],
+  ["sonoff_6920075777314", "sonoff_s40_lite_zigbee_type_a"],
+  ["sonoff_6920075777307", "sonoff_s40_lite_zigbee_type_b"],
+  ["sonoff_6920075743838", "sonoff_s41stpb"],
+  ["sonoff_6920075740455", "sonoff_s60_wi_fi_type_e_f"],
+  ["sonoff_6920075743661", "sonoff_s60_wi_fi_type_e_f"],
+  ["sonoff_6920075743647", "sonoff_s60_wi_fi_type_e_f"],
+  ["sonoff_6920075740462", "sonoff_s60_wi_fi_type_g"],
+  ["sonoff_6920075743005", "sonoff_s60_zigbee_type_e_f"],
+  ["sonoff_6920075743890", "sonoff_s60_zigbee_type_e_f"],
+  ["sonoff_6920075743906", "sonoff_s60_zigbee_type_e_f"],
+  ["sonoff_6920075743012", "sonoff_s60_zigbee_type_g"],
+  ["sonoff_6979033600751", "sonoff_s60tpg_m"],
+  ["sonoff_6979033600881", "sonoff_s61stpb"],
+  ["sonoff_6979033600782", "sonoff_s61stpb"],
+  ["sonoff_6920075743807", "sonoff_s61stpf"],
+  ["sonoff_6920075743814", "sonoff_s61stpf"],
+  ["sonoff_6979033600812", "sonoff_s61stpf"],
+  ["sonoff_6979033600317", "sonoff_s61stpf_pm_o"],
+  ["sonoff_6979033600935", "sonoff_s61szbtpb"],
+  ["sonoff_6979033600942", "sonoff_s61szbtpb"]
+ ]) {
+  const cfg={model:alias,entity:'switch.saved',view:'side',show_buttons:false};
+  const c=card('simple-switch',cfg,[mk('switch.saved','on')],'en');
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form');
+  ok(alias+' preserved',f.data.model===model&&cfg.model===alias&&f.data.view==='side'&&f.data.entity===cfg.entity&&c.sr.querySelector('.pw').disabled);
+  ok(alias+' unique',!f.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===alias));c.el.remove();
+ }
+}
+// SONOFF SwitchMan wall outputs
+{
+ const plugs = [["sonoff_zbm5_80_1_gang_white", 1, 80, false], ["sonoff_zbm5_80_2_gang_white", 2, 80, false], ["sonoff_zbm5_80_3_gang_white", 3, 80, false], ["sonoff_m5_matter_1_gang_80_white", 1, 80, false], ["sonoff_m5_matter_1_gang_80_dim_gray", 1, 80, true], ["sonoff_m5_matter_2_gang_80_white", 2, 80, false], ["sonoff_m5_matter_2_gang_80_dim_gray", 2, 80, true], ["sonoff_m5_matter_3_gang_80_white", 3, 80, false], ["sonoff_m5_matter_3_gang_80_dim_gray", 3, 80, true], ["sonoff_zbm5_86_1_gang_white", 1, 86, false], ["sonoff_zbm5_86_1_gang_dim_gray", 1, 86, true], ["sonoff_zbm5_86_2_gang_white", 2, 86, false], ["sonoff_zbm5_86_2_gang_dim_gray", 2, 86, true], ["sonoff_zbm5_86_3_gang_white", 3, 86, false], ["sonoff_zbm5_86_3_gang_dim_gray", 3, 86, true], ["sonoff_zbm5_120_type_1_gang_white", 1, 120, false], ["sonoff_zbm5_120_type_1_gang_dim_gray", 1, 120, true], ["sonoff_zbm5_120_type_2_gang_white", 2, 120, false], ["sonoff_zbm5_120_type_2_gang_dim_gray", 2, 120, true], ["sonoff_zbm5_120_type_3_gang_white", 3, 120, false], ["sonoff_zbm5_120_type_3_gang_dim_gray", 3, 120, true], ["sonoff_m5_matter_1_gang_86_white", 1, 86, false], ["sonoff_m5_matter_1_gang_86_dim_gray", 1, 86, true], ["sonoff_m5_matter_1_gang_120_white", 1, 120, false], ["sonoff_m5_matter_1_gang_120_dim_gray", 1, 120, true], ["sonoff_m5_matter_2_gang_86_white", 2, 86, false], ["sonoff_m5_matter_2_gang_86_dim_gray", 2, 86, true], ["sonoff_m5_matter_2_gang_120_white", 2, 120, false], ["sonoff_m5_matter_2_gang_120_dim_gray", 2, 120, true], ["sonoff_m5_matter_3_gang_86_white", 3, 86, false], ["sonoff_m5_matter_3_gang_86_dim_gray", 3, 86, true], ["sonoff_m5_matter_3_gang_120_white", 3, 120, false], ["sonoff_m5_matter_3_gang_120_dim_gray", 3, 120, true], ["sonoff_m5_1_gang_80", 1, 80, true], ["sonoff_m5_1_gang_86", 1, 86, true], ["sonoff_m5_1_gang_120", 1, 120, true], ["sonoff_m5_2_gang_80", 2, 80, true], ["sonoff_m5_2_gang_86", 2, 86, true], ["sonoff_m5_2_gang_120", 2, 120, true], ["sonoff_m5_3_gang_80", 3, 80, true], ["sonoff_m5_3_gang_86", 3, 86, true], ["sonoff_m5_3_gang_120", 3, 120, true]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===true);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('rockers',c.sr.querySelectorAll('.sm-key').length===slots);
+   check('housing',q('[data-size]').dataset.size===String(size)&&q('[data-finish]').dataset.finish===(dark?'dim-gray':'white'));
+   if(slots>1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('.sm-key').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===true);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+ for (const [alias,model] of [["sonoff_zbm5_eu_80_1_gang", "sonoff_zbm5_80_1_gang_white"], ["sonoff_6920075743036", "sonoff_zbm5_80_1_gang_white"], ["sonoff_zbm5_eu_80_2_gang", "sonoff_zbm5_80_2_gang_white"], ["sonoff_6920075743043", "sonoff_zbm5_80_2_gang_white"], ["sonoff_zbm5_eu_80_3_gang", "sonoff_zbm5_80_3_gang_white"], ["sonoff_6920075743050", "sonoff_zbm5_80_3_gang_white"], ["sonoff_m5_matter_eu_1_gang_80_white", "sonoff_m5_matter_1_gang_80_white"], ["sonoff_6920075777833", "sonoff_m5_matter_1_gang_80_white"], ["sonoff_m5_matter_eu_1_gang_80_dim_gray", "sonoff_m5_matter_1_gang_80_dim_gray"], ["sonoff_6920075743685", "sonoff_m5_matter_1_gang_80_dim_gray"], ["sonoff_m5_matter_eu_2_gang_80_white", "sonoff_m5_matter_2_gang_80_white"], ["sonoff_6920075777864", "sonoff_m5_matter_2_gang_80_white"], ["sonoff_m5_matter_eu_2_gang_80_dim_gray", "sonoff_m5_matter_2_gang_80_dim_gray"], ["sonoff_6920075743692", "sonoff_m5_matter_2_gang_80_dim_gray"], ["sonoff_m5_matter_eu_3_gang_80_white", "sonoff_m5_matter_3_gang_80_white"], ["sonoff_6920075777895", "sonoff_m5_matter_3_gang_80_white"], ["sonoff_m5_matter_eu_3_gang_80_dim_gray", "sonoff_m5_matter_3_gang_80_dim_gray"], ["sonoff_6920075743708", "sonoff_m5_matter_3_gang_80_dim_gray"], ["sonoff_6920075743067", "sonoff_zbm5_86_1_gang_white"], ["sonoff_6979033601505", "sonoff_zbm5_86_1_gang_dim_gray"], ["sonoff_6920075743074", "sonoff_zbm5_86_2_gang_white"], ["sonoff_6979033601512", "sonoff_zbm5_86_2_gang_dim_gray"], ["sonoff_6920075743081", "sonoff_zbm5_86_3_gang_white"], ["sonoff_6979033601529", "sonoff_zbm5_86_3_gang_dim_gray"], ["sonoff_6920075742978", "sonoff_zbm5_120_type_1_gang_white"], ["sonoff_6979033601475", "sonoff_zbm5_120_type_1_gang_dim_gray"], ["sonoff_6920075742985", "sonoff_zbm5_120_type_2_gang_white"], ["sonoff_6979033601482", "sonoff_zbm5_120_type_2_gang_dim_gray"], ["sonoff_6920075742992", "sonoff_zbm5_120_type_3_gang_white"], ["sonoff_6979033601499", "sonoff_zbm5_120_type_3_gang_dim_gray"], ["sonoff_6920075777840", "sonoff_m5_matter_1_gang_86_white"], ["sonoff_6920075743715", "sonoff_m5_matter_1_gang_86_dim_gray"], ["sonoff_6920075777857", "sonoff_m5_matter_1_gang_120_white"], ["sonoff_6920075743746", "sonoff_m5_matter_1_gang_120_dim_gray"], ["sonoff_6920075777871", "sonoff_m5_matter_2_gang_86_white"], ["sonoff_6920075743722", "sonoff_m5_matter_2_gang_86_dim_gray"], ["sonoff_6920075777888", "sonoff_m5_matter_2_gang_120_white"], ["sonoff_6920075743753", "sonoff_m5_matter_2_gang_120_dim_gray"], ["sonoff_6920075777901", "sonoff_m5_matter_3_gang_86_white"], ["sonoff_6920075743739", "sonoff_m5_matter_3_gang_86_dim_gray"], ["sonoff_6920075777925", "sonoff_m5_matter_3_gang_120_white"], ["sonoff_6920075743760", "sonoff_m5_matter_3_gang_120_dim_gray"], ["sonoff_6920075777062", "sonoff_m5_1_gang_80"], ["sonoff_6920075777093", "sonoff_m5_1_gang_86"], ["sonoff_6920075777369", "sonoff_m5_1_gang_120"], ["sonoff_6920075777079", "sonoff_m5_2_gang_80"], ["sonoff_6920075777109", "sonoff_m5_2_gang_86"], ["sonoff_6920075777376", "sonoff_m5_2_gang_120"], ["sonoff_6920075777086", "sonoff_m5_3_gang_80"], ["sonoff_6920075777116", "sonoff_m5_3_gang_86"], ["sonoff_6920075777383", "sonoff_m5_3_gang_120"]]) {
+  const cfg={model:alias,entity:'switch.saved',view:'side',show_buttons:false};
+  const c=card('simple-switch',cfg,[mk('switch.saved','on')],'en');
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form');
+  ok(alias+' preserved',f.data.model===model&&cfg.model===alias&&f.data.view==='side'&&f.data.entity===cfg.entity&&c.sr.querySelector('.pw').disabled);
+  ok(alias+' unique',!f.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===alias));c.el.remove();
+ }
+}
+// SONOFF MINI output endpoints
+{
+ const plugs = [["sonoff_mini_one_16a", 1, 6, false], ["sonoff_mini_one_10a", 1, 6, false], ["sonoff_mini_zb1gs", 1, 6, false], ["sonoff_mini_1gsp", 1, 6, true], ["sonoff_mini_zb1gsp", 1, 6, true], ["sonoff_mini_2gs", 2, 7, false], ["sonoff_mini_zb2gs", 2, 7, false], ["sonoff_mini_zb2gs_l", 2, 7, false]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('terminals',c.sr.querySelectorAll('.terminal').length===size);
+   check('channels',q('.rk').tabIndex===(slots>1?-1:0));
+   if(slots>1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('.terminal').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+}
+// SONOFF TX relay-only views
+{
+ const plugs = [["sonoff_tx_t6_white_1_gang", 1, "T6", false], ["sonoff_tx_t6_white_2_gang", 2, "T6", false], ["sonoff_tx_t6_white_3_gang", 3, "T6", false], ["sonoff_tx_t6_black_1_gang", 1, "T6", true], ["sonoff_tx_t6_black_2_gang", 2, "T6", true], ["sonoff_tx_t6_black_3_gang", 3, "T6", true], ["sonoff_tx_t5_120_type_1_gang", 1, "T5", false], ["sonoff_tx_t5_120_type_2_gang", 2, "T5", false], ["sonoff_tx_t5_120_type_3_gang", 3, "T5", false], ["sonoff_tx_t5_120_type_4_gang", 4, "T5", false], ["sonoff_tx_t5_86_eu_type_1_gang", 1, "T5", false], ["sonoff_tx_t5_86_eu_type_2_gang", 2, "T5", false], ["sonoff_tx_t5_86_eu_type_3_gang", 3, "T5", false], ["sonoff_tx_t5_86_eu_type_4_gang", 4, "T5", false], ["sonoff_tx_eu_t2_1_gang_ultra_white", 1, "T2", false], ["sonoff_tx_eu_t2_2_gang_ultra_white", 2, "T2", false], ["sonoff_tx_eu_t2_3_gang_ultra_white", 3, "T2", false], ["sonoff_tx_eu_t3_1_gang_black", 1, "T3", true], ["sonoff_tx_eu_t3_2_gang_black", 2, "T3", true], ["sonoff_tx_eu_t3_3_gang_black", 3, "T3", true]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===true);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('touch zones',c.sr.querySelectorAll('.tx-key').length===slots);
+   check('housing',q('[data-series]').dataset.series===String(size)&&q('[data-finish]').dataset.finish===(dark?'black':'white'));
+   if(slots>1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('.tx-key').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===true);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+}
+// SONOFF Fusion and independent PRO channels
+{
+ const plugs = [["sonoff_zbminir2_e", 1, "orb", false], ["sonoff_minir4m_e", 1, "orb", false], ["sonoff_zbminil2_e", 1, "orb", false], ["sonoff_mini_zb2gs_l_e", 2, "orb", false], ["sonoff_mini_zb2gs_e", 2, "orb", false], ["sonoff_mini_2gs_e", 2, "orb", false], ["sonoff_mini_zbd", 1, "dry", false], ["sonoff_mini_d", 1, "dry", false], ["sonoff_pro_2gsp", 2, "pro", true]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
+   check('housing',q('[data-case]').dataset.case===size);
+   if(slots>=1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+ for(const model of ['sonoff_pro_2gsp','sonoff_mini_2gs_e','sonoff_mini_zb2gs_e','sonoff_mini_zb2gs_l_e']){
+   const chan=[1,2].map(n=>card('simple-switch',{model,entity:'switch.out'+n,entity_power:'sensor.w'+n},[],'en'));
+   for(const [a,b] of [['on','off'],['unknown','on'],['off','unavailable'],['on','on']]){
+     const h=hassOf([mk('switch.out1',a),mk('switch.out2',b),mk('sensor.w1','0',{unit_of_measurement:'W'}),mk('sensor.w2','-0.22',{unit_of_measurement:'kW'})],'en');
+     chan.forEach((c,i)=>{
+       c.el.hass=h;
+       const n=i+1, state=[a,b][i],good=['on','off'].includes(state);
+       ok(model+' independent watts '+n,c.el._compute().pw===[0,-220][i]);
+       ok(model+' independent output '+n,c.sr.querySelector('#ssbadge').textContent.toLowerCase()===state);
+       h.calls.length=0;c.sr.querySelector('.pw').click();
+       ok(model+' target '+n,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.out'+n}]]:[]));
+     });
+   }
+   for(const c of chan){
+     c.el._dvIn={device_id:'auto'};
+     ok(model+' no automatic target',!c.el._moduleTarget()&&Number.isNaN(c.el._compute().pw)&&c.el._compute().st==='unavailable');
+     c.el.remove();
+   }
+ }
+}
+// SONOFF Stage44
+{
+ const covers=["sonoff_6920075743449", "sonoff_6920075743432", "sonoff_6920075743333", "sonoff_6920075743180"];
+ const plugs=[["sonoff_orb_socket_type_f", 1, "earthF", true], ["sonoff_orb_socket_type_e", 1, "earthE", true], ["sonoff_zbmicro", 1, "usb", false], ["sonoff_basic_zb1gsp", 1, "din", true], ["sonoff_basic_1gsp", 1, "din", true], ["sonoff_basic_1gs", 1, "inline", false]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
+   check('housing',q('[data-case]').dataset.case===size);
+   if(slots>=1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+ for(const model of ['sonoff_snzb_01p','sonoff_snzb_01m']){
+  const orb=model.endsWith('m'), cfg={model,entity:'event.scene'};
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form');ok(model+' explicit events',f.data.view==='front'&&f.schema.find(s=>s.name==='entity').selector.entity.domain==='event'&&!f.schema.some(s=>s.name==='show_buttons'));
+  for(const view of [undefined,'side'])for(const compact of [true,false]){
+   const ts='2026-01-01T10:10:12.012+00:00';
+   const c=card('simple-switch',{...cfg,view,compact},[mk(cfg.entity,'unknown')],'en'),q=s=>c.sr.querySelector(s);
+   ok(model+' view',q('svg').dataset.view===(view||'front'));
+   const actions=orb?[1,2,3,4].flatMap(n=>['single','double','long','triple'].map(a=>a+'_button_'+n)):['single','double','long'];
+   for(const [state,event_type,valid] of [...actions.map(a=>[ts,a,true]),['unknown',actions[0]],['unavailable',actions[0]],['on',actions[0]],[ts,'toggle'],[ts,'single_button_5']]){
+    const h=hassOf([mk(cfg.entity,state,{event_type})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ok(model+' '+event_type+' '+state,!q('button')&&!h.calls.length&&q('time').textContent===(valid?ts:'')&&q('output').dataset.state===(valid?'event':state==='unavailable'?state:'unknown')&&(!valid||q('output').textContent===event_type));
+   }
+   c.el.setConfig({model,entity:'switch.invalid'});c.el.hass=hassOf([mk('switch.invalid',ts,{event_type:actions[0]})],'en');
+   ok('wrong domain event',q('output').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+}
+// SONOFF Stage46
+{
+ const plugs=[["sonoff_minir2", 1, "r2", false], ["sonoff_nspanel_120_dim_gray", 2, "panel", false], ["sonoff_nspanel_120_white", 2, "panel", false], ["sonoff_nspanel_86_dim_gray", 2, "panel", false], ["sonoff_nspanel_86_white", 2, "panel", false], ["sonoff_4ch_4chpror3", 4, "proFour", false], ["sonoff_4ch_4chr3", 4, "four", false], ["sonoff_powr3", 1, "pow3", true], ["sonoff_th_elite_16a", 1, "elite", false], ["sonoff_th_elite_20a", 1, "elite", false], ["sonoff_th_origin_16a", 1, "originTH", false], ["sonoff_th_origin_20a", 1, "originTH", false], ["sonoff_pow_origin", 1, "originPower", true]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
+   check('housing',q('[data-case]').dataset.case===size);
+   if(slots>=1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+
+ for(const model of ['sonoff_th_elite_16a','sonoff_th_elite_20a','sonoff_th_origin_16a','sonoff_th_origin_20a']){
+  const cfg={model,entity:'switch.s',entity_temperature:'sensor.t',entity_humidity:'sensor.h'};
+  const c=card('simple-switch',cfg,[],'en'),q=s=>c.sr.querySelector(s);
+  for(const [t,u,h,okT,okH] of [['-2.5','°C','0',true,true],['30','°F','100',true,true],['30oops','°C','150'],['15','W','-5'],['unavailable','°C','unknown'],['0','°C','47',true,true]]){
+   const a=hassOf([mk('switch.s','off'),mk('sensor.t',t,{unit_of_measurement:u}),mk('sensor.h',h,{unit_of_measurement:'%'})],'en');c.el.hass=a;
+   const txt=q('.reported-probes').textContent;
+   ok(model+' temperature '+t,txt.includes(t+' '+u)===!!okT);
+   ok(model+' humidity '+h,txt.includes(h+' %')===!!okH&&!a.calls.length&&q('#ssbadge').textContent==='Off');
+  }
+  c.el.remove();
+ }
+}
+// SONOFF Stage47
+{
+ const plugs=[['sonoff_snwf_01d',2,'knob',false],['sonoff_spm_4_relay',4,'spm',true]];
+ for (const [model,slots,size,dark] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
+   check('housing',q('[data-case]').dataset.case===size);
+   if(slots>=1){
+    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
+    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
+   }
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
+   check('read-only',!ro.calls.length);
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+
+}
+// SONOFF Stage48
+{
+ for(const model of ['sonoff_ifan04_h','sonoff_ifan04_l']){
+  const radio=model.includes('bridge'),tag=radio?'zigbee-coordinator':'simple-switch';
+  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,...(radio?{entity_rssi:'sensor.own'}:{entity:'fan.own',entity_light:'light.own'})});
+  const form=ed.querySelector('ha-form'),fields=form.schema.map(e=>e.name);
+  ok(model+' exact option',form.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  ok(model+' manual',radio?fields.includes('entity_rssi')&&!fields.includes('entity_connection'):form.data.view==='front'&&fields.includes('entity_light')&&form.data.entity==='fan.own');
+ }
+ for(const model of ['sonoff_ifan04_h','sonoff_ifan04_l'])for(const view of [undefined,'side'])for(const compact of [false,true]){
+  const cfg={model,compact,view,entity:'fan.room',entity_light:'light.room'};
+  const c=card('simple-switch',cfg,[],'en'),q=k=>c.el.shadowRoot.querySelector(k);
+  ok(model+' view',q('svg').dataset.view===(view||'front')&&!q('button'));
+  for(const [f,l,p] of [['on','off',33],['off','on',100],['unknown','on',100],['unavailable','off',67],['on','unavailable',67],['on','unknown',null],['on','on',101],['on','on','NaN'],['on','off',100]]){
+   const h=hassOf([mk('fan.room',f,{percentage:p}),mk('light.room',l),mk('fan.other','on')],'en');c.el.hass=h;
+   ok(model+' independent',q('[data-role=fan]').dataset.state===f&&q('[data-role=light]').dataset.state===l&&!h.calls.length);
+   ok(model+' percentage',q('[data-role=fan]').textContent.includes('%')===(f==='on'&&Number.isFinite(p)&&p>0&&p<=100));
+  }
+  c.el.setConfig({...cfg,entity:'switch.wrong',entity_light:'fan.room'});c.el.hass=hassOf([mk('switch.wrong','on'),mk('fan.room','on')],'en');
+  ok(model+' no cross domain',!q('[data-state=on]'));c.el.remove();
+ }
+}
+
+// Simple-switch combined brand isolation and explicit read-only guard
+{
+ const models=['shelly_wave_plug_uk','shelly_wave_1_eu','shelly_plug_us_gen4','sonoff_minir4m','sonoff_spm_4_relay'];
+ for(const model of models){
+  const cfg={model,entity:'switch.selected',entity_power:'sensor.actual',show_buttons:false};
+  const c=card('simple-switch',cfg,[mk('switch.selected','on'),mk('sensor.actual','0',{unit_of_measurement:'W'})],'en'),q=x=>c.sr.querySelector(x);
+  const h=hassOf([mk('switch.selected','on'),mk('sensor.actual','0',{unit_of_measurement:'W'})],'en');c.el.hass=h;
+  q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));q('.pw').click();
+  ok(model+' show buttons false always blocks native toggle',!h.calls.length);
+  c.el.setConfig({...cfg,show_buttons:true});c.el.hass=h;
+  const old=q('.rk');c.el.setConfig({...cfg,model:'sonoff_minir4m',entity:'switch.other',show_buttons:true});c.el.hass=h;old.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));ok(model+' stale view not actionable',!h.calls.length);c.el.remove();
+ }
+ const choices=()=>{const e=document.createElement('appliance-simple-switch-card-editor');e.hass=hassOf([],'en');e.setConfig({});return e.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value)};
+ const values=choices();ok('all native brands and legacy simultaneously available',values.length===259&&new Set(values).size===259&&values.filter(s=>s.startsWith('shelly_')).length===117&&values.filter(s=>s.startsWith('sonoff_')).length===139);
+}
+
+// Native Shelly input compact artwork has intrinsic height at 160px auto rows.
+{
+ const models=["shelly_plus_i4", "shelly_plus_i4dc", "shelly_i4_gen3", "shelly_i4_gen4", "shelly_blu_button1_white", "shelly_blu_button1_black", "shelly_blu_button1_red", "shelly_blu_button1_blue", "shelly_blu_tough1_ivory", "shelly_blu_tough1_black", "shelly_blu_tough1_mocha", "shelly_blu_tough1_zb_ivory", "shelly_blu_tough1_zb_black", "shelly_blu_tough1_zb_mocha", "shelly_button1_gen1_black", "shelly_button1_gen1_white", "shelly_blu_remote_zb_white", "shelly_blu_remote_zb_black", "shelly_i3_gen1", "shelly_blu_rc4", "shelly_blu_rc4_zb", "shelly_blu_wall_switch4", "shelly_blu_wall_switch4_zb", "shelly_blu_wall_switch4_zb_dk_white"];
+ for(const model of models)for(const view of ['front','side'])for(const fixed of [false,true]){
+   const c=card('simple-switch',{model,view,compact:true,entity:'event.selected',show_buttons:false},[mk('event.selected',new Date().toISOString(),{event_type:'press'})],'en');
+   c.el.style.cssText='display:block;width:160px;'+(fixed?'height:176px':'height:auto');
+   const svg=c.sr.querySelector('svg.shelly-input-art'),a=svg.getBoundingClientRect(),b=c.el.getBoundingClientRect();
+   ok(model+' '+view+' '+(fixed?'fixed':'auto')+' native input artwork visible',a.width>=48&&a.height>=48&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.left>=b.left-1&&a.right<=b.right+1,JSON.stringify([a.width,a.height,b.width,b.height]));
+   ok(model+' '+view+' read-only input unchanged',!c.sr.querySelector('button,.rk')&&!c.h.calls.length);
+   c.el.remove();
+ }
+}
+
+// Pro Dual Cover: visual controller is static, only reported cover position animates.
+{
+ for(const model of ['shelly_pro_dual_cover_pm','shelly_shutter_gen3','shelly_plus_2pm_cover','shelly_2pm_gen3_cover','shelly_2pm_gen4_cover','shelly_pro_2pm_cover','shelly_25_gen1_cover']){
+ const cfg={model,entity:'cover.manual',entity_power:'sensor.w',entity_open:'switch.decoy',entity_position:'sensor.decoy'};
+ for(const view of ['front','side'])for(const compact of [true,false]){
+   const states=(st,p,sf=15)=>[mk('cover.manual',st,{current_position:p,supported_features:sf}),mk('switch.decoy','on'),mk('sensor.decoy','99'),mk('sensor.w','48',{unit_of_measurement:'W',device_class:'power'})];
+   const c=card('roller-shutter',{...cfg,view,compact},states('closed',0),'en'),q=s=>c.sr.querySelector(s);
+   const check=(name,b)=>ok(model+view+compact+name,b);
+   check('exact view',q('.shelly-cover').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   const tall=card('roller-shutter',{...cfg,view,compact,same_height:true},states('open',100),'en');
+   check('merge regression: same_height with exact Shelly control',tall.sr.querySelector('.scene>svg').getAttribute('viewBox')==='0 0 276 194'&&tall.sr.querySelector('.shelly-cover').dataset.view===view&&tall.el._compute().pos===100);tall.el.remove();
+   const h=hassOf(states('closed',0),'en');c.el.hass=h;q('[data-a="open"]').click();
+   check('manual target only',JSON.stringify(h.calls)===JSON.stringify([['cover','open_cover',{entity_id:'cover.manual'}]]));
+   for(const [state,pos] of [['opening',25],['open',100],['closing',65],['closed',0]]){
+      c.el.hass=hassOf(states(state,pos),'en');check('real '+state,c.el._compute().pos===pos&&c.el._compute().known&&c.el._compute().st===state);
+   }
+   for(const state of ['unknown','unavailable']){
+     const h=hassOf(states(state,null),'en');c.el.hass=h;q('[data-a="open"]').click();
+     check('no stale state '+state,!c.el._compute().known&&q('ha-card').classList.contains('shelly-no-position')&&!h.calls.length);
+   }
+   const wrong=hassOf(states('closed',0,0),'en');c.el.hass=wrong;q('[data-a="open"]').click();
+   check('supported feature guard',!wrong.calls.length);
+   const missing=hassOf(states('opening',null),'en');c.el.hass=missing;
+   check('no guessed position',!c.el._compute().known&&c.el._compute().st==='opening');
+   c.el.setConfig({...cfg,entity:'switch.decoy'});c.el.hass=hassOf(states('closed',0),'en');
+   check('switch not accepted',c.el._compute().st==='unavailable');
+   c.el.remove();
+ }
+}
+
+}
+
+// Shelly legacy SHSW21 cover profile exact front and real manual services.
+{
+ for(const view of ['front','side'])for(const compact of [true,false]){
+   const cc={model:'shelly_2_gen1_cover',view,compact,entity:'cover.actual',entity_open:'switch.decoy'},cover=(v,pos,sf=15)=>[mk('cover.actual',v,{current_position:pos,supported_features:sf}),mk('switch.decoy','off')],cv=card('roller-shutter',cc,cover('closed',0),'en'),f=s=>cv.sr.querySelector(s);
+   ok('SHSW21 cover profile true view '+view+compact,f('.shelly-cover').dataset.view===view&&cv.el._compute().pos===0);
+   const open=hassOf(cover('closed',0),'en');cv.el.hass=open;f('[data-a="open"]').click();ok('SHSW21 true selected cover service',open.calls.length===1&&open.calls[0][2].entity_id==='cover.actual');
+   cv.el.hass=hassOf(cover('opening',38),'en');ok('SHSW21 actual position',cv.el._compute().pos===38&&cv.el._compute().st==='opening');
+   const bad=hassOf(cover('unavailable',null),'en');cv.el.hass=bad;f('[data-a="open"]').click();ok('SHSW21 unavailable no false position or action',!cv.el._compute().known&&!bad.calls.length);cv.el.remove();
+ }
+}
+// Shelly Wave exact cover front position, tilt and feature guards.
+{
+ for(const model of ["shelly_wave_pro_shutter_lr", "shelly_wave_shutter_eu_au", "shelly_wave_shutter_eu_lr", "shelly_wave_shutter_us"])for(const kind of ['roller-shutter','venetian-blind'])for(const compact of [false,true]){
+   const id='cover.wave_c',p='sensor.wave_w',a={current_position:28,current_tilt_position:40,supported_features:15|128},label=model+' '+kind+' '+(compact?'compact':'normal');
+   const c=card(kind,{model,entity:id,entity_power:p,compact,half_position:55},[mk(id,'open',a),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attrs=a)=>{const h=hassOf([mk(id,state,attrs),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' exact module front',!!q('.wave-cover-front[data-view="front"]'));
+   ok(label+' actual current position/tilt',cr.classList.contains('partial')&&Number(cr.style.getPropertyValue('--wave-pos'))===.28&&Number(cr.style.getPropertyValue('--wave-tilt'))===.4);
+   const h=feed('open',a);q('[data-a=half]').click();ok(label+' real feature-bit half position',h.calls.length===1&&h.calls[0][1]==='set_cover_position'&&h.calls[0][2].position===55);
+   feed('opening',{...a,current_position:34});ok(label+' actual movement',cr.classList.contains('opening')&&Number(cr.style.getPropertyValue('--wave-pos'))===.34);
+   for(const state of ['unknown','unavailable']){const hu=feed(state,a);q('[data-a=half]').click();q('#shpos input').dispatchEvent(new Event('change',{bubbles:true}));ok(label+' '+state+' no inferred position or service',cr.classList.contains('wave-no-pos')&&!hu.calls.length&&q('#shpos').classList.contains('hide'));}
+   const hu=feed('open',{supported_features:1,current_position:null});q('[data-a=half]').click();ok(label+' unreported position no slats/no fake action',cr.classList.contains('wave-no-pos')&&!hu.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-cover-pos')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+// Every exact supported Wave cover order code resolves through the actual card, not only static lookup.
+{
+ const aliases=[["QLSH-001P10EU", "shelly_wave_shutter_eu_lr", "cover"], ["QNSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QLSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QUSH-0A1P10US", "shelly_wave_pro_shutter_lr", "cover"], ["QUSH-0A1P10EU", "shelly_wave_pro_shutter_lr", "cover"], ["QNSH-001P10EU", "shelly_wave_shutter_eu_au", "cover"], ["QNSH-001P10AU", "shelly_wave_shutter_eu_au", "cover"]];
+ const ctype={plug:['simple-switch','.wave-plug'],relay:['simple-switch','.wave-relay'],input:['simple-switch','.wave-input'],meter:['electric-meter','.wave-meter'],cover:['roller-shutter','.wave-cover-front'],door:['door-sensor','.wave-door'],motion:['motion-sensor','.wave-motion'],ht:['room-climate','.wave-ht'],dimmer:['light-bulb','.wave-dimmer']};
+ function cfgFor(t,key,compact){
+   const cfg={model:key,compact};let states,alternate;
+   if(['relay','plug'].includes(t)){cfg.entity='switch.wave';states=[mk(cfg.entity,'on')];alternate=[mk(cfg.entity,'off')];}
+   if(t==='input'){cfg.entity_input_1='binary_sensor.wave';states=[mk(cfg.entity_input_1,'on')];alternate=[mk(cfg.entity_input_1,'off')];}
+   if(t==='meter'){cfg.entity_power='sensor.wave';const a={device_class:'power',unit_of_measurement:'W'};states=[mk(cfg.entity_power,'24',a)];alternate=[mk(cfg.entity_power,'0',a)];}
+   if(t==='cover'){cfg.entity='cover.wave';states=[mk(cfg.entity,'open',{current_position:40,supported_features:15})];alternate=[mk(cfg.entity,'closed',{current_position:0,supported_features:15})];}
+   if(t==='door'||t==='motion'){cfg.entity='binary_sensor.wave';const a={device_class:t==='door'?'door':'motion'};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   if(t==='ht'){cfg.variant=key;cfg.entity_temperature='sensor.wave';cfg.show_graph=false;const a={device_class:'temperature',unit_of_measurement:'°C'};states=[mk(cfg.entity_temperature,'22',a)];alternate=[mk(cfg.entity_temperature,'18',a)];}
+   if(t==='dimmer'){cfg.entity='light.wave';const a={brightness:128,color_mode:'brightness',supported_color_modes:['brightness']};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   return {cfg,states,alternate};
+ }
+ for(const [code,key,t] of aliases)for(const compact of [false,true]){
+  const [kind,selector]=ctype[t],a=cfgFor(t,code,compact),b=cfgFor(t,key,compact),x=card(kind,a.cfg,a.states,'en'),y=card(kind,b.cfg,b.states,'en'),xr=x.sr.querySelector(selector),yr=y.sr.querySelector(selector),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(a.alternate,'en');y.el.hass=hassOf(b.alternate,'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+// SONOFF exact Orb and MINI shutter controllers.
+{
+ const covers=["sonoff_6920075743449", "sonoff_6920075743432", "sonoff_6920075743333", "sonoff_6920075743180"];
+ for(const model of covers){
+  const cfg={model,entity:'cover.manual'};
+  const ed=document.createElement('appliance-roller-shutter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form');ok(model+' view',f.data.view==='front'&&f.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  for(const view of [undefined,'side'])for(const compact of [true,false]){
+   const readings=(st,p,features=11,assumed_state=false)=>[mk(cfg.entity,st,{current_position:p,supported_features:features,assumed_state})];
+   const c=card('roller-shutter',{...cfg,view,compact},readings('closed',0),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   for(const [st,p,features,assumed] of [['open',100],['opening',48],['closing',0],['unknown',42],['unavailable',21],['open','7junk'],['open',null],['open',101],['open',54,1,true],['open',65,2],['closed',0,0]]){
+    const h=hassOf(readings(st,p,features,assumed),'en');c.el.hass=h;
+    const valid=!['unknown','unavailable'].includes(st),show=valid&&!assumed&&Number.isFinite(p)&&p<=100;
+    check('reported '+st,q('span').dataset.state===st&&q('.rail').hidden===!show&&(!show||q('.fill').style.width===p+'%'));
+    const buttons=[...c.sr.querySelectorAll('button')];
+    buttons.forEach(b=>b.click());
+    check('calls '+st,JSON.stringify(h.calls)===JSON.stringify(['open','stop','close'].flatMap((a,i)=>valid&&((features??11)&[1,8,2][i])?[['cover',a+'_cover',{entity_id:cfg.entity}]]:[])));
+   }
+   c.el.setConfig({...cfg,invert:true,invert_buttons:true});
+   const rev=hassOf(readings('opening',30,2),'en');c.el.hass=rev;q('button').click();
+   check('manual reversal',q('.fill').style.width==='70%'&&q('span').dataset.state==='closing'&&rev.calls.length===1&&rev.calls[0][1]==='close_cover');
+   const prev=q('button');c.el.setConfig({...cfg,show_controls:false});const h=hassOf(readings('open',30),'en');c.el.hass=h;prev.click();q('button').click();check('read only',!h.calls.length);
+   c.el.setConfig({model,entity:'switch.lamp'});c.el.hass=hassOf([mk('switch.lamp','open',{supported_features:11})],'en');
+   check('wrong domain',q('button').disabled&&q('span').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+}
+// Native shutters: certified Eve Motionblinds motor styles and exact IKEA SKU dimensions, read-only.
+{const models=[];
+ for(const kind of ['roller-shutter','venetian-blind']){const ed=document.createElement('appliance-'+kind+'-card-editor');ed.setConfig({});ed.hass=hassOf([],'en');let f=ed.querySelector('ha-form');const opts=f.schema.find(x=>x.name==='model').selector.select.options.filter(x=>/^(eve_|ikea_)/.test(x.value));for(const o of opts)models.push({...o,kind});}
+ ok('native shutters: verified 55 manual options',models.length===55&&new Set(models.map(m=>m.value)).size===55,models.length);
+ {const bad=card('roller-shutter',{model:'eve_cm_06_e_v',entity:'cover.sh',show_controls:true},[mk('cover.sh','open',{current_position:50,current_tilt_position:40})],'en');ok('native shutters: misplaced model stays read-only',!!bad.sr.querySelector('.native-shade-art')&&!bad.sr.querySelector('button,input'));bad.el.remove();}
+ const cover=(p,tilt=30,st='open')=>[mk('cover.sh',st,{current_position:p,current_tilt_position:tilt,supported_features:255}),mk('switch.bad','on')];
+ for(const m of models){const tdbu=m.value.endsWith('_tdbu'),ven=m.kind==='venetian-blind',cfg={model:m.value,entity:'cover.sh',entity_top_rail:'cover.top',entity_bottom_rail:'cover.bottom',shade_rails_absolute:true,extra_controls:[{entity:'switch.bad'}],entity_open:'switch.bad',show_controls:true,show_slider:true,language:'en',animations:false};
+  const S=(a,b,st='open')=>tdbu?[mk('cover.top',st,{current_position:a}),mk('cover.bottom','open',{current_position:b}),mk('switch.bad','on')]:cover(a,b,st);
+  const e=document.createElement('appliance-'+m.kind+'-card');e.setConfig(cfg);document.getElementById('g').append(e);e.hass=hassOf(S(80,20),'en');let r=e.shadowRoot,card=r.querySelector('.native-shade-card'),art=r.querySelector('.native-shade-art');
+  ok('native shutters '+m.value+' exact front and no controls',!!art&&art.getAttribute('aria-label')===m.label&&card.dataset.known==='true'&&!r.querySelector('button,input,.extra-controls,.ctl')&&!e._c.extra_controls.length);
+  ok('native shutters '+m.value+' actual known fabric',!r.querySelector('.ns-known').hasAttribute('hidden')&&r.querySelector('.ns-unknown').hasAttribute('hidden'));
+  const trans=r.querySelector('.ns-covering').style.transform;
+  e.hass=hassOf(tdbu?S(95,5):S(0,0),'en');ok('native shutters '+m.value+' real position changes geometry',r.querySelector('.ns-covering').style.transform!==trans);
+  e.hass=hassOf(tdbu?S(95,95):S(100,100),'en');ok('native shutters '+m.value+' actual open rail positions',r.querySelector('.ns-covering').style.transform.includes('scaleY(0)'));
+  e.hass=hassOf(tdbu?S(0,100):S('bad',50),'en');ok('native shutters '+m.value+' invalid positions show unknown',card.dataset.known==='false'&&r.querySelector('.ns-known').hasAttribute('hidden')&&!r.querySelector('.ns-unknown').hasAttribute('hidden'));
+  e.hass=hassOf(tdbu?S(80,20,'unavailable'):S(30,30,'unavailable'),'en');ok('native shutters '+m.value+' unavailable never assumed',card.dataset.known==='false'&&r.getElementById('shbadge').textContent==='Unavailable');
+  if(tdbu){e.setConfig({...cfg,shade_rails_absolute:false});e.hass=hassOf(S(80,20),'en');ok('native shutters TDBU relative coordinates refused',r.querySelector('.native-shade-card').dataset.known==='false');e.setConfig({...cfg,entity_bottom_rail:'cover.top'});e.hass=hassOf(S(80,20),'en');ok('native shutters TDBU same entity refused',r.querySelector('.native-shade-card').dataset.known==='false');}
+  if(ven){e.setConfig(cfg);e.hass=hassOf([mk('cover.sh','open',{current_position:30})],'en');ok('native shutters '+m.value+' missing tilt not inferred',r.querySelector('.native-shade-card').dataset.known==='false'&&r.querySelector('[data-k=tilt] .v').textContent==='—');}
+  e.setConfig({model:'somfy_smoove_origin_io',entity:'cover.sh'});e.hass=hassOf(cover(40,40),'en');ok('native shutters '+m.value+' Somfy and generic restored',!r.querySelector('.native-shade-art')&&!!r.querySelector('.somfy')&&!e._hass.calls.length);e.remove();
+ }
+}
+// Consolidated cover boundaries: exact native fronts and real measured positions only.
+{const state=(p,rt,sf=15,assumed=false)=>[mk('cover.real','open',{current_position:p,current_tilt_position:rt,supported_features:sf,assumed_state:assumed}),mk('switch.bad','on')];
+for(const model of ['shelly_pro_dual_cover_pm','shelly_wave_shutter_eu_au']){
+ const c=card('venetian-blind',{model,entity:'cover.real',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.bad'}]},state(40,30,255),'en'),q=k=>c.sr.querySelector(k),main=q('.scene svg');
+ const physical=()=>main.querySelector('.shelly-cover,.wave-cover-front');
+ ok(model+' actual selected position and tilt',c.el._compute().known&&c.el._compute().pos===40&&c.el._compute().tilt===30);
+ c.el.hass=hassOf(state(false,null,255),'en');ok(model+' malformed/boolean position does not render inferred scene',!c.el._compute().known&&[...main.children].filter(e=>e.tagName.toLowerCase()!=='defs'&&e!==physical()).every(e=>e.style.visibility==='hidden'));
+ c.el.hass=hassOf(state(50,null,255),'en');ok(model+' venetian missing tilt does not render guessed slats',c.el._compute().known&&Number.isNaN(c.el._compute().tilt)&&[...main.children].filter(e=>e.tagName.toLowerCase()!=='defs'&&e!==physical()).every(e=>e.style.visibility==='hidden'));
+ c.el.hass=hassOf(state(50,30,'255'),'en');q('[data-a=close]').click();ok(model+' string feature mask cannot send service',!c.el._hass.calls.length);
+ c.el.hass=hassOf(state(50,30,255,true),'en');ok(model+' assumed state not measured',!c.el._compute().known);c.el.remove();
+}
+const ed=document.createElement('appliance-roller-shutter-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'eve_cm_03_e'});ok('Native Eve shade editor has no unimplemented actions or sliders',!ed.querySelector('ha-form').schema.some(f=>/^(entity_(open|close|stop|half)|show_controls|show_slider|extra_controls|tap_action|hold_action)$/.test(f.name)));
+const c=card('roller-shutter',{model:'eve_cm_03_e',entity:'cover.real'},state(50,30,255,true),'en');ok('Native Eve assumed position is not real fabric geometry',c.sr.querySelector('.native-shade-card').dataset.known==='false'&&c.sr.querySelector('.ns-known').hasAttribute('hidden'));c.el.remove();}
+// Exact shutters at 160px compact auto-height: actual visible SVG and controller geometry.
+{for(const kind of ['roller-shutter','venetian-blind']){const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const models=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>/^(shelly_|sonoff_|eve_|ikea_)/.test(x.value));
+for(const m of models){const c=card(kind,{model:m.value,compact:true,entity:'cover.real',entity_top_rail:'cover.top',entity_bottom_rail:'cover.bottom',shade_rails_absolute:true,show_controls:false},[mk('cover.real','opening',{current_position:42,current_tilt_position:37,supported_features:255}),mk('cover.top','open',{current_position:80}),mk('cover.bottom','open',{current_position:20})],'en');c.el.style.width='160px';const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),art=svg.querySelector('.shelly-cover,.wave-cover-front')||svg,a=art.getBoundingClientRect();ok(kind+' '+m.value+' 160px real SVG and controller dimensions',r.width>=110&&r.height>=75&&a.width>=23&&a.height>=38&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1&&c.el.scrollWidth-c.el.clientWidth<=1,r.width+'/'+r.height+' physical '+a.width+'/'+a.height);c.el.remove();}}}
+// Shelly Wall Displays: configuration brightness only, never live panel or relay control.
+{
+ const models=['shelly_wall_display_white','shelly_wall_display_black','shelly_wall_display_x2_silver','shelly_wall_display_x2_black','shelly_wall_display_x1i_silver','shelly_wall_display_x1i_black','shelly_wall_display_x2i_silver','shelly_wall_display_x2i_black','shelly_wall_display_xl_black','shelly_wall_display_xl_grey'];
+ for(const model of models)for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity_brightness:'number.level',entity_output:'switch.output',entity_screen:'switch.decoy',entity_reboot:'button.restart',tap_action:{action:'toggle'}};
+   const states=(v,o='on',unit='%')=>[mk('number.level',v,{unit_of_measurement:unit,min:0,max:100}),mk('switch.output',o),mk('switch.decoy','on'),mk('button.restart','unknown')];
+   const c=card('wall-tablet',cfg,states('42'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('actual case',q('.shelly-display-art').dataset.view===view&&q('.shelly-display-art').dataset.finish===model.split('_').at(-1)&&q('ha-card').classList.contains('compact')===compact);
+   for(const [val,o,kind] of [['0','off','reading'],['65','on','reading'],['unknown','unknown','unknown'],['unavailable','unavailable','unavailable'],['108','on','unavailable'],['2junk','off','unavailable']]){
+      const h=hassOf(states(val,o),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._cmd('reboot');
+      ck('real data '+val,q('ha-card').dataset.setting===kind&&q('ha-card').dataset.output===o&&q('#wtctrls').classList.contains('hide')&&!q('button,.ui,.slides')&&!h.calls.length);
+   }
+   c.el.remove();
+ }
+}
+
+// SONOFF Stage45 explicitly reported endpoints
+{
+ const panels=["sonoff_nspanel_pro_86_dim_gray", "sonoff_nspanel_pro_86_white", "sonoff_nspanel_pro_120_dim_gray", "sonoff_nspanel_pro_120_white", "sonoff_nspanel_pro_gen2_86_dim_gray", "sonoff_nspanel_pro_gen2_86_white"];
+ for(const model of panels)for(const compact of [false,true]){
+  const panel=panels.includes(model);
+  const tag=panel?'wall-tablet':'bbq-thermometer';
+  const cfg={model,compact,...(panel?{entity_screen:'switch.screen',entity_brightness:'number.b',entity_volume:'sensor.v'}:{probes:[{entity:'sensor.one',entity_status:'sensor.status'},'sensor.two','sensor.three','sensor.four']})};
+  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const check=(k,b)=>ok(model+' '+compact+' '+k,b);
+  check('editor',ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  const c=card(tag,cfg,[],'en'),q=k=>c.sr.querySelector(k);
+  const feed=states=>{
+   const h=hassOf(states,'en');c.el.hass=h;
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   check('front passive',q('svg').dataset.view==='front'&&!q('button,input')&&!h.calls.length);
+   return q('output').textContent;
+  };
+  for(const st of ['unknown','unavailable']){
+   feed([mk('switch.screen',st),mk('sensor.one',st),mk('sensor.status',st),mk('sensor.two',st)]);
+   check('clear '+st,q('span').dataset.state===st&&(!q('.lit')||q('.lit').style.opacity==='0'));
+  }
+  if(panel){
+   for(const [b,u,valid] of [['0','%',true],['71','%',true],['120','%',false],['30x','%',false],['3','W',false]]){
+    const o=feed([mk('switch.screen','on'),mk('number.b',b,{unit_of_measurement:u}),mk('sensor.v','22',{unit_of_measurement:'%'})]);
+    check('independent '+b,o.includes('22%')&&o.includes(b+'%')===valid&&q('span').dataset.state==='on');
+   }
+   check('sleep',!feed([mk('switch.screen','off'),mk('number.b','71',{unit_of_measurement:'%'})])&&q('.lit').style.opacity==='0');
+  }else{
+   const probe=(v,st,u='°C')=>feed([mk('sensor.one',v,{unit_of_measurement:u}),mk('sensor.status',st),mk('sensor.two','0',{unit_of_measurement:'°F'}),mk('sensor.four','16',{unit_of_measurement:'°C'})]);
+   check('signed and zero',probe('-3.5','ok').includes('0 °F')&&q('.lcd').textContent==='-3.5 °C');
+   for(const st of ['not_connected','too_high','too_low','invalid'])check('sentinel '+st,probe('77',st).includes(st)&&!q('.lcd').textContent);
+   check('wrong unit',!probe('31','ok','W').includes('31'));check('malformed',!probe('31xx','ok').includes('31'));
+  }
+  feed([]);check('clears previous',q('span').dataset.state==='unavailable');c.el.remove();
+ }
+}
+
+// Combined native wall-tablet exact selector, 160px auto and fixed-height visibility; native read-only restrictions.
+{
+ const models=["shelly_wall_display_white", "shelly_wall_display_black", "shelly_wall_display_x2_silver", "shelly_wall_display_x2_black", "shelly_wall_display_x1i_silver", "shelly_wall_display_x1i_black", "shelly_wall_display_x2i_silver", "shelly_wall_display_x2i_black", "shelly_wall_display_xl_grey", "shelly_wall_display_xl_black", "sonoff_nspanel_pro_86_dim_gray", "sonoff_nspanel_pro_86_white", "sonoff_nspanel_pro_120_dim_gray", "sonoff_nspanel_pro_120_white", "sonoff_nspanel_pro_gen2_86_dim_gray", "sonoff_nspanel_pro_gen2_86_white"];
+ const ed=document.createElement('appliance-wall-tablet-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});
+ const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('All 16 native wall tablets and existing generic exactly once',opts.length===17&&new Set(opts).size===17&&models.every(x=>opts.includes(x)));
+ for(const model of models)for(const fixed of [false,true]){
+  const shelly=model.startsWith('shelly_'),cfg={model,compact:true,entity_brightness:'number.level',entity_screen:'switch.screen',entity_output:'switch.output',entity_volume:'sensor.volume',entity_reboot:'button.restart',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.decoy'}]};
+  const c=card('wall-tablet',cfg,[mk('number.level','65',{unit_of_measurement:'%'}),mk('switch.screen','on'),mk('switch.output','on'),mk('sensor.volume','30',{unit_of_measurement:'%'}),mk('switch.decoy','on'),mk('button.restart','unknown')],'en');
+  c.el.style.cssText='display:block;width:160px;'+(fixed?'height:176px':'height:auto');
+  const svg=c.sr.querySelector('svg'),a=svg.getBoundingClientRect(),b=c.el.getBoundingClientRect();
+  ok(model+' '+(fixed?'fixed':'auto')+' actual native artwork visible',a.width>=48&&a.height>=48&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1,JSON.stringify([a.width,a.height,b.width,b.height]));
+  c.el._cmd('screen');c.el._cmd('reboot');svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(model+' native panel never sends legacy commands',!c.sr.querySelector('button')&&!c.h.calls.length&&!c.el._config.extra_controls&&!c.el._config.tap_action);
+  c.el.remove();
+ }
+}
+
+// Wall tablet generic legacy kiosk controls remain unchanged.
+{
+ const cfg={entity_screen:'switch.legacy_screen',entity_wallpaper:'switch.legacy_wall',entity_brightness:'number.legacy_brightness',show_controls:true};
+ const H=(screen,wall)=>[mk('switch.legacy_screen',screen),mk('switch.legacy_wall',wall),mk('number.legacy_brightness','75',{unit_of_measurement:'%'})];
+ const c=card('wall-tablet',cfg,H('on','off'),'en'),q=s=>c.sr.querySelector(s);
+ ok('legacy tablet screen on',q('ha-card').classList.contains('on')&&!!q('.ui'));
+ c.el.hass=hassOf(H('on','on'),'en');ok('legacy tablet wallpaper',q('ha-card').classList.contains('wall'));
+ const h=hassOf(H('off','off'),'en');c.el.hass=h;
+ ok('legacy tablet screen off',q('ha-card').classList.contains('off'));q('button[data-k="screen"]').click();
+ ok('legacy tablet explicitly mapped screen toggle',h.calls.length===1&&h.calls[0][0]==='switch'&&h.calls[0][2].entity_id==='switch.legacy_screen');c.el.remove();
+}
+
+// Shelly standalone read-only meters
+{
+ for(const model of ["shelly_plug_pm_gen3_black", "shelly_plug_pm_gen3_white", "shelly_em_gen3", "shelly_pro_em_50", "shelly_pro_3em","shelly_pro_3em_400","shelly_pro_3em_3ct_63", "shelly_plus_pm_mini", "shelly_pm_mini_gen3", "shelly_3em_63w_gen3", "shelly_3em_63t_gen3", "shelly_em_gen4", "shelly_em_mini_gen4", "shelly_em_gen1", "shelly_3em_gen1"]){
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,entity_power:'sensor.w'});
+  const form=ed.querySelector('ha-form');
+  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
+  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
+  for(const compact of [true,false])for(const view of [undefined,'side']){
+   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
+   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
+   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
+   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
+   const check=(name,b)=>ok(model+compact+view+name,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
+   if(model.startsWith('shelly_3em_63'))check('physical terminals',q('.meter-63').dataset.terminal===(model.includes('63t')?'flat':'wire'));
+   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
+   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
+    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
+    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
+    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
+   }
+   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
+   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
+   c.el.setConfig({...cfg,entity_index:'sensor.k'});
+   for(const unit of ['MA','ma','mAh','kA','']){
+    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
+    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+
+ for(const [alias,model] of [['shelly_pro_em','shelly_pro_em_50'],['shelly_pro_3em_v2','shelly_pro_3em']]){
+  const cfg={model:alias,view:'side',entity_power:'sensor.custom',name:'Channel B'};
+  const c=card('electric-meter',cfg,[mk('sensor.custom','-1.5',{unit_of_measurement:'kW'})],'en');
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'), options=form.schema.find(x=>x.name==='model').selector.select.options;
+  ok(alias+' unique',options.filter(o=>o.value===model).length===1&&!options.some(o=>o.value===alias));
+  ok(alias+' override',form.data.model===model&&form.data.entity_power==='sensor.custom'&&form.data.view==='side'&&cfg.model===alias);
+  ok(alias+' signed kW',c.sr.querySelector('svg').dataset.view==='side'&&c.sr.querySelector('#embadge').textContent.replace(',','')==='-1500 W');
+  c.el.remove();
+ }
+}
+
+
+// Shelly Pro CB diagnostic only: six ratings, four widths; never invoke a switch or custom illustration action.
+{
+ for(const poles of [1,2,3,4])for(const rating of [10,16,25,32,40,63]){
+  const model='shelly_pro_'+poles+'cb_c'+rating;
+  const cfg={model,entity_breaker_output:'binary_sensor.output',entity_voltage:'sensor.v',entity_power:'sensor.decoy',entity:'switch.breaker',tap_action:{action:'toggle'}};
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model)&&form.schema.some(x=>x.name==='entity_breaker_output')&&!form.schema.some(x=>x.name==='entity_power'));
+  for(const compact of [true,false])for(const view of ['front','side']){
+   const states=(out,v='230')=>[mk('binary_sensor.output',out,{device_class:'power'}),mk('sensor.v',v,{device_class:'voltage',unit_of_measurement:'V'}),mk('sensor.decoy','999',{device_class:'power',unit_of_measurement:'W'}),mk('switch.breaker','off')];
+   const c=card('electric-meter',{...cfg,view,compact},states('on'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(name,b)=>ok(model+view+compact+name,b);
+   check('label',q('.cb-face').dataset.poles===String(poles)&&q('.cb-face').dataset.rating==='C'+rating);
+   check('view',q('svg').dataset.view===view);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(states(state),'en');c.el.hass=h;
+    check('output '+state,q('ha-card').dataset.output===state);
+    q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    check('no operation '+state,!h.calls.length&&!q('button,.contact,.em-disc,[role="switch"]')&&!q('[data-k="power"]'));
+   }
+   c.el.hass=hassOf(states('off','bad'),'en');
+   check('invalid voltage',q('[data-k="voltage"] .v').textContent==='--');
+   c.el.hass=hassOf(states('off','0'),'en');
+   check('voltage independent',q('[data-k="voltage"] .v').textContent.includes('0')&&q('ha-card').dataset.output==='off');
+   c.el.setConfig({...cfg,entity_breaker_output:'switch.breaker'});c.el.hass=hassOf(states('on'),'en');
+   check('reject actionable domain',q('ha-card').dataset.output==='unavailable');
+   c.el.remove();
+  }
+ }
+}
+
+// Shelly Wave PM meter exact independent power and no inferred index load.
+{
+ for(const model of ["shelly_wave_pm_mini", "shelly_wave_pm_mini_lr"])for(const width of [360,240]){
+   const p='sensor.wave_w',e='sensor.wave_kwh',a={device_class:'power',unit_of_measurement:'W'},b={device_class:'energy',unit_of_measurement:'Wh'},label=model+' '+width;
+   const c=card('electric-meter',{model,entity_power:p,entity_index:e},[mk(p,'0',a),mk(e,'1234',b)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(v,attrs=a)=>{const h=hassOf([mk(p,v,attrs),mk(e,'1234',b)],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact meter front, no switch',!!q('.wave-meter[data-view="front"]')&&!q('button')&&!q('.em-d'));
+   ok(label+' measured zero idle',cr.classList.contains('idle'));
+   feed('2',{device_class:'power',unit_of_measurement:'kW'});ok(label+' measured active',cr.classList.contains('consuming')&&q('.tile[data-k="power"] .v').textContent.includes('2,000'));
+   feed('unavailable');ok(label+' absent power not inferred from index',cr.classList.contains('unavailable'));
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-meter-active')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+// Every exact supported radio order code resolves through the actual card, not only static lookup.
+{
+ const aliases=[["QTEM-0A1PC16EU", "shelly_wave_pm_mini_lr", "meter"], ["QTEM-0A1PC16US", "shelly_wave_pm_mini_lr", "meter"], ["QMEM-0A1PC16EU", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16US", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16AU", "shelly_wave_pm_mini", "meter"]];
+ const ctype={plug:['simple-switch','.wave-plug'],relay:['simple-switch','.wave-relay'],input:['simple-switch','.wave-input'],meter:['electric-meter','.wave-meter'],cover:['roller-shutter','.wave-cover-front'],door:['door-sensor','.wave-door'],motion:['motion-sensor','.wave-motion'],ht:['room-climate','.wave-ht'],dimmer:['light-bulb','.wave-dimmer']};
+ function cfgFor(t,key,compact){
+   const cfg={model:key,compact};let states,alternate;
+   if(['relay','plug'].includes(t)){cfg.entity='switch.wave';states=[mk(cfg.entity,'on')];alternate=[mk(cfg.entity,'off')];}
+   if(t==='input'){cfg.entity_input_1='binary_sensor.wave';states=[mk(cfg.entity_input_1,'on')];alternate=[mk(cfg.entity_input_1,'off')];}
+   if(t==='meter'){cfg.entity_power='sensor.wave';const a={device_class:'power',unit_of_measurement:'W'};states=[mk(cfg.entity_power,'24',a)];alternate=[mk(cfg.entity_power,'0',a)];}
+   if(t==='cover'){cfg.entity='cover.wave';states=[mk(cfg.entity,'open',{current_position:40,supported_features:15})];alternate=[mk(cfg.entity,'closed',{current_position:0,supported_features:15})];}
+   if(t==='door'||t==='motion'){cfg.entity='binary_sensor.wave';const a={device_class:t==='door'?'door':'motion'};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   if(t==='ht'){cfg.variant=key;cfg.entity_temperature='sensor.wave';cfg.show_graph=false;const a={device_class:'temperature',unit_of_measurement:'°C'};states=[mk(cfg.entity_temperature,'22',a)];alternate=[mk(cfg.entity_temperature,'18',a)];}
+   if(t==='dimmer'){cfg.entity='light.wave';const a={brightness:128,color_mode:'brightness',supported_color_modes:['brightness']};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   return {cfg,states,alternate};
+ }
+ for(const [code,key,t] of aliases)for(const compact of [false,true]){
+  const [kind,selector]=ctype[t],a=cfgFor(t,code,compact),b=cfgFor(t,key,compact),x=card(kind,a.cfg,a.states,'en'),y=card(kind,b.cfg,b.states,'en'),xr=x.sr.querySelector(selector),yr=y.sr.querySelector(selector),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(a.alternate,'en');y.el.hass=hassOf(b.alternate,'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+// Native meter aliases remain identical manual model mappings, no extra physical selectors.
+{
+ for(const [alias,canonical] of [['shelly_pro_em','shelly_pro_em_50'],['shelly_pro_3em_v2','shelly_pro_3em']]){
+  const cfg={model:alias,entity_power:'sensor.real'},c=card('electric-meter',cfg,[mk('sensor.real','12',{device_class:'power',unit_of_measurement:'W'})],'en');
+  ok(alias+' native canonical case',c.el._c.model===canonical&&cfg.model===alias&&c.sr.querySelector('svg').dataset.view==='front');c.el.remove();
+ }
+}
+// SONOFF MINI PM and PRO CT exact read-only meter profiles.
+{
+ for(const model of ["sonoff_mini_1gp","sonoff_mini_zb1gp","sonoff_pro_3pct120"]){
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,entity_power:'sensor.w'});
+  const form=ed.querySelector('ha-form');
+  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
+  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
+  for(const compact of [true,false])for(const view of [undefined,'side']){
+   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
+   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
+   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
+   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
+   const check=(name,b)=>ok(model+compact+view+name,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
+   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
+   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
+    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
+    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
+    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
+   }
+   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
+   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   if(model.startsWith('sonoff_')){
+    c.el.setConfig(cfg);c.el._dvIn={model,device:'test'};
+    c.el.hass=hassOf(states('100'),'en');check('manual readings only',val('power')==='--');
+    c.el._dvIn=null;c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   }
+   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
+   c.el.setConfig({...cfg,entity_index:'sensor.k'});
+   for(const unit of ['MA','ma','mAh','kA','']){
+    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
+    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+
+}
+// SONOFF POWCT exact standalone meter.
+{
+ for(const model of ['sonoff_pow_ring']){
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,entity_power:'sensor.w'});
+  const form=ed.querySelector('ha-form');
+  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
+  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
+  for(const compact of [true,false])for(const view of [undefined,'side']){
+   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
+   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
+   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
+   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
+   const check=(name,b)=>ok(model+compact+view+name,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
+   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
+   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
+    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
+    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
+    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
+   }
+   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
+   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   if(model.startsWith('sonoff_')){
+    c.el.setConfig(cfg);c.el._dvIn={model,device:'test'};
+    c.el.hass=hassOf(states('100'),'en');check('manual readings only',val('power')==='--');
+    c.el._dvIn=null;c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   }
+   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
+   c.el.setConfig({...cfg,entity_index:'sensor.k'});
+   for(const unit of ['MA','ma','mAh','kA','']){
+    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
+    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+
+
+}
+// Consolidated electric-meter native telemetry: no inferred aggregate, negative physical measurements, or actuator calls.
+{const E={unit_of_measurement:'Wh',device_class:'energy'},V={unit_of_measurement:'V',device_class:'voltage'},A={unit_of_measurement:'A',device_class:'current'},W={unit_of_measurement:'W',device_class:'power'};
+for(const model of ['shelly_pro_3em','sonoff_mini_1gp']){
+ const cfg={model,entity_power:'sensor.p',entity_index:'sensor.e',entity_voltage:'sensor.v',entity_current:'sensor.a',tap_action:{action:'call-service',service:'switch.turn_on'},extra_controls:[{entity:'switch.fake'}]},h=hassOf([mk('sensor.p',-30,W),mk('sensor.e',-100,E),mk('sensor.v',-20,V),mk('sensor.a',-1,A),mk('switch.fake','off')],'en'),c=card('electric-meter',cfg,Object.values(h.states),'en'),q=k=>c.sr.querySelector(k);
+ ok(model+' signed actual power but impossible negative unsigned quantities remain unavailable',q('[data-k=power] .v').textContent.includes('-30')&&['index','voltage','current'].every(k=>q('[data-k='+k+'] .v').textContent==='--'));
+ q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(model+' no explicit unsupported actuator or control',!c.h.calls.length&&!q('button,[role=switch]'));
+ c.el.remove();}
+ const wave=card('electric-meter',{model:'shelly_wave_pm_mini',entity_index:'sensor.e',entity_voltage:'sensor.v',entity_current:'sensor.a'},[mk('sensor.e',-100,E),mk('sensor.v',-20,V),mk('sensor.a',-1,A)],'en');
+ ok('Wave PM negative unsigned readings unavailable, no inferred power from energy',wave.sr.querySelector('ha-card').classList.contains('unavailable')&&['index','voltage','current'].every(k=>wave.sr.querySelector('[data-k='+k+'] .v').textContent.includes('--')));wave.el.remove();}
+// Exact meter 160px compact auto-height artwork must retain actual visible dimensions.
+{const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const models=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>/^(shelly_|sonoff_)/.test(x.value));
+for(const m of models){const c=card('electric-meter',{model:m.value,compact:true,entity_power:'sensor.p',entity_index:'sensor.e',entity_voltage:'sensor.v',entity_breaker_output:'binary_sensor.o'},[mk('sensor.p',120,{unit_of_measurement:'W'}),mk('sensor.e',1000,{unit_of_measurement:'Wh'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('binary_sensor.o','on',{device_class:'power'})],'en');c.el.style.width='160px';const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),art=svg.querySelector('.cb-face,[data-case]')||Array.from(svg.children).find(x=>x.tagName.toLowerCase()==='g')||svg,a=art.getBoundingClientRect();ok(m.value+' 160px actual SVG and physical front footprint',r.width>=115&&r.height>=85&&a.width>=12&&a.height>=35&&c.el.scrollWidth-c.el.clientWidth<=1,r.width+'/'+r.height+' physical '+a.width+'/'+a.height);c.el.remove();}}
+// Exact RainMachine native zone/program report: Running and Queued are different, enabled is not watering.
+{
+ const models={rainmachine_mini8:['SPK2-8','mini',8],rainmachine_touch_hd12:['SPK3-12','hd',12],rainmachine_touch_hd16:['SPK3-16','hd',16],rainmachine_pro8:['SPK5-8','pro',8],rainmachine_pro16:['SPK5-16','pro',16]};
+ const z='switch.rose',p='switch.evening',cfg={zones:[{entity:z,name:'Rose border'}],programs:[p],entity_flow:'sensor.flow',entity_pump:'switch.pump',entity_master:'switch.auto',extra_controls:['switch.pump'],extra_tiles:['switch.pump'],tap_action:{action:'toggle'},hold_action:{action:'call-service',service:'switch.turn_on'},show_buttons:true,image:'/local/garden.png'};
+ const state=(status,remaining=95,pstate='Not Running',zoneState=null)=>[mk(z,zoneState||(status==='Not Running'?'off':status==='unknown'?'unknown':status==='unavailable'?'unavailable':'on'),{activity_type:'zone',id:2,status,remaining}),mk(p,pstate==='Not Running'?'off':pstate==='unavailable'?'unavailable':'on',{activity_type:'program',id:1,status:pstate}),mk('sensor.flow',20,{unit_of_measurement:'L/min'}),mk('switch.pump','on'),mk('switch.auto','on')];
+ for(const [model,[sku,shape,n]] of Object.entries(models))for(const compact of [false,true]){
+  const a=card('irrigation',{...cfg,model,compact},state('Running'),'en'),q=s=>a.sr.querySelector(s),svg=q('.rm-svg'),shell=q('.rm-shell'),check=(n,v)=>ok('RainMachine '+model+' '+compact+' '+n,!!v);
+  check('exact front',shell&&shell.dataset.model===sku&&shell.dataset.shape===shape&&shell.dataset.finish==='white-black');
+  check('actual zone and remaining seconds',svg.matches('.running')&&q('#rm-summary').textContent.includes('Watering')&&q('.rm-timer').textContent.includes('1:35')&&q('#rm-zones .rm-row-name').textContent==='Rose border');
+  check('no flow inference or commands',!q('button,.spr,.pump,.map,ha-icon,.ac-xc')&&!a.el._c.extra_controls&&!a.el._c.tap_action&&!a.el._c.entity_flow&&!a.el._c.image);
+  let calls=0;a.el.addEventListener('hass-action',()=>calls++);svg.dispatchEvent(new Event('click',{bubbles:true}));a.el._set(z,true);check('explicit stale action suppressed',calls===0&&a.h.calls.length===0);
+  for(const [zone,prog,time,expected,remaining,word] of [['Queued','Not Running',180,'queued','3:00','QUEUE'],['Not Running','Running',95,'program','','PROGRAM'],['Not Running','Not Running',95,'idle','','IDLE'],['Running','Queued',0,'running','0:00','WATER'],['Running','Not Running',-3,'running','','WATER'],['Running','Not Running','95','running','','WATER'],['unavailable','unavailable',95,'unavailable','','—'],['unknown','Not Running',95,'unknown','','?']]){
+   a.el.hass=hassOf(state(zone,time,prog),'en');check('reported '+zone+' '+prog+' '+time,svg.classList.contains(expected)&&q('.rm-status').textContent===word&&(q('.rm-timer')?.textContent?.includes(remaining)||!remaining&&!q('.rm-timer'))&&q('.rm-shell')===shell&&getComputedStyle(shell).animationName==='none');
+  }
+  a.el.hass=hassOf([mk(z,'on',{activity_type:'zone',id:2}),mk(p,'off',{activity_type:'program',id:1,status:'Not Running'})],'en');check('enabled switch is unknown, not watering',svg.matches('.unknown')&&!q('.rm-timer'));
+  a.el.hass=hassOf(state('Running',95,'Not Running','off'),'en');check('inconsistent switch state unknown',svg.matches('.unknown'));
+  a.el.hass=hassOf([],'en');check('missing native reports unavailable',svg.matches('.unavailable')&&!q('.rm-timer'));
+  a.el.remove();
+  const many=Array.from({length:n},(_,i)=>'switch.zone_'+(i+1)),b=card('irrigation',{model,compact,zones:many},many.map((id,i)=>mk(id,'off',{activity_type:'zone',id:i+1,status:'Not Running'})),'en');
+  check('controller exact capacity '+n,b.sr.querySelectorAll('#rm-zones .rm-row').length===n);b.el.remove();
+ }
+ const d=card('irrigation',{device:'rm',model:'rainmachine_pro16'},state('Running'),'en');
+ d.el.hass={...hassOf([...state('Running'),mk('switch.enabled','on',{activity_type:'zone',id:9,status:'Running'})],'en'),entities:{[z]:{entity_id:z,device_id:'rm',platform:'rainmachine'},[p]:{entity_id:p,device_id:'rm',platform:'rainmachine'},'switch.enabled':{entity_id:'switch.enabled',device_id:'rm',platform:'rainmachine',entity_category:'config'},'switch.pump':{entity_id:'switch.pump',device_id:'rm',platform:'other'}},devices:{rm:{name:'RainMachine'}}};
+ ok('RainMachine single device auto-discovery exact run switches only',d.el.shadowRoot.querySelectorAll('#rm-zones .rm-row').length===1&&d.el.shadowRoot.querySelectorAll('#rm-programs .rm-row').length===1&&d.el.shadowRoot.querySelector('.rm-svg').matches('.running'));d.el.remove();
+ const off=card('irrigation',{...cfg,model:'rainmachine_mini8',animations:false},state('Running'),'en');ok('RainMachine no motion when disabled',getComputedStyle(off.sr.querySelector('.rm-dot')).animationName==='none');off.el.remove();
+ const ed=document.createElement('appliance-irrigation-card-editor');ed.setConfig({model:'rainmachine_mini8'});const form=ed.querySelector('ha-form');ok('RainMachine editor model options and programs',Object.keys(models).every(m=>form.schema.find(s=>s.name==='model').selector.select.options.some(o=>o.value===m))&&form.schema.some(s=>s.name==='programs'));
+ const legacy=card('irrigation',{zones:[z]},[mk(z,'on')],'en');ok('RainMachine leaves legacy irrigation map and controls unchanged',!!legacy.sr.querySelector('.spr.on')&&!!legacy.sr.querySelector('button.zb'));legacy.el.remove();
+}
+
+
+// SONOFF Hydro exact read-only irrigation profiles
+{ const profiles={"sonoff_swv_zf2e": "irrigation", "sonoff_swv_zfe": "irrigation", "sonoff_swv_zne": "irrigation", "sonoff_swv_zf2u": "irrigation", "sonoff_swv_zfu": "irrigation", "sonoff_swv_znu": "irrigation"};
+ for (const [model,kind] of Object.entries(profiles)){
+  const cam=kind==='camera',tp=kind==='room-climate',duo=model.includes('zf2'),lite=model.includes('zn');
+  const cfg=cam?{model,entity_camera:'camera.demo',entity_motion:'binary_sensor.decoy',entity_light:'light.decoy'}:tp?{variant:model,entity_climate:'climate.demo'}:{model,zones:['switch.a','switch.b'],entity_flow:'sensor.flow',entity_volume:'sensor.volume'};
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),field=tp?'variant':'model';
+  ok(model+' unique',form.schema.find(x=>x.name===field)?.selector.select.options.filter(x=>x.value===model).length===1);
+  ok(model+' default front',form.data.view==='front');
+  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
+  ok(model+' retains side',form.data.view==='side');
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const c=card(kind,{...cfg,view,compact},[],'en'),q=k=>c.sr.querySelector(k);
+   const check=(k,b)=>ok(model+' '+view+' '+compact+' '+k,b);
+   check('view',q('svg').dataset.view===(view||'front'));
+   for(const state of ['off','on','unknown','unavailable','on']){
+    const valid=['off','on'].includes(state),on=state==='on';
+    const expected=cam&&valid?(on?'streaming':'idle'):tp&&on?'heat':state;
+    const h=hassOf([mk('camera.demo',expected),mk('binary_sensor.decoy','on'),mk('light.decoy','on'),mk('climate.demo',expected,{current_temperature:21.5,temperature:23,temperature_unit:'°C',hvac_action:'idle'}),mk('switch.a',state),mk('switch.b',on?'off':'on'),mk('sensor.flow','0.3',{unit_of_measurement:'m³/h'}),mk('sensor.volume','0',{unit_of_measurement:'L'})],'en');
+    c.el.hass=h;const badge=q('.sn-state'),info=q('.sn-info').textContent;
+    check('state '+state,badge.dataset.state===expected);
+    check('no commands',!q('button,img,video,.rec,.wave')&&!h.calls.length);
+    if(tp){check('measured',q('#tp-current').textContent===(valid?'21.5°C':'—'));check('heat mode is not heating',badge.dataset.active==='false');}
+    if(cam)check('explicit camera only',badge.dataset.active===String(on)&&!info);
+    if(!cam&&!tp){
+      check('meter',lite?!info:info.includes(duo?'0.3 m³/h':'0 L'));
+      check('channel',duo?badge.textContent.includes('B · '+(on?'off':'on')):!badge.textContent.includes('B ·'));
+    }
+   }
+   if(!tp&&!cam)for(const [w,u] of [['1foo','L'],['2','W'],['-1','m³/h'],['1e999','L'],['unknown','L'],['1',duo?'L':'L/min']]){
+    c.el.hass=hassOf([mk('switch.a','on'),mk('sensor.flow',w,{unit_of_measurement:u}),mk('sensor.volume',w,{unit_of_measurement:u})],'en');
+    check('invalid '+w+u,!q('.sn-info').textContent);
+   }
+   c.el.hass=hassOf([],'en');check('missing',q('.sn-state').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+
+}
+
+// SONOFF SWV BSP/NH exact measured flow
+{
+ for(const model of ['sonoff_swv_bsp','sonoff_swv_nh'])for(const compact of [true,false])for(const view of [undefined,'side']){
+  const cfg={model,zones:['switch.a'],entity_flow:'sensor.flow',view,compact};
+  const c=card('irrigation',cfg,[],'en'),q=s=>c.sr.querySelector(s);
+  const ed=document.createElement('appliance-irrigation-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  ok(model+' correct field',ed.querySelector('ha-form').schema.some(x=>x.name==='entity_flow'));
+  for(const [s,v,u,expect] of [['off','0','m³/h',true],['on','0.25','m³/h',true],['unknown','unknown','m³/h'],['unavailable','1x','m³/h'],['on','3','m³'],['off','-1','L/min'],['on','4','L/min',true]]){
+   const h=hassOf([mk('switch.a',s),mk('sensor.flow',v,{unit_of_measurement:u})],'en');c.el.hass=h;
+   ok(model+' flow '+s+' '+v,q('.sn-info').textContent.includes(v+' '+u)===!!expect);
+   ok(model+' valve '+s,q('.sn-state').dataset.state===s&&!h.calls.length&&!q('button')&&q('svg').dataset.view===(view||'front'));
+  }
+  c.el.remove();
+ }
+}
+
+// Combined irrigation category: native-only explicit readout and generic controls remain intact.
+{
+ const models=['rainmachine_mini8','rainmachine_touch_hd12','rainmachine_touch_hd16','rainmachine_pro8','rainmachine_pro16','sonoff_swv_bsp','sonoff_swv_nh','sonoff_swv_zf2e','sonoff_swv_zf2u','sonoff_swv_zfe','sonoff_swv_zfu','sonoff_swv_zne','sonoff_swv_znu'];
+ for(const model of [...models,'default']){const e=document.createElement('appliance-irrigation-card-editor');e.hass=hassOf([],'en');e.setConfig({model});const fields=e.querySelector('ha-form').schema.filter(x=>x.name==='model'),opts=fields[0].selector.select.options.map(x=>x.value);ok('Irrigation unified picker '+model,fields.length===1&&opts.length===14&&new Set(opts).size===14&&models.every(m=>opts.includes(m)));}
+ const c=card('irrigation',{model:'sonoff_swv_zf2e',zones:['valve.a','valve.b'],entity_flow:'sensor.flow',extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[],'en');
+ let h=hassOf([mk('valve.a','opening'),mk('valve.b','closed'),mk('sensor.flow','0',{unit_of_measurement:'L/min',device_class:'volume_flow_rate'}),mk('switch.bad','on')],'en');c.el.hass=h;c.el._set('valve.a',true);
+ ok('Hydro DUO explicit transition not inferred watering and no command',c.sr.querySelector('.sn-state').dataset.state==='opening'&&c.sr.querySelector('.sn-state').dataset.active==='false'&&c.sr.querySelector('.sn-info').textContent.includes('0 L/min')&&!h.calls.length&&!c.el._c.extra_controls);
+ h=hassOf([mk('valve.a','open',{assumed_state:true}),mk('valve.b','closed'),mk('sensor.flow','3',{unit_of_measurement:'L/min',assumed_state:true})],'en');c.el.hass=h;
+ ok('Hydro assumed state and flow rejected',c.sr.querySelector('.sn-state').dataset.state==='unknown'&&!c.sr.querySelector('.sn-info').textContent);c.el.remove();
+ const x=card('irrigation',{model:'rainmachine_mini8',zones:['switch.zone']},[mk('switch.zone','on',{status:'Running',activity_type:'zone',id:1,assumed_state:true})],'en');x.el._set('switch.zone',true);ok('RainMachine assumed running rejected and no actuation',x.sr.querySelector('ha-card').dataset.state==='unknown'&&!x.h.calls.length);x.el.remove();
+}
+// Fronius individual meter native fronts: signed actual power, not grid/site or inferred index flow
+{const models=['fronius_meter_63a_1','fronius_meter_63a_3','fronius_meter_ts_100a_1','fronius_meter_ts_65a_3','fronius_meter_ts_5ka_3'];
+ const cfg={entity_power:'sensor.meter_power',entity_index:'sensor.consumed',entity_export:'sensor.produced',entity_power_l1:'sensor.l1_power',entity_current_l1:'sensor.l1_current',entity_voltage_l1:'sensor.l1_voltage',entity_power_l2:'sensor.l2_power',entity_current_l2:'sensor.l2_current',entity_voltage_l2:'sensor.l2_voltage',entity_power_l3:'sensor.l3_power',entity_current_l3:'sensor.l3_current',entity_voltage_l3:'sensor.l3_voltage',extra_controls:[{entity:'switch.start'}],tap_action:{action:'call-service',service:'switch.turn_on'}};
+ const make=(model,w,u,o={})=>card('electric-meter',{...cfg,model,...o},[mk('sensor.meter_power',w,{unit_of_measurement:u}),mk('sensor.consumed',12000,{unit_of_measurement:'Wh'}),mk('sensor.produced',23,{unit_of_measurement:'kWh'}),...['l1','l2','l3'].flatMap((x,i)=>[mk('sensor.'+x+'_power',100*(i+1),{unit_of_measurement:'W'}),mk('sensor.'+x+'_current',i+1,{unit_of_measurement:'A'}),mk('sensor.'+x+'_voltage',230+i,{unit_of_measurement:'V'})]),mk('switch.start','off')],'en');
+ const expect=[[650,'W','positive',true,'650 W'],[-1250,'W','negative',true,'-1.25 kW'],[0,'W','zero',false,'0 W'],[1.5,'kW','positive',true,'1.5 kW'],['unknown','W','unknown',false,'—'],['unavailable','W','unavailable',false,'—'],[230,'V','unknown',false,'—'],[12,'VA','unknown',false,'—'],['12abc','W','unknown',false,'—']];
+ for(const m of models)for(const [w,u,state,active,shown] of expect){const {el,sr,h}=make(m,w,u),ind=sr.querySelector('.fm-indicator'),vals=[...sr.querySelectorAll('.fm-tile b')].map(e=>e.textContent),n=m.endsWith('_1')?6:12;ok('Fronius individual meter '+m+' '+w+u,ind.dataset.state===state&&ind.dataset.active===String(active)&&vals.slice(0,3).join('|')===shown+'|12 kWh|23 kWh'&&vals.length===n&&!!sr.querySelector('.fm-portrait')&&!sr.querySelector('button,.em-disc,.p1-lcd')&&h.calls.length===0,JSON.stringify({state:ind.dataset.state,active:ind.dataset.active,vals}));el.remove();}
+ const a=make(models[0],7200,'W',{entity_power:undefined});ok('Fronius individual meter index alone never derives active power',a.sr.querySelector('.fm-indicator').dataset.active==='false'&&!a.sr.querySelector('.fm-status').textContent.includes(' kW'));a.el.remove();
+ const b=make(models[0],7200,'W',{entity_power:'switch.start',show_tiles:false});await new Promise(r=>setTimeout(r,20));ok('Fronius individual meter invalid power domain and generic controls blocked',b.sr.querySelector('.fm-indicator').dataset.active==='false'&&b.sr.querySelector('.fm-stats').hidden&&!b.sr.querySelector('button')&&b.h.calls.length===0);b.el.remove();
+ const c=make(models[0],7200,'W',{animations:false});ok('Fronius individual meter explicit animation opt-out',c.sr.querySelector('ha-card').classList.contains('noanim'));c.el.remove();
+ const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-electric-meter-card'});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options;ok('Fronius individual meter five options coexist with legacy',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='sagemcom_xs212'));
+ for(const model of models){
+   const {el,sr,h}=make(model,450,'W',{compact:true});
+   const vals=()=>[...sr.querySelectorAll('.fm-tile b')].map(e=>e.textContent);
+   const one=model.endsWith('_1');
+   ok(model+' compact front and explicit phase units',sr.querySelector('ha-card.compact .fm-portrait')&&vals().slice(3).join('|')==='100 W|230 V|1 A'+(one?'':'|200 W|231 V|2 A|300 W|232 V|3 A'),vals());
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(model+' reduced motion',getComputedStyle(sr.querySelector('.fm-pulse')).animationName==='none');
+   const old={...h.states['sensor.meter_power'],last_reported:new Date(Date.now()-600000).toISOString()};
+   el.hass={...h,entities:{'sensor.meter_power':{device_id:'meter'},'sensor.produced':{device_id:'other'}},states:{...h.states,'sensor.meter_power':old,'sensor.l1_current':mk('sensor.l1_current',230,{unit_of_measurement:'V'})}};
+   ok(model+' expired power, foreign counter and invalid current suppressed',vals().slice(0,6).join('|')==='—|12 kWh|—|100 W|230 V|—'&&sr.querySelector('.fm-indicator').dataset.active==='false',vals());
+   el.hass={...h,states:{...h.states,'sensor.meter_power':mk('sensor.meter_power','unavailable',W)}};
+   ok(model+' unavailable clears marker',sr.querySelector('.fm-indicator').dataset.state==='unavailable'&&vals()[0]==='—'&&!h.calls.length);
+   ed.setConfig({model});
+   const schema=ed.querySelector('ha-form').schema;
+   ok(model+' explicit source fields only',!schema.some(f=>['extra_controls','device','tap_action'].includes(f.name))&&schema.some(f=>f.name==='entity_current_l3')===!one);
+   el.remove();
+ }
+}
+// Irrigation legacy blank model selects the generic drawing in editor data only.
+{
+ const ed=document.createElement('appliance-irrigation-card-editor');
+ ed.hass=hassOf([],'en');
+ for(const model of ['',undefined,'default','rainmachine_mini8','sonoff_swv_bsp']){
+  const cfg=Object.freeze(model===undefined?{}:{model});
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),choices=form.schema.find(f=>f.name==='model').selector.select.options;
+  ok('Irrigation legacy model selection '+String(model),form.data.model===(model||'default')&&choices.some(o=>o.value===form.data.model)&&cfg.model===model);
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
