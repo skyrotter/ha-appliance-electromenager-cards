@@ -769,9 +769,16 @@ SVG.av_receiver = (c) => piAvView(c) || exactAvView(c) || denonView(c?.model) ||
 <g class="av-knob"><circle cx="99" cy="66.5" r="1.1" fill="#2a2f35"/></g>
 <path d="M92 68a10 10 0 0 1 8-4" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
 
-// Marantz UK HEOS-native face profiles, sourced from exact OEM front views and dimensions.
+// Marantz connected face profiles, sourced from exact OEM front views and dimensions.
 // The dashboard cue is separate from the real porthole, LEDs, or channel meters.
 const MZ_PROFILES = Object.fromEntries([
+ ["sr5010","SR5010",440,161,"sr"],
+ ["sr5011","SR5011",440,161,"sr"],
+ ["sr5015","SR5015",440,161,"sr"],
+ ["sr6011","SR6011",440,161,"sr"],
+ ["sr6012","SR6012",440,161,"sr"],
+ ["sr7010","SR7010",440,185,"sr"],
+ ["sr7012","SR7012",440,185,"sr"],
  ["cinema30","CINEMA 30",442,189,"flap"],
  ["cinema40","CINEMA 40",440,185,"flap"],
  ["cinema50","CINEMA 50",442,165,"flap"],
@@ -782,7 +789,7 @@ const MZ_PROFILES = Object.fromEntries([
  ["stereo70s","STEREO 70s",442,109,"slim_integrated"],
  ["modelm1","MODEL M1",217,84,"m1"],
  ["modelm4","MODEL M4",442,106,"m4"]
-].flatMap(([id,label,w,h,panel])=>(id.startsWith("modelm")?["black"]:["black","silver_gold"]).map(f=>["marantz_"+id+"_"+f,{id,label:"Marantz "+label+" — "+(f==="black"?"Black":"Silver-Gold"),w,h,panel,finish:f}])));
+].flatMap(([id,label,w,h,panel])=>(id.startsWith("modelm")||panel==="sr"?["black"]:["black","silver_gold"]).map(f=>["marantz_"+id+"_"+f,{id,label:"Marantz "+label+" — "+(f==="black"?"Black":"Silver-Gold"),w,h,panel,finish:f}])));
 const mzModel=c=>Object.hasOwn(MZ_PROFILES,c.model) ? MZ_PROFILES[c.model] : null;
 const mzText=v=>typeof v==="string" && v.trim() && !["unknown","unavailable"].includes(v.trim().toLowerCase()) ? v.trim() : null;
 const mzVol=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1?v:null;
@@ -820,6 +827,30 @@ const mzCommand=(h,c,key,value)=>{
  }
  return null;
 };
+// SR-series US fronts. Porthole and indicators are deliberately unlit.
+const mzSeriesFront=(p,y,b,dial,port)=>{
+ const exposed=p.id.startsWith("sr5"), tall=p.id.startsWith("sr7");
+ const cy=y+(tall?13:12), strip=b-(tall?20:16);
+ return `<g class="mz-sr" transform="translate(0 0)">
+  ${[11,94].map(x=>`<rect x="${x}" y="${b-1}" width="15" height="4" rx="1.7" fill="url(#ID-srfoot)"/>`).join("")}
+  <rect x="4" y="${y}" width="112" height="${b-y}" rx="1" fill="url(#ID-srwing)" stroke="#101114" stroke-width=".35"/>
+  <path d="M26 ${y}v${b-y}M94 ${y}v${b-y}" stroke="#111" stroke-width="2"/>
+  <rect x="28" y="${y+.3}" width="64" height="${b-y-.6}" fill="url(#ID-mzcase)"/>
+  <path d="M5 ${y+.3}H115" stroke="#939599" stroke-width=".4"/>
+  <text x="60" y="${y+4}" font-size="2.9" letter-spacing=".28" fill="#dad9d4" font-weight="700" text-anchor="middle">marantz</text>
+  ${port(cy,6.2)}
+  ${[27,93].map(cx=>`${dial(cx,cy,7)}<circle cx="${cx}" cy="${cy}" r="5.9" fill="url(#ID-srsteel)"/>`).join("")}
+  ${dial(21,b-5.5,2.3)}
+  <text x="60" y="${cy+8.2}" fill="#bcbcc0" font-size="1.55" text-anchor="middle">${p.id.toUpperCase()}</text>
+  ${exposed?`<rect x="29" y="${b-10}" width="62" height="5" fill="#151518"/>
+   ${Array.from({length:12},(_,i)=>`<rect x="${30+5*i}" y="${b-9.8}" width="4.8" height="1.95" fill="#919295"/>`).join("")}
+   <path d="M30 ${b-5.6}h60" stroke="#888" stroke-width=".45"/>
+   ${[35,85].map(x=>`<circle cx="${x}" cy="${b-14}" r="1.25" stroke="#929293" stroke-width=".42" fill="#0c0c0c"/>`).join("")}
+   <rect x="70" y="${b-4}" width="4.5" height="1.5" fill="#151515" stroke="#777" stroke-width=".3"/>`:
+   `<rect x="28.4" y="${strip}" width="63.2" height="${b-strip-.6}" fill="url(#ID-mzcase)" stroke="#17181a" stroke-width=".35"/>
+   <rect x="29" y="${strip+.3}" width="62" height="1.15" fill="url(#ID-srfoot)"/>`}
+ </g>`;
+};
 const MZ_PREV=SVG.av_receiver;
 SVG.av_receiver=c=>{
  const p=mzModel(c);if(!p)return MZ_PREV(c);
@@ -834,9 +865,12 @@ SVG.av_receiver=c=>{
  <linearGradient id="ID-mzcase" x1="0" x2=".1" y1="0" y2="1"><stop stop-color="${silver?'#eee8df':'#454647'}"/><stop offset=".3" stop-color="${base}"/><stop offset="1" stop-color="${silver?'#bbb5ab':'#1a1b1d'}"/></linearGradient>
  <linearGradient id="ID-mzdial" x1=".1" x2=".8" y1="0" y2="1"><stop stop-color="${silver?'#faf6ee':'#474849'}"/><stop offset=".45" stop-color="${base}"/><stop offset="1" stop-color="${silver?'#a7a19a':'#141516'}"/></linearGradient>
  <pattern id="ID-mzdiamond" width="3.1" height="3.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3.1v3.1H0Z" fill="${base}"/><path d="M0 0h3.1L0 3.1Z" fill="#fff" opacity="${silver?.16:.08}"/><path d="M3.1 0v3.1H0Z" fill="#000" opacity=".12"/></pattern></defs>
+ ${p.panel==="sr"?`<linearGradient id="ID-srwing"><stop stop-color="#121214"/><stop offset=".19" stop-color="#38393c"/><stop offset=".5" stop-color="#1d1e21"/><stop offset=".81" stop-color="#38393c"/><stop offset="1" stop-color="#121214"/></linearGradient>
+ <linearGradient id="ID-srfoot"><stop stop-color="#202124"/><stop offset=".28" stop-color="#ccc"/><stop offset=".65" stop-color="#67696c"/><stop offset="1" stop-color="#19191a"/></linearGradient>
+ <linearGradient id="ID-srsteel" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#aaa"/><stop offset=".5" stop-color="#242427"/><stop offset="1" stop-color="#848589"/></linearGradient>`:""}
  <g class="mz-front" data-model="${String(c.model)}" data-profile="${p.id}" data-finish="${p.finish}">
   <ellipse cx="60" cy="${b+5}" rx="53" ry="3" fill="url(#ID-shadow)"/>
-  ${m1?`<rect x="4" y="${y}" width="112" height="${h-3}" rx="3" fill="url(#ID-mzcase)" stroke="#111416" stroke-width=".7"/><path d="M6 ${b}h108l-12 3H18Z" fill="#131516" stroke="#090c0e" stroke-width=".6"/><text x="60" y="${y+14}" font-size="5" font-weight="bold" text-anchor="middle" fill="#b8a17c">marantz</text><g stroke="#737775" stroke-width=".9" fill="none"><path d="M40 ${y+27}h3M78 ${y+27}h4m-2-2v4"/><path d="M57 ${y+25}l3 2-3 2zm5 0v4m2-4v4"/></g><path d="M58 ${b-1}h4" stroke="#424a4e" stroke-width=".65"/>`:
+  ${p.panel==="sr"?mzSeriesFront(p,y,b,dial,port):m1?`<rect x="4" y="${y}" width="112" height="${h-3}" rx="3" fill="url(#ID-mzcase)" stroke="#111416" stroke-width=".7"/><path d="M6 ${b}h108l-12 3H18Z" fill="#131516" stroke="#090c0e" stroke-width=".6"/><text x="60" y="${y+14}" font-size="5" font-weight="bold" text-anchor="middle" fill="#b8a17c">marantz</text><g stroke="#737775" stroke-width=".9" fill="none"><path d="M40 ${y+27}h3M78 ${y+27}h4m-2-2v4"/><path d="M57 ${y+25}l3 2-3 2zm5 0v4m2-4v4"/></g><path d="M58 ${b-1}h4" stroke="#424a4e" stroke-width=".65"/>`:
   `<rect x="15" y="${b-1}" width="14" height="4.2" rx="1.4" fill="url(#ID-mzdial)" stroke="#171719" stroke-width=".6"/><rect x="91" y="${b-1}" width="14" height="4.2" rx="1.4" fill="url(#ID-mzdial)" stroke="#171719" stroke-width=".6"/>
   <rect x="4" y="${y}" width="112" height="${h-3}" rx="2.1" fill="url(#ID-mzcase)" stroke="${edge}" stroke-width=".7"/>
   <rect x="4.5" y="${y+.6}" width="${side}" height="${h-4.2}" rx="1.6" fill="url(#ID-mzdiamond)"/>
@@ -14260,6 +14294,11 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .avr-scene-buffering .avr-buffer-cue { transform-box:fill-box;transform-origin:center;animation:avr-buffer 1.2s linear infinite; }
 @keyframes avr-signal { from {opacity:.25} to {opacity:1} }
 @keyframes avr-buffer { to {transform:rotate(360deg)} }
+@media (prefers-reduced-motion: no-preference) {
+.st-playing:not(.no-anim) .mz-front[data-profile^="sr"] + .mz-cue .mz-dot { animation: mz-report 1.8s ease-in-out infinite; }
+}
+@keyframes mz-report { 50% { opacity: .4; } }
+.no-anim .mz-cue .mz-dot { animation: none !important; }
 .k-smart_speaker svg { overflow: visible; }
 .spk { --sp-wave: #2bb6f9; --sp-led: #1aa7ff; }
 .spk-nest { --sp-wave: #8ab4f8; }

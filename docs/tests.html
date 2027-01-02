@@ -7107,13 +7107,14 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 // Marantz native HEOS / Denon AVR front models: actual state, volume and explicit media capability gates.
 {
- const variants=["cinema30","cinema40","cinema50","cinema60","cinema70s","model40n","model60n","stereo70s"].flatMap(n=>["black","silver_gold"].map(f=>n+"_"+f)).concat(["modelm1_black","modelm4_black"]);
+ const variants=["cinema30","cinema40","cinema50","cinema60","cinema70s","model40n","model60n","stereo70s"].flatMap(n=>["black","silver_gold"].map(f=>n+"_"+f)).concat(["modelm1_black","modelm4_black","sr5010_black","sr5011_black","sr5015_black","sr6011_black","sr6012_black","sr7010_black","sr7012_black"]);
  const base={entity:"media_player.mz",power:"sensor.mz_w",switch:"switch.mz",extra_controls:["switch.mz"],tap_action:{action:"toggle"}},f={supported_features:1|4|8|16|32|128|256|1024|2048|16384|65536,volume_level:.37,is_volume_muted:false,source:"HDMI 1",source_list:["HDMI 1","TV"],sound_mode:"Stereo",sound_mode_list:["Stereo","Direct"]};
  const state=(s,a={})=>[mk(base.entity,s,a),mk(base.power,1500,W),mk(base.switch,"on")];
  const editor=JSON.stringify(customElements.get("appliance-av-receiver-card").getConfigForm().schema);
  for(const v of variants)for(const layout of ["stack","split"]){
   const model="marantz_"+v,c=card("av-receiver",{...base,model,layout},state("playing",f),"en"),art=c.sr.querySelector(".mz-front");
   ok("Marantz exact model front "+v+" "+layout,art?.dataset.model===model&&editor.includes('"value":"'+model+'"'));
+  if(v.startsWith("sr"))ok("Marantz SR front "+v+" "+layout,!!art?.querySelector(".mz-sr")&&art.dataset.finish==="black"&&art.textContent.includes(v.split("_")[0].toUpperCase()));
   ok("Marantz real state and volume "+v+" "+layout,has(c,"st-playing")&&c.sr.querySelector(".mz-vol")?.textContent==="37%"&&c.sr.querySelector(".mz-status")?.textContent==="Playing");
   ok("Marantz no physical invented meter/LED or generic switch "+v+" "+layout,!c.sr.querySelector(".av-eq")&&!c.el._sw&&!c.sr.querySelector(".ac-xc"));
   ok("Marantz explicit controls "+v+" "+layout,!!c.sr.querySelector(".av-vol")&&!!c.sr.querySelector("[data-sp=play_pause]")&&!!c.sr.querySelector("[data-sp=source]"));

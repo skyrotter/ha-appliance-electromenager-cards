@@ -36,3 +36,21 @@ The dashboard status cue beneath the product is not the literal front panel disp
 Controls are chosen from the live native media-player capability bitmask, state and actual values. Missing/unknown capabilities or wrong entity domains do not enable commands. Pause/play require the exact relevant state and advertised action; power requires the appropriate on/off capability; set volume requires actual numeric volume and advertised volume-set; native stepping can operate separately if advertised; mute requires a reported boolean; source/mode changes require the actual list/current value and feature. The command gate is re-read at invocation. Generic smart plug controls, arbitrary service/toggle tap actions and extra control buttons/tile dropdown are not enabled for these models. The native HA more-info remains available.
 
 MODEL 10/30/50/70 and other analog/Bluetooth-only amplifiers are not in this connected scope without verified HA native telemetry. Other regional or historical models are not implied. No physical hardware operated during development; tests inject the documented media-player attributes and states.
+
+## SR receivers in black
+
+![Synthetic Home Assistant states on the SR front views](../marantz-sr-states.gif)
+
+Select the receiver zone’s own [Denon AVR media player](https://www.home-assistant.io/integrations/denonavr/). Its supported list names these models, including the SR6007–SR6012 range. A [HEOS player](https://www.home-assistant.io/integrations/heos/) represents a different playback endpoint. Use it only when that specific player is exposed and desired. A powered receiver with an HDMI source can have no reported playback.
+
+| US product and front reference | Model key |
+|---|---|
+| [SR5010](https://www.marantz.com/en-us/product/archive-av-receivers/sr5010/SR5010.html) | `marantz_sr5010_black` |
+| [SR5011](https://www.marantz.com/en-us/product/archive-av-receivers/sr5011/SR5011.html) | `marantz_sr5011_black` |
+| [SR5015](https://www.marantz.com/en-us/product/archive-av-receivers/sr5015/SR5015.html) | `marantz_sr5015_black` |
+| [SR6011](https://www.marantz.com/en-us/product/archive-av-receivers/sr6011/SR6011.html) | `marantz_sr6011_black` |
+| [SR6012](https://www.marantz.com/en-us/product/archive-av-receivers/sr6012/SR6012.html) | `marantz_sr6012_black` |
+| [SR7010](https://www.marantz.com/en-us/product/archive-av-receivers/sr7010/SR7010.html) | `marantz_sr7010_black` |
+| [SR7012](https://www.marantz.com/en-us/product/archive-av-receivers/sr7012/SR7012.html) | `marantz_sr7012_black` |
+
+The SR5 fronts show exposed keys. SR6 and SR7 show the lower cover closed as a fixed illustration. Related models share cabinet geometry, with approximate proportions from the US front photos. No LEDs, physical display text, speaker activity or cover position are inferred. The dot below the cabinet pulses only during reported playback. Reduced motion or disabling animations leaves the status static. The card shows a percentage only for a valid reported normalized volume while online. Existing media commands depend on the selected player's advertised features. Browser examples use synthetic states.
