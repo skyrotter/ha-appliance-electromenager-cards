@@ -177,3 +177,17 @@
 .wrap.layout-split.k-smart_speaker .illus svg:has(.pulse-cabinet) {
   transform:translateY(-9px);
 }
+
+.lsx-power { color:#87929e }
+.lsx-halo,.lsx-slash { opacity:0 }
+.home-spk-scene-on .lsx-power { color:#39b899 }
+.home-spk-scene-on .lsx-halo { opacity:.85 }
+.home-spk-scene-on.home-spk-muted .lsx-power { color:#dd934d }
+.home-spk-muted .lsx-slash,.home-spk-scene-unavailable .lsx-slash { opacity:1 }
+.home-spk-scene-unavailable .lsx-power { opacity:.5 }
+@media(prefers-reduced-motion:no-preference){
+  :host(:not([no-animation]):not([offscreen])) .home-spk-scene-on:not(.home-spk-muted) .lsx-halo {
+    animation:lsx-power 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes lsx-power { from {opacity:.18} to {opacity:.9} }

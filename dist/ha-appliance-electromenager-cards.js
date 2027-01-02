@@ -5838,7 +5838,8 @@ const ST_SPEAKERS = {
  bose_soundtouch_20_iii:["Bose SoundTouch 20 Series III",314,188,"st20",["black","white"]],
  bose_soundtouch_30_iii:["Bose SoundTouch 30 Series III",435,247,"st30",["black","white"]],
 };
-const homeSpk = c => Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : Object.hasOwn(ST_SPEAKERS,c?.model) ? ST_SPEAKERS[c.model] : null;
+const KEF_SPEAKERS = {kef_lsx:["KEF LSX",155,240,"lsx",["black","white","olive","maroon","blue"]]};
+const homeSpk = c => Object.hasOwn(KEF_SPEAKERS,c?.model) ? KEF_SPEAKERS[c.model] : Object.hasOwn(HOME_SPK,c?.model) ? HOME_SPK[c.model] : Object.hasOwn(ST_SPEAKERS,c?.model) ? ST_SPEAKERS[c.model] : null;
 // The strip and display are inert. Playback cues belong to the dashboard.
 const soundTouchFace = (W,H,x,y,small,side,light,ink) => {
  const depth=side?W*.11:0, w=W-depth, mid=x+w/2, top=side?H*.065:0, h=H-top;
@@ -5883,6 +5884,40 @@ const pulseFace = (W,H,x,y,family,light) => {
    <path d="M1.5 1H3.6A1.1 1.1 0 0 1 3.6 3.2H2.5A1.1 1.1 0 0 0 2.5 5.4H3.6A1.1 1.1 0 0 0 3.6 3.2" fill="none" stroke="${light?"#767a80":"#121416"}" stroke-width=".65"/></g>`}
  </g>`;
 };
+// Original LSX, one cabinet of the stereo pair. Power is a separate dashboard symbol.
+const lsxFace=(x,y,W,finish)=>{
+ const [shade,face,cone,hub]={
+  black:["#19191d","#45464b","#77777b","#b14a42"],
+  white:["#c9c8c2","#fffef9","#eeeeec","#c7c2b5"],
+  olive:["#35402d","#a2bc8b","#dcbfa9","#b36553"],
+  maroon:["#63172a","#cd3c55","#db425f","#aa343c"],
+  blue:["#264376","#7198ce","#457ec4","#5aaadd"]
+ }[finish];
+ return `<g class="lsx-cabinet" transform="translate(${x} ${y}) scale(${W/155})">
+ <defs>
+  <linearGradient id="ID-lsx-shell" x2="1" y2=".28"><stop stop-color="${shade}"/><stop offset=".13" stop-color="${face}"/><stop offset=".82" stop-color="${face}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+  <radialGradient id="ID-lsx-cone"><stop stop-color="#141419"/><stop offset=".46" stop-color="${cone}"/><stop offset=".87" stop-color="${cone}"/><stop offset="1" stop-color="#19191d"/></radialGradient>
+  <linearGradient id="ID-lsx-depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".23"/><stop offset=".3" stop-opacity=".06"/><stop offset=".85" stop-opacity=".32"/><stop offset="1" stop-opacity=".09"/></linearGradient>
+ </defs>
+ <rect class="home-spk-case" width="155" height="240" rx="25" fill="url(#ID-lsx-shell)"/>
+ <rect width="155" height="240" rx="25" fill="url(#ID-lsx-depth)"/>
+ <text x="77.5" y="29" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1" fill="${finish==="black"?"#aaa":"#282a2b"}">KEF</text>
+ <g transform="translate(77.5 124)">
+  <circle r="59" fill="#111218"/><circle r="55" fill="none" stroke="#55565b" stroke-width="3" stroke-dasharray="2 6.64"/>
+  <circle r="51" fill="url(#ID-lsx-cone)"/>
+  ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -19L-1 -45L1 -45Z" fill="#1114"/>`).join("")}
+  <circle r="21" fill="#121217" stroke="${cone}" stroke-width="2"/><circle r="16" fill="${hub}"/>
+  ${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i})" d="M0 -4L-3 -15L3 -15Z" fill="#171820"/>`).join("")}
+  <circle r="4" fill="${hub}"/>
+ </g>
+ <circle cx="77.5" cy="194" r="3.5" fill="#151519"/>
+ </g>
+ <g class="lsx-power" transform="translate(60 20)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+  <circle class="lsx-halo" r="7.6" stroke-width=".7"/>
+  <path d="M-2.6 -3.7a4.5 4.5 0 1 0 5.2 0M0 -5V0"/>
+  <path class="lsx-slash" d="M-6 -6L6 6"/>
+ </g>`;
+};
 const homeSpkSvg = c => {
  const d=homeSpk(c); if(!d)return "";
  const [name,w,h,family,finishes]=d, finish=finishes.includes(c.finish)?c.finish:finishes[0];
@@ -5896,7 +5931,7 @@ const homeSpkSvg = c => {
   family==="heos3v"?`M${x+W*.07} ${y+H*.025}Q60 ${y-H*.025} ${x+W*.98} ${y+H*.035}L${x+W*.95} ${y+H*.87}Q${x+W*.56} 134 ${x+W*.13} 129Q${x-W*.025} ${y+H*.47} ${x+W*.07} ${y+H*.025}Z`:
   `M${x+W*.045} ${y+H*.055}Q60 ${y-H*.055} ${x+W*.955} ${y+H*.055}L${x+W*.995} ${y+H*.82}Q${x+W*1.01} 130 ${x+W*.92} 130H${x+W*.08}Q${x-W*.01} 130 ${x+W*.005} ${y+H*.82}Z`;
  const st=Object.hasOwn(ST_SPEAKERS,c.model), side=st && c.view==="side";
- const cabinet=family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
+ const cabinet=family==="lsx"?lsxFace(x,y,W,finish):family.startsWith("pulse")?pulseFace(W,H,x,y,family,light):st?soundTouchFace(W,H,x,y,family==="st10",side,light,ink):heos?`<path class="home-spk-case" d="${hp}" fill="${grille}" stroke="${fascia}" stroke-width=".6"/><path d="${hp}" fill="url(#ID-${family==="heos1"?"homeholes":"homecloth"})"/>${family==="heos1"?`<path d="M${x+W*.2} ${y+H*.04}L${x+W*.34} 128M${x+W*.8} ${y+H*.04}L${x+W*.66} 128" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".5"/>`:family==="heos3h"?`<path d="M${x+W*.02} ${y+H*.33}L${x+W*.91} 127" stroke="${fascia}" stroke-opacity=".75" stroke-width="1.15"/>`:family==="heos3v"?`<path d="M${x+W*.18} ${y+H*.03}L${x+W*.7} 128" stroke="${fascia}" stroke-opacity=".7" stroke-width="1"/>`:family==="heos7"?`<path d="M${x+W*.05} ${y+H*.07}Q60 ${y-H*.05} ${x+W*.95} ${y+H*.07}" stroke="#aeb2b5" stroke-width="3" fill="none"/>`:""}<path d="M${x+W*.12} 128.8Q60 131 ${x+W*.88} 128.8" stroke="${fascia}" stroke-width="1.2" fill="none"/><text x="${family==="heos3h"?x+W*.83:family==="heos3v"?x+W*.88:60}" y="${family==="heos3v"?y+H*.12:126}" ${family==="heos3v"?`transform="rotate(-90 ${x+W*.88} ${y+H*.12})"`:""} text-anchor="middle" font-size="2.2" fill="${ink}">HEOS</text>`:
   plainWX?`<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${Math.min(W,H)*.15}" fill="${fascia}" stroke="${fascia}" stroke-width=".45"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="${grille}"/><rect x="${x+1}" y="${y+(family==="ym030"?H*.11:1)}" width="${W-2}" height="${H-(family==="ym030"?H*.16:3)}" rx="${Math.min(W,H)*.12}" fill="url(#ID-${family==="ym010"?"homecloth":"homeholes"})"/>${family==="ym030"?`<path d="M${x+W*.08} ${y+H*.09}H${x+W*.92}" stroke="${ink}" stroke-opacity=".25" stroke-width=".4"/>`:""}`:
   `<rect class="home-spk-case" x="${x}" y="${y}" width="${W}" height="${H}" rx="${edge}" fill="url(#ID-homebody)" stroke="${fascia}" stroke-width=".5"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="${grille}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-base-1}" rx="${edge*.8}" fill="url(#ID-${yamaha?'homeholes':'homecloth'})"/><path d="M${x+edge} ${130-base}h${W-2*edge}" stroke="${ink}" opacity=".22" stroke-width=".4"/><text x="60" y="${129-Math.max(.7,base*.30)}" text-anchor="middle" font-size="${Math.min(2.6,base*.55)}" font-weight="600" fill="${ink}">${yamaha?"YAMAHA":"DENON"}</text>`;
  return `<defs>${DEFS}<linearGradient id="ID-homebody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${fascia}"/><stop offset=".15" stop-color="${grille}"/><stop offset=".5" stop-color="${fascia}"/><stop offset=".85" stop-color="${grille}"/><stop offset="1" stop-color="${fascia}"/></linearGradient><pattern id="ID-homecloth" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0l.9 .9M.9 0L0 .9" stroke="${ink}" stroke-opacity=".2" stroke-width=".12"/></pattern><pattern id="ID-homeholes" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".17" fill="${ink}" opacity=".25"/></pattern></defs>
@@ -5909,7 +5944,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
-  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw) || Object.hasOwn(HOME_SPK,raw) || Object.hasOwn(ST_SPEAKERS,raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw) || Object.hasOwn(HOME_SPK,raw) || Object.hasOwn(ST_SPEAKERS,raw) || Object.hasOwn(KEF_SPEAKERS,raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -9826,13 +9861,16 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "smart_speaker") {
     if (homeSpk(c)) {
       const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
-      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      const lsx=c.model==="kef_lsx";
+      const scene = lsx ? (["on","off"].includes(raw) && !a.restored && !a.assumed_state ? raw : "unavailable") :
+        sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
       m.homeSpkScene=scene;
       m.status=scene==="idle" && homeSpk(c)[3].startsWith("pulse") ? "idle" : ["on","idle","buffering"].includes(scene) ? "powered" : scene;
       m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
-      m.vol=sourcedAudioLive(main,hass,c) && sourcedAudioVol(a)?a.volume_level:null;
-      m.app=sourcedAudioLive(main,hass,c) && typeof a.source==="string" && a.source.trim()?a.source:null;
-      m.track=sourcedAudioLive(main,hass,c)?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+      const live=lsx?scene==="on":sourcedAudioLive(main,hass,c);
+      m.vol=live && sourcedAudioVol(a)?a.volume_level:null;
+      m.app=live && typeof a.source==="string" && a.source.trim()?a.source:null;
+      m.track=!lsx && live?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
     } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
@@ -12618,7 +12656,8 @@ function buildForm(kind) {
               { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" },
               ...Object.entries(HOME_SPK).map(([value,data])=>({value,label:data[0]})),
               ...Object.entries(SPK_SONOS_RANGE).map(([value,m])=>({value,label:m[0]})),
-              ...Object.entries(ST_SPEAKERS).map(([value,m])=>({value,label:m[0]}))] } } },
+              ...Object.entries(ST_SPEAKERS).map(([value,m])=>({value,label:m[0]})),
+              ...Object.entries(KEF_SPEAKERS).map(([value,m])=>({value,label:m[0]}))] } } },
             { name: "view", default: "side", selector: { select: { mode: "dropdown", options: [{ value: "front", label: edLabel("f_view_front") }, { value: "side", label: edLabel("f_view_side") }] } } },
             // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
             { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
@@ -12627,7 +12666,7 @@ function buildForm(kind) {
               { value: "silver", label: "Silver (Denon Home 200 / 400 / 600)" }, { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
               { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
               { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" },
-              { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }] } } },
+              { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }, { value: "maroon", label: "Maroon (KEF LSX)" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
             { name: "battery_level", selector: { entity: { domain: "sensor" } } },
@@ -14537,6 +14576,19 @@ max-width:100%;
 .wrap.layout-split.k-smart_speaker .illus svg:has(.pulse-cabinet) {
 transform:translateY(-9px);
 }
+.lsx-power { color:#87929e }
+.lsx-halo,.lsx-slash { opacity:0 }
+.home-spk-scene-on .lsx-power { color:#39b899 }
+.home-spk-scene-on .lsx-halo { opacity:.85 }
+.home-spk-scene-on.home-spk-muted .lsx-power { color:#dd934d }
+.home-spk-muted .lsx-slash,.home-spk-scene-unavailable .lsx-slash { opacity:1 }
+.home-spk-scene-unavailable .lsx-power { opacity:.5 }
+@media(prefers-reduced-motion:no-preference){
+:host(:not([no-animation]):not([offscreen])) .home-spk-scene-on:not(.home-spk-muted) .lsx-halo {
+animation:lsx-power 2.4s ease-in-out infinite alternate;
+}
+}
+@keyframes lsx-power { from {opacity:.18} to {opacity:.9} }
 .k-fan svg { overflow: visible; }
 .k-fan { --fspd: 1s; }
 .k-fan.st-fan_1 { --fspd: .55s; } .k-fan.st-fan_2 { --fspd: .28s; } .k-fan.st-fan_3 { --fspd: .16s; }

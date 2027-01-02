@@ -424,7 +424,8 @@ function buildForm(kind) {
               { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" },
               ...Object.entries(HOME_SPK).map(([value,data])=>({value,label:data[0]})),
               ...Object.entries(SPK_SONOS_RANGE).map(([value,m])=>({value,label:m[0]})),
-              ...Object.entries(ST_SPEAKERS).map(([value,m])=>({value,label:m[0]}))] } } },
+              ...Object.entries(ST_SPEAKERS).map(([value,m])=>({value,label:m[0]})),
+              ...Object.entries(KEF_SPEAKERS).map(([value,m])=>({value,label:m[0]}))] } } },
             { name: "view", default: "side", selector: { select: { mode: "dropdown", options: [{ value: "front", label: edLabel("f_view_front") }, { value: "side", label: edLabel("f_view_side") }] } } },
             // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
             { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
@@ -433,7 +434,7 @@ function buildForm(kind) {
               { value: "silver", label: "Silver (Denon Home 200 / 400 / 600)" }, { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
               { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
               { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" },
-              { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }] } } },
+              { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }, { value: "maroon", label: "Maroon (KEF LSX)" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
             { name: "battery_level", selector: { entity: { domain: "sensor" } } },

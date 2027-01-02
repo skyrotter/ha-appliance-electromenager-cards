@@ -157,3 +157,21 @@ Select a SoundTouch media player manually. Use `finish: black` (default) or `fin
 [Bose catalogue, printed page 8](https://outofthebox-co.com/wp-content/uploads/2017/10/bose2017.pdf#page=5) shows the three fronts and both finishes. The [Bose systems catalogue, printed pages 37–39](https://www.cepro.com/wp-content/uploads/2019/09/BCS_Catalog_FY19-2.pdf#page=19) supplies the order codes. The SoundTouch 10 drawing uses the former catalogue’s 8.34 × 5.56 inch proportions because the two publications disagree. The 20 and 30 drawings represent Series III specifically. The owner reports identify model families and include limitations with grouping, presets or playback. They do not independently establish every revision. The [SoundTouchPlus API notes](https://github.com/thlucas1/homeassistantcomponent_soundtouchplus/wiki/Services-Provided) identify all three exact devices separately.
 
 Use the [Home Assistant SoundTouch integration](https://www.home-assistant.io/integrations/soundtouch/) for a compatible local device. [Core](https://github.com/home-assistant/core/blob/dev/homeassistant/components/soundtouch/media_player.py) maps both playing and buffering to playing, and stop or standby to off. The card follows that reported state. A playback cue does not establish audible output. A separate buffering cue requires a player that actually reports buffering. Volume is the reported percentage, never measured loudness. Existing controls require the selected player's feature flags. No notification, grouping or preset commands are added. See [Bose’s service changes](https://www.bose.com/soundtouch-end-of-life) for discontinued online features. These choices exclude Bose Music, Smart Soundbar and earlier SoundTouch generations.
+
+### KEF LSX
+
+Use the original LSX stereo pair's [Home Assistant KEF media player](https://www.home-assistant.io/integrations/kef/). The illustration shows one front-facing cabinet. KEF’s [product information sheet, page 3](https://assets.kef.com/product-support/lsx/lsx-product-information-sheet-en.pdf#page=3) shows the 155 × 240 mm front and five finishes. Choose `white` for gloss white, `maroon`, `olive`, `blue` or `black` (default). This profile excludes LSX II, LSX II LT and LS50 Wireless.
+
+```yaml
+type: custom:appliance-smart-speaker-card
+model: kef_lsx
+finish: olive
+entity: media_player.living_room_lsx
+```
+
+Replace the example entity with the one configured for your LSX. [Home Assistant Core’s KEF update method](https://github.com/home-assistant/core/blob/6384c637bfa2230cf21ec3d17d49ab3e1d1d723e/homeassistant/components/kef/media_player.py#L198-L222) reports availability, on/off, mute, volume and source. It supplies no playback state. The power icon above the cabinet has a gently pulsing halo when on, a steady amber slash when muted and a grey outline when off. Reduced motion keeps the halo still. Unknown, unavailable, restored, assumed and unsupported reports leave a dimmed, slashed icon. The cue represents dashboard status only. The cone and indicator stay fixed. Existing feature-gated controls are unchanged.
+
+Chromium previews use synthetic Home Assistant states, from left to right, on, muted, off, unavailable and on.
+
+![Five original LSX finishes at 320 pixels](../kef-lsx-320.png)
+![Five original LSX finishes in 160-pixel split cards](../kef-lsx-160.png)
