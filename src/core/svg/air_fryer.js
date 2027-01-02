@@ -1,5 +1,6 @@
+// model: cosori_twinfry : un tiroir à deux zones, en photo (air_fryer_cosori_twinfry.js)
 // model: cosori_turbo_tower(_black) : deux bacs superposés, en photo (air_fryer_cosori.js) ; sinon le dessin à deux bacs côte à côte
-SVG.air_fryer = (c = {}) => (/^cosori_turbo_tower/.test(String(c.model || "")) ? SVG.air_fryer_cosori(c) : `
+SVG.air_fryer = (c = {}) => (isTwinfry(c) ? SVG.air_fryer_cosori_twinfry() : /^cosori_turbo_tower/.test(String(c.model || "")) ? SVG.air_fryer_cosori(c) : `
 <defs>${DEFS}<clipPath id="ID-w1"><rect x="14" y="58" width="39" height="31" rx="3"/></clipPath><clipPath id="ID-w2"><rect x="67" y="58" width="39" height="31" rx="3"/></clipPath>
 <linearGradient id="ID-cav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#15181b"/></linearGradient>
 <linearGradient id="ID-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272c32"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
