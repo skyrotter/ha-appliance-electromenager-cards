@@ -151,6 +151,10 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  if (m.readOnlyTv && lgC5Model(c)) {
+    const front=sr.querySelector(".c5");
+    if(front)front.dataset.report=m.readOnlyTv.raw||"unavailable";
+  }
   if (m.hisense) { const g=sr.querySelector(".hisense-tv"); if(g){g.dataset.hisReported=m.readOnlyTv.raw||"unavailable";g.querySelector(".his-state").textContent=m.readOnlyTv.display;} }
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);

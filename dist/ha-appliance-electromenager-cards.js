@@ -2888,12 +2888,55 @@ const LG_WEBOS_TV = Object.freeze({
   lg_43uq70006lb: [967,567,88.1,616,.788,"feet"],
   lg_55uh605v: [1240,722,57,778,.80,"fork"]
 });
+// LG UK C54LA. Width, bare height, installed height, support span and optional raised height in mm.
+const LG_C54LA=Object.freeze({
+  lg_oled42c54la:[932,540,577,718],
+  lg_oled48c54la:[1071,618,675,470],
+  lg_oled55c54la:[1222,703,757,470],
+  lg_oled65c54la:[1441,826,880,470],
+  lg_oled77c54la:[1711,982,1035,520],
+  lg_oled83c54la:[1842,1055,1096,460,1144]
+});
+const lgC5Model=c=>Object.hasOwn(LG_C54LA,c?.model)?LG_C54LA[c.model]:null;
+function lgC5Front(c,[w,h,total,span,raised]){
+  const feet=c.model==="lg_oled42c54la";
+  const mount=["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
+  const support=feet?`<rect x="${-half}" width="1.1" height="${rise}"/><rect x="${half-1.1}" width="1.1" height="${rise}"/>`
+    :`<rect x="${-half*.77}" width="${half*1.54}" height="${rise}" fill="#25282c"/>
+      <path d="M-${half} ${rise}l.55 -${Math.min(3,rise)}H${half-.55}L${half} ${rise}Z"/>`;
+  return `<defs>
+   <linearGradient id="ID-c5-metal"><stop stop-color="#3b3b40"/><stop offset=".48" stop-color="#73757e"/><stop offset="1" stop-color="#404045"/></linearGradient>
+   <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
+  </defs>
+  <g class="lgfit lg-exact c5" data-model="${c.model}" data-view="front" data-mount="${mount}">
+   <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
+   <g transform="translate(60 34)">
+    ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-c5-metal)">${support}</g>`}
+    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="#47484e" stroke-width=".26"/>
+    <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="#080a0e"/>
+    <g class="c5-active">
+      <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="url(#ID-c5-pane)"/>
+      <g transform="translate(0 ${H/2})" stroke="#b3e6f4" fill="none" stroke-linecap="round">
+        <circle class="c5-ring" r="9" stroke-width=".8"/>
+        <path class="c5-power" d="M-3 -4a5 5 0 1 0 6 0M0 -6V0" stroke-width="1.3"/>
+        <path class="c5-play" d="M-3 -5L5 0L-3 5Z" fill="#b3e6f4"/>
+        <path class="c5-pause" d="M-2 -4V4M2 -4V4" stroke-width="2.1"/>
+      </g>
+    </g>
+    <path d="M-55 1H9L-32 ${H-1}H-55Z" fill="#ebf6ff" opacity=".028"/>
+    <path d="M-2 ${H-.32}h4" stroke="#494a51" stroke-width=".46"/>
+   </g>
+  </g>`;
+}
 function lgExactTvModel(c) {
+  if(lgC5Model(c))return LG_C54LA[c.model];
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
 function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
+  if(lgC5Model(c))return lgC5Front(c,LG_C54LA[c.model]);
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
   const H=112*h/w, rise=112*(total-h)/w, arm=56*span, depth=36*d/w;
   const edge=base==="silver"?"#b3bac2":"#42464a";
@@ -9310,7 +9353,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this.constructor.kind==="tv" && (lgExactTvModel(config)||x90Model(config)||vieraPowerModel(config))) {
       // A legacy preset can leave controls, photos or inferred sensors behind.
       const allowed = new Set(["type","model","entity","style","layout","show_status","show_source","show_volume","show_media","name","language","labels","illustration_size","transparent","animations"]);
-      if (vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
+      if (lgC5Model(config)||vieraPowerModel(config)||Object.hasOwn(SONY_X90K,config.model)||Object.hasOwn(SONY_X95K,config.model)||Object.hasOwn(SONY_A90J,config.model)||Object.hasOwn(SONY_XF9005,config.model)) allowed.add("controls_size");
       config = Object.fromEntries(Object.entries(config).filter(([k])=>allowed.has(k)));
     }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
@@ -9885,7 +9928,7 @@ class ApplianceCardBase extends HTMLElement {
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
     const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
-    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config));
+    const exactDevice=this._kind==="tv"&&(x90Model(this._config)||st50Model(this._config)||lgC5Model(this._config));
     const player=exactDevice&&hass.entities?.[this._config.entity];
     const tvDevice=player&&hass.devices?.[player.device_id];
     const scopedRegistry=exactDevice
@@ -10353,6 +10396,13 @@ const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE
 function readOnlyTvReport(m,c,hass) {
   let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
   const x90=x90Model(c), vieraPower=vieraPowerModel(c);
+  const c5=lgC5Model(c);
+  if(c5){
+    const reg=hass.entities?.[c.entity],device=hass.devices?.[reg?.device_id],a=m.main?.attributes;
+    if(!/^media_player\.[a-z0-9_]+$/.test(c.entity)||m.main?.entity_id!==c.entity||reg?.platform!=="webostv"||
+       !reg.device_id||device?.manufacturer!=="LG"||(device.model_id||device.model)!==c.model.slice(3).toUpperCase()||
+       a?.assumed_state||a?.restored||!["on","off","playing","paused","idle"].includes(m.main?.state))raw="";
+  }
   if(vieraPower){
     const plasma=st50Model(c);
     if(plasma){
@@ -10379,7 +10429,7 @@ function readOnlyTvReport(m,c,hass) {
   const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
   const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
   const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
-  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:x90||vieraPower?null:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  m.readOnlyTv={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:c5||x90||vieraPower?null:txt(a.app_name),title:!c5&&["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
   if (!x90&&!vieraPower&&!lgExactTvModel(c)) m.hisense=m.readOnlyTv;
   // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
   m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
@@ -12150,6 +12200,10 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  if (m.readOnlyTv && lgC5Model(c)) {
+    const front=sr.querySelector(".c5");
+    if(front)front.dataset.report=m.readOnlyTv.raw||"unavailable";
+  }
   if (m.hisense) { const g=sr.querySelector(".hisense-tv"); if(g){g.dataset.hisReported=m.readOnlyTv.raw||"unavailable";g.querySelector(".his-state").textContent=m.readOnlyTv.display;} }
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
@@ -13617,11 +13671,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`}))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SAMSUNG_TV,...SONY_TV,...TCL_TV,...PANASONIC_TV,...PHILIPS_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions(), ...Object.keys(LG_WEBOS_TV).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS`})), ...Object.entries(SONY_X90L).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), { value:"panasonic_tx49dx650b", label:"Panasonic VIERA TX-49DX650B (UK)" }, ...Object.entries({...SONY_X90K,...SONY_X95K,...SONY_A90J}).map(([value,[sku]])=>({value,label:`Sony BRAVIA XR · ${sku} (UK)`})), ...Object.entries(SONY_XF9005).map(([value,[sku]])=>({value,label:`Sony BRAVIA · ${sku} (UK)`})), ...Object.entries(VIERA_ST50).map(([value,[sku]])=>({value,label:`Panasonic VIERA · ${sku} (US)`})), ...Object.keys(LG_C54LA).map(value=>({value,label:`LG ${value.slice(3).toUpperCase()} · webOS (UK)`}))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }, { value: "brown", label: "Brown" }, { value: "teak", label: "Teak" }, { value: "sand_gold", label: "Sand Gold" }, { value: "ivy_green", label: "Ivy Green" }, { value: "navy_blue", label: "Navy Blue" }, { value: "cotton_blue", label: "Cotton Blue" }, { value: "serif_dark_blue", label: "Serif Dark Blue" }, { value: "burgundy_red", label: "Burgundy Red" }, { value: "silver", label: "Carbon Silver" }, { value: "vivid_lemon", label: "Vivid Lemon (32-inch)" }, { value: "natural_pink", label: "Natural Pink (32-inch)" }, { value: "serif_red", label: "Serif Red" }, { value: "titan_black_hairline", label: "Titan Black (Hairline)" }, { value: "platinum_silver", label: "Platinum Silver" }, { value: "brick_red", label: "Brick Red (bevelled)" }, { value: "white_beveled", label: "Bevelled White" }, { value: "legacy_red", label: "Legacy Red" }, { value: "beige_wood", label: "Beige Wood" }, { value: "oak", label: "Oak" }] } } }, // Exact models limit their own palettes
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "angle", label: "LG webOS · Vue oblique / Angled view" }, { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "portrait", label: "Portrait (The Sero / Frame 32)" }, { value: "portrait_wall", label: "Portrait wall (Frame 32)" }, { value: "feet_narrow", label: "Pieds rapprochés / Narrow feet" }, { value: "feet_soundbar", label: "Raised feet (Sony)" }, { value: "feet_narrow_soundbar", label: "Narrow raised feet (Sony)" }, { value: "feet_inner", label: "Position étroite Hisense (si prise en charge) / Hisense narrow feet (where documented)" }] } } },
+              { value: "angle", label: "LG webOS · Vue oblique / Angled view" }, { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "portrait", label: "Portrait (The Sero / Frame 32)" }, { value: "portrait_wall", label: "Portrait wall (Frame 32)" }, { value: "feet_narrow", label: "Pieds rapprochés / Narrow feet" }, { value: "feet_soundbar", label: "Raised feet (Sony)" }, { value: "feet_narrow_soundbar", label: "Narrow raised feet (Sony)" }, { value: "feet_inner", label: "Position étroite Hisense (si prise en charge) / Hisense narrow feet (where documented)" }, {value:"lg_raised",label:"LG OLED83C54LA · 1144 mm"}] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
@@ -15161,6 +15215,15 @@ animation:dx650-power 2s ease-in-out infinite alternate;
 }
 }
 @keyframes dx650-power { from {opacity:.16} to {opacity:.96} }
+.c5-active, .c5-play, .c5-pause { opacity:0 }
+.k-tv.st-screen_on .c5-active, .c5[data-report="playing"] .c5-play, .c5[data-report="paused"] .c5-pause { opacity:1 }
+.c5[data-report="playing"] .c5-power, .c5[data-report="paused"] .c5-power { opacity:0 }
+@media (prefers-reduced-motion:no-preference) {
+:host(:not([offscreen]):not([no-animation])) .k-tv.st-screen_on:not(.no-anim) .c5[data-report="playing"] .c5-ring {
+animation:c5-play 2s ease-in-out infinite alternate;
+}
+}
+@keyframes c5-play { from {opacity:.18} to {opacity:1} }
 .hd-fan { transform-box: view-box; transform-origin: 60px 60px; }
 .k-range_hood.st-speed1 .hd-fan { animation: ac-rot .9s linear infinite; }
 .k-range_hood.st-speed2 .hd-fan { animation: ac-rot .28s linear infinite; }

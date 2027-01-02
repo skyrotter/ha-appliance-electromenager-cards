@@ -10,12 +10,55 @@ const LG_WEBOS_TV = Object.freeze({
   lg_43uq70006lb: [967,567,88.1,616,.788,"feet"],
   lg_55uh605v: [1240,722,57,778,.80,"fork"]
 });
+// LG UK C54LA. Width, bare height, installed height, support span and optional raised height in mm.
+const LG_C54LA=Object.freeze({
+  lg_oled42c54la:[932,540,577,718],
+  lg_oled48c54la:[1071,618,675,470],
+  lg_oled55c54la:[1222,703,757,470],
+  lg_oled65c54la:[1441,826,880,470],
+  lg_oled77c54la:[1711,982,1035,520],
+  lg_oled83c54la:[1842,1055,1096,460,1144]
+});
+const lgC5Model=c=>Object.hasOwn(LG_C54LA,c?.model)?LG_C54LA[c.model]:null;
+function lgC5Front(c,[w,h,total,span,raised]){
+  const feet=c.model==="lg_oled42c54la";
+  const mount=["wall","mural"].includes(c.style)?"wall":feet?"feet":raised&&c.style==="lg_raised"?"lg_raised":"stand";
+  const scale=112/w,H=h*scale,rise=((mount==="lg_raised"?raised:total)-h)*scale,half=span*scale/2;
+  const support=feet?`<rect x="${-half}" width="1.1" height="${rise}"/><rect x="${half-1.1}" width="1.1" height="${rise}"/>`
+    :`<rect x="${-half*.77}" width="${half*1.54}" height="${rise}" fill="#25282c"/>
+      <path d="M-${half} ${rise}l.55 -${Math.min(3,rise)}H${half-.55}L${half} ${rise}Z"/>`;
+  return `<defs>
+   <linearGradient id="ID-c5-metal"><stop stop-color="#3b3b40"/><stop offset=".48" stop-color="#73757e"/><stop offset="1" stop-color="#404045"/></linearGradient>
+   <linearGradient id="ID-c5-pane" x2=".85" y2=".55"><stop stop-color="#172433"/><stop offset=".5" stop-color="#254558"/><stop offset="1" stop-color="#0d1d2a"/></linearGradient>
+  </defs>
+  <g class="lgfit lg-exact c5" data-model="${c.model}" data-view="front" data-mount="${mount}">
+   <title>LG OLED evo ${c.model.slice(3).toUpperCase()}</title>
+   <g transform="translate(60 34)">
+    ${mount==="wall"?"":`<g class="c5-base" transform="translate(0 ${H})" fill="url(#ID-c5-metal)">${support}</g>`}
+    <rect x="-56" width="112" height="${H}" rx=".35" fill="#17181b" stroke="#47484e" stroke-width=".26"/>
+    <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="#080a0e"/>
+    <g class="c5-active">
+      <rect x="-55.55" y=".45" width="111.1" height="${H-1.3}" fill="url(#ID-c5-pane)"/>
+      <g transform="translate(0 ${H/2})" stroke="#b3e6f4" fill="none" stroke-linecap="round">
+        <circle class="c5-ring" r="9" stroke-width=".8"/>
+        <path class="c5-power" d="M-3 -4a5 5 0 1 0 6 0M0 -6V0" stroke-width="1.3"/>
+        <path class="c5-play" d="M-3 -5L5 0L-3 5Z" fill="#b3e6f4"/>
+        <path class="c5-pause" d="M-2 -4V4M2 -4V4" stroke-width="2.1"/>
+      </g>
+    </g>
+    <path d="M-55 1H9L-32 ${H-1}H-55Z" fill="#ebf6ff" opacity=".028"/>
+    <path d="M-2 ${H-.32}h4" stroke="#494a51" stroke-width=".46"/>
+   </g>
+  </g>`;
+}
 function lgExactTvModel(c) {
+  if(lgC5Model(c))return LG_C54LA[c.model];
   return c && typeof c.model==="string" && Object.hasOwn(LG_WEBOS_TV,c.model) && LG_WEBOS_TV[c.model];
 }
 function readOnlyTvModel(c) { return lgExactTvModel(c) || hisenseTvModel(c) || x90Model(c) || vieraPowerModel(c); }
 
 function lgExactFront(c,[w,h,d,total,span,base]) {
+  if(lgC5Model(c))return lgC5Front(c,LG_C54LA[c.model]);
   const angled=c.style==="angle", wall=["wall","mural"].includes(c.style);
   const H=112*h/w, rise=112*(total-h)/w, arm=56*span, depth=36*d/w;
   const edge=base==="silver"?"#b3bac2":"#42464a";

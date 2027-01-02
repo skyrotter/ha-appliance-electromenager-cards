@@ -219,3 +219,13 @@
   }
 }
 @keyframes dx650-power { from {opacity:.16} to {opacity:.96} }
+
+.c5-active, .c5-play, .c5-pause { opacity:0 }
+.k-tv.st-screen_on .c5-active, .c5[data-report="playing"] .c5-play, .c5[data-report="paused"] .c5-pause { opacity:1 }
+.c5[data-report="playing"] .c5-power, .c5[data-report="paused"] .c5-power { opacity:0 }
+@media (prefers-reduced-motion:no-preference) {
+  :host(:not([offscreen]):not([no-animation])) .k-tv.st-screen_on:not(.no-anim) .c5[data-report="playing"] .c5-ring {
+    animation:c5-play 2s ease-in-out infinite alternate;
+  }
+}
+@keyframes c5-play { from {opacity:.18} to {opacity:1} }
