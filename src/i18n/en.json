@@ -2857,6 +2857,7 @@
   },
   "door_sensor": {
     "name": "Door sensor",
+    "tilted": "Tilted",
     "name_service_door": "Service door sensor",
     "name_window": "Window sensor",
     "name_roof_window": "Roof window sensor",

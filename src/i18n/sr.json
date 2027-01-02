@@ -2857,6 +2857,7 @@
   },
   "door_sensor": {
     "name": "Сензор врата",
+    "tilted": "На кип",
     "name_service_door": "Сензор сервисних врата",
     "name_window": "Сензор прозора",
     "name_roof_window": "Сензор кровног прозора",

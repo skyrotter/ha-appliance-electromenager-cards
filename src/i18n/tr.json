@@ -2857,6 +2857,7 @@
   },
   "door_sensor": {
     "name": "Kapı sensörü",
+    "tilted": "Vasistas",
     "name_service_door": "Servis kapısı sensörü",
     "name_window": "Pencere sensörü",
     "name_roof_window": "Çatı penceresi sensörü",

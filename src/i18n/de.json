@@ -4649,6 +4649,7 @@
   },
   "door_sensor": {
     "name": "Türsensor",
+    "tilted": "Gekippt",
     "name_service_door": "Nebentürsensor",
     "name_window": "Fenstersensor",
     "name_roof_window": "Dachfenstersensor",

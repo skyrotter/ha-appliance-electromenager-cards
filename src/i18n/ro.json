@@ -3819,6 +3819,7 @@
   },
   "door_sensor": {
     "name": "Senzor de ușă",
+    "tilted": "Rabatată",
     "name_service_door": "Senzor de ușă de serviciu",
     "name_window": "Senzor de fereastră",
     "name_roof_window": "Senzor fereastră de mansardă",

@@ -3902,6 +3902,7 @@
   },
   "door_sensor": {
     "name": "Ajtóérzékelő",
+    "tilted": "Bukóra nyitva",
     "name_service_door": "Szolgálati ajtó érzékelő",
     "name_window": "Ablakérzékelő",
     "name_roof_window": "Tetőablak-érzékelő",

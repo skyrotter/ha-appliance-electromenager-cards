@@ -3708,6 +3708,7 @@
   },
   "door_sensor": {
     "name": "Dveřní senzor",
+    "tilted": "Vyklopeno",
     "name_service_door": "Senzor servisních dveří",
     "name_window": "Senzor okna",
     "name_roof_window": "Senzor střešního okna",
