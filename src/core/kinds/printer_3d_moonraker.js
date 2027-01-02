@@ -31,6 +31,7 @@ const K1_MODELS = {
   creality_k1_svg: {name:"Creality K1", w:355, depth:355, h:480, finish:"graphite", front:"k1"},
   creality_k1c_svg: {name:"Creality K1C", w:355, depth:355, h:482, finish:"silver-graphite", front:"k1c"},
   creality_k1_max_svg: {name:"Creality K1 Max", w:435, depth:462, h:526, finish:"graphite", front:"k1max"},
+  creality_k1_se_svg: {name:"Creality K1 SE", w:355, depth:355, h:482, finish:"silver-graphite", front:"k1se"},
 };
 const k1Model = model => Object.hasOwn(K1_MODELS,model) ? K1_MODELS[model] : null;
 const p3MoonModel = model => qidiModel(model)||svvModel(model)||k1Model(model);

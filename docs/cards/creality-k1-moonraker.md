@@ -6,15 +6,20 @@ Use the existing [3D printer card](printer-3d.md) with a K1-series printer **alr
 
 ## Select the chassis
 
-The default illustration faces forward. Set `view: side` in YAML for an angled view. The cover images, parts diagrams and basic parameters in the linked manuals describe the original enclosures. Finish names describe the illustrated trim.
+The default illustration faces forward. Set `view: side` in YAML for an angled view. The cover images, parts diagrams and basic parameters in the linked sources describe the original frames. Finish names describe the illustrated trim.
 
-| OEM manual | Model key | W × D × H in mm | Finish | OEM Klipper configuration |
+| OEM reference | Model key | W × D × H in mm | Finish | OEM Klipper configuration |
 |---|---|---|---|---|
 | [K1](https://wiki.creality.com/en/k1-flagship-series/k1/quick-start-guide/user-manual) | `creality_k1_svg` | 355 × 355 × 480 | Graphite, clear raised lid | [K1](https://github.com/CrealityOfficial/K1_Series_Klipper/tree/e09f36e6ada60e5467b0bef731a96263b5d8095b/config/K1_CR4CU220812S12) |
 | [K1C](https://wiki.creality.com/en/k1-flagship-series/k1c/user-manual) | `creality_k1c_svg` | 355 × 355 × 482 | Silver-grey trim, dark glass | [K1C](https://github.com/CrealityOfficial/K1_Series_Klipper/tree/e09f36e6ada60e5467b0bef731a96263b5d8095b/config/K1C_CR4CU220812S12) |
 | [K1 Max](https://wiki.creality.com/en/k1-flagship-series/k1-max/quick-start-guide/users-manual) | `creality_k1_max_svg` | 435 × 462 × 526 | Graphite, low-profile lid | [K1 Max](https://github.com/CrealityOfficial/K1_Series_Klipper/tree/e09f36e6ada60e5467b0bef731a96263b5d8095b/config/K1_MAX_CR4CU220812S12) |
+| [K1 SE](https://www.creality.com/products/creality-k1-se-3d-printer) | `creality_k1_se_svg` | 355 × 355 × 482 | Silver rails, graphite open frame | [K1 SE](https://github.com/CrealityOfficial/K1_Series_Klipper/blob/e09f36e6ada60e5467b0bef731a96263b5d8095b/config/K1_SE_CR4CU220812S12/printer.cfg#L171-L219) |
 
-K1 SE, newer revisions and CFS conversions are outside these three manual references. The existing K2, K2 Pro and K2 Plus choices retain their original mappings.
+The K1 SE follows the [manufacturer's front photograph](https://cdn.creality.com/product-detial/us/creality-k1-se-3d-printer/d45b572972136a4e0d87ed42e59d2df7.jpg) and [specification table](https://cdn.creality.com/product-detial/us/creality-k1-se-3d-printer/66c72e843fcf970d428fc14accb601f5.jpg). Its open frame has no glazed door or lid. Select this profile manually only when the same printer already exposes the Moonraker sensors below. The firmware configuration identifies the extruder and heated bed. It does not establish that a stock machine exposes Moonraker to Home Assistant.
+
+[Compact and normal renders](../creality-k1-se-states.png) · [Reduced-motion renders](../creality-k1-se-reduced.png). Both show synthetic printing, paused and unavailable reports. No physical printer was tested.
+
+Newer revisions and CFS conversions are outside these references. The existing K2, K2 Pro and K2 Plus choices retain their original mappings.
 
 ## Map one printer
 
