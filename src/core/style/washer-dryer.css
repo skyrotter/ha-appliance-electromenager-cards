@@ -175,3 +175,17 @@
 /* Exact model names/finish and actual status remain readable without overriding generic cards. */
 .wrap.native-laundry-category .name, .wrap.native-laundry-category .status {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
 .wrap.native-laundry-category:not(.layout-split) .illus { background:var(--ac-illus-bg,none); }
+
+.bk-front .bk-report { opacity:0 }
+.st-running:not(.door-open) .bk-front .bk-report { opacity:1 }
+.door-open .bk-front .bk-leaf { transform:translateX(-3px) scaleX(.35) }
+@keyframes bk-report { to { stroke-dashoffset:-20 } }
+@media (prefers-reduced-motion:no-preference) {
+  .st-running:not(.door-open):not(.no-anim) .bk-front .bk-report { animation:bk-report 1.5s linear infinite }
+}
+.bk-reporting .tile { padding-inline:5px }
+.bk-reporting .tile .val, .bk-reporting .tile .lbl { white-space:normal; overflow-wrap:anywhere }
+.bk-reporting .status { overflow-wrap:anywhere }
+@media (prefers-reduced-motion:reduce) {
+  .bk-reporting .bar-fill { transition:none }
+}

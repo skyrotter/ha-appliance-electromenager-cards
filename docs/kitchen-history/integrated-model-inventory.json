@@ -793,6 +793,10 @@
     {
       "value": "whirlpool_wtw8127lw1",
       "label": "Whirlpool WTW8127LW1 (White • US)"
+    },
+    {
+      "value": "beko_cm10121s",
+      "label": "Beko CM 10121 S · Gri"
     }
   ],
   "washer_dryer": [
@@ -1527,6 +1531,10 @@
     {
       "value": "bosch_spi6zms35e",
       "label": "Bosch SPI6ZMS35E · 448 mm · Gebürsteter Stahl"
+    },
+    {
+      "value": "beko_bm4044i",
+      "label": "Beko BM 4044 I · Leke Tutmayan İnoks"
     }
   ],
   "fridge": [

@@ -8674,6 +8674,32 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 
 
 
+// Beko #1237. Plug and contact remain independent of WashData.
+for(const [kind,model] of [["washer","beko_cm10121s"],["dishwasher","beko_bm4044i"]]){
+ const cfg={model,entity:'sensor.op',phase:'sensor.phase',progress:'sensor.p',door:'binary_sensor.contact',power:'sensor.w',energy:'sensor.k',switch:'switch.plug',extra_controls:['switch.plug']};
+ const rows=(state,door='off',pct='38',attr={})=>[mk(cfg.entity,state,{device_class:'enum',...attr}),mk(cfg.phase,'Rinse'),mk(cfg.progress,pct,{unit_of_measurement:'%'}),mk(cfg.door,door,{device_class:'door'}),mk(cfg.power,1800,{device_class:'power',unit_of_measurement:'W'}),mk(cfg.energy,1.4,{device_class:'energy',unit_of_measurement:'kWh'})];
+ const c=card(kind,cfg,rows('idle'),'en'), dash=c.sr.querySelector('.bk-report');
+ const motion=()=>getComputedStyle(dash).animationName!=='none';
+ const hasTile=k=>!!c.sr.querySelector('.tile[data-entity="'+cfg[k]+'"]');
+ const update=(...args)=>{c.el.hass=hassOf(rows(...args),'en')};
+ if(kind==='washer')ok(model+' localized contact',c.sr.querySelector('[data-entity="binary_sensor.contact"] .val')?.textContent==='Door closed');
+ ok(model+' static front, independent meters',dash&&has(c,'st-idle')&&!motion()&&hasTile('power')&&hasTile('energy')&&!hasTile('progress'));
+ ok(model+' no plug commands',!c.el._config.switch&&!c.el._config.extra_controls.length&&!c.el._sw);
+ update('running');ok(model+' WashData',has(c,'st-running')&&c.txt().includes('Rinse')&&hasTile('progress')&&motion()===!matchMedia('(prefers-reduced-motion: reduce)').matches);
+ c.el.setAttribute('offscreen','');ok(model+' paused offscreen',getComputedStyle(dash).animationPlayState==='paused');c.el.removeAttribute('offscreen');
+ update('running','on','101');ok(model+' contact scope and invalid %',has(c,'door-open')===(kind==='washer')&&!hasTile('progress')&&(kind!=='washer'||!motion()));
+ update('paused','unknown','0');ok(model+' paused zero',has(c,'st-paused')&&hasTile('progress')&&!motion()&&!hasTile('door'));
+ for(const state of ['unavailable','unknown','washing','on']){update(state);ok(model+' rejects '+state,has(c,'st-unavailable')&&!motion()&&!hasTile('progress'))}
+ for(const flag of ['restored','assumed_state']){update('running','off','38',{[flag]:true});ok(model+' rejects '+flag,has(c,'st-unavailable')&&!motion())}
+ const h=hassOf(rows('running'),'en');
+ h.entities={[cfg.entity]:{platform:'ha_washdata',device_id:'a',translation_key:'washer_state'},[cfg.progress]:{device_id:'b'},[cfg.phase]:{translation_key:'cycle_progress'}};
+ h.states[cfg.energy].attributes.unit_of_measurement='Wh';h.states[cfg.power].attributes.restored=true;
+ c.el.hass=h;
+ ok(model+' mismatched companions',has(c,'st-running')&&!hasTile('progress')&&!c.txt().includes('Rinse')&&!hasTile('power')&&!hasTile('energy'));
+ h.entities[cfg.entity].platform='mqtt';c.el.hass={...h};
+ ok(model+' registry change',has(c,'st-unavailable')&&!motion());
+ c.el.remove();
+}
 // Siemens LC extractor hoods use independent Home Connect operation and cooking light reports.
 {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

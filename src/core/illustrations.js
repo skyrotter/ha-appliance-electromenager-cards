@@ -668,4 +668,4 @@ const elxLaundry = (kind, c) => Object.hasOwn(ELX_LAUNDRY,c?.model) && ELX_LAUND
 const elxLaundryOptions = kind => Object.entries(ELX_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({value,label:`${p[1]} ${p[2]} — ${p[3] === "dark-silver-239" ? "Dark Silver 239" : "White"}`}));
 
 
-const categoryLaundryModel=(kind,c)=>["washer","dryer","washer_dryer"].includes(kind)&&(boschLaundryModel(kind,c)||samLaundry(kind,c)||siemensLaundryModel(kind,c)||mieleLaundry(kind,c)||elxLaundry(kind,c)||whirlpoolModel(kind,c));
+const categoryLaundryModel=(kind,c)=>["washer","dryer","washer_dryer"].includes(kind)&&(bekoProfile(kind,c)||boschLaundryModel(kind,c)||samLaundry(kind,c)||siemensLaundryModel(kind,c)||mieleLaundry(kind,c)||elxLaundry(kind,c)||whirlpoolModel(kind,c));

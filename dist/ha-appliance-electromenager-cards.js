@@ -777,7 +777,7 @@ const elxLaundry = (kind, c) => Object.hasOwn(ELX_LAUNDRY,c?.model) && ELX_LAUND
 const elxLaundryOptions = kind => Object.entries(ELX_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({value,label:`${p[1]} ${p[2]} — ${p[3] === "dark-silver-239" ? "Dark Silver 239" : "White"}`}));
 
 
-const categoryLaundryModel=(kind,c)=>["washer","dryer","washer_dryer"].includes(kind)&&(boschLaundryModel(kind,c)||samLaundry(kind,c)||siemensLaundryModel(kind,c)||mieleLaundry(kind,c)||elxLaundry(kind,c)||whirlpoolModel(kind,c));
+const categoryLaundryModel=(kind,c)=>["washer","dryer","washer_dryer"].includes(kind)&&(bekoProfile(kind,c)||boschLaundryModel(kind,c)||samLaundry(kind,c)||siemensLaundryModel(kind,c)||mieleLaundry(kind,c)||elxLaundry(kind,c)||whirlpoolModel(kind,c));
 
 SVG.ac_split = () => `
 <defs>${DEFS}
@@ -8863,7 +8863,7 @@ const gagDishwasher = m => `${gagDefs(m)}<g class="gaggenau-front gg-dishwasher"
   <path class="gg-phase" d="M25 137h70"/>
   </g>`;
 
-const categoryDishModel = c => (NEFF_DW.has(c?.model) || bshSemiModel(c?.model)) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
+const categoryDishModel = c => bekoProfile("dishwasher",c) || (NEFF_DW.has(c?.model) || bshSemiModel(c?.model)) || Object.hasOwn(BOSCH_DISHWASHERS,c?.model) || siemensDwModel(c) || eluxDishModel(c) || honDishModel(c) || mieleDwModel(c) || gagModel("dishwasher",c);
 const CATEGORY_DW_BASE = SVG.dishwasher;
 SVG.dishwasher = c => Object.hasOwn(BOSCH_DISHWASHERS,c?.model) ? boschDishwasher(c.model) : siemensDwModel(c) ? siemensDwFront(c) : eluxDishModel(c) ? eluxDishView(c) : honDishModel(c) ? honDishView(c,honDishModel(c)) : mieleDwModel(c) ? mieleDwView(c,mieleDwModel(c)) : gagModel("dishwasher",c) ? gagDishwasher(gagModel("dishwasher",c)) : CATEGORY_DW_BASE(c);
 
@@ -10128,6 +10128,90 @@ const sn53Front = sku => {
 const BEFORE_SN53 = SVG.dishwasher;
 SVG.dishwasher = c => SIEMENS_SN53.has(c.model) ? sn53Front(SIEMENS_SN53.get(c.model)) : BEFORE_SN53(c);
 
+// Issue 1237. The contact and plug are independent accessories.
+const bekoProfile = (kind,c) => (kind==="washer" && c?.model==="beko_cm10121s") ||
+  (kind==="dishwasher" && c?.model==="beko_bm4044i");
+
+function bekoReport(m,c,hass) {
+  function read(id,domain="sensor") {
+    const e=hass.states[id], a=e?.attributes;
+    if(!id || e?.entity_id!==id || domainOf(id)!==domain || !a || a.assumed_state || a.restored ||
+       typeof e.state!=="string" || !e.state.trim() || ["unknown","unavailable"].includes(e.state)) return null;
+    return e;
+  }
+  const reg=id=>hass.entities?.[id];
+  function wd(id,key) {
+    const e=read(id), r=reg(id), owner=reg(c.entity)?.device_id;
+    if(!e || (r?.platform && r.platform!=="ha_washdata") || (r?.translation_key && r.translation_key!==key) ||
+       (owner && r?.device_id && owner!==r.device_id)) return null;
+    const {device_class:dc,unit_of_measurement:u}=e.attributes;
+    if(key==="cycle_progress") return u==="%" && !dc ? e : null;
+    return !u && (!dc || (key==="washer_state" && dc==="enum")) ? e : null;
+  }
+  function measure(id,dc,unit) {
+    const e=read(id);
+    return e && e.attributes.device_class===dc && e.attributes.unit_of_measurement===unit &&
+      /^\d+(?:\.\d+)?$/.test(e.state) && Number.isFinite(Number(e.state)) ? e : null;
+  }
+  const op=wd(c.entity,"washer_state");
+  const states={running:"running",paused:"paused",user_paused:"paused",idle:"idle",off:"off",
+    starting:"idle",delay_wait:"idle",ending:"idle",finished:"finished",clean:"finished",
+    anti_wrinkle:"idle",interrupted:"idle",force_stopped:"idle"};
+  m.main=op && Object.hasOwn(states,op.state) ? op : null;
+  m.status=m.main ? states[op.state] : "unavailable";
+  const active=m.status==="running" || m.status==="paused";
+  const phase=active && c.phase!==c.entity && wd(c.phase,"current_phase");
+  m.phaseText=m.main ? "WashData · "+stateText(hass,op)+(phase?" · "+phase.state:"") : null;
+  const progress=active && wd(c.progress,"cycle_progress");
+  m.progress=progress && /^\d+(?:\.\d+)?$/.test(progress.state) && Number(progress.state)<=100 ? Number(progress.state) : null;
+  const contact=read(c.door,"binary_sensor");
+  m.door=contact && ["door","opening"].includes(contact.attributes.device_class) && ["on","off"].includes(contact.state) ? contact : null;
+  m.pw=measure(c.power,"power","W");
+  m.watts=m.wGrid=m.pw ? Number(m.pw.state) : null;
+  m.energy=measure(c.energy,"energy","kWh");
+  m.beko=true;
+  return m;
+}
+
+for(const kind of ["washer","dishwasher"]) {
+  const prev=SVG[kind];
+  SVG[kind]=c=>bekoProfile(kind,c)?bekoFront(kind==="washer"):prev(c);
+}
+
+function bekoFront(washer) {
+  return `<defs>
+  <linearGradient id="ID-bkMetal" x2="1" y2=".09">
+    <stop stop-color="#85868a"/><stop offset=".05" stop-color="#b7b8ba"/><stop offset=".44" stop-color="${washer?"#a19fa0":"#d6d8da"}"/><stop offset=".97" stop-color="#909195"/><stop offset="1" stop-color="#737478"/>
+  </linearGradient>
+  <linearGradient id="ID-bkGlass" x2=".36" y2="1"><stop stop-color="#53606b"/><stop offset=".5" stop-color="#14191e"/><stop offset="1" stop-color="#65707a"/></linearGradient>
+  <radialGradient id="ID-bkSeal"><stop stop-color="#26272a"/><stop offset=".78" stop-color="#4a494c"/><stop offset=".84" stop-color="#121214"/><stop offset="1" stop-color="#242527"/></radialGradient>
+  </defs>
+  <g class="bk-front" fill="url(#ID-bkMetal)" stroke="#57595d" stroke-width=".5">
+    <rect x="15" y="4" width="90" height="127.5" rx="1"/>
+    <path d="M15 9h90M15 31h90"/><path d="M16 5h88" stroke="#eee"/>
+    <text x="19" y="15" font-size="4" font-weight="bold" fill="#333" stroke="none">beko</text>
+    ${washer?`<path d="M47 9v19H15M17 22h28l-3 5H20Z" fill="#424348"/>
+     <path d="M41 21h5" stroke="#279ccc" stroke-width="1.2"/>
+     <circle cx="60" cy="19" r="9" stroke="#d0d0d0" stroke-width="2" stroke-dasharray=".8 2.34"/>
+     <circle cx="60" cy="19" r="5.6" fill="url(#ID-bkGlass)" stroke="#ccc"/>
+     <rect x="74" y="12" width="24" height="13" rx=".8" fill="#17181c"/>
+     <path d="M75 23h22" stroke="#898d92" stroke-dasharray="2 1"/>
+     <circle cx="91" cy="119" r="8.5"/><path d="M89 111h4"/>
+     <circle cx="60" cy="70" r="30" fill="#8c8d90"/>
+     <circle cx="60" cy="70" r="25" fill="url(#ID-bkGlass)" stroke="#c2c4c8" stroke-width="3"/>
+     <path d="M43 83Q59 67 77 83Q60 102 43 83" fill="#fff" opacity=".18"/>
+     <g class="bk-leaf"><circle cx="60" cy="70" r="37" fill="url(#ID-bkSeal)"/>
+      <circle cx="60" cy="70" r="25" fill="url(#ID-bkGlass)" stroke="#121314" stroke-width="2"/>
+      <path d="M37 65Q43 42 68 49L51 67Z" fill="#fff" opacity=".14"/></g>`:
+    `<path d="M15 119h90v12H15Z" fill="#797c81"/>
+     <path d="M40 16h40v11H40Z" fill="#999b9e"/><path d="M41 17h38l-4 4H45Z" fill="#383b40"/>
+     <circle cx="60" cy="21" r="5" fill="#15181a" stroke="#d3d4d6"/>
+     <path d="M44 25h10m12 0h10" stroke-dasharray="1.5 1"/>
+     <path d="M16 32h88" stroke="#eee"/>`}
+    <path class="bk-report" d="M38 136h44" stroke="#1298ba" stroke-width="2.7" stroke-dasharray="5 5" stroke-linecap="round"/>
+  </g>`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
@@ -11118,6 +11202,13 @@ class ApplianceCardBase extends HTMLElement {
       config=Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));
     }
     const laundryKind=this.constructor.kind;
+    if(bekoProfile(laundryKind,config)){
+      const fields=["type","model","name","language","layout","animations","transparent","illustration_size",
+        "illustration_only","illustration_background","illustration_position","title_layout","title_size",
+        "show_state","show_tiles","grid_options","labels","entity","power","energy","phase","progress"];
+      if(laundryKind==="washer") fields.push("door");
+      config={...Object.fromEntries(fields.filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]])),hide_zero_power:false};
+    }
     const nativeLaundry=categoryLaundryModel(laundryKind,config), nativeDish=laundryKind==="dishwasher"&&categoryDishModel(config);
     if (nativeDish && (NEFF_DW.has(config.model) || bshSemiModel(config.model))) {
       const fields = ["type","model","entity","door","progress","online","show_door_alert","name","language",
@@ -11737,7 +11828,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._kind==="coffee_maker" && siemensEQ(this._config.style)) ATTRS.push("device_class","unit_of_measurement","assumed_state","restored");
     const ukSide=this._kind==="fridge"&&Object.hasOwn(LG_UK_SIDE,this._config.model);
     const key = this._ids().map((i) => {
-      if(ukSide||(this._kind==="range_hood"&&lcHood(this._config))){
+      if(ukSide||bekoProfile(this._kind,this._config)||(this._kind==="range_hood"&&lcHood(this._config))){
         const e=hass.states[i], r=hass.entities?.[i];
         return JSON.stringify([e?.state,e?.entity_id,e?.attributes,r?.platform,r?.device_id,r?.translation_key]);
       }
@@ -12521,6 +12612,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (bekoProfile(kind,c)) return bekoReport(m,c,hass);
   if (sf) {
     m.door = sfDoor(m.door); m.fdoor = sfDoor(m.fdoor);
     m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
@@ -14726,11 +14818,11 @@ ApplianceCardBase.prototype._render = function (m) {
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
-  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
+  const drumEmpty = !m.beko && (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     kind==="hob"&&nativeHob(c)?"native-hob":"",
     kind==="range_hood"&&nativeHood(c)?"native-hood":"",m.boschHoodRun?"bh-running":"",
-    "wrap", categoryLaundryModel(kind,c)||kind==="dishwasher"&&categoryDishModel(c)?"native-laundry-category":"", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    "wrap", m.beko?"bk-reporting":"", categoryLaundryModel(kind,c)||kind==="dishwasher"&&categoryDishModel(c)?"native-laundry-category":"", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     kind==="oven"&&categoryOvenModel(c)?"ovcat-native":"", m.boschReport ? "bo-reported" : "", m.boschCycle ? "bo-running" : "", m.boschDoor ? "bo-open" : "", m.boschLocked ? "bo-locked" : "",
     m.siemensReport ? "so-reported" : "", m.siemensCycle ? "so-running" : "", m.siemensDoor ? "so-open" : "", m.siemensLocked ? "so-locked" : "",
     m.sovJob2?.active&&m.status==="unavailable"?"sov-partial":"",m.wp ? `wp-${m.wp.cue} wp-door-${m.wp.door}`:"",
@@ -15646,7 +15738,8 @@ ApplianceCardBase.prototype._render = function (m) {
     tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
-  if (m.sl && m.progress != null) tile("mdi:progress-check", `${fmtNum(hass,m.progress,1,0,c.progress)} %`,lb("progress"),c.progress);
+  if (m.beko && m.door) tile("mdi:door",tr(hass,isOn(m.door)?"door_open":"fridge_door_closed"),lb("gaggenau_door"),c.door);
+  if ((m.sl || m.beko) && m.progress != null) tile("mdi:progress-check", `${fmtNum(hass,m.progress,1,0,c.progress)} %`,lb("progress"),c.progress);
   if(m.wp?.tank){const t=m.wp.tank,s=String(t.state);tile("mdi:bottle-tonic-outline",["25","50","100"].includes(s)?s+" %":stateText(hass,t),lb("wp_tank"),c.wp_tank,s==="empty"?"warn":"");}
   if (cfGagModel(kind,c)||gagModel(kind,c)) for (const k of (cfGagModel(kind,c)?cfGagFields(kind):gagFields(kind))) {
     if (!c[k]) continue;
@@ -15988,7 +16081,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (showCost && showOpt("show_cost")) tile("mdi:cash", money(this._perKwh * avgPr(c.power, perStart(per))), tr(hass, `cost_${per}`), prEnt || c.power, "", "cost");
   } else if (m.energy) {
     const eVal = fmtEnergy(hass, m.energy) ?? "—";
-    const yp = m.energy.attributes && m.energy.attributes.last_period;
+    const yp = m.beko ? null : m.energy.attributes && m.energy.attributes.last_period;
     // en-tête choisi par l'utilisateur (labels.energy, ou energy_tile_period pour le capteur qu'il fournit) : prioritaire sur « hier »
     const eHdr = c.labels && c.labels.energy ? lb("energy") : !solar && !dual && TILE_PERIODS.includes(c.energy_tile_period) ? tr(hass, `energy_${c.energy_tile_period}`) : null;
     if (eHdr == null && yp !== undefined && yp !== null && !isNaN(parseFloat(yp))) {
@@ -16277,7 +16370,7 @@ const lgKitchenForm = (kind) => {
       ...Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})),...gagOptions(kind),
       ...Array.from([...BOSCH_SMI4,...BOSCH_SMI6], ([value,{sku,finish}])=>({value,label:`Bosch ${sku} · 598 mm · ${finish}`})),
       ...Array.from(SIEMENS_SN53, ([value,sku])=>({value,label:`Siemens ${sku} · 598 mm · Gebürsteter Stahl`})),
-      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`}))]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`}))]:[])] } } }]),
+      ...Array.from(BOSCH_SPI, ([value,sku])=>({value,label:`Bosch ${sku} · 448 mm · Gebürsteter Stahl`})),{value:"beko_bm4044i",label:"Beko BM 4044 I · Leke Tutmayan İnoks"}]:[]),...(kind==="hob"?[...Object.entries(hobCat_BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),...Object.keys(hobCat_HON_HOB).map(value=>({value,label:value.replaceAll("_"," ").toUpperCase()})),...hobCat_gagOptions("hob")]:[]),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"},...Array.from(SIEMENS_LC,([value,{sku,width}])=>({value,label:`Siemens ${sku} · ${width} mm`}))]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -16398,7 +16491,7 @@ function buildForm(kind) {
               washer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series5", label: "LG Series 5 AI, white, black panel, ezDispense (drawing)" }, { value: "lg_series5_white", label: "LG Series 5 AI, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5 AI, matte black (drawing)" }, { value: "lg_16kg", label: "LG 16 kg (drawing)" }, { value: "lg_series9", label: "LG Series 9 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_mini", label: "LG Mini (drawing)" }],
               washer_dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series10", label: "LG Series 10 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5_white", label: "LG Series 5, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5, matte black (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washcombo", label: "LG WashCombo (drawing)" }],
               dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5", label: "LG Series 5 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_styler", label: "LG Styler, 3 hangers (drawing)" }, { value: "lg_styler5", label: "LG Styler, 5 hangers (drawing)" }],
-            }[kind].concat(boschLaundryOptions(kind),Object.entries(SAM_LAUNDRY).filter(([,p])=>p.kind===kind).map(([value,p])=>({value,label:p.label})),siemensLaundryOptions(kind),mieleLaundryOptions(kind),elxLaundryOptions(kind),whirlpoolOptions(kind)) } } },
+            }[kind].concat(boschLaundryOptions(kind),Object.entries(SAM_LAUNDRY).filter(([,p])=>p.kind===kind).map(([value,p])=>({value,label:p.label})),siemensLaundryOptions(kind),mieleLaundryOptions(kind),elxLaundryOptions(kind),whirlpoolOptions(kind),kind==="washer"?[{value:"beko_cm10121s",label:"Beko CM 10121 S · Gri"}]:[]) } } },
             { name: "sl_connection", selector: { entity: { domain: "binary_sensor" } } }, ...(kind === "washer" ? [{ name: "wp_tank", selector: { entity: { domain: "sensor" } } }] : []),
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir mat / Matte black" }, { value: "onyx", label: "Noir / Onyx black" }, { value: "white", label: "Blanc / White" }, { value: "silver", label: "Argent / Silver" }, { value: "grey", label: "Gris / Grey" }, { value: "green", label: "Vert / Green" }, { value: "green_beige", label: "Vert et beige, 24 pouces / Green and beige, 24 in" }, { value: "white_24", label: "Blanc, 24 pouces / White, 24 in" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "graphite_steel", label: "Acier graphite / Graphite steel" }, { value: "platinum_black", label: "Noir platine / Platinum black" }, { value: "white_ez", label: "Blanc, ezDispense / White, ezDispense" }, { value: "red", label: "Rouge / Red" }, { value: "mirror", label: "Miroir / Mirror" }, { value: "espresso", label: "Espresso" }, { value: "beige", label: "Beige" }]
               .filter((o) => ({ washer: ["black", "platinum_black", "silver", "onyx", "grey", "white", "white_ez", "white_24", "green_beige", "green", "graphite_steel", "black_steel", "red"], washer_dryer: ["black", "platinum_black", "white", "onyx", "black_steel", "graphite_steel"], dryer: ["black", "platinum_black", "onyx", "white", "grey", "white_24", "green_beige", "green", "black_steel", "graphite_steel", "red", "mirror", "espresso", "beige"] })[kind].includes(o.value)) } } },
@@ -17385,6 +17478,19 @@ margin-top: 1.5px !important;
 .door-open .gaggenau-front .gg-phase,.gg-door-open .gaggenau-front .gg-phase { animation:none!important; }
 .wrap.native-laundry-category .name, .wrap.native-laundry-category .status {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
 .wrap.native-laundry-category:not(.layout-split) .illus { background:var(--ac-illus-bg,none); }
+.bk-front .bk-report { opacity:0 }
+.st-running:not(.door-open) .bk-front .bk-report { opacity:1 }
+.door-open .bk-front .bk-leaf { transform:translateX(-3px) scaleX(.35) }
+@keyframes bk-report { to { stroke-dashoffset:-20 } }
+@media (prefers-reduced-motion:no-preference) {
+.st-running:not(.door-open):not(.no-anim) .bk-front .bk-report { animation:bk-report 1.5s linear infinite }
+}
+.bk-reporting .tile { padding-inline:5px }
+.bk-reporting .tile .val, .bk-reporting .tile .lbl { white-space:normal; overflow-wrap:anywhere }
+.bk-reporting .status { overflow-wrap:anywhere }
+@media (prefers-reduced-motion:reduce) {
+.bk-reporting .bar-fill { transition:none }
+}
 .floorlight { fill: #ff3b30; opacity: 0; transition: opacity .6s; filter: blur(1.5px); }
 .k-dishwasher.active .floorlight { opacity: .85; }
 .wash-light { opacity: 0; transition: opacity .6s; }

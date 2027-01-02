@@ -13,11 +13,11 @@ ApplianceCardBase.prototype._render = function (m) {
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
-  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
+  const drumEmpty = !m.beko && (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     kind==="hob"&&nativeHob(c)?"native-hob":"",
     kind==="range_hood"&&nativeHood(c)?"native-hood":"",m.boschHoodRun?"bh-running":"",
-    "wrap", categoryLaundryModel(kind,c)||kind==="dishwasher"&&categoryDishModel(c)?"native-laundry-category":"", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    "wrap", m.beko?"bk-reporting":"", categoryLaundryModel(kind,c)||kind==="dishwasher"&&categoryDishModel(c)?"native-laundry-category":"", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     kind==="oven"&&categoryOvenModel(c)?"ovcat-native":"", m.boschReport ? "bo-reported" : "", m.boschCycle ? "bo-running" : "", m.boschDoor ? "bo-open" : "", m.boschLocked ? "bo-locked" : "",
     m.siemensReport ? "so-reported" : "", m.siemensCycle ? "so-running" : "", m.siemensDoor ? "so-open" : "", m.siemensLocked ? "so-locked" : "",
     m.sovJob2?.active&&m.status==="unavailable"?"sov-partial":"",m.wp ? `wp-${m.wp.cue} wp-door-${m.wp.door}`:"",
@@ -933,7 +933,8 @@ ApplianceCardBase.prototype._render = function (m) {
     tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
-  if (m.sl && m.progress != null) tile("mdi:progress-check", `${fmtNum(hass,m.progress,1,0,c.progress)} %`,lb("progress"),c.progress);
+  if (m.beko && m.door) tile("mdi:door",tr(hass,isOn(m.door)?"door_open":"fridge_door_closed"),lb("gaggenau_door"),c.door);
+  if ((m.sl || m.beko) && m.progress != null) tile("mdi:progress-check", `${fmtNum(hass,m.progress,1,0,c.progress)} %`,lb("progress"),c.progress);
   if(m.wp?.tank){const t=m.wp.tank,s=String(t.state);tile("mdi:bottle-tonic-outline",["25","50","100"].includes(s)?s+" %":stateText(hass,t),lb("wp_tank"),c.wp_tank,s==="empty"?"warn":"");}
   if (cfGagModel(kind,c)||gagModel(kind,c)) for (const k of (cfGagModel(kind,c)?cfGagFields(kind):gagFields(kind))) {
     if (!c[k]) continue;
@@ -1275,7 +1276,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (showCost && showOpt("show_cost")) tile("mdi:cash", money(this._perKwh * avgPr(c.power, perStart(per))), tr(hass, `cost_${per}`), prEnt || c.power, "", "cost");
   } else if (m.energy) {
     const eVal = fmtEnergy(hass, m.energy) ?? "—";
-    const yp = m.energy.attributes && m.energy.attributes.last_period;
+    const yp = m.beko ? null : m.energy.attributes && m.energy.attributes.last_period;
     // en-tête choisi par l'utilisateur (labels.energy, ou energy_tile_period pour le capteur qu'il fournit) : prioritaire sur « hier »
     const eHdr = c.labels && c.labels.energy ? lb("energy") : !solar && !dual && TILE_PERIODS.includes(c.energy_tile_period) ? tr(hass, `energy_${c.energy_tile_period}`) : null;
     if (eHdr == null && yp !== undefined && yp !== null && !isNaN(parseFloat(yp))) {
