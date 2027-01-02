@@ -2842,6 +2842,7 @@ const PX_MODELS=Object.fromEntries(PX_FAMILIES.flatMap(([id,name,w,h,diag,sw,sh,
 const pxModel=c=>Object.hasOwn(PX_MODELS,c?.model)?PX_MODELS[c.model]:null;
 // Exact front models share one read-only telemetry/card contract; SVG wrappers retain OEM-specific geometry.
 const nativeAndroidPhoneModel=c=>pxModel(c)||nothingModel(c)||cmfModel(c)||opModel(c)||galaxyModel(c)||honorModel(c)||oppoModel(c)||xperiaModel(c);
+const companionTablet = key => UK_GALAXY_TABS.has(key) || OPPO_PADS.has(key);
 const nativePhoneModel=c=>iphModel(c)||nativeAndroidPhoneModel(c);
 const nativePhonePortrait=c=>galaxyModel(c)?'galaxy':honorModel(c)?'honor':oppoModel(c)?'oppo':xperiaModel(c)?'xperia':'iph';
 const nativePhoneViewBox=c=>{
@@ -2849,6 +2850,7 @@ const nativePhoneViewBox=c=>{
  if(g?.ukTab)return g.w>g.h?'0 27 120 86':'20 5 80 130';
  if(g)return g.foldable?'0 0 120 140':g.w>g.h?'0 23 120 94':'25 2 70 136';
  if(h)return h.view==='unfolded'?'0 2 120 136':'25 2 70 136';
+ if(o?.tablet)return '0 24 120 92';
  if(o)return o.view==='cover'?'16 20 88 100':'25 2 70 136';
  if(xperiaModel(c))return '25 2 70 136';
  if(iphModel(c)?.tablet)return '0 0 120 140';
@@ -2862,7 +2864,8 @@ const nativePhoneOptions=()=>[
  ...Object.entries(CMF_MODELS).map(([value,p])=>({value,label:p.label})),
  ...Object.entries(OP_MODELS).map(([value,p])=>({value,label:p.label})),
  ...galaxyOptions(), ...honorOptions(), ...oppoOptions(), ...xperiaOptions(),
- ...Array.from(UK_GALAXY_TABS,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish}))
+ ...Array.from(UK_GALAXY_TABS,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish})),
+ ...Array.from(OPPO_PADS,([value,p])=>({value,label:p.model+" — "+p.finish}))
 ];
 const nativePhoneLabel=c=>{
  const g=galaxyModel(c),h=honorModel(c),o=oppoModel(c),x=xperiaModel(c);
@@ -9352,7 +9355,44 @@ const OPPO_MODELS = {
     "view": "front"
   }
 };
-const oppoModel = c => c && Object.prototype.hasOwnProperty.call(OPPO_MODELS,c.model) ? OPPO_MODELS[c.model] : null;
+const oppoBatteryUI = (cx,uiY,uiScale) => `<g class="oppo-ui" transform="translate(${cx} ${70+uiY}) scale(${uiScale}) translate(-60 -70)" text-anchor="middle" font-family="system-ui,sans-serif">
+      <text class="oppo-pct" x="60" y="65.5" fill="#f4f7fb" font-size="14" font-weight="600">— %</text>
+      <rect x="44" y="74" width="31" height="11" rx="2.7" stroke="#c5d1de" stroke-width=".9" fill="#0b111b"/><rect x="76" y="77.3" width="1.8" height="4.5" rx=".65" fill="#c5d1de"/>
+      <rect class="oppo-batt-fill" x="46" y="76" width="0" height="7" rx="1.3" fill="#b9c4d5"/>
+      <g class="oppo-bolt" opacity="0"><circle cx="60" cy="94" r="5.8" fill="#183a2b" stroke="#7bd4a9" stroke-width=".6"/><path d="M60.8 89.5l-3.6 5h3l-1 3.7 4.1-5.5h-3z" fill="#bdf8d7"/></g>
+    </g>`;
+// UK and Italian OPPO specifications. Chassis lengths and diagonals in mm.
+// The long-edge camera is at the top in this fixed landscape illustration.
+const OPPO_PADS = new Map([
+  ["neo_wifi","Neo Wi-Fi","OPD2302","Space Grey","#64646b",255.12,188.04,288.5,2408,1720,5.2],
+  ["neo_lte","Neo LTE","OPD2303","Space Grey","#64646b",255.12,188.04,288.5,2408,1720,5.2],
+  ["3_pro","3 Pro","OPD2402","Starlit Blue","#90a4c0",268.66,195.06,307.3,3000,2120,5.7],
+  ["se_wifi","SE Wi-Fi","OPD2419","Twilight Blue","#41556d",254.91,166.46,279.4,1920,1200,3.8],
+  ["se_lte","SE LTE","OPD2420","Twilight Blue","#41556d",254.91,166.46,279.4,1920,1200,3.8],
+  ["5_wifi","5 Wi-Fi","OPD2502","Starlight Black","#393b43",266.01,192.77,12.1*25.4,2800,1980,4.4]
+].map(([key,name,sku,finish,frame,w,h,diagonal,px,py,r])=>[
+  "oppo_pad_"+key+"_"+finish.toLowerCase().replaceAll(" ","_"),
+  {model:"OPPO Pad "+name,sku,finish,frame,w,h,diagonal,px,py,r,view:"front",tablet:true}
+]));
+const oppoPadFront = f => {
+  const scale=110/268.66,w=f.w*scale,h=f.h*scale,x=60-w/2,y=70-h/2;
+  const pitch=f.diagonal*scale/Math.hypot(f.px,f.py),sw=f.px*pitch,sh=f.py*pitch;
+  const sx=60-sw/2,sy=70-sh/2,cy=(y+sy)/2;
+  return `<defs>${DEFS}
+    <linearGradient id="ID-pad-metal" x2="1" y2=".25"><stop stop-color="${f.frame}"/><stop offset=".22" stop-color="#eff5ff"/><stop offset=".45" stop-color="${f.frame}"/><stop offset=".85" stop-color="#20232b"/><stop offset="1" stop-color="${f.frame}"/></linearGradient>
+    <linearGradient id="ID-pad-glass" x2=".65" y2="1"><stop stop-color="#354a60"/><stop offset=".48" stop-color="#1b2a3f"/><stop offset="1" stop-color="#0c121e"/></linearGradient>
+    </defs>
+    <g class="oppo-front oppo-pad" data-model="${f.model}" data-finish="${f.finish}" data-view="front" data-camera="long-edge" data-sku="${f.sku}">
+      <ellipse cx="60" cy="${y+h+3}" rx="${w*.52}" ry="2.5" fill="url(#ID-shadow)"/>
+      <rect class="oppo-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r}" fill="${f.frame}" stroke="url(#ID-pad-metal)" stroke-width=".5"/>
+      <rect x="${x+.65}" y="${y+.65}" width="${w-1.3}" height="${h-1.3}" rx="${f.r-.55}" fill="#080b10"/>
+      <rect class="oppo-panel" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${f.r-1.8}" fill="url(#ID-pad-glass)" stroke="#405167" stroke-width=".18"/>
+      <circle cx="60" cy="${cy}" r=".86" stroke="#262f3d" stroke-width=".22" fill="#050709"/>
+      <circle cx="59.88" cy="${cy-.12}" r=".34" fill="#425976"/>
+      ${oppoBatteryUI(60,0,.94)}
+    </g>`;
+};
+const oppoModel = c => c && Object.prototype.hasOwnProperty.call(OPPO_MODELS,c.model) ? OPPO_MODELS[c.model] : OPPO_PADS.get(c?.model)||null;
 const oppoOptions = () => Object.entries(OPPO_MODELS).map(([value,f])=>({value,label:f.model+' — '+f.finish+(f.view==='cover'?' (cover)':'')}));
 const oppoState = (s,id) => {
   if(!s || !id || domainOf(id)!=='sensor') return 'unavailable';
@@ -9368,6 +9408,7 @@ const oppoReadOnly = (kind,c) => kind==='phone_charger' && oppoModel(c) ? {...c,
 const oppoOriginalPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=oppoModel(c);if(!f)return oppoOriginalPhone(c);
+  if(f.tablet)return oppoPadFront(f);
   const cover=f.view==='cover',scale=cover?1.06:124/166.61,w=f.w*scale,h=f.h*scale,x=60-w/2,y=70-h/2;
   const dia=f.display*25.4*scale,ratio=f.aspect,sw0=dia/Math.hypot(ratio,1),sh0=sw0*ratio;
   const factor=Math.min(1,(cover?w*.47:w-1.7)/sw0,(h-1.7)/sh0),sw=sw0*factor,sh=sh0*factor;
@@ -9392,12 +9433,7 @@ SVG.phone_charger = c => {
     `<circle cx="${camX}" cy="${camY}" r="${cr}" fill="#05080d" stroke="#303b4a" stroke-width=".25"/><circle cx="${camX}" cy="${camY}" r=".7" fill="#15233a"/><circle cx="${camX-.2}" cy="${camY-.2}" r=".25" fill="#8297b2"/>`}
     ${cover?'':`<rect x="54" y="${y+.7}" width="12" height=".55" rx=".25" fill="#151b25"/>`}
     <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${cover?2.8:radius-1.15}" fill="url(#ID-oppo-glint)" pointer-events="none"/>
-    <g class="oppo-ui" transform="translate(${cx} ${70+uiY}) scale(${uiScale}) translate(-60 -70)" text-anchor="middle" font-family="system-ui,sans-serif">
-      <text class="oppo-pct" x="60" y="65.5" fill="#f4f7fb" font-size="14" font-weight="600">— %</text>
-      <rect x="44" y="74" width="31" height="11" rx="2.7" stroke="#c5d1de" stroke-width=".9" fill="#0b111b"/><rect x="76" y="77.3" width="1.8" height="4.5" rx=".65" fill="#c5d1de"/>
-      <rect class="oppo-batt-fill" x="46" y="76" width="0" height="7" rx="1.3" fill="#b9c4d5"/>
-      <g class="oppo-bolt" opacity="0"><circle cx="60" cy="94" r="5.8" fill="#183a2b" stroke="#7bd4a9" stroke-width=".6"/><path d="M60.8 89.5l-3.6 5h3l-1 3.7 4.1-5.5h-3z" fill="#bdf8d7"/></g>
-    </g></g>`;
+    ${oppoBatteryUI(cx,uiY,uiScale)}</g>`;
 };
 
 /* Sony Xperia display geometry from UK dimensions and diagonal/aspect; original front variants.
@@ -11249,7 +11285,7 @@ class ApplianceCardBase extends HTMLElement {
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
     }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
     // Registry metadata can change independently of the reported value.
-    if (this._kind==="phone_charger" && UK_GALAXY_TABS.has(this._config.model)) {
+    if (this._kind==="phone_charger" && companionTablet(this._config.model)) {
       const metadata=[this._config.entity,this._config.battery_level].map(id=>{
         const r=hass.entities?.[id], a=hass.states[id]?.attributes;
         return [r?.platform,r?.device_id,r?.translation_key,a?.unit_of_measurement,a?.device_class,a?.assumed_state,a?.restored];
@@ -11680,7 +11716,7 @@ ApplianceCardBase.prototype._compute = function () {
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
   if (kind === "phone_charger" && nativePhoneModel(c)) {
     let state=main, level=S(c.battery_level);
-    if (UK_GALAXY_TABS.has(c.model)) {
+    if (companionTablet(c.model)) {
       const device=hass.entities?.[c.entity]?.device_id;
       const reported=(id,s,key)=>{
         const reg=hass.entities?.[id], a=s?.attributes;
@@ -17167,6 +17203,9 @@ width: 100%; min-width: 0 !important;
 grid-template-columns: minmax(0,1fr);
 }
 }
+.wrap.k-phone_charger:has(.oppo-front.oppo-pad) .illus {
+width:min(calc(200px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 92;
+}
 .k-phone_charger:has(.galaxy-front[data-sku^="SM-X110"][data-view]) .illus {
 width:min(calc(104px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:80 / 130;
 }
@@ -17174,17 +17213,17 @@ width:min(calc(104px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:80 
 width:min(calc(212px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 86;
 }
 @container (max-width: 460px) {
-:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .top {
+:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .top {
 grid-template-columns:minmax(0,1fr); grid-template-areas:"illus" "head" "stats"; justify-items:center;
 }
-:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info { align-items:center; text-align:center; }
-:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .stats { width:100%; grid-template-columns:minmax(0,1fr); }
+:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { align-items:center; text-align:center; }
+:host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .stats { width:100%; grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width: 280px) {
-:host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info .name {
+:host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info .name {
 flex-basis:100%; text-align:center;
 }
-:host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info { justify-content:center; }
+:host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { justify-content:center; }
 }
 .k-wet_vacuum svg { overflow: visible; }
 .k-wet_vacuum .lcd { font-size: 5px; }

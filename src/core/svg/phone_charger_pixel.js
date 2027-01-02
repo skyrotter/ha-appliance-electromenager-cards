@@ -40,6 +40,7 @@ const PX_MODELS=Object.fromEntries(PX_FAMILIES.flatMap(([id,name,w,h,diag,sw,sh,
 const pxModel=c=>Object.hasOwn(PX_MODELS,c?.model)?PX_MODELS[c.model]:null;
 // Exact front models share one read-only telemetry/card contract; SVG wrappers retain OEM-specific geometry.
 const nativeAndroidPhoneModel=c=>pxModel(c)||nothingModel(c)||cmfModel(c)||opModel(c)||galaxyModel(c)||honorModel(c)||oppoModel(c)||xperiaModel(c);
+const companionTablet = key => UK_GALAXY_TABS.has(key) || OPPO_PADS.has(key);
 const nativePhoneModel=c=>iphModel(c)||nativeAndroidPhoneModel(c);
 const nativePhonePortrait=c=>galaxyModel(c)?'galaxy':honorModel(c)?'honor':oppoModel(c)?'oppo':xperiaModel(c)?'xperia':'iph';
 const nativePhoneViewBox=c=>{
@@ -47,6 +48,7 @@ const nativePhoneViewBox=c=>{
  if(g?.ukTab)return g.w>g.h?'0 27 120 86':'20 5 80 130';
  if(g)return g.foldable?'0 0 120 140':g.w>g.h?'0 23 120 94':'25 2 70 136';
  if(h)return h.view==='unfolded'?'0 2 120 136':'25 2 70 136';
+ if(o?.tablet)return '0 24 120 92';
  if(o)return o.view==='cover'?'16 20 88 100':'25 2 70 136';
  if(xperiaModel(c))return '25 2 70 136';
  if(iphModel(c)?.tablet)return '0 0 120 140';
@@ -60,7 +62,8 @@ const nativePhoneOptions=()=>[
  ...Object.entries(CMF_MODELS).map(([value,p])=>({value,label:p.label})),
  ...Object.entries(OP_MODELS).map(([value,p])=>({value,label:p.label})),
  ...galaxyOptions(), ...honorOptions(), ...oppoOptions(), ...xperiaOptions(),
- ...Array.from(UK_GALAXY_TABS,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish}))
+ ...Array.from(UK_GALAXY_TABS,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish})),
+ ...Array.from(OPPO_PADS,([value,p])=>({value,label:p.model+" — "+p.finish}))
 ];
 const nativePhoneLabel=c=>{
  const g=galaxyModel(c),h=honorModel(c),o=oppoModel(c),x=xperiaModel(c);

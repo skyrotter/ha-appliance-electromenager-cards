@@ -7307,12 +7307,12 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
 }
 
 
-// Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB and Galaxy Tab S9 UK Wi-Fi 256 GB and Galaxy Tab S9 FE Wi-Fi 128 GB, Companion only.
+// OPPO Pad and Galaxy Tab A9 and A9+ UK Wi-Fi 64 GB and Galaxy Tab S9 UK Wi-Fi 256 GB and Galaxy Tab S9 FE Wi-Fi 128 GB, Companion only.
 {
  const entity='sensor.tab_state',battery_level='sensor.tab_level';
  const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
  const opts=flat(customElements.get('appliance-phone-charger-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
- ok('Tab A9, S9 and S9 FE picker preserves all choices',opts.length===915&&new Set(opts.map(x=>x.value)).size===915);
+ ok('OPPO Pad and Galaxy tablet picker preserves all choices',opts.length===921&&new Set(opts.map(x=>x.value)).size===921);
  const fe=[['Grey','ZA'],['Silver','ZS'],['Mint','LG']];
  const a9=[['Graphite','ZA'],['Mystic Silver','ZS'],['Mystic Navy','DB']],s9=[['Graphite','ZA'],['Beige','ZE']];
  for(const [key,code,ratio,colours,end] of [
@@ -7322,38 +7322,64 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ]){
   for(const [finish,suffix] of colours){
    const model='galaxy_'+key+'_'+finish.toLowerCase().replaceAll(' ','_'),sku='SM-'+code+'N'+suffix+end;
+   checkTablet(model,sku,finish,ratio,'galaxy',(front,q)=>{
+    const shell=q('.galaxy-shell');
+    ok(sku+' front camera and frame',(colours!==s9||q('svg').getAttribute('viewBox')==='0 27 120 86')&&!!q('.tab-notch')===(code==='X910')&&front.dataset.camera===(code==='X910'?'dual_notch':'bezel')&&
+       (colours!==s9||shell.getAttribute('fill')===(finish==='Beige'?'#dad6ca':'#545356')));
+    if(colours===fe){
+     const expected={Grey:'#808080',Silver:'#c0c0c0',Mint:code==='X510'?'#c4ded7':'#c1d1a6'};
+     ok(sku+' UK FE frame and landscape',shell.getAttribute('fill')===expected[finish]&&q('svg').getAttribute('viewBox')==='0 27 120 86');
+     ok(sku+' FE bezel',Math.abs((q('.galaxy-display').x.baseVal.value-shell.x.baseVal.value)/shell.width.baseVal.value-(code==='X510' ? .037 : .033))<.001);
+    }
+   });
+  }
+ }
+ const pads=[
+  ['neo_wifi','OPD2302','Space Grey',255.12,188.04,2408/1720],
+  ['neo_lte','OPD2303','Space Grey',255.12,188.04,2408/1720],
+  ['3_pro','OPD2402','Starlit Blue',268.66,195.06,3000/2120],
+  ['se_wifi','OPD2419','Twilight Blue',254.91,166.46,1920/1200],
+  ['se_lte','OPD2420','Twilight Blue',254.91,166.46,1920/1200],
+  ['5_wifi','OPD2502','Starlight Black',266.01,192.77,2800/1980]
+ ];
+ for(const [key,sku,finish,w,h,panelRatio] of pads){
+  const model='oppo_pad_'+key+'_'+finish.toLowerCase().replaceAll(' ','_');
+  checkTablet(model,sku,finish,w/h,'oppo',front=>{
+   const panel=front.querySelector('.oppo-panel');
+   ok(sku+' centred long-edge camera and panel',front.dataset.camera==='long-edge'&&Math.abs(panel.width.baseVal.value/panel.height.baseVal.value-panelRatio)<.001);
+  });
+ }
+ function checkTablet(model,sku,finish,ratio,brand,checkArt){
    const cfg={model,entity,battery_level,layout:'split',power:'sensor.w',switch:'switch.fake',entity_presence:'device_tracker.tab',tap_action:{action:'toggle'}};
    const inputs=(state='charging',value='64',unit='%')=>[mk(entity,state,{device_class:'enum'}),mk(battery_level,value,{device_class:'battery',unit_of_measurement:unit}),mk('sensor.w',90,W),mk('device_tracker.tab','home'),mk('switch.fake','on')];
-   const a=card('phone-charger',cfg,inputs(),'en'),q=s=>a.sr.querySelector(s),front=q('.galaxy-front'),shell=q('.galaxy-shell');
-   const pulse=()=>getComputedStyle(q('.galaxy-bolt')).animationName;
+   const a=card('phone-charger',cfg,inputs(),'en'),q=s=>a.sr.querySelector(s),front=q('.'+brand+'-front'),shell=q('.'+brand+'-shell');
+   const pulse=()=>getComputedStyle(q('.'+brand+'-bolt')).animationName;
    ok(sku+' exact front',front.dataset.sku===sku&&front.dataset.view==='front'&&front.dataset.finish===finish&&Math.abs(shell.width.baseVal.value/shell.height.baseVal.value-ratio)<.001);
-   ok(sku+' front camera and frame',(colours!==s9||q('svg').getAttribute('viewBox')==='0 27 120 86')&&!!q('.tab-notch')===(code==='X910')&&front.dataset.camera===(code==='X910'?'dual_notch':'bezel')&&
-      (colours!==s9||shell.getAttribute('fill')===(finish==='Beige'?'#dad6ca':'#545356')));
-   if(colours===fe){
-    const expected={Grey:'#808080',Silver:'#c0c0c0',Mint:code==='X510'?'#c4ded7':'#c1d1a6'};
-    ok(sku+' UK FE frame and landscape',shell.getAttribute('fill')===expected[finish]&&q('svg').getAttribute('viewBox')==='0 27 120 86');
-    ok(sku+' FE bezel',Math.abs((q('.galaxy-display').x.baseVal.value-shell.x.baseVal.value)/shell.width.baseVal.value-(code==='X510' ? .037 : .033))<.001);
-   }
+   checkArt(front,q);
+   const wrong=card('phone-charger',{model,entity:'binary_sensor.plug',battery_level:'input_number.percent'},[mk('binary_sensor.plug','charging'),mk('input_number.percent','88',{unit_of_measurement:'%'})],'en');
+   ok(sku+' rejects unrelated domains',has(wrong,'st-unavailable')&&wrong.el._compute().batt===null);
+   wrong.el.remove();
+   ok(sku+' ignores presence and power',!a.el._config.entity_presence&&!a.el._config.power&&!a.el._compute().presenceKnown);
    ok(sku+' unique option',opts.filter(o=>o.value===model&&o.label.endsWith(' — '+finish)).length===1);
    for(const [raw,status] of [['charging','charging'],['full','charged'],['discharging','standby'],['not_charging','standby'],['unknown','unavailable'],['powered','unavailable'],['unavailable','unavailable']]){
     a.el.hass=hassOf(inputs(raw,'100'),'en');
-    ok(sku+' '+raw,has(a,'st-'+status)&&q('.galaxy-pct').textContent==='100 %'&&pulse()===(raw==='charging'?'galaxy-charge-pulse':'none'));
+    ok(sku+' '+raw,has(a,'st-'+status)&&q('.'+brand+'-pct').textContent==='100 %'&&pulse()===(raw==='charging'?brand+'-charge-pulse':'none'));
    }
    for(const [n,u] of [['101','%'],['-1','%'],['55.5','%'],['unknown','%'],['64','W'],['64',null]]){
     a.el.hass=hassOf(inputs('charging',n,u),'en');
-    ok(sku+' invalid level '+n+u,q('.galaxy-pct').textContent==='— %'&&pulse()==='galaxy-charge-pulse');
+    ok(sku+' invalid level '+n+u,q('.'+brand+'-pct').textContent==='— %'&&pulse()===brand+'-charge-pulse');
    }
    const feed=(state={},level={},attrs={})=>{
     const h=hassOf(inputs('charging','0'),'en');
     h.entities={[entity]:{platform:'mobile_app',device_id:'a',...state},[battery_level]:{platform:'mobile_app',device_id:'a',...level}};
     Object.assign(h.states[entity].attributes,attrs);a.el.hass=h;
    };
-   feed();ok(sku+' zero',q('.galaxy-pct').textContent==='0 %');
+   feed();ok(sku+' zero',q('.'+brand+'-pct').textContent==='0 %');
    for(const bad of [{device_id:'b'},{platform:'mqtt'},{translation_key:'temperature'}]){
-    feed({},bad);ok(sku+' unrelated '+JSON.stringify(bad),q('.galaxy-pct').textContent==='— %'&&has(a,'st-charging'));
+    feed({},bad);ok(sku+' unrelated '+JSON.stringify(bad),q('.'+brand+'-pct').textContent==='— %'&&has(a,'st-charging'));
    }
    for(const bad of [{assumed_state:true},{restored:true},{unit_of_measurement:'W'},{device_class:'power'}]){
-    feed({},{},bad);ok(sku+' invalid state '+JSON.stringify(bad),has(a,'st-unavailable')&&pulse()==='none'&&q('.galaxy-pct').textContent==='0 %');
+    feed({},{},bad);ok(sku+' invalid state '+JSON.stringify(bad),has(a,'st-unavailable')&&pulse()==='none'&&q('.'+brand+'-pct').textContent==='0 %');
    }
    feed({platform:'mqtt'});ok(sku+' wrong platform',pulse()==='none');
    feed();a.el._action1({action:'toggle'});
@@ -7367,10 +7393,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
     const b=card('phone-charger',{model,entity,battery_level,title_layout:'stacked',animations:false},inputs(),'en');
     b.el.style.cssText='display:block;width:'+width+'px;flex:none';
     const hc=b.sr.querySelector('ha-card'),title=b.sr.querySelector('.name');
-    ok(sku+' readable stacked title '+width,hc.clientWidth===width&&hc.scrollWidth<=width+1&&title.clientWidth>100&&getComputedStyle(b.sr.querySelector('.galaxy-bolt')).animationName==='none',hc.clientWidth+' '+hc.scrollWidth+' '+title.clientWidth);
+    ok(sku+' readable stacked title '+width,hc.clientWidth===width&&hc.scrollWidth<=width+1&&title.clientWidth>100&&getComputedStyle(b.sr.querySelector('.'+brand+'-bolt')).animationName==='none',hc.clientWidth+' '+hc.scrollWidth+' '+title.clientWidth);
     b.el.remove();
    }
-  }
  }
 }
 

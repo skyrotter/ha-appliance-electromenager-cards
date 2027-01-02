@@ -1,6 +1,6 @@
 # Samsung Galaxy Tab S9 FE and FE+ · UK Wi-Fi 128 GB
 
-Choose Grey, Silver or Mint for either tablet in the phone charger card. The six additions bring the [catalogue](phone-tablet-consolidated.md) to **912 exact choices and three legacy entries**. Select the model manually and use the tablet’s own Companion reports.
+Choose Grey, Silver or Mint for either tablet in the phone charger card. These six choices remain available in the [catalogue](phone-tablet-consolidated.md). Select the model manually and use the tablet’s own Companion reports.
 
 ![Compiled cards with synthetic charging, full, discharging, not charging and unavailable states](../galaxy-tab-s9-fe.gif)
 

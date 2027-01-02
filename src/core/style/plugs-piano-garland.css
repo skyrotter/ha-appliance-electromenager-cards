@@ -186,6 +186,9 @@
   }
 }
 
+.wrap.k-phone_charger:has(.oppo-front.oppo-pad) .illus {
+  width:min(calc(200px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 92;
+}
 /* Tab A9 portrait and A9+ and S9 landscape. Keep stacked headings clear of the picture. */
 .k-phone_charger:has(.galaxy-front[data-sku^="SM-X110"][data-view]) .illus {
   width:min(calc(104px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:80 / 130;
@@ -194,15 +197,15 @@
   width:min(calc(212px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 86;
 }
 @container (max-width: 460px) {
-  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .top {
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .top {
     grid-template-columns:minmax(0,1fr); grid-template-areas:"illus" "head" "stats"; justify-items:center;
   }
-  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info { align-items:center; text-align:center; }
-  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .stats { width:100%; grid-template-columns:minmax(0,1fr); }
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { align-items:center; text-align:center; }
+  :host([title-layout="stacked"]) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .stats { width:100%; grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width: 280px) {
-  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info .name {
+  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info .name {
     flex-basis:100%; text-align:center;
   }
-  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"]) .info { justify-content:center; }
+  :host(:not([title-layout="stacked"])) .k-phone_charger:not(.layout-split):has(.galaxy-front[data-sku^="SM-X"],.oppo-pad) .info { justify-content:center; }
 }

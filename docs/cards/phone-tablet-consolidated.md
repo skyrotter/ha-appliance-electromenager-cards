@@ -1,8 +1,12 @@
 # Exact phone and tablet fronts
 
-One existing `custom:appliance-phone-charger-card` picker now includes **912 unique model/finish/manual-view options** and keeps the three legacy generic choices (iPhone stand, iPad stand and Apple Watch). These are bounded, previously verified manufacturer ranges, not claimed complete global catalogues.
+One existing `custom:appliance-phone-charger-card` picker now includes **918 unique model/finish/manual-view options** and keeps the three legacy generic choices (iPhone stand, iPad stand and Apple Watch). These are bounded, previously verified manufacturer ranges, not claimed complete global catalogues.
 
-**New in the UK tablet picker** · [Galaxy Tab S9 FE and FE+](galaxy-tab-s9-fe.md) in Grey, Silver and Mint. These six Wi-Fi 128 GB choices bring the picker to 915 entries including legacy options. [320 px examples](../galaxy-tab-s9-fe-320.png) · [160 px reduced motion](../galaxy-tab-s9-fe-160.png)
+**New OPPO tablets** · [Pad Neo, Pad 3 Pro, Pad SE and Pad 5](oppo-pads.md) add six exact variants for a total of 921 entries including legacy options. [320 px examples](../oppo-pads-320.png) · [160 px reduced motion](../oppo-pads-160.png)
+
+![Six OPPO tablets with synthetic Android Companion reports](../oppo-pads.gif)
+
+**Also available** · [Galaxy Tab S9 FE and FE+](galaxy-tab-s9-fe.md) in Grey, Silver and Mint. These six choices cover Wi-Fi 128 GB. [320 px examples](../galaxy-tab-s9-fe-320.png) · [160 px reduced motion](../galaxy-tab-s9-fe-160.png)
 
 ![Six Tab S9 FE cards with synthetic Android Companion reports](../galaxy-tab-s9-fe.gif)
 
@@ -22,9 +26,9 @@ One existing `custom:appliance-phone-charger-card` picker now includes **912 uni
 | OnePlus | 39 | [OnePlus phones](oneplus-phone-models.md) |
 | Samsung Galaxy S, Tab, A, XCover and Z | 347 | [S/Tab](galaxy-models.md), [Tab S9 series](galaxy-tab-s9.md), [Tab S9 FE and FE+](galaxy-tab-s9-fe.md), [Tab A9 and A9+](galaxy-tab-a9.md), [A/XCover](galaxy-a-xcover-models.md), [Z Fold/Flip](galaxy-foldables.md) |
 | HONOR | 135 | [HONOR phones](honor-phone-models.md) |
-| OPPO | 61 | [OPPO phones](oppo-models.md) |
+| OPPO | 67 | [OPPO phones](oppo-models.md), [OPPO tablets](oppo-pads.md) |
 | Sony Xperia | 49 | [Xperia phones](sony-xperia-models.md) |
-| **Total** | **912** | 3 additional legacy picker choices remain |
+| **Total** | **918** | 3 additional legacy picker choices remain |
 
 HONOR previously listed 137 raw records but two repeated identifiers had identical geometry/finish/view data (50 Lite Deep Sea Blue and Midnight Black). Both distinct choices remain; the corrected unique count is 135.
 
