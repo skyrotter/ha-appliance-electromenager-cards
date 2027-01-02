@@ -8086,6 +8086,43 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   c.el.remove();
  }
 }
+// Blueair H35i humidifier read-only reports
+for(const compact of [false,true])for(const view of ['front','angled']){
+ const id='humidifier.study',style='blueair_h35i_white',cfg={entity:id,device:['h'],style,compact,view,extra_controls:[{entity:'switch.other'}],tap_action:{action:'toggle'}};
+ const c=card('humidifier',cfg,[],'en'),q=k=>c.sr.querySelector(k),check=(n,v)=>ok('H35i '+view+' '+compact+' '+n,v);
+ const feed=(state,fields={},platform='ha_blueair',model='Blueair Humidifier H35i',device_id='h')=>{
+  const h=hassOf([mk(id,state,{device_class:'humidifier',current_humidity:38,humidity:45,available_modes:['auto','sleep','fan_speed'],supported_features:1,...fields}),mk('switch.other','on',{})],'en');
+  h.entities={[id]:{platform,device_id}};h.devices={h:{manufacturer:'BlueAir',model}};c.el.hass=h;return h;
+ };
+ const tile=k=>q('[data-k="'+k+'"] b').textContent;
+ feed('on');check('art',q('svg').dataset.view===view&&q('svg').dataset.model===style&&q('ha-card').classList.contains('compact')===compact);
+ check('independent fields',tile('humidity')==='38 %'&&tile('target_tile')==='45 %'&&!tile('mode'));
+ for(const mode of ['auto','sleep','fan_speed']){
+  feed('on',{mode,current_humidity:0,humidity:100});check(mode,tile('mode')===mode&&tile('humidity')==='0 %'&&tile('target_tile')==='100 %');
+ }
+ for(const mode of [{mode:'skin'},{mode:'sleep',available_modes:[]},{mode:'auto',supported_features:0}]){
+  feed('on',mode);check(JSON.stringify(mode),!tile('mode'));
+ }
+ for(const n of [null,undefined,'45',-1,101,Infinity]){
+  feed('on',{current_humidity:n,humidity:n});check('invalid '+n,!tile('humidity')&&!tile('target_tile'));
+ }
+ for(const state of ['off','unknown','unavailable']){
+  feed('on',{mode:'auto'});feed(state,{mode:'auto'});check(state,q('ha-card').dataset.state===state&&!tile('humidity')&&!tile('target_tile')&&!tile('mode'));
+ }
+ for(const attr of ['restored','assumed_state']){
+  feed('on',{[attr]:true});check(attr,q('ha-card').dataset.state==='unknown'&&!tile('humidity'));
+ }
+ for(const args of [[{},'other'],[{},'ha_blueair','H38i'],[{},'ha_blueair','112693','other'],[{device_class:'dehumidifier'}],[{unit_of_measurement:'°C'}]]){
+  feed('on',...args);check(JSON.stringify(args),q('ha-card').dataset.state==='unavailable');
+ }
+ c.el.setConfig({...cfg,entity:''});feed('on');check('no automatic selection',q('ha-card').dataset.state==='unavailable');
+ c.el.setConfig({...cfg,entity:'switch.other'});feed('on');check('domain',q('ha-card').dataset.state==='unavailable');
+ c.el.setConfig(cfg);const h=feed('on',{action:'humidifying'},'ha_blueair','112693');
+ c.el._power();c.el._pick(id,'auto');c.el._setTarget(55);
+ check('monitor only',!h.calls.length&&!q('button,.mist,.alert-line,animate')&&q('ha-card').dataset.state==='on');
+ c.el.setConfig({entity:id,style:'svg'});feed('on');check('legacy restored',!!q('#hmpw'));c.el.remove();
+}
+
 // Blue Signature UK manual speed and reported presets
 {const form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
  for(const [code,fog,dark] of [['SP1i','114954','114953'],['SP3i','113861','113859'],['SP4i','112931','112932']]){

@@ -18,7 +18,11 @@
   const IMG = window.__acImg("humidifier",0);
   // photo officielle détourée du Xiaomi Smart Humidifier 2 (645 × 1163 à l'origine, fenêtre de niveau d'eau en x 315-329, y 78-648)
   const IMG2 = window.__acImg("humidifier",1);
-  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro', 'switchbot_humidifier', 'switchbot_evaporative', 'switchbot_evaporative_standalone'];
+  const H35='blueair_h35i_white';
+  const monitorVisibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.target._config?.style===H35)e.target.toggleAttribute('offscreen',!e.isIntersecting);
+  }):null;
+  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro', 'switchbot_humidifier', 'switchbot_evaporative', 'switchbot_evaporative_standalone', H35];
   const SWITCHBOT_STYLES = {switchbot_humidifier:'SwitchBot Smart Humidifier (WoHumi)',switchbot_evaporative:'SwitchBot Evaporative Humidifier (Auto-refill / Plus)',switchbot_evaporative_standalone:'SwitchBot Evaporative Humidifier (Standalone)'};
   const OFF_RE = /^(off|false|0|standby|idle_off)$/i, BAD_RE = /^(unavailable|unknown|none|)$/i;
   const CLEAN_RE = /clean|nettoy|reinig|pulizia|schoon|czysz|curat|очист|clea/i, DRY_RE = /^(dry|sec|trocken|secco|droog|suchy|uscat|сух)|dry/i;
@@ -204,7 +208,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   class ApplianceHumidifierCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if(c?.style===H35)return null;
       return {
         entity: 'humidifier', humidity: '$humidity', temperature: '$temperature', water_level: 'sensor:water_level', low_water: 'binary_sensor:water_lacks|no_water|is_water_shortage',
       };
@@ -215,14 +220,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ids = Object.keys((hass && hass.states) || {});
       return { entity: ids.find((i) => /^humidifier\./.test(i) && !/dehum|deshum/i.test(i)) || '' };
     }
+    connectedCallback(){if(this._c?.style===H35)monitorVisibility?.observe(this);}
+    disconnectedCallback(){monitorVisibility?.unobserve(this);}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { style: 'svg', water_low: 20, target_step: 5, show_controls: true, ...Object.fromEntries(TILES.map(([, , o]) => [o, true])), ...c };
+      if(c.style===H35&&this.isConnected)monitorVisibility?.observe(this);
+      else if(this._c.style!==H35){monitorVisibility?.unobserve(this);this.removeAttribute('offscreen');}
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && (this._c.style===H35 || window.applianceChanged(this, h, this._c)); this._hass = h; if (ch) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -255,6 +264,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _modeId() { const c = this._c; return c.mode || (this._dom(c.entity) === 'humidifier' ? c.entity : ''); }
     _fanId() { return this._c.fan_speed || ''; }
     _pick(id, opt) {
+      if(this._c.style===H35)return;
       if (!this._hass || !id) return;
       if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && (!this._ok(this._st(id))||this._compute().st==='unavailable'||!this._opts(id).includes(opt))) return;
       const d = this._dom(id), svc = { select: ['select', 'select_option', { option: opt }], input_select: ['input_select', 'select_option', { option: opt }],
@@ -262,12 +272,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (svc) this._hass.callService(svc[0], svc[1], { entity_id: id, ...svc[2] });
     }
     _power() {
+      if(this._c.style===H35)return;
       const id = this._c.switch || this._c.entity; if (!this._hass || !id) return;
       if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && (!this._ok(this._st(id))||this._compute().st==='unavailable')) return;
       this._hass.callService('homeassistant', 'toggle', { entity_id: id });
     }
     // humidité cible : number / input_number ; à défaut l'attribut humidity de l'entité humidifier
     _setTarget(v) {
+      if(this._c.style===H35)return;
       const c = this._c; if (!this._hass) return;
       if (Object.hasOwn(SWITCHBOT_STYLES,this._style()) && !this._sbTargetReady(this._compute().tgt)) return;
       const t = c.target_humidity, d = this._dom(t);
@@ -362,7 +374,63 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       });
     }
 
+    _renderH35(){
+      const c=this._c,h=this._hass,id=c.entity,s=h.states?.[id],a=s?.attributes||{};
+      const reg=h.entities?.[id],d=h.devices?.[reg?.device_id],devices=[c.device].flat().filter(Boolean);
+      const valid=/^humidifier\.[a-z0-9_]+$/.test(id)&&s&&(!reg?.platform||reg.platform==='ha_blueair')&&
+        (!devices.length||devices.includes(reg?.device_id))&&(!d?.manufacturer||String(d.manufacturer).toLowerCase()==='blueair')&&
+        (!d?.model||['Blueair Humidifier H35i','H35i','112693'].includes(d.model))&&(!d?.model_id||d.model_id==='112693')&&
+        (!a.device_class||a.device_class==='humidifier')&&(!a.unit_of_measurement||a.unit_of_measurement==='%');
+      const state=!valid?'unavailable':a.assumed_state||a.restored?'unknown':['on','off','unavailable'].includes(s.state)?s.state:'unknown';
+      const root=this.shadowRoot||this.attachShadow({mode:'open'});
+      if(!this._built){
+        const angle=c.view==='angled',r=angle?11:1;
+        root.innerHTML=`<style>
+          ha-card{display:block;padding:12px;color:var(--primary-text-color);overflow-wrap:anywhere}
+          header,div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+          span{font-size:12px}span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+          [data-state=on] span::before{background:#27bdac}
+          @keyframes h35-report{50%{opacity:.45}}
+          @media(prefers-reduced-motion:no-preference){:host(:not([offscreen])) .motion[data-state=on] span::before{animation:h35-report 2s ease-in-out infinite}}
+          svg{display:block;width:100%;max-height:210px;margin:4px auto}
+          div{padding:6px;background:rgba(128,128,128,.1);border-radius:8px;margin-top:4px;font-size:13px}
+          .compact{padding:7px;font-size:12px}.compact svg{max-height:132px}.compact div{font-size:12px;padding:4px}
+          [hidden]{display:none}
+        </style><ha-card><header><strong></strong><span role="status"></span></header>
+        <svg data-model="blueair_h35i_white" data-view="${angle?'angled':'front'}" viewBox="0 0 220 176" role="img" aria-label="Blueair H35i">
+          <defs>
+            <linearGradient id="h35-case"><stop stop-color="#b8bec4"/><stop offset=".21" stop-color="#fff"/><stop offset=".62" stop-color="#eceef0"/><stop offset="1" stop-color="#bcc1c6"/></linearGradient>
+            <pattern id="h35-holes" width="4" height="3" patternUnits="userSpaceOnUse"><path d="M0 1h2m0 1.5h2" stroke="#747f88" stroke-width=".8"/></pattern>
+          </defs>
+          <ellipse cx="110" cy="165" rx="51" ry="4" opacity=".18"/>
+          <rect x="61" y="${10+r}" width="98" height="${154-r}" rx="13" fill="url(#h35-case)"/>
+          <path d="M61 113q49 ${2*r} 98 0v29q-49 ${2*r} -98 0Z" fill="#899aaa" opacity=".33"/>
+          <path d="M61 74q49 ${2*r} 98 0v31q-49 ${2*r} -98 0Z" fill="url(#h35-holes)"/>
+          <path d="M61 49V${10+r}h98V49" fill="url(#h35-case)"/>
+          <ellipse cx="110" cy="${10+r}" rx="49" ry="${r}" fill="#e0e2e5"/>
+          <ellipse cx="110" cy="${9+r}" rx="20" ry="${r*.46+1}" fill="#3c4249"/>
+          <path d="M101 39h18" stroke="#a6a9ad" stroke-width="2"/>
+        </svg>${['humidity','target_tile','mode'].map(k=>`<div data-k="${k}"><label></label><b></b></div>`).join('')}</ha-card>`;
+        this._built=true;
+      }
+      const card=root.querySelector('ha-card');
+      card.dataset.state=state;
+      card.classList.toggle('compact',!!c.compact||c.layout==='compact');
+      card.classList.toggle('motion',c.animations!==false);
+      card.querySelector('strong').textContent=c.name||'Blueair H35i';
+      const badge=card.querySelector('span');
+      badge.hidden=c.show_status===false;badge.textContent=this._t(state==='on'?'powered':state);
+      const percent=v=>Number.isFinite(v)&&v>=0&&v<=100?this._fmt(v,Number.isInteger(v)?0:1)+' %':'';
+      const mode=['auto','sleep','fan_speed'].includes(a.mode)&&Array.isArray(a.available_modes)&&a.available_modes.includes(a.mode)&&
+        (a.supported_features==null||(Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(a.supported_features&1)))?a.mode:'';
+      const values={humidity:c.show_humidity&&percent(a.current_humidity),target_tile:c.show_target&&percent(a.humidity),mode};
+      for(const row of card.querySelectorAll('div[data-k]')){
+        const key=row.dataset.k,value=state==='on'&&values[key];
+        row.hidden=!value;row.querySelector('label').textContent=this._l(key);row.querySelector('b').textContent=value||'';
+      }
+    }
     _render() {
+      if(this._c.style===H35)return this._renderH35();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const d = this._compute(), { st, on, hum, tgt, mode, fanTxt, water, low, temp } = d;
@@ -437,7 +505,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: SWITCHBOT_STYLES[value] || tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
+        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: value===H35?'Blueair H35i · White':SWITCHBOT_STYLES[value] || tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
         { name: 'view', selector: { select: { mode: 'dropdown', options: [{value:'front',label:'Vue de face / Front view'},{value:'angled',label:'Vue en perspective / Angled view'}] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
