@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [Govee Floor Lamp Basic](govee-floor.md) for H6076 LAN light setup and three UK finishes.
+
 See [Tapo Wi-Fi light strips](tapo-strips.md) for four read-only TP-Link kits and foreground colour reporting.
 
 See [Hue Play gradient lightstrips for PC](hue-pc-strips.md) for the 24–27 inch single and triple monitor kits.
