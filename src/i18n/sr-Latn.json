@@ -3425,6 +3425,7 @@
     "salt_days": "Zaliha soli"
   },
   "internet_box": {
+    "today": "Danas",
     "name": "Internet ruter",
     "online": "Na mreži",
     "offline": "Van mreže",
@@ -3489,7 +3490,11 @@
     "v_front": "Spreda",
     "v_side": "Sa strane",
     "air_entity": "Bilo koji entitet radija: kartica nalazi ostale",
-    "more": "Ostali entiteti, ako kartica treba da koristi druge"
+    "more": "Ostali entiteti, ako kartica treba da koristi druge",
+    "v_top": "Pogled odozgo",
+    "v_rear": "Zadnja strana",
+    "omada_managed_externally": "Spoljno upravljanje",
+    "omada_wan": "Povezana WAN provera na mreži"
   },
   "pet_feeder": {
     "name": "Hranilica za ljubimce",
@@ -3923,6 +3928,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nepoznato",
     "name": "Zigbee koordinator",
     "online": "Na mreži",
     "offline": "Van mreže",
@@ -5344,6 +5350,21 @@
     "f_auto_entities": "Pronađi ostale senzore uređaja"
   },
   "gateway": {
+    "pe_ready": "Spremno",
+    "pe_sync": "Sinhronizacija",
+    "pe_service": "Servisni režim",
+    "pe_controller_state": "Stanje koje prijavljuje kontroler",
+    "f_entity_pe_state": "Senzor stanja Pentair kontrolera",
+    "pe_unknown": "Nepoznato",
+    "pe_unavailable": "Nedostupno",
+    "hy_controller_status": "Poslednja prijavljena dijagnostika kontrolera",
+    "f_entity_hy_status": "Senzor stanja AquaLogic kontrolera",
+    "hy_ok": "Prijavljeno OK",
+    "hy_unknown": "Nepoznato",
+    "hy_unavailable": "Nedostupno",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Gejtvej za kućnu automatizaciju",
     "online": "Na mreži",
     "offline": "Van mreže",

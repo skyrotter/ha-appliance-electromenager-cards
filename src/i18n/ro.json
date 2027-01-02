@@ -3548,6 +3548,21 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "pe_ready": "Pregătit",
+    "pe_sync": "Sincronizare",
+    "pe_service": "Mod service",
+    "pe_controller_state": "Stare raportată de controler",
+    "f_entity_pe_state": "Senzor de stare al controlerului Pentair",
+    "pe_unknown": "Necunoscut",
+    "pe_unavailable": "Indisponibil",
+    "hy_controller_status": "Ultimul diagnostic raportat de controler",
+    "f_entity_hy_status": "Senzor de stare al controlerului AquaLogic",
+    "hy_ok": "OK raportat",
+    "hy_unknown": "Necunoscut",
+    "hy_unavailable": "Indisponibil",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",
@@ -4226,6 +4241,7 @@
     "salt_days": "Autonomie sare"
   },
   "internet_box": {
+    "today": "Azi",
     "name": "Router internet",
     "online": "Conectat",
     "offline": "Deconectat",
@@ -4290,7 +4306,11 @@
     "v_front": "Față",
     "v_side": "Lateral",
     "air_entity": "Orice entitate a radioului: cardul le găsește pe celelalte",
-    "more": "Alte entități, dacă trebuie folosite altele"
+    "more": "Alte entități, dacă trebuie folosite altele",
+    "v_top": "Vedere de sus",
+    "v_rear": "Spate",
+    "omada_managed_externally": "Gestionat extern",
+    "omada_wan": "Detectare online WAN asociată"
   },
   "pet_feeder": {
     "name": "Hrănitor pentru animale",
@@ -4724,6 +4744,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Necunoscut",
     "name": "Coordonator Zigbee",
     "online": "Conectat",
     "offline": "Deconectat",

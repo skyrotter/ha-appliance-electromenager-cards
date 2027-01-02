@@ -3525,6 +3525,21 @@
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
   },
   "gateway": {
+    "pe_ready": "Gotowy",
+    "pe_sync": "Synchronizacja",
+    "pe_service": "Tryb serwisowy",
+    "pe_controller_state": "Stan zgłoszony przez sterownik",
+    "f_entity_pe_state": "Czujnik stanu sterownika Pentair",
+    "pe_unknown": "Nieznany",
+    "pe_unavailable": "Niedostępny",
+    "hy_controller_status": "Ostatnia diagnostyka zgłoszona przez sterownik",
+    "f_entity_hy_status": "Czujnik stanu sterownika AquaLogic",
+    "hy_ok": "Zgłoszono OK",
+    "hy_unknown": "Nieznany",
+    "hy_unavailable": "Niedostępny",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Bramka inteligentnego domu",
     "online": "Online",
     "offline": "Offline",
@@ -4115,6 +4130,7 @@
     "salt_days": "Zapas soli"
   },
   "internet_box": {
+    "today": "Dzisiaj",
     "name": "Modem internetowy",
     "online": "Online",
     "offline": "Offline",
@@ -4179,7 +4195,11 @@
     "v_front": "Przód",
     "v_side": "Bok",
     "air_entity": "Dowolna encja radia: karta znajdzie pozostałe",
-    "more": "Inne encje, jeśli karta ma używać innych"
+    "more": "Inne encje, jeśli karta ma używać innych",
+    "v_top": "Widok z góry",
+    "v_rear": "Tył",
+    "omada_managed_externally": "Zarządzane zewnętrznie",
+    "omada_wan": "Przypisane wykrywanie online WAN"
   },
   "pet_feeder": {
     "name": "Karmnik dla zwierząt",
@@ -4613,6 +4633,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nieznany",
     "name": "Koordynator Zigbee",
     "online": "Online",
     "offline": "Offline",

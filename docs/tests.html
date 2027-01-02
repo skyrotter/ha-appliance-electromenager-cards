@@ -6955,6 +6955,417 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact FRITZ!Box front, read-only measured connectivity and traffic.
+{
+ const models=[
+  ['fritzbox_7590_ax','7590 AX','20002998',['front','top'],'white_red'],
+  ['fritzbox_7530_ax','7530 AX','20002930',['front','top'],'white_red'],
+  ['fritzbox_6690_cable','6690 Cable','20002965',['front','side'],'white_red'],
+  ['fritzbox_5690_pro','5690 Pro','20003043',['front'],'white_red'],
+  ['fritzbox_4060','4060','20002952',['front','side'],'white_red_button']
+ ];
+ const L='binary_sensor.fritz_connection',D='sensor.fritz_download',U='sensor.fritz_upload',WIFI='switch.fritz_wifi',N='sensor.actual_clients';
+ const link=v=>mk(L,v,{device_class:'connectivity'}),rate=(id,v,unit='kB/s')=>mk(id,v,{device_class:'data_rate',unit_of_measurement:unit}), wifi=v=>mk(WIFI,v),count=v=>mk(N,v);
+ for(const [model,name,article,views,finish] of models)for(const view of views)for(const compact of [false,true]){
+  const cfg={model,view,compact,entity:L,entity_download:D,entity_upload:U,entity_wifi:WIFI,entity_devices:N,entity_reboot:'button.reboot',extra_controls:[{entity:'button.reboot'}],tap_action:{action:'toggle',entity:WIFI}};
+  const c=card('internet-box',cfg,[link('on'),rate(D,'32'),rate(U,'0'),wifi('on'),count('4'),mk('button.reboot','unknown')],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),ck=(n,b)=>ok(model+' '+view+' '+compact+' '+n,b);
+  if(compact){
+    c.el.style.width='160px';c.el.style.height='auto';
+    const art=q('svg.fritz-art,svg.omada-art').getBoundingClientRect(),bounds=q('ha-card').getBoundingClientRect();
+    ck('160px auto-height artwork stays visible',art.width>=110&&art.height>=70&&art.top>=bounds.top-1&&art.bottom<=bounds.bottom+1);
+  }
+  ck('genuine exact front or optional orthographic view',q('.fritz-art')?.dataset.view===view&&q('.fritz-art')?.dataset.model===article&&q('.fritz-art')?.dataset.finish===finish);
+  ck('measured download only and real Wi-Fi state',cr.classList.contains('online')&&cr.classList.contains('fritz-rx')&&!cr.classList.contains('fritz-tx')&&q('.fritz-art').dataset.reportedWifi==='on');
+  ck('physical LED never animated / no inferred screen/ports',!q('.led,.waves,.net,.port,#iblcd'));
+  ck('actual count',q('.tile[data-k="devices"] .v').textContent.startsWith('4'));
+  ck('new model read-only controls removed',!c.el._config.entity_reboot&&!c.el._config.extra_controls&&!c.el._config.tap_action&&q('#ibctrls').classList.contains('hide'));
+  c.el._cmd('reboot');q('.fritz-art').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('no reboot/toggle service',!c.h.calls.length);
+  c.el.hass=hassOf([link('on'),rate(D,'0'),rate(U,'2','Mbit/s'),wifi('off'),count('0')],'en');
+  ck('measured upload only and explicit Wi-Fi off',!cr.classList.contains('fritz-rx')&&cr.classList.contains('fritz-tx')&&q('.fritz-art').dataset.reportedWifi==='off');
+  c.el.hass=hassOf([link('off'),rate(D,'22'),rate(U,'8'),wifi('on')],'en');ck('WAN offline, Wi-Fi separate, traffic still',cr.classList.contains('offline')&&!cr.classList.contains('fritz-rx')&&!cr.classList.contains('fritz-tx')&&q('.fritz-art').dataset.reportedWifi==='on');
+  c.el.hass=hassOf([link('unknown'),rate(D,'5'),rate(U,'5')],'en');ck('unknown not inferred from traffic',cr.classList.contains('unavailable')&&!cr.classList.contains('fritz-rx')&&q('.fritz-art').dataset.reportedWifi==='unknown');
+  c.el.hass=hassOf([mk(L,'on',{device_class:'plug'}),rate(D,'5'),wifi('on')],'en');ck('actual cable link not internet connectivity',cr.classList.contains('unavailable'));
+  c.el.hass=hassOf([link('on'),rate(D,'12foo'),rate(U,'7','nonsense'),wifi('unavailable'),count('1.8')],'en');ck('malformed measurement neutral',!cr.classList.contains('fritz-rx')&&!cr.classList.contains('fritz-tx')&&q('.fritz-art').dataset.reportedWifi==='unknown'&&q('.tile[data-k="devices"] .v').textContent.startsWith('--'));
+  const h=hassOf([link('on'),rate(D,'99'),rate(U,'1'),wifi('on')],'en');h.entities={[D]:{platform:'fritz',translation_key:'max_kb_s_received'},[U]:{platform:'fritz',translation_key:'kb_s_sent'}};c.el.hass=h;
+  ck('rated capacity never animates, actual sent rate does',!cr.classList.contains('fritz-rx')&&cr.classList.contains('fritz-tx'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ck('reduced actual traffic static',getComputedStyle(q('.fritz-tx-packet')).animationName==='none');
+  if(compact){c.el.style.height='145px';c.el.style.width='257px';const a=q('.fritz-art').getBoundingClientRect(),b=cr.getBoundingClientRect();ck('actual compact artwork fits',a.height>5&&a.bottom<=b.bottom+3&&a.right<=b.right+3);}
+  c.el.remove();
+ }
+ for(const [model,name,article] of models)for(const alias of ['FRITZ!Box '+name,name,article]){
+  const c=card('internet-box',{model:alias,entity:L,entity_download:D,animations:false},[link('on'),rate(D,'2')],'en'),q=s=>c.sr.querySelector(s);
+  ok(model+' exact alias '+alias,q('.fritz-art')?.dataset.model===article&&getComputedStyle(q('.fritz-rx-packet')).animationName==='none');c.el.remove();
+ }
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'fritzbox_7590_ax'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,opts=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('FRITZ exact model editor retains all old choices',models.every(([key])=>opts.includes(key))&&opts.includes('fritzbox')&&opts.includes('unifi_udr7')&&opts.includes('asus_rt_ac88u'));
+ ok('FRITZ editor top/front and read-only telemetry',fields.find(f=>f.name==='view').selector.select.options.map(o=>o.value).join()==='front,top'&&!fields.some(f=>['entity_reboot','extra_controls','tap_action'].includes(f.name)));
+ ed.remove();
+ const old=card('internet-box',{model:'fritzbox',entity:L},[link('on')],'en');ok('legacy shared FRITZ model unchanged',!!old.sr.querySelector('svg .fbl')&&!old.sr.querySelector('.fritz-art'));old.el.remove();
+}
+
+// Exact Omada model elevations and read-only HA device diagnostic state.
+{
+ const models=[['omada_eap610_v3','EAP610','V3','ap',['front','side'],'white'],['omada_eap650_v120','EAP650','V1.20','ap',['front','side'],'white'],['omada_eap670_v220','EAP670','V2.20','ap',['front','side'],'white'],['omada_eap773_v1','EAP773','V1','ap',['front','side'],'white'],['omada_er605_v230','ER605','V2.30','gateway',['front'],'charcoal'],['omada_er7206_v220','ER7206','V2.20','gateway',['front'],'charcoal'],['omada_er8411_v1','ER8411','V1','gateway',['front'],'charcoal'],['omada_sg2008p_v330','SG2008P','V3.30','switch',['front','rear'],'charcoal'],['omada_sg2210p_v520','SG2210P','V5.20','switch',['front','rear'],'charcoal'],['omada_sg2428p_v520','SG2428P','V5.20','switch',['front'],'charcoal'],['omada_sg3428_v240','SG3428','V2.40','switch',['front'],'charcoal'],['omada_oc200_v3','OC200','V3','controller',['front'],'charcoal'],['omada_oc300_v120','OC300','V1.20','controller',['front'],'charcoal']];
+ const id='sensor.omada_status', cpu='sensor.omada_cpu',mem='sensor.omada_memory',fw='update.omada_firmware',wan='binary_sensor.omada_wan';
+ const status=(v)=>mk(id,v,{device_class:'enum'}),pct=(id,v)=>mk(id,v,{unit_of_measurement:'%'}),F=(v='off')=>mk(fw,v,{device_class:'firmware',installed_version:'1.2.3'}),W=(v)=>mk(wan,v,{device_class:'connectivity'});
+ const S=(v='connected',a='20',b='31',w='on')=>[status(v),pct(cpu,a),pct(mem,b),F(),W(w),mk('sensor.decoy_rate','30',{unit_of_measurement:'Mbit/s'})];
+ for(const [model,code,rev,kind,views,finish] of models)for(const view of views)for(const compact of [false,true]){
+  const cfg={model,view,compact,entity:id,entity_cpu:cpu,entity_memory:mem,entity_firmware:fw,entity_wan:wan,entity_download:'sensor.decoy_rate',entity_wifi:'switch.decoy',entity_reboot:'button.restart',extra_controls:[{entity:'button.restart'}],tap_action:{action:'toggle',entity:'switch.decoy'}},c=card('internet-box',cfg,S(),'en'),q=k=>c.sr.querySelector(k),ck=(n,v)=>ok(model+' '+view+' '+compact+' '+n,v),cr=q('ha-card');
+  if(compact){
+    c.el.style.width='160px';c.el.style.height='auto';
+    const art=q('svg.fritz-art,svg.omada-art').getBoundingClientRect(),bounds=q('ha-card').getBoundingClientRect();
+    ck('160px auto-height artwork stays visible',art.width>=110&&art.height>=70&&art.top>=bounds.top-1&&art.bottom<=bounds.bottom+1);
+  }
+  ck('exact front / optional orthographic face',q('.omada-art')?.dataset.model===code&&q('.omada-art').dataset.revision===rev&&q('.omada-art').dataset.view===view&&q('.omada-art').dataset.finish===finish);
+  ck('connected means device adopted, not traffic LED',cr.classList.contains('omada-connected')&&!q('.led,.waves,.pk,.port')&&!q('.omada-art .lcd')&&!c.el._config.entity_download);
+  ck('only actual diagnostics',kind==='controller'?q('.tile[data-k="cpu"]').classList.contains('hide')&&q('.tile[data-k="memory"]').classList.contains('hide'):q('.tile[data-k="cpu"] .v').textContent.startsWith('20')&&q('.tile[data-k="memory"] .v').textContent.startsWith('31'));
+  ck('actual installed firmware',q('.tile[data-k="firmware"] .v')?.textContent==='1.2.3');
+  ck('only gateway actual mapped detection',q('.omada-art').dataset.reportedWan===(kind==='gateway'?'on':'unknown'));
+  ck('read-only guards remove reboot, toggle, extra controls',!c.el._config.entity_reboot&&!c.el._config.entity_wifi&&!c.el._config.extra_controls&&!c.el._config.tap_action&&q('#ibctrls').classList.contains('hide'));
+  c.el._cmd('reboot');c.el._cmd('wifi');q('.omada-art').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('no service dispatch',c.h.calls.length===0);
+  for(const state of ['pending','heartbeat_missed','isolated','adopt_failed','managed_externally','disconnected','unavailable','unknown','unexpected']){
+   c.el.hass=hassOf(S(state),'en');const expected=kind==='controller'||['unknown','unexpected'].includes(state)?'unavailable':state;
+   ck('exact state '+state,q('.omada-art').dataset.reportedStatus===expected&&cr.classList.contains('omada-'+expected)&&q('.omada-art').dataset.reportedWan==='unknown');
+   ck('still unless actual pending '+state,getComputedStyle(q('.omada-status-ring')).animationName===(expected==='pending'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'omada-report':'none'));
+   if(kind!=='controller')ck('no stale percentages '+state,q('.tile[data-k="cpu"] .v').textContent.startsWith('--'));
+  }
+  c.el.hass=hassOf(S('connected','20watts','105','off'),'en');if(kind!=='controller')ck('invalid percentages neutral',q('.tile[data-k="cpu"] .v').textContent.startsWith('--')&&q('.tile[data-k="memory"] .v').textContent.startsWith('--'));
+  if(kind==='gateway'){ck('explicit negative single-port WAN detection',q('.omada-art').dataset.reportedWan==='off');ck('compact WAN tile has legible value and descriptive accessible label',q('.tile[data-k="omada_wan"] .lbl').textContent==='WAN'&&q('.tile[data-k="omada_wan"] .v').textContent==='Off'&&/Mapped WAN online detection: Off/.test(q('.tile[data-k="omada_wan"]').getAttribute('aria-label')));}
+  const h=hassOf([mk(id,'connected',{device_class:'enum'}),pct(cpu,'40'),pct(mem,'50'),F(),W('on')],'en');h.entities={[id]:{platform:'tplink_omada',translation_key:'device_status',device_id:'net'},[cpu]:{platform:'tplink_omada',translation_key:'mem_usage',device_id:'net'},[mem]:{platform:'tplink_omada',translation_key:'mem_usage',device_id:'unrelated'},[fw]:{platform:'tplink_omada',device_id:'net'},[wan]:{platform:'tplink_omada',translation_key:'wan_link',device_id:'net'}};c.el.hass=h;
+  if(kind!=='controller')ck('wrong role and other device rejected',q('.tile[data-k="cpu"] .v').textContent.startsWith('--')&&q('.tile[data-k="memory"] .v').textContent.startsWith('--'));
+  ck('physical WAN link not Internet online detection',q('.omada-art').dataset.reportedWan==='unknown');
+  c.el.hass=hassOf([mk(id,'connected',{device_class:'power'}),pct(cpu,'40')],'en');ck('wrong diagnostic class not connected',q('.omada-art').dataset.reportedStatus==='unavailable');
+  if(compact){c.el.style.width='257px';c.el.style.height='145px';const current=q('ha-card'),a=q('.omada-art').getBoundingClientRect(),b=current.getBoundingClientRect();ck('registry rebuild replaced previous card',!cr.isConnected&&current!==cr);ck('compact art fits current card',a.height>5&&a.bottom<=b.bottom+3&&a.right<=b.right+3);}
+  c.el.remove();
+ }
+ for(const [model,code,rev,kind,views,finish] of models)for(const alias of [code+' '+rev,'Omada '+code+' '+rev,'TP-Link Omada '+code+' '+rev]){const c=card('internet-box',{model:alias,entity:id,animations:false},S('pending'),'en');ok(model+' exact alias '+alias,c.sr.querySelector('.omada-art')?.dataset.revision===rev&&c.sr.querySelector('.omada-art')?.dataset.model===code&&getComputedStyle(c.sr.querySelector('.omada-status-ring')).animationName==='none'&&c.sr.querySelector('.omada-art').dataset.reportedStatus===(kind==='controller'?'unavailable':'pending'));c.el.remove();}
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'omada_sg2008p_v330'});ed.hass=hassOf([],'en');const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('exact Omada choices and old FRITZ/UniFi/ASUS retained',models.every(m=>options.includes(m[0]))&&['fritzbox','unifi_udr7','asus_rt_ac88u'].every(k=>options.includes(k)));
+ ok('rear selector and no reboot/extra controls',fields.find(f=>f.name==='view').selector.select.options.map(o=>o.value).join()==='front,rear'&&!fields.some(f=>['entity_reboot','extra_controls','tap_action'].includes(f.name)));ed.remove();
+ const old=card('internet-box',{model:'fritzbox',entity:'binary_sensor.link'},[mk('binary_sensor.link','on',{device_class:'connectivity'})],'en');ok('legacy FRITZ card unchanged',!!old.sr.querySelector('svg .fbl')&&!old.sr.querySelector('.omada-art'));old.el.remove();
+ // Same-device native registry discovery is optional; manual override/opt-out remains authoritative.
+ const h=hassOf(S(),'en');h.entities={[id]:{entity_id:id,platform:'tplink_omada',translation_key:'device_status',device_id:'net'},[cpu]:{entity_id:cpu,platform:'tplink_omada',translation_key:'cpu_usage',device_id:'net'},[mem]:{entity_id:mem,platform:'tplink_omada',translation_key:'mem_usage',device_id:'net'},[fw]:{entity_id:fw,platform:'tplink_omada',device_id:'net'},[wan]:{entity_id:wan,platform:'tplink_omada',translation_key:'online_detection',device_id:'net'}};
+ const discovery=document.createElement('appliance-internet-box-card');document.getElementById('g').append(discovery);discovery.setConfig({model:'omada_er605_v230',entity:id,entity_memory:false});discovery.hass=h;
+ ok('native status anchored lookup, firmware role, explicit false and no automatic WAN mapping',discovery._config.entity_cpu===cpu&&discovery._config.entity_firmware===fw&&!discovery._config.entity_memory&&!discovery._config.entity_wan);discovery.remove();
+}
+
+// MikroTik RouterOS manual CPU and memory percentages
+{
+ const models=[["mikrotik_rb4011_rm", "RB4011iGS+RM", "graphite"], ["mikrotik_rb4011_wifi", "RB4011iGS+5HacQ2HnD-IN", "graphite"], ["mikrotik_rb5009ug", "RB5009UG+S+IN", "graphite"], ["mikrotik_rb5009upr", "RB5009UPr+S+IN", "graphite"], ["mikrotik_l009_rm", "L009UiGS-RM", "red"], ["mikrotik_l009_wifi", "L009UiGS-2HaxD-IN", "red"], ["mikrotik_hex_2024", "E50UG", "white"], ["mikrotik_hex_s_2025", "E60iUGS", "grey"], ["mikrotik_hap_ax2", "C52iG-5HaxD2HaxD-TC", "black"], ["mikrotik_hap_ax3", "C53UiG+5HPaxD2HPaxD", "black"],["mikrotik_rb750gr3", "RB750Gr3", "white-turquoise"],["mikrotik_rb760igs", "RB760iGS", "graphite-orange"],["mikrotik_rb750r2", "RB750r2", "white-turquoise"],["mikrotik_rb750upr2", "RB750UPr2", "white-yellow"],["mikrotik_rb960pgs", "RB960PGS", "white-yellow"]];
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'mikrotik_hex_2024'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('MikroTik editor manual sensors',fields.some(f=>f.name==='entity_cpu'&&f.selector.entity.domain==='sensor')&&fields.some(f=>f.name==='entity_memory')&&!fields.some(f=>['device','entity_reboot','view','entity','entity_led','tap_action'].includes(f.name)));
+ ok('MikroTik retains earlier ranges',options.includes('netgear_r6300')&&options.includes('tplink_deco_x90')&&options.filter(v=>v.startsWith('mikrotik_')).length===models.length);
+ const savedConfig={type:'custom:appliance-internet-box-card',model:'mikrotik_rb750gr3',compact:true,layout:'stack',grid_options:{columns:6},entity_cpu:'sensor.cpu',entity_memory:'sensor.mem'};
+ ed.setConfig(savedConfig);let saved;
+ ed.addEventListener('config-changed',e=>saved=e.detail.config);
+ ed._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...ed._form.data,name:'Office'}}}));
+ const round=card('internet-box',JSON.parse(JSON.stringify(saved)),[],'en');
+ ok('hEX editor preserves manual mappings and layout',round.el._c.name==='Office'&&Object.entries(savedConfig).every(([k,v])=>JSON.stringify(round.el._c[k])===JSON.stringify(v)));round.el.remove();
+ for(const [key,code,finish] of models){
+  ok(key+' unique selector',options.filter(v=>v===key).length===1);
+  for(const model of [key,code,'MikroTik '+code]){
+   const cfg={model,compact:model===code,entity_cpu:'sensor.cpu',entity_memory:'sensor.mem',entity_reboot:'switch.test',entity:'binary_sensor.online',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.test'}]};
+   const pct={unit_of_measurement:'%',state_class:'measurement'};
+   const states=(v,attrs={})=>[mk('sensor.cpu',v,{...pct,...attrs}),mk('sensor.mem','100',pct),mk('switch.test','on'),mk('binary_sensor.online','on')];
+   const c=card('internet-box',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent;
+   const art=q('.mk-front'),orig=art?.outerHTML;
+   ok(model+' front only',art?.dataset.code===code&&art.dataset.finish===finish&&tile('cpu')==='0 %'&&tile('memory')==='100 %'&&q('#ibbadge').hidden&&!q('button,img,.port'));
+   for(const [v,attrs] of [['45.25'],['unknown'],['unavailable'],['-1'],['101'],['2e1'],['12 %'],['12',{unit_of_measurement:'MB'}],['43',{device_class:'battery'}]]){
+    const h=hassOf(states(v,attrs),'en');c.el.hass=h;q('ha-card').click();
+    ok(model+' '+v,tile('cpu')===(v==='45.25'?'45.25 %':'—')&&tile('memory')==='100 %'&&art?.outerHTML===orig&&!h.calls.length);
+   }
+   for(const flag of ['restored','assumed_state']){
+    c.el.hass=hassOf(states('33',{[flag]:true}),'en');ok(model+' rejects '+flag,tile('cpu')==='—');
+   }
+   if(key.startsWith('mikrotik_rb7')||key==='mikrotik_rb960pgs'){
+    for(const board of [code,code.slice(2),'RB9999']){
+     const h=hassOf(states('20'),'en');h.entities={'sensor.cpu':{platform:'mikrotik',device_id:'r',translation_key:'cpu_load'}};h.devices={r:{model:board}};c.el.hass=h;
+     ok(model+' board '+board,tile('cpu')===(board==='RB9999'?'—':'20 %'));
+    }
+   }
+   for(const meta of [{platform:'other'},{device_id:'different'},{translation_key:'disk_usage'}]){
+    const h=hassOf(states('37'),'en');h.entities={'sensor.cpu':meta,'sensor.mem':{device_id:'router',platform:'mikrotik',translation_key:'memory_usage'}};
+    c.el.hass=h;ok(model+' metadata',tile('cpu')==='—');
+   }
+   c.el.setConfig({...cfg,entity_memory:'sensor.cpu'});c.el.hass=hassOf(states('23'),'en');ok(model+' duplicate',tile('cpu')==='—'&&tile('memory')==='—');
+   c.el.setConfig({model});c.el.hass=hassOf(states('1'),'en');ok(model+' unmapped',!q('.tile:not(.hide)'));
+   c.el.remove();
+  }
+ }
+}
+
+// NETGEAR Traffic Meter diagnostic counters, original hardware only.
+{
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'netgear_r6300'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('NETGEAR manual diagnostics',fields.some(f=>f.name==='entity_data_received'&&f.selector.entity.domain==='sensor')&&!fields.some(f=>['entity_reboot','entity_download','entity'].includes(f.name)));
+ ed.remove();
+ for(const code of ['R6300','WNDR4500']){
+  const key='netgear_'+code.toLowerCase(),attr={device_class:'data_size',unit_of_measurement:'MB'};
+  const states=(s,attrs={})=>[mk('sensor.rx',s,{...attr,...attrs}),mk('sensor.tx','12.5',attr),mk('switch.test','on')];
+  ok(key+' retained and unique',options.filter(k=>k===key).length===1&&options.includes('tplink_deco_x90')&&options.includes('tplink_deco_m4'));
+  for(const model of [key,code,'NETGEAR '+code]){
+   const c=card('internet-box',{model,compact:model===code,entity_data_received:'sensor.rx',entity_data_sent:'sensor.tx',entity_reboot:'switch.test',extra_controls:[{entity:'switch.test'}],tap_action:{action:'toggle'}},states(0),'en');
+   const tile=k=>c.sr.querySelector('.tile[data-k="data_'+k+'"] .v').textContent;
+   ok(model+' front and daily counters',c.sr.querySelector('.ng-art')?.dataset.model===code&&tile('received')==='0 MB'&&tile('sent')==='12.5 MB'&&c.sr.getElementById('ibbadge').textContent==='Today');
+   c.el._cmd('reboot');
+   ok(model+' read only',!c.h.calls.length&&!c.el._c.tap_action&&!c.el._c.extra_controls&&!c.sr.querySelector('button,.waves,.led,.beam,.online,.offline'));
+   for(const [s,attrs,meta] of [['unknown'],['unavailable'],['-1'],['4',{unit_of_measurement:'Mbit/s'}],['3',{device_class:'power'}],['2',{},{platform:'other'}],['5',{},{translation_key:'upload_today'}],['0',{},{device_id:'other'}]]){
+    const h=hassOf(states(s,attrs),'en');
+    h.entities={'sensor.rx':meta,'sensor.tx':{device_id:'router',platform:'netgear',translation_key:'upload_today'}};
+    c.el.hass=h;
+    ok(model+' invalid '+s,tile('received')==='—'&&tile('sent')===(meta?.device_id?'—':'12.5 MB'));
+   }
+   c.el.remove();
+  }
+ }
+}
+// Deco mesh node trackers: node membership only, no traffic or hardware state.
+{
+ const codes=['M5','M9 Plus','P7','P9','PX50','S4','S7','X20','X50','X60','X68','XE75','X73-DSL','X90'];
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'tplink_deco_m5'});ed.hass=hassOf([],'en');
+ const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('Deco existing M4 and prior choices',options.includes('tplink_deco_m4')&&options.includes('fritzbox')&&options.includes('asus_rt_ac88u'));
+ ok('Deco explicit node editor',fields.find(f=>f.name==='entity').selector.entity.domain==='device_tracker'&&!fields.some(f=>['entity_reboot','extra_controls','entity_download'].includes(f.name)));
+ ed.remove();
+ for(const code of codes){
+  const key='tplink_deco_'+code.toLowerCase().replace(/[ -]/g,'_'),tracker='device_tracker.mesh';
+  const states=(state,attrs={},n='0')=>[mk(tracker,state,{device_type:'deco',device_model:'Deco '+code,hw_version:'1.0',master:true,internet_online:false,...attrs}),
+    mk('sensor.clients',n),mk('sensor.cpu','12.5',{unit_of_measurement:'%'}),mk('sensor.mem','52',{unit_of_measurement:'%'}),mk('sensor.rx','40',{unit_of_measurement:'Mbit/s'}),mk('switch.led','on')];
+  const cfg={entity:tracker,entity_devices:'sensor.clients',entity_cpu:'sensor.cpu',entity_memory:'sensor.mem',entity_download:'sensor.rx',entity_led:'switch.led',extra_controls:[{entity:'switch.led'}],tap_action:{action:'toggle'}};
+  ok(key+' picker once',options.filter(x=>x===key).length===1);
+  for(const compact of [false,true]){
+   const model=compact?'TP-Link Deco '+code:key,view=compact?'top':'front';
+   const c=card('internet-box',{...cfg,model,view,compact},states('home'),'en'),q=k=>c.sr.querySelector(k),ck=(t,b)=>ok(key+' '+compact+' '+t,b);
+   const art=q('.deco-art'),tile=k=>q('.tile[data-k="'+k+'"] .v').textContent,check=s=>q('ha-card').classList.contains(s);
+   ck('exact drawing',art.dataset.model===code&&art.dataset.view===(compact&&['M5','M9 Plus','P7'].includes(code)?'top':'front')&&art.getBBox().width>0);
+   ck('mesh online independent of WAN',check('online')&&tile('devices')==='0'&&tile('cpu')==='12.5 %'&&tile('memory')==='52 %');
+   c.el._cmd('led');c.el._cmd('reboot');
+   ck('no services, traffic or generic controls',!c.h.calls.length&&!c.el._c.tap_action&&!c.el._c.extra_controls&&!q('button,.waves,.led,.beam')&&q('.tile[data-k="download"]').classList.contains('hide'));
+   for(const s of ['not_home','unknown','unavailable','on']){
+    c.el.hass=hassOf(states(s,{internet_online:true}),'en');
+    ck(s+' rejects stale readings',check(s==='not_home'?'offline':'unavailable')&&tile('devices')==='—'&&tile('cpu')==='—');
+   }
+   for(const attrs of [{device_type:'client'},{device_model:'Deco X50-5G'},{restored:true},...(code==='X73-DSL'?[{hw_version:'2.0'}]:[])]){
+    c.el.hass=hassOf(states('home',attrs),'en');ck('wrong source '+JSON.stringify(attrs),check('unavailable'));
+   }
+   c.el.hass=hassOf(states('home',{master:false},'7'),'en');
+   ck('satellite count without root load',tile('devices')==='7'&&tile('cpu')==='—'&&tile('memory')==='—');
+   const h=hassOf(states('home',{},'3.5'),'en');
+   h.entities={[tracker]:{device_id:'A',platform:'tplink_deco'},'sensor.cpu':{device_id:'B',platform:'tplink_deco'},'sensor.mem':{device_id:'A',platform:'other'}};
+   c.el.hass=h;ck('no mixed device or malformed count',tile('devices')==='—'&&tile('cpu')==='—'&&tile('memory')==='—');
+   c.el.remove();
+  }
+ }
+ const old=card('internet-box',{model:'deco'},[],'en');ok('legacy Deco alias still M4',old.el._model.label.includes('M4')&&!old.sr.querySelector('.deco-art'));old.el.remove();
+}
+// ASUS exact source-led front profiles and explicit telemetry-only behavior.
+{
+ const keys=['asus_zenwifi_xt8_white','asus_zenwifi_xt8_black','asus_zenwifi_pro_xt12','asus_zenwifi_pro_et12','asus_zenwifi_bq16','asus_rt_ax58u','asus_rt_ax86u','asus_rt_ax88u'];
+ const rate={device_class:'data_rate',unit_of_measurement:'Mbit/s'}, con={device_class:'connectivity'},cfg={entity:'binary_sensor.link',entity_download:'sensor.rx',entity_upload:'sensor.tx',entity_devices:'sensor.clients',entity_reboot:'button.restart',entity_wifi:'switch.wifi',entity_led:'switch.light'};
+ const make=(d,u,link)=>[mk('binary_sensor.link',link,con),mk('sensor.rx',d,rate),mk('sensor.tx',u,rate),mk('sensor.clients',12),mk('button.restart','unknown'),mk('switch.wifi','on'),mk('switch.light','on')];
+ for(const model of keys)for(const compact of [false,true]){
+   const c=card('internet-box',{model,compact,...cfg},make(10,12,'on'),'en'),q=k=>c.sr.querySelector(k),art=q('.asus-cabinet').outerHTML,geo=q('.asus-cabinet').getBBox();
+   ok('ASUS '+model+' compact='+compact+' frontal vector installed',!!art&&geo.width>0&&geo.height>0&&geo.x>=0&&geo.y>=0&&geo.x+geo.width<=300&&geo.y+geo.height<=170);
+   ok('ASUS '+model+' two valid measured rates animate abstract indicators',q('.asus-rx').style.display!=='none'&&q('.asus-tx').style.display!=='none');
+   ok('ASUS '+model+' valid device count, no native hardware controls',!q('.tile[data-k="devices"]').classList.contains('hide')&&q('#ibctrls').classList.contains('hide'));
+   c.el._cmd('reboot');c.el._cmd('wifi');c.el._cmd('led');ok('ASUS '+model+' no synthetic service calls',c.h.calls.length===0);
+   for(const [d,u,link] of [[0,0,'on'],['unknown','unavailable','unknown'],[10,12,'off'],[-1,-2,'on'],['10 bogus','12 bogus','on']]){
+    c.el.hass=hassOf(make(d,u,link),'en');ok('ASUS '+model+' rejects inactive or malformed traffic '+d+' '+link,q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none');ok('ASUS '+model+' physical drawing is state invariant',q('.asus-cabinet').outerHTML===art);ok('ASUS '+model+' inactive traffic also stops hidden CSS animations',q('.asus-art').getAnimations({subtree:true}).length===0);
+   }
+   const h=hassOf(make(12,12,'on'),'en');h.entities={'sensor.rx':{platform:'asuswrt',translation_key:'upload_speed'},'sensor.tx':{platform:'asuswrt',translation_key:'download_speed'}};c.el.hass=h;ok('ASUS '+model+' rejects opposite native rate keys',q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none');
+   c.el.hass=hassOf([mk('binary_sensor.link','unknown',con),mk('sensor.rx',100,{device_class:'data_size',unit_of_measurement:'GB'}),mk('sensor.tx',100,{unit_of_measurement:'Mbit/s'}),mk('sensor.clients','oops')],'en');ok('ASUS '+model+' rejects counters and unknown unit/class',q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none'&&q('.tile[data-k="devices"]').classList.contains('hide'));
+   c.el.remove();
+ }
+ const u=card('internet-box',{model:keys[0],entity_download:'sensor.rx'},[mk('sensor.rx',12,rate)],'en');ok('ASUS unreported connectivity badge hidden; measurement still separate',u.sr.getElementById('ibbadge').style.display==='none'&&u.sr.querySelector('.asus-rx').style.display!=='none');u.el.remove();
+}
+
+// Exact ZWA-2 controller front. The source is explicit reported bridge/link/controller state, not radio traffic.
+{
+ const M=[['ha_zbt1','zbt1','blue',false,'Home Assistant Connect ZBT-1',['ZBT-1','NC-ZBT-9710']],['ha_zbt2','zbt2','white',false,'Home Assistant Connect ZBT-2',['ZBT-2']],['smlight_slzb06m','slzb06','charcoal',true,'SMLIGHT SLZB-06M',['SLZB-06M']],['smlight_slzb06p7','slzb06','charcoal',true,'SMLIGHT SLZB-06P7',['SLZB-06P7']],['smlight_slzb07','slzb07','charcoal',false,'SMLIGHT SLZB-07',['SLZB-07']]];
+ const b='binary_sensor.bridge',e='binary_sensor.ethernet',w='binary_sensor.wifi',tc='sensor.core',tz='sensor.radio',ram='sensor.ram',up='sensor.uptime',ctrl='sensor.controller',button='button.restart';
+ const emit=(s,id=b,dc='connectivity')=>mk(id,s,{device_class:dc});
+ const native=[mk(tc,41.5,{device_class:'temperature',unit_of_measurement:'°C'}),mk(tz,36.2,{device_class:'temperature',unit_of_measurement:'°C'}),mk(ram,124,{device_class:'data_size',unit_of_measurement:'kB'}),mk(up,new Date(Date.now()-3600000).toISOString(),{device_class:'timestamp',friendly_name:'Core uptime'})];
+ const registry={[b]:{platform:'mqtt',device_id:'bridge'},[e]:{platform:'smlight',translation_key:'ethernet',device_id:'sm'},[w]:{platform:'smlight',translation_key:'wifi',device_id:'sm'},[tc]:{platform:'smlight',translation_key:'core_temperature',device_id:'sm'},[tz]:{platform:'smlight',translation_key:'zigbee_temperature',device_id:'sm'},[ram]:{platform:'smlight',translation_key:'ram_usage',device_id:'sm'},[up]:{platform:'smlight',translation_key:'core_uptime',device_id:'sm'},[ctrl]:{platform:'zwave_js',translation_key:'controller_status',device_id:'zwa'}};
+ const h=(model,states,override={})=>Object.assign(hassOf(states,'en'),{entities:{...registry},devices:{bridge:{manufacturer:'Zigbee2MQTT',model:'Bridge'},sm:{manufacturer:'SMLIGHT',model},zwa:{model:'Connect ZWA-2'}},...override});
+ const cfg={entity_connection:b,entity_ethernet:e,entity_wifi:w,entity_temp_core:tc,entity_temp_zigbee:tz,entity_ram:ram,entity_uptime:up,entity_restart_core:button,entity_permit_join:'switch.join',tap_action:{action:'toggle'},extra_controls:[button]};
+ const make=(kind,config,H)=>{let el=document.createElement('appliance-'+kind+'-card');el.setConfig(config);document.getElementById('g').appendChild(el);el.style.width='286px';if(config.compact)el.style.height='145px';el.hass=H;return{el,sr:el.shadowRoot,h:H};};
+ const vis=(el)=>el&&!el.classList.contains('hide')&&getComputedStyle(el).display!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bounds=(c,a)=>{const r=a.getBoundingClientRect(),p=c.sr.querySelector('ha-card').getBoundingClientRect(),tiles=c.sr.querySelector('.tiles');return r.width>0&&r.height>0&&r.top>=p.top-1&&r.bottom<=p.bottom+1&&(!vis(tiles)||tiles.getBoundingClientRect().bottom<=p.bottom+1)&&[...a.querySelectorAll('path,rect,circle')].filter(x=>!x.closest('defs')&&getComputedStyle(x).display!=='none').every(x=>{const q=x.getBoundingClientRect();return q.left>=r.left-2&&q.right<=r.right+2&&q.top>=r.top-2&&q.bottom<=r.bottom+2;});};
+ for(const x of ['ha_zwa2','ZWA-2','Home Assistant Connect ZWA-2']){const c=make('gateway',{model:x.toUpperCase(),entity:ctrl},h('',[mk(ctrl,'ready')]));ok('ZWA-2 exact alias '+x,c.sr.querySelector('.zwa2-exact-art')?.dataset.model==='ha_zwa2');c.el.remove();}
+ for(const compact of [false,true]){
+  const artSet=new Set(),icons=new Set();
+  for(const s of ['ready','jammed','unresponsive','unknown','unavailable','alive','off']){
+   const c=make('gateway',{model:'ha_zwa2',entity:ctrl,compact,entity_restart:button,entity_devices:'sensor.devices',extra_controls:[button],tap_action:{action:'toggle'}},h('',[mk(ctrl,s),mk(button,'unknown'),mk('sensor.devices','99')]));
+   const a=c.sr.querySelector('.zwa2-exact-art'),st=['ready','jammed','unresponsive','unknown','unavailable'].includes(s)?s:'unknown',r=c.sr.querySelector('ha-card');
+   ok('ZWA-2 '+compact+' '+s+' native controller status and exact front',a.dataset.finish==='white'&&r.classList.contains(st));
+   ok('ZWA-2 '+compact+' '+s+' only external fault cue',getComputedStyle(a.querySelector('.zwa2-exact-cue>circle')).animationName===(['jammed','unresponsive'].includes(st)&&!reduced?'zwa2-warning':'none')&&!a.querySelector('.led,.wave,.photo'));
+   if(['ready','jammed','unresponsive','unknown','unavailable'].includes(s))icons.add(a.querySelector('.zwa2-exact-symbol').getAttribute('d'));artSet.add(a.querySelector('.zwa2-body').innerHTML);
+   let more=0;c.el.addEventListener('hass-more-info',()=>more++);a.dispatchEvent(new MouseEvent('click',{bubbles:true}));c.sr.querySelector('#gwctrls button').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ok('ZWA-2 '+compact+' '+s+' no unrelated counts or controls',!vis(c.sr.getElementById('gwctrls'))&&[...c.sr.querySelectorAll('.tile')].every(t=>!vis(t))&&more===1&&!c.h.calls.length);
+   ok('ZWA-2 '+compact+' '+s+' actual bounds',bounds(c,a));c.el.remove();
+  }
+  ok('ZWA-2 '+compact+' five actual status cues, same hardware',icons.size===5&&artSet.size===1);
+  const H=h('',[mk(ctrl,'ready')]);H.entities[ctrl]={platform:'zwave_js',translation_key:'node_status'};const c=make('gateway',{model:'ha_zwa2',entity:ctrl,compact},H);ok('ZWA-2 '+compact+' noncontroller node rejected',c.sr.querySelector('ha-card').classList.contains('unknown'));c.el.remove();
+  const q=make('gateway',{model:'ha_zwa2',entity:ctrl,compact,animations:false},h('',[mk(ctrl,'jammed')]));ok('ZWA-2 '+compact+' explicit no animation',getComputedStyle(q.sr.querySelector('.zwa2-exact-cue>circle')).animationName==='none');q.el.remove();
+ }
+ const z=make('gateway',{model:'zwave_stick',entity:ctrl},h('',[mk(ctrl,'ready')]));ok('Existing Aeotec Z-Stick 7 photo retained',!!z.sr.querySelector('image.photo')&&!z.sr.querySelector('.zwa2-exact-art'));z.el.remove();
+}
+
+// Shelly gateways: no integration-wide inferred availability or restart.
+{
+ for(const model of ['shelly_blu_gateway','shelly_blu_gateway_gen3','shelly_ir_controller_gen4'])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'binary_sensor.link',entity_restart:'button.restart',integration:'shelly',tap_action:{action:'toggle'}};
+   const states=(v,dc='connectivity')=>[mk('binary_sensor.link',v,{device_class:dc}),mk('button.restart','unknown'),mk('switch.decoy','on')];
+   const c=card('gateway',cfg,states('on'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('.shelly-gateway-art').dataset.view===view);
+   for(const [v,k] of [['on','online'],['off','offline'],['unknown','unknown'],['unavailable','unavailable']]){
+    const h=hassOf(states(v),'en');c.el.hass=h;q('#gwctrls button').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ck('explicit link '+v,q('ha-card').classList.contains(k)&&q('#gwctrls').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('wrong connection class',q('ha-card').classList.contains('unavailable'));c.el.remove();
+ }
+}
+
+// Gateway combined picker and strict named read-only telemetry.
+{
+ const model='shelly_blu_gateway',c=card('gateway',{model:model.toUpperCase(),entity:'binary_sensor.link',entity_restart:'button.restart',extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[mk('binary_sensor.link','on',{device_class:'connectivity',assumed_state:true}),mk('switch.bad','on')],'en');
+ ok('Shelly uppercase model and assumed state rejected',c.sr.querySelector('.shelly-gateway-art')&&c.sr.querySelector('ha-card.unavailable')&&!c.el._c.extra_controls&&!c.el._c.tap_action);c.el.remove();
+ for(const m of ['ha_zwa2',model,'tahoma_switch']){const ed=document.createElement('appliance-gateway-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:m});const f=ed.querySelector('ha-form').schema,opts=f.find(x=>x.name==='model').selector.select.options.map(x=>x.value);ok('Combined gateway unique model list '+m,new Set(opts).size===opts.length&&['ha_zwa2','shelly_blu_gateway','shelly_blu_gateway_gen3','shelly_ir_controller_gen4','zwave_stick','ring_extender_2'].every(x=>opts.includes(x)));}
+}
+// Exact Home Assistant and SMLIGHT coordinator fronts. The source is explicit reported bridge/link/controller state, not radio traffic.
+{
+ const M=[['ha_zbt1','zbt1','blue',false,'Home Assistant Connect ZBT-1',['ZBT-1','NC-ZBT-9710']],['ha_zbt2','zbt2','white',false,'Home Assistant Connect ZBT-2',['ZBT-2']],['smlight_slzb06m','slzb06','charcoal',true,'SMLIGHT SLZB-06M',['SLZB-06M']],['smlight_slzb06p7','slzb06','charcoal',true,'SMLIGHT SLZB-06P7',['SLZB-06P7']],['smlight_slzb07','slzb07','charcoal',false,'SMLIGHT SLZB-07',['SLZB-07']]];
+ const b='binary_sensor.bridge',e='binary_sensor.ethernet',w='binary_sensor.wifi',tc='sensor.core',tz='sensor.radio',ram='sensor.ram',up='sensor.uptime',ctrl='sensor.controller',button='button.restart';
+ const emit=(s,id=b,dc='connectivity')=>mk(id,s,{device_class:dc});
+ const native=[mk(tc,41.5,{device_class:'temperature',unit_of_measurement:'°C'}),mk(tz,36.2,{device_class:'temperature',unit_of_measurement:'°C'}),mk(ram,124,{device_class:'data_size',unit_of_measurement:'kB'}),mk(up,new Date(Date.now()-3600000).toISOString(),{device_class:'timestamp',friendly_name:'Core uptime'})];
+ const registry={[b]:{platform:'mqtt',device_id:'bridge'},[e]:{platform:'smlight',translation_key:'ethernet',device_id:'sm'},[w]:{platform:'smlight',translation_key:'wifi',device_id:'sm'},[tc]:{platform:'smlight',translation_key:'core_temperature',device_id:'sm'},[tz]:{platform:'smlight',translation_key:'zigbee_temperature',device_id:'sm'},[ram]:{platform:'smlight',translation_key:'ram_usage',device_id:'sm'},[up]:{platform:'smlight',translation_key:'core_uptime',device_id:'sm'},[ctrl]:{platform:'zwave_js',translation_key:'controller_status',device_id:'zwa'}};
+ const h=(model,states,override={})=>Object.assign(hassOf(states,'en'),{entities:{...registry},devices:{bridge:{manufacturer:'Zigbee2MQTT',model:'Bridge'},sm:{manufacturer:'SMLIGHT',model},zwa:{model:'Connect ZWA-2'}},...override});
+ const cfg={entity_connection:b,entity_ethernet:e,entity_wifi:w,entity_temp_core:tc,entity_temp_zigbee:tz,entity_ram:ram,entity_uptime:up,entity_restart_core:button,entity_permit_join:'switch.join',tap_action:{action:'toggle'},extra_controls:[button]};
+ const make=(kind,config,H)=>{let el=document.createElement('appliance-'+kind+'-card');el.setConfig(config);document.getElementById('g').appendChild(el);el.style.width='286px';if(config.compact)el.style.height='145px';el.hass=H;return{el,sr:el.shadowRoot,h:H};};
+ const vis=(el)=>el&&!el.classList.contains('hide')&&getComputedStyle(el).display!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bounds=(c,a)=>{const r=a.getBoundingClientRect(),p=c.sr.querySelector('ha-card').getBoundingClientRect(),tiles=c.sr.querySelector('.tiles');return r.width>0&&r.height>0&&r.top>=p.top-1&&r.bottom<=p.bottom+1&&(!vis(tiles)||tiles.getBoundingClientRect().bottom<=p.bottom+1)&&[...a.querySelectorAll('path,rect,circle')].filter(x=>!x.closest('defs')&&getComputedStyle(x).display!=='none').every(x=>{const q=x.getBoundingClientRect();return q.left>=r.left-2&&q.right<=r.right+2&&q.top>=r.top-2&&q.bottom<=r.bottom+2;});};
+ for(const [model,profile,finish,hasNative,label,aliases] of M){
+  for(const x of [model,label,...aliases]){const c=make('zigbee-coordinator',{model:x.toUpperCase(),entity_connection:b},h(label,[emit('on')]));ok(model+' exact alias '+x,c.sr.querySelector('.zc-exact-art')?.dataset.model===model);c.el.remove();}
+  for(const compact of [false,true]){
+   const artSet=new Set(),icons=new Set();
+   for(const s of ['on','off','unknown','unavailable']){
+    const H=h(label,[emit(s),emit('on',e),emit('off',w),...native,mk(button,'unknown')]);
+    const c=make('zigbee-coordinator',{...cfg,model,compact},H),a=c.sr.querySelector('.zc-exact-art'),st={on:'online',off:'offline',unknown:'unknown',unavailable:'unavailable'}[s],r=c.sr.querySelector('ha-card'),badge=c.sr.querySelector('#zcbadge');
+    ok(model+' '+compact+' '+s+' exact front and selected bridge',a?.dataset.profile===profile&&a.dataset.finish===finish&&r.classList.contains(st)&&r.classList.contains('bridge')&&badge.textContent.startsWith('Zigbee2MQTT: '));
+    artSet.add(a.querySelector('.zc-body').innerHTML);icons.add(a.querySelector('.zc-exact-symbol').getAttribute('d'));
+    ok(model+' '+compact+' '+s+' actual cue only',getComputedStyle(a.querySelector('.zc-exact-cue>circle')).animationName===(s==='off'&&!reduced?'zc-exact-warning':'none')&&!a.querySelector('.led,.wave,.photo'));
+    const tiles=[...c.sr.querySelectorAll('.tile')].filter(vis),v=key=>c.sr.querySelector('.tile[data-k="'+key+'"] .v').textContent;
+    ok(model+' '+compact+' '+s+' only genuine supported native tiles',hasNative?tiles.length===4&&(!compact||c.sr.querySelector('.tile[data-k="temp_zigbee"] .lbl').textContent==='Zigbee')&&v('temp_core')==='41.5°C'&&v('temp_zigbee')==='36.2°C'&&v('ram')==='124kB'&&v('uptime')!=='--':tiles.length===0);
+    c.el._cmd('join');c.el._cmd('restart_core');c.el._cmd('restart_zigbee');let more=0;c.el.addEventListener('hass-more-info',()=>more++);a.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ok(model+' '+compact+' '+s+' read only',!vis(c.sr.getElementById('zcctrls'))&&!c.h.calls.length&&more===1);
+    ok(model+' '+compact+' '+s+' bounded art and tiles',bounds(c,a));c.el.remove();
+   }
+   ok(model+' '+compact+' distinct cue, stationary same art',icons.size===4&&artSet.size===1);
+   const c=make('zigbee-coordinator',{...cfg,model,compact,entity_connection:'',animations:false},h(label,[emit('on',e),emit('off',w),...native]));const r=c.sr.querySelector('ha-card'),a=c.sr.querySelector('.zc-exact-art');
+   ok(model+' '+compact+' native Ethernet only if supported',r.classList.contains(hasNative?'ethernet':'bridge')&&r.classList.contains(hasNative?'online':'unknown')&&getComputedStyle(a.querySelector('.zc-exact-cue>circle')).animationName==='none');c.el.remove();
+   const wC=make('zigbee-coordinator',{...cfg,model,compact,entity_connection:'',entity_ethernet:''},h(label,[emit('off',w),...native]));ok(model+' '+compact+' native WiFi only if supported',wC.sr.querySelector('ha-card').classList.contains(hasNative?'wifi':'bridge')&&wC.sr.querySelector('ha-card').classList.contains(hasNative?'offline':'unknown'));wC.el.remove();
+   const wrong=h(label,[emit('on'),...native]);wrong.entities[b]={platform:'template'};const q=make('zigbee-coordinator',{...cfg,model,compact},wrong);ok(model+' '+compact+' unrelated bridge rejected',q.sr.querySelector('ha-card').classList.contains('unknown'));q.el.remove();
+  }
+  const ed=document.createElement('appliance-zigbee-coordinator-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});document.getElementById('g').appendChild(ed);const f=ed.querySelector('ha-form').schema.flatMap(x=>x.schema||[x]);ok(model+' exact read-only model editor',f.find(x=>x.name==='model').selector.select.options.some(x=>x.value===model)&&!f.some(x=>['entity_restart_core','entity_permit_join','extra_controls','tap_action'].includes(x.name))&&f.some(x=>x.name==='entity_temp_core')===hasNative);ed.remove();
+ }
+ const a=make('zigbee-coordinator',{model:'slzb06',entity_connection:b},h('',[emit('on')]));ok('Existing SLZB06 generic photo retained',!!a.sr.querySelector('image.photo')&&!a.sr.querySelector('.zc-exact-art'));a.el.remove();
+}
+
+// SONOFF coordinator device-specific native state and RSSI only.
+{
+ for(const model of ['sonoff_zbdongle_e','sonoff_zbdongle_p']){
+  const c=card('zigbee-coordinator',{model,entity_connection:'binary_sensor.own'},[mk('binary_sensor.own','on')],'en');
+  for(const [state,want] of [['on','online'],['off','offline'],['unknown','unknown'],['unavailable','unavailable']]){
+   const h=hassOf([mk('binary_sensor.own',state),mk('binary_sensor.child','on')],'en');c.el.hass=h;
+   ok(model+' own '+state,c.el._state()===want&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+ for(const id of ['mp10','pp10','lmg21','m','pmg24'])for(const compact of [false,true]){
+  const model='sonoff_dongle_'+id,cfg={model,compact,entity_connection:'binary_sensor.own',entity_permit_join:'switch.join'};
+  const c=card('zigbee-coordinator',cfg,[],'en');
+  ok(model+' front',c.el.shadowRoot.querySelector('svg[data-view="front"] [data-case]')?.dataset.case===id.toUpperCase());
+  for(const [state,expected,attrs] of [['off','offline'],['on','online',{device_class:'connectivity'}],['unknown','unknown'],['unavailable','unavailable'],['on','unknown',{assumed_state:true}],['on','unknown',{device_class:'motion'}],['on','online']]){
+   const h=hassOf([mk('binary_sensor.own',state,attrs||{}),mk('switch.join','on')],'en');c.el.hass=h;c.el._cmd('join');
+   ok(model+' '+expected,c.el._state()===expected&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+
+ const ed=document.createElement('appliance-zigbee-coordinator-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'sonoff_zbbridge_p',entity_rssi:'sensor.own'});const form=ed.querySelector('ha-form'),fields=form.schema.map(e=>e.name);ok('SONOFF ZBBridge-P exact option and explicit RSSI only',form.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value==='sonoff_zbbridge_p').length===1&&fields.includes('entity_rssi')&&!fields.includes('entity_connection'));
+ for(const compact of [true,false]){
+  const c=card('zigbee-coordinator',{compact,model:'sonoff_zbbridge_p',entity_rssi:'sensor.rssi',entity_permit_join:'switch.join'},[],'en');
+  for(const [s,u,w] of [['-72','dBm','reading'],['-51','W','unknown'],['-51junk','dBm','unknown'],['unknown','dBm','unknown'],['unavailable','dBm','unavailable'],['-66','dBm','reading']]){
+   const h=hassOf([mk('sensor.rssi',s,{unit_of_measurement:u}),mk('switch.join','on')],'en');c.el.hass=h;c.el._cmd('join');
+   const r=c.el.shadowRoot;
+   ok('RSSI '+s,r.querySelector('output').dataset.state===w&&!r.querySelector('button')&&!h.calls.length);
+  }
+  c.el.remove();
+ }
+
+}
+
+// Coordinator combined picker and direct-command / unrelated bridge protection.
+{
+ const models=['ha_zbt1','ha_zbt2','smlight_slzb06m','smlight_slzb06p7','smlight_slzb07','sonoff_zbdongle_e','sonoff_zbdongle_p','sonoff_dongle_mp10','sonoff_dongle_pp10','sonoff_dongle_m','sonoff_dongle_lmg21','sonoff_dongle_pmg24','sonoff_zbbridge_p'];
+ for(const model of models){
+  const ed=document.createElement('appliance-zigbee-coordinator-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});const f=ed.querySelector('ha-form').schema.flatMap(x=>x.schema||[x]),opts=f.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+  ok(model+' combined editor keys and read only',new Set(opts).size===14&&models.every(m=>opts.includes(m))&&opts.includes('slzb06')&&!f.some(x=>['entity_permit_join','entity_restart_core','entity_restart_zigbee','extra_controls','tap_action'].includes(x.name)));
+ }
+ for(const model of ['sonoff_zbdongle_e','sonoff_zbdongle_p','sonoff_dongle_mp10']){
+  const c=card('zigbee-coordinator',{model,entity_connection:'binary_sensor.own',entity_permit_join:'switch.join',entity_restart_core:'button.restart',extra_controls:['switch.join']},[],'en');
+  const h=hassOf([mk('binary_sensor.own','on',{device_class:'connectivity'}),mk('switch.join','on'),mk('button.restart','unknown')],'en');h.entities={'binary_sensor.own':{platform:'template'}};c.el.hass=h;c.el._cmd('join');c.el._cmd('restart_core');
+  ok(model+' wrong integration and explicit command blocked',c.el._state()==='unknown'&&!h.calls.length&&!c.el._c.extra_controls);c.el.remove();
+ }
+}
+// Compact native gateway: preserve physical artwork at ordinary narrow auto-height.
+{
+ for(const model of ['shelly_blu_gateway','shelly_blu_gateway_gen3','shelly_ir_controller_gen4'])for(const view of ['front','side']){
+   const c=card('gateway',{model,view,compact:true,entity:'binary_sensor.link'},[mk('binary_sensor.link','on',{device_class:'connectivity'})],'en');
+   c.el.style.width='160px';c.el.style.height='auto';
+   const q=c.sr.querySelector('svg.shelly-gateway-art').getBoundingClientRect(),r=c.sr.querySelector('ha-card').getBoundingClientRect();
+   ok(model+' 160px compact '+view+' correct noncollapsed physical front',q.width>=110&&q.height>=70&&q.top>=r.top-1&&q.bottom<=r.bottom+1);
+   c.el.remove();
+ }
+}
+// Hayward AquaLogic native exact local controller panel diagnostic text
+{const models=['hayward_aqualogic_p4','hayward_prologic_p4','hayward_prologic_ps4'];
+ const cfg={entity_hy_status:'sensor.aqualogic_status',entity:'switch.pump',entity_restart:'button.restart',extra_controls:[{entity:'switch.pump'}],tap_action:{action:'call-service',service:'switch.turn_on'},integration:'aqualogic'};
+ const make=(model,state,o={})=>card('gateway',{...cfg,model,...o},[mk('sensor.aqualogic_status',state),mk('switch.pump','on'),mk('button.restart','unknown')],'en');
+ const E=[['OK','ok','Reported OK'],['Check System','check','Check System'],['No Flow','check','No Flow'],['unavailable','unavailable','Unavailable'],['unknown','unknown','Unknown'],['on','unknown','Unknown'],['23','unknown','Unknown'],['<img src=x>','check','<img src=x>']];
+ for(const m of models)for(const [st,k,t] of E){const {el,sr,h}=make(m,st),ind=sr.querySelector('.hy-indicator');ok('Hayward AquaLogic native '+m+' '+st,ind.dataset.state===k&&sr.querySelector('.hy-status').textContent===t&&!!sr.querySelector('.hy-portrait')&&!sr.querySelector('button,img,.wave,.led,.ctrls,.tile')&&h.calls.length===0,JSON.stringify({status:ind.dataset.state,label:sr.querySelector('.hy-status').textContent}));el.remove();}
+ const a=make(models[0],'Check System',{entity_hy_status:'switch.pump'});await new Promise(r=>setTimeout(r,20));ok('Hayward AquaLogic native wrong domain and unsafe generic control ignored',a.sr.querySelector('.hy-indicator').dataset.state==='unknown'&&!a.sr.querySelector('button')&&a.h.calls.length===0);a.el.remove();
+ const b=make(models[0],'Check System',{animations:false,show_status:false});ok('Hayward AquaLogic native explicit reduced animation and status settings',b.sr.querySelector('ha-card').classList.contains('noanim')&&b.sr.querySelector('.hy-status').hidden);b.el.remove();
+ const ed=document.createElement('appliance-gateway-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-gateway-card',model:models[0]});const form=ed.querySelector('ha-form').schema,opts=form.find(f=>f.name==='model').selector.select.options;ok('Hayward AquaLogic native exact model options & read-only editor',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='hue_bridge')&&form.some(f=>f.name==='entity_hy_status')&&!form.some(f=>['entity_restart','extra_controls','entity','integration','tap_action'].includes(f.name)));
+}
+// Pentair ScreenLogic native controller fronts: controller diagnostic only
+{const models=['pentair_easytouch2_8','pentair_easytouch2_8p','pentair_easytouch2_4','pentair_easytouch2_4p','pentair_easytouch2_pl4','pentair_easytouch2_psl4','pentair_intellitouch_i5_3s','pentair_intellitouch_i7_3','pentair_intellitouch_i9_3','pentair_intellitouch_i9_3s','pentair_intellitouch_i10_3d'];
+ const cfg={entity_pe_state:'sensor.controller_state',entity:'switch.pump',entity_restart:'button.restart',extra_controls:[{entity:'switch.pump'}],tap_action:{action:'call-service',service:'switch.turn_on'},integration:'screenlogic'};
+ const make=(model,state,o={})=>card('gateway',{...cfg,model,...o},[mk('sensor.controller_state',state,{device_class:'enum'}),mk('switch.pump','on'),mk('button.restart','unknown')],'en');
+ const E=[['ready','ready','Ready'],['sync','sync','Synchronizing'],['service','service','Service mode'],['unavailable','unavailable','Unavailable'],['unknown','unknown','Unknown'],['charging','unknown','Unknown'],['on','unknown','Unknown']];
+ for(const m of models)for(const [st,k,t] of E){const {el,sr,h}=make(m,st),ind=sr.querySelector('.pe-indicator');ok('Pentair ScreenLogic native '+m+' '+st,ind.dataset.state===k&&sr.querySelector('.pe-status').textContent===t&&!!sr.querySelector('.pe-portrait')&&!sr.querySelector('button,.wave,.led,.ctrls,.tile')&&h.calls.length===0,JSON.stringify({status:ind.dataset.state,label:sr.querySelector('.pe-status').textContent}));el.remove();}
+ const a=make(models[0],'sync',{entity_pe_state:'switch.pump'});await new Promise(r=>setTimeout(r,20));ok('Pentair ScreenLogic native wrong domain and unsafe generic control ignored',a.sr.querySelector('.pe-indicator').dataset.state==='unknown'&&!a.sr.querySelector('button')&&a.h.calls.length===0);a.el.remove();
+ const b=make(models[0],'sync',{animations:false,show_status:false});ok('Pentair ScreenLogic native explicit reduced animation and status settings',b.sr.querySelector('ha-card').classList.contains('noanim')&&b.sr.querySelector('.pe-status').hidden);b.el.remove();
+ const ed=document.createElement('appliance-gateway-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-gateway-card',model:models[0]});const form=ed.querySelector('ha-form').schema,opts=form.find(f=>f.name==='model').selector.select.options;ok('Pentair ScreenLogic native exact model options & read-only editor',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='hue_bridge')&&form.some(f=>f.name==='entity_pe_state')&&!form.some(f=>['entity_restart','extra_controls','entity','integration','tap_action'].includes(f.name)));
+}
+// Sure Petcare native read-only models — exact front and actual reported states
+{
+ const states=(a,b,c,conn='on',battery='42')=>[mk('lock.sure_all',a),mk('lock.sure_in',b),mk('lock.sure_out',c),mk('binary_sensor.sure_online',conn,{device_class:'connectivity'}),mk('sensor.sure_battery',battery,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.motion','on'),mk('binary_sensor.pet','on')];
+ const q=card('gateway',{model:'surepetcare_hub_white',entity:'binary_sensor.sure_online',entity_restart:'button.restart',integration:'surepetcare',extra_controls:['button.restart'],tap_action:{action:'call-service',service:'button.press'}},states('unlocked','unlocked','unlocked'),'en');
+ for(const [conn,kind] of [['on','online'],['off','offline'],['unknown','unavailable'],['unavailable','unavailable'],['true','unavailable']]){
+  const h=hassOf(states('unlocked','unlocked','unlocked',conn),'en');h.entities={x:{platform:'surepetcare',entity_id:'sensor.sure_battery',device_id:'s'}};
+  q.el.hass=h; const r=q.sr;ok('Sure Petcare native hub front and state '+conn,r.querySelector('svg').dataset.model==='surepetcare_hub_white'&&r.querySelector('ha-card').classList.contains(kind));
+  ok('Sure Petcare native hub no inferred activity or controls '+conn,!r.querySelector('.wave,.led,.tx')&&r.querySelector('[data-k="devices"]').classList.contains('hide')&&!q.el._c.tap_action&&!q.el._c.extra_controls.length);
+  r.querySelector('#gwctrls button').click();ok('Sure Petcare native hub command guard '+conn,h.calls.length===0);
+ }
+ q.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

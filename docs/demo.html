@@ -1355,6 +1355,12 @@ const SCEN = [
       range(ctl, 'Réserve osmolation', 'sensor.demo_reef_ato', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
       set('sensor.demo_reef_orp', 380, { unit_of_measurement: 'mV' }); set('sensor.demo_reef_ca', 430, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_mg', 1350, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_no3', 5, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_power', 186, W);
     } },
+  { kind: 'internet-box', title: 'MikroTik L009UiGS-2HaxD-IN', lang: true,
+    cfg: { model: 'mikrotik_l009_wifi', entity_cpu: 'sensor.demo_mikrotik_cpu', entity_memory: 'sensor.demo_mikrotik_memory' },
+    build(ctl) {
+      range(ctl, 'Charge du processeur', 'sensor.demo_mikrotik_cpu', 0, 100, 1, 28, '%', { unit_of_measurement: '%', state_class: 'measurement' });
+      range(ctl, 'Mémoire utilisée', 'sensor.demo_mikrotik_memory', 0, 100, 1, 54, '%', { unit_of_measurement: '%', state_class: 'measurement' });
+    } },
   { kind: 'internet-box', title: 'Box internet (Freebox Pop)', lang: true,
     cfg: { model: 'freebox_pop', entity: 'binary_sensor.demo_box_online', entity_download: 'sensor.demo_box_down', entity_upload: 'sensor.demo_box_up', entity_wifi: 'switch.demo_box_wifi' },
     build(ctl) {

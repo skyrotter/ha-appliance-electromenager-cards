@@ -3425,6 +3425,7 @@
     "salt_days": "Tuz kalan süre"
   },
   "internet_box": {
+    "today": "Bugün",
     "name": "İnternet modemi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",
@@ -3489,7 +3490,11 @@
     "v_front": "Önden",
     "v_side": "Yandan",
     "air_entity": "Telsizin herhangi bir varlığı: kart diğerlerini bulur",
-    "more": "Kart farklı varlıklar kullanacaksa diğer varlıklar"
+    "more": "Kart farklı varlıklar kullanacaksa diğer varlıklar",
+    "v_top": "Üstten görünüm",
+    "v_rear": "Arka",
+    "omada_managed_externally": "Harici yönetiliyor",
+    "omada_wan": "Eşlenen WAN çevrimiçi algılama"
   },
   "pet_feeder": {
     "name": "Mama kabı",
@@ -3923,6 +3928,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Bilinmiyor",
     "name": "Zigbee koordinatör",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",
@@ -5344,6 +5350,21 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "pe_ready": "Hazır",
+    "pe_sync": "Eşitleniyor",
+    "pe_service": "Servis modu",
+    "pe_controller_state": "Kontrolörün bildirdiği durum",
+    "f_entity_pe_state": "Pentair kontrolör durum sensörü",
+    "pe_unknown": "Bilinmiyor",
+    "pe_unavailable": "Kullanılamıyor",
+    "hy_controller_status": "Son bildirilen kontrolör tanı durumu",
+    "f_entity_hy_status": "AquaLogic kontrolör durum sensörü",
+    "hy_ok": "OK bildirildi",
+    "hy_unknown": "Bilinmiyor",
+    "hy_unavailable": "Kullanılamıyor",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

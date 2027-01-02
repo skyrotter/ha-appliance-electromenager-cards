@@ -3705,6 +3705,21 @@
     "f_auto_entities": "Az eszköz többi érzékelőjének keresése"
   },
   "gateway": {
+    "pe_ready": "Kész",
+    "pe_sync": "Szinkronizálás",
+    "pe_service": "Szervizmód",
+    "pe_controller_state": "Vezérlő által jelentett állapot",
+    "f_entity_pe_state": "Pentair vezérlő állapotérzékelő",
+    "pe_unknown": "Ismeretlen",
+    "pe_unavailable": "Nem elérhető",
+    "hy_controller_status": "Utolsó jelentett vezérlődiagnosztika",
+    "f_entity_hy_status": "AquaLogic vezérlő állapotérzékelő",
+    "hy_ok": "Jelentett OK",
+    "hy_unknown": "Ismeretlen",
+    "hy_unavailable": "Nem elérhető",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Okosotthon-átjáró",
     "online": "Online",
     "offline": "Offline",
@@ -4115,6 +4130,7 @@
     "power": "Teljesítmény"
   },
   "internet_box": {
+    "today": "Ma",
     "name": "Internet box",
     "online": "Online",
     "offline": "Offline",
@@ -4179,7 +4195,11 @@
     "v_front": "Elölről",
     "v_side": "Oldalról",
     "air_entity": "A rádió bármelyik entitása: a kártya megtalálja a többit",
-    "more": "További entitások, ha a kártya másokat használjon"
+    "more": "További entitások, ha a kártya másokat használjon",
+    "v_top": "Felülnézet",
+    "v_rear": "Hátul",
+    "omada_managed_externally": "Külső kezelésű",
+    "omada_wan": "Hozzárendelt WAN online észlelés"
   },
   "pet_feeder": {
     "name": "Kisállat-etető",
@@ -4613,6 +4633,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ismeretlen",
     "name": "Zigbee koordinátor",
     "online": "Online",
     "offline": "Offline",

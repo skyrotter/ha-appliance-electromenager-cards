@@ -3718,6 +3718,21 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "pe_ready": "Klar",
+    "pe_sync": "Synkroniserer",
+    "pe_service": "Servicemodus",
+    "pe_controller_state": "Kontrollerens rapporterte tilstand",
+    "f_entity_pe_state": "Pentair-kontrollerens tilstandssensor",
+    "pe_unknown": "Ukjent",
+    "pe_unavailable": "Utilgjengelig",
+    "hy_controller_status": "Siste rapporterte kontrollerdiagnose",
+    "f_entity_hy_status": "AquaLogic-kontrollerens tilstandssensor",
+    "hy_ok": "Rapportert OK",
+    "hy_unknown": "Ukjent",
+    "hy_unavailable": "Utilgjengelig",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",
@@ -4226,6 +4241,7 @@
     "power": "Effekt"
   },
   "internet_box": {
+    "today": "I dag",
     "name": "Internettboks",
     "online": "Online",
     "offline": "Offline",
@@ -4290,7 +4306,11 @@
     "v_front": "Forfra",
     "v_side": "Fra siden",
     "air_entity": "En hvilken som helst entitet fra radioen: kortet finner de andre",
-    "more": "Andre entiteter, hvis kortet skal bruke andre"
+    "more": "Andre entiteter, hvis kortet skal bruke andre",
+    "v_top": "Ovenfra",
+    "v_rear": "Bak",
+    "omada_managed_externally": "Administrert eksternt",
+    "omada_wan": "Tilknyttet WAN-nettdeteksjon"
   },
   "pet_feeder": {
     "name": "Automatisk matmater",
@@ -4724,6 +4744,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ukjent",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",

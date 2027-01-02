@@ -3437,6 +3437,21 @@
     "f_auto_entities": "Najít ostatní senzory zařízení"
   },
   "gateway": {
+    "pe_ready": "Připraveno",
+    "pe_sync": "Synchronizace",
+    "pe_service": "Servisní režim",
+    "pe_controller_state": "Stav hlášený řadičem",
+    "f_entity_pe_state": "Senzor stavu řadiče Pentair",
+    "pe_unknown": "Neznámé",
+    "pe_unavailable": "Nedostupné",
+    "hy_controller_status": "Poslední hlášená diagnostika řadiče",
+    "f_entity_hy_status": "Senzor stavu řadiče AquaLogic",
+    "hy_ok": "Hlášeno OK",
+    "hy_unknown": "Neznámé",
+    "hy_unavailable": "Nedostupné",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Brána chytré domácnosti",
     "online": "Online",
     "offline": "Offline",
@@ -4115,6 +4130,7 @@
     "salt_days": "Výdrž soli"
   },
   "internet_box": {
+    "today": "Dnes",
     "name": "Internetový box",
     "online": "Online",
     "offline": "Offline",
@@ -4179,7 +4195,11 @@
     "v_front": "Zepředu",
     "v_side": "Z boku",
     "air_entity": "Libovolná entita rádia: karta najde ostatní",
-    "more": "Další entity, pokud má karta použít jiné"
+    "more": "Další entity, pokud má karta použít jiné",
+    "v_top": "Pohled shora",
+    "v_rear": "Zadní",
+    "omada_managed_externally": "Spravováno externě",
+    "omada_wan": "Přiřazená detekce online WAN"
   },
   "pet_feeder": {
     "name": "Krmítko pro mazlíčky",
@@ -4613,6 +4633,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Neznámé",
     "name": "Koordinátor Zigbee",
     "online": "Online",
     "offline": "Offline",

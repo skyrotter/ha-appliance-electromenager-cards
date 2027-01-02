@@ -3425,6 +3425,7 @@
     "salt_days": "Salt autonomy"
   },
   "internet_box": {
+    "today": "Today",
     "name": "Internet box",
     "online": "Online",
     "offline": "Offline",
@@ -3489,7 +3490,11 @@
     "v_front": "Front",
     "v_side": "Side",
     "air_entity": "Any entity of the radio: the card finds the others",
-    "more": "Other entities, when the card should use different ones"
+    "more": "Other entities, when the card should use different ones",
+    "v_top": "Top",
+    "v_rear": "Rear",
+    "omada_managed_externally": "Managed externally",
+    "omada_wan": "Mapped WAN online detection"
   },
   "pet_feeder": {
     "name": "Pet feeder",
@@ -3923,6 +3928,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Unknown",
     "name": "Zigbee coordinator",
     "online": "Online",
     "offline": "Offline",
@@ -5344,6 +5350,21 @@
     "f_auto_entities": "Find the other sensors of the device"
   },
   "gateway": {
+    "pe_ready": "Ready",
+    "pe_sync": "Synchronizing",
+    "pe_service": "Service mode",
+    "pe_controller_state": "Controller-reported state",
+    "f_entity_pe_state": "Pentair controller state sensor",
+    "pe_unknown": "Unknown",
+    "pe_unavailable": "Unavailable",
+    "hy_controller_status": "Last reported controller diagnostic",
+    "f_entity_hy_status": "AquaLogic controller status sensor",
+    "hy_ok": "Reported OK",
+    "hy_unknown": "Unknown",
+    "hy_unavailable": "Unavailable",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Home automation gateway",
     "online": "Online",
     "offline": "Offline",

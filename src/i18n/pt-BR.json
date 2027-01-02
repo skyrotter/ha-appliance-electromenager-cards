@@ -3397,6 +3397,7 @@
     "salt_days": "Autonomia do sal"
   },
   "internet_box": {
+    "today": "Hoje",
     "name": "Roteador de Internet",
     "online": "Online",
     "offline": "Offline",
@@ -3461,7 +3462,11 @@
     "v_front": "Frente",
     "v_side": "Lateral",
     "air_entity": "Qualquer entidade do rádio: o cartão encontra as outras",
-    "more": "Outras entidades, se o cartão precisar usar outras"
+    "more": "Outras entidades, se o cartão precisar usar outras",
+    "v_top": "Vista superior",
+    "v_rear": "Traseira",
+    "omada_managed_externally": "Gerenciado externamente",
+    "omada_wan": "Detecção online WAN mapeada"
   },
   "pet_feeder": {
     "name": "Alimentador de animais",
@@ -3895,6 +3900,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Desconhecido",
     "name": "Coordenador Zigbee",
     "online": "Conectado",
     "offline": "Desconectado",
@@ -5344,6 +5350,21 @@
     "f_auto_entities": "Encontrar os outros sensores do dispositivo"
   },
   "gateway": {
+    "pe_ready": "Pronto",
+    "pe_sync": "Sincronizando",
+    "pe_service": "Modo de serviço",
+    "pe_controller_state": "Estado informado pelo controlador",
+    "f_entity_pe_state": "Sensor de estado do controlador Pentair",
+    "pe_unknown": "Desconhecido",
+    "pe_unavailable": "Indisponível",
+    "hy_controller_status": "Último diagnóstico informado pelo controlador",
+    "f_entity_hy_status": "Sensor de estado do controlador AquaLogic",
+    "hy_ok": "OK informado",
+    "hy_unknown": "Desconhecido",
+    "hy_unavailable": "Indisponível",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Gateway de automação",
     "online": "Online",
     "offline": "Offline",

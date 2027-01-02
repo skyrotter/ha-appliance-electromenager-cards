@@ -13,7 +13,7 @@
   const TAG = 'appliance-internet-box-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Internet box","online":"Online","offline":"Offline","unavailable":"Unavailable","download":"Download","upload":"Upload","devices":"Devices","wifi":"Wi-Fi","on":"On","off":"Off","reboot":"Restart","reboot_confirm":"Restart the box? The internet connection will be cut for a few minutes.","ping":"Ping","wan_ip":"WAN IP","uptime":"Uptime","cpu":"CPU","memory":"Memory","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Guest Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU temp.","signal":"Signal","data_received":"Received","data_sent":"Sent","no_internet":"No internet","backup_line":"Backup line","disk_problem":"Disk problem","disk_used":"Disk used","capacity":"Recording time","f_entity_wan":"Internet line 1: connected, or a number","f_entity_wan2":"Internet line 2: connected, or a number","f_entity_wan3":"Internet line 3: connected, or a number","f_entity_active_wan":"Internet line in use (WAN1, WAN2…)","f_entity_ping":"Latency of line 1 (ms)","f_entity_ping2":"Latency of line 2 (ms)","f_entity_ping3":"Latency of line 3 (ms)","f_wan_ports":"Ports of the internet lines, e.g. [9, 10]","f_entity_disk_used":"Disk used","f_disks":"Disks","f_entity_disk_problem":"Disk problem","f_entity_capacity":"Recording time","no_link":"No link","link_capacity":"Capacity","capacity_down":"Download capacity","capacity_up":"Upload capacity","distance":"Distance","frequency":"Frequency","ssid":"SSID","antenna_gain":"Antenna gain","network_role":"Network role","radio_role":"Wireless role","radio_mode":"Wireless mode","dhcp_client":"DHCP client","dhcp_server":"DHCP server","dhcp6_server":"DHCPv6 server","pppoe":"PPPoE","port_forwarding":"Port forwarding","link":"Link: connected or not","view":"View","v_front":"Front","v_side":"Side","air_entity":"Any entity of the radio: the card finds the others","more":"Other entities, when the card should use different ones"},"cs":{"name":"Internetový box","online":"Online","offline":"Offline","unavailable":"Nedostupné","download":"Stahování","upload":"Odesílání","devices":"Zařízení","wifi":"Wi-Fi","on":"Zapnuto","off":"Vypnuto","reboot":"Restartovat","reboot_confirm":"Restartovat box? Internetové připojení bude na několik minut přerušeno.","ping":"Ping","wan_ip":"WAN IP","uptime":"Doba provozu","cpu":"CPU","memory":"Paměť","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi pro hosty","wifi_iot":"Wi-Fi IoT","cpu_temp":"Teplota CPU","signal":"Signál","data_received":"Přijato","data_sent":"Odesláno","no_internet":"Bez internetu","backup_line":"Záložní linka","disk_problem":"Problém s diskem","disk_used":"Využitý disk","capacity":"Délka záznamu","f_entity_wan":"Internetová linka 1: připojeno, nebo číslo","f_entity_wan2":"Internetová linka 2: připojeno, nebo číslo","f_entity_wan3":"Internetová linka 3: připojeno, nebo číslo","f_entity_active_wan":"Používaná internetová linka (WAN1, WAN2…)","f_entity_ping":"Odezva linky 1 (ms)","f_entity_ping2":"Odezva linky 2 (ms)","f_entity_ping3":"Odezva linky 3 (ms)","f_wan_ports":"Porty internetových linek, např. [9, 10]","f_entity_disk_used":"Využitý disk","f_disks":"Disky","f_entity_disk_problem":"Problém s diskem","f_entity_capacity":"Délka záznamu","no_link":"Bez spojení","link_capacity":"Kapacita","capacity_down":"Kapacita stahování","capacity_up":"Kapacita odesílání","distance":"Vzdálenost","frequency":"Frekvence","ssid":"SSID","antenna_gain":"Zisk antény","network_role":"Role v síti","radio_role":"Role rádia","radio_mode":"Režim rádia","dhcp_client":"Klient DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Přesměrování portů","link":"Spoj: připojen, nebo ne","view":"Pohled","v_front":"Zepředu","v_side":"Z boku","air_entity":"Libovolná entita rádia: karta najde ostatní","more":"Další entity, pokud má karta použít jiné"},"da":{"name":"Router","online":"Online","offline":"Offline","unavailable":"Utilgængelig","download":"Download","upload":"Upload","devices":"Enheder","wifi":"Wi-Fi","on":"Til","off":"Fra","reboot":"Genstart","reboot_confirm":"Genstart routeren? Internetforbindelsen afbrydes i nogle minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Hukommelse","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gæste-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Modtaget","data_sent":"Sendt","no_internet":"Intet internet","backup_line":"Reservelinje","disk_problem":"Diskproblem","disk_used":"Brugt disk","capacity":"Optagetid","f_entity_wan":"Internetlinje 1: forbundet, eller et tal","f_entity_wan2":"Internetlinje 2: forbundet, eller et tal","f_entity_wan3":"Internetlinje 3: forbundet, eller et tal","f_entity_active_wan":"Internetlinje i brug (WAN1, WAN2…)","f_entity_ping":"Svartid for linje 1 (ms)","f_entity_ping2":"Svartid for linje 2 (ms)","f_entity_ping3":"Svartid for linje 3 (ms)","f_wan_ports":"Porte til internetlinjerne, f.eks. [9, 10]","f_entity_disk_used":"Brugt disk","f_disks":"Diske","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Optagetid","no_link":"Ingen forbindelse","link_capacity":"Kapacitet","capacity_down":"Downloadkapacitet","capacity_up":"Uploadkapacitet","distance":"Afstand","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antenneforstærkning","network_role":"Netværksrolle","radio_role":"Trådløs rolle","radio_mode":"Trådløs tilstand","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portviderestilling","link":"Forbindelse: forbundet eller ej","view":"Visning","v_front":"Forfra","v_side":"Fra siden","air_entity":"En vilkårlig entitet fra radioen: kortet finder de andre","more":"Andre entiteter, hvis kortet skal bruge andre"},"de":{"name":"Internet-Box","online":"Online","offline":"Offline","unavailable":"Nicht verfügbar","download":"Download","upload":"Upload","devices":"Geräte","wifi":"WLAN","on":"Ein","off":"Aus","reboot":"Neustart","reboot_confirm":"Box neu starten? Die Internetverbindung ist einige Minuten unterbrochen.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Betriebszeit","cpu":"CPU","memory":"Speicher","wifi_24":"WLAN 2,4 GHz","wifi_5":"WLAN 5 GHz","wifi_6":"WLAN 6 GHz","wifi_guest":"Gast-WLAN","wifi_iot":"IoT-WLAN","cpu_temp":"CPU-Temp.","signal":"Signal","data_received":"Empfangen","data_sent":"Gesendet","no_internet":"Kein Internet","backup_line":"Ersatzleitung","disk_problem":"Festplattenproblem","disk_used":"Belegter Plattenplatz","capacity":"Aufnahmedauer","f_entity_wan":"Internetleitung 1: verbunden, oder eine Zahl","f_entity_wan2":"Internetleitung 2: verbunden, oder eine Zahl","f_entity_wan3":"Internetleitung 3: verbunden, oder eine Zahl","f_entity_active_wan":"Genutzte Internetleitung (WAN1, WAN2…)","f_entity_ping":"Latenz der Leitung 1 (ms)","f_entity_ping2":"Latenz der Leitung 2 (ms)","f_entity_ping3":"Latenz der Leitung 3 (ms)","f_wan_ports":"Ports der Internetleitungen, z. B. [9, 10]","f_entity_disk_used":"Belegter Plattenplatz","f_disks":"Festplatten","f_entity_disk_problem":"Festplattenproblem","f_entity_capacity":"Aufnahmedauer","no_link":"Keine Verbindung","link_capacity":"Kapazität","capacity_down":"Download-Kapazität","capacity_up":"Upload-Kapazität","distance":"Entfernung","frequency":"Frequenz","ssid":"SSID","antenna_gain":"Antennengewinn","network_role":"Netzwerkrolle","radio_role":"Funkrolle","radio_mode":"Funkmodus","dhcp_client":"DHCP-Client","dhcp_server":"DHCP-Server","dhcp6_server":"DHCPv6-Server","pppoe":"PPPoE","port_forwarding":"Portweiterleitung","link":"Funkstrecke: verbunden oder nicht","view":"Ansicht","v_front":"Vorne","v_side":"Seite","air_entity":"Eine beliebige Entität des Funkgeräts: die Karte findet die übrigen","more":"Weitere Entitäten, wenn die Karte andere verwenden soll"},"es":{"name":"Router de internet","online":"En línea","offline":"Desconectado","unavailable":"No disponible","download":"Descarga","upload":"Subida","devices":"Dispositivos","wifi":"Wi-Fi","on":"Activado","off":"Desactivado","reboot":"Reiniciar","reboot_confirm":"¿Reiniciar el router? La conexión a internet se cortará durante unos minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tiempo en marcha","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de invitados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Señal","data_received":"Recibido","data_sent":"Enviado","no_internet":"Sin internet","backup_line":"Línea de respaldo","disk_problem":"Problema de disco","disk_used":"Disco usado","capacity":"Tiempo de grabación","f_entity_wan":"Línea de internet 1: conectada, o un número","f_entity_wan2":"Línea de internet 2: conectada, o un número","f_entity_wan3":"Línea de internet 3: conectada, o un número","f_entity_active_wan":"Línea de internet en uso (WAN1, WAN2…)","f_entity_ping":"Latencia de la línea 1 (ms)","f_entity_ping2":"Latencia de la línea 2 (ms)","f_entity_ping3":"Latencia de la línea 3 (ms)","f_wan_ports":"Puertos de las líneas de internet, p. ej. [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema de disco","f_entity_capacity":"Tiempo de grabación","no_link":"Sin enlace","link_capacity":"Capacidad","capacity_down":"Capacidad de bajada","capacity_up":"Capacidad de subida","distance":"Distancia","frequency":"Frecuencia","ssid":"SSID","antenna_gain":"Ganancia de antena","network_role":"Función de red","radio_role":"Función inalámbrica","radio_mode":"Modo inalámbrico","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirección de puertos","link":"Enlace: conectado o no","view":"Vista","v_front":"Frente","v_side":"Lateral","air_entity":"Cualquier entidad de la radio: la tarjeta encuentra las demás","more":"Otras entidades, si la tarjeta debe usar otras distintas"},"fr":{"name":"Box internet","online":"En ligne","offline":"Hors ligne","unavailable":"Indisponible","download":"Descendant","upload":"Montant","devices":"Appareils","wifi":"Wi-Fi","on":"Activé","off":"Coupé","reboot":"Redémarrer","reboot_confirm":"Redémarrer la box ? La connexion internet sera coupée quelques minutes.","ping":"Ping","wan_ip":"IP WAN","uptime":"Disponibilité","cpu":"Processeur","memory":"Mémoire","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invités","wifi_iot":"Wi-Fi objets connectés","cpu_temp":"Temp. CPU","signal":"Signal","data_received":"Reçu","data_sent":"Envoyé","no_internet":"Pas d'internet","backup_line":"Ligne de secours","disk_problem":"Problème de disque","disk_used":"Disque utilisé","capacity":"Durée d’enregistrement","f_entity_wan":"Ligne internet 1 : connectée, ou un nombre","f_entity_wan2":"Ligne internet 2 : connectée, ou un nombre","f_entity_wan3":"Ligne internet 3 : connectée, ou un nombre","f_entity_active_wan":"Ligne internet utilisée (WAN1, WAN2…)","f_entity_ping":"Latence de la ligne 1 (ms)","f_entity_ping2":"Latence de la ligne 2 (ms)","f_entity_ping3":"Latence de la ligne 3 (ms)","f_wan_ports":"Ports des lignes internet, ex. [9, 10]","f_entity_disk_used":"Disque utilisé","f_disks":"Disques","f_entity_disk_problem":"Problème de disque","f_entity_capacity":"Durée d’enregistrement","no_link":"Pas de liaison","link_capacity":"Capacité","capacity_down":"Capacité descendante","capacity_up":"Capacité montante","distance":"Distance","frequency":"Fréquence","ssid":"SSID","antenna_gain":"Gain d'antenne","network_role":"Rôle réseau","radio_role":"Rôle radio","radio_mode":"Mode radio","dhcp_client":"Client DHCP","dhcp_server":"Serveur DHCP","dhcp6_server":"Serveur DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirection de ports","link":"Liaison : connectée ou non","view":"Vue","v_front":"Face","v_side":"Côté","air_entity":"N'importe quelle entité de la radio : la carte trouve les autres","more":"Autres entités, si la carte doit en utiliser de différentes"},"hu":{"name":"Internet box","online":"Online","offline":"Offline","unavailable":"Nem elérhető","download":"Letöltés","upload":"Feltöltés","devices":"Eszközök","wifi":"Wi-Fi","on":"Be","off":"Ki","reboot":"Újraindítás","reboot_confirm":"Újraindítod a boxot? Az internetkapcsolat néhány percre megszakad.","ping":"Ping","wan_ip":"WAN IP","uptime":"Üzemidő","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Vendég Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU hőm.","signal":"Jel","data_received":"Fogadott","data_sent":"Küldött","no_internet":"Nincs internet","backup_line":"Tartalék vonal","disk_problem":"Lemezprobléma","disk_used":"Használt lemezhely","capacity":"Felvételi idő","f_entity_wan":"1. internetvonal: csatlakozva, vagy egy szám","f_entity_wan2":"2. internetvonal: csatlakozva, vagy egy szám","f_entity_wan3":"3. internetvonal: csatlakozva, vagy egy szám","f_entity_active_wan":"Használt internetvonal (WAN1, WAN2…)","f_entity_ping":"1. vonal késleltetése (ms)","f_entity_ping2":"2. vonal késleltetése (ms)","f_entity_ping3":"3. vonal késleltetése (ms)","f_wan_ports":"Az internetvonalak portjai, pl. [9, 10]","f_entity_disk_used":"Használt lemezhely","f_disks":"Lemezek","f_entity_disk_problem":"Lemezprobléma","f_entity_capacity":"Felvételi idő","no_link":"Nincs kapcsolat","link_capacity":"Kapacitás","capacity_down":"Letöltési kapacitás","capacity_up":"Feltöltési kapacitás","distance":"Távolság","frequency":"Frekvencia","ssid":"SSID","antenna_gain":"Antennanyereség","network_role":"Hálózati szerep","radio_role":"Rádiós szerep","radio_mode":"Rádiós mód","dhcp_client":"DHCP-kliens","dhcp_server":"DHCP-kiszolgáló","dhcp6_server":"DHCPv6-kiszolgáló","pppoe":"PPPoE","port_forwarding":"Porttovábbítás","link":"Kapcsolat: él vagy sem","view":"Nézet","v_front":"Elölről","v_side":"Oldalról","air_entity":"A rádió bármelyik entitása: a kártya megtalálja a többit","more":"További entitások, ha a kártya másokat használjon"},"it":{"name":"Box internet","online":"Online","offline":"Offline","unavailable":"Non disponibile","download":"Download","upload":"Upload","devices":"Dispositivi","wifi":"Wi-Fi","on":"Acceso","off":"Spento","reboot":"Riavvia","reboot_confirm":"Riavviare la box? La connessione internet sarà interrotta per alcuni minuti.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo di attività","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi ospiti","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Segnale","data_received":"Ricevuti","data_sent":"Inviati","no_internet":"Niente internet","backup_line":"Linea di riserva","disk_problem":"Problema al disco","disk_used":"Disco usato","capacity":"Tempo di registrazione","f_entity_wan":"Linea internet 1: connessa, o un numero","f_entity_wan2":"Linea internet 2: connessa, o un numero","f_entity_wan3":"Linea internet 3: connessa, o un numero","f_entity_active_wan":"Linea internet in uso (WAN1, WAN2…)","f_entity_ping":"Latenza della linea 1 (ms)","f_entity_ping2":"Latenza della linea 2 (ms)","f_entity_ping3":"Latenza della linea 3 (ms)","f_wan_ports":"Porte delle linee internet, es. [9, 10]","f_entity_disk_used":"Disco usato","f_disks":"Dischi","f_entity_disk_problem":"Problema al disco","f_entity_capacity":"Tempo di registrazione","no_link":"Nessun collegamento","link_capacity":"Capacità","capacity_down":"Capacità in download","capacity_up":"Capacità in upload","distance":"Distanza","frequency":"Frequenza","ssid":"SSID","antenna_gain":"Guadagno d'antenna","network_role":"Ruolo di rete","radio_role":"Ruolo radio","radio_mode":"Modalità radio","dhcp_client":"Client DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Inoltro delle porte","link":"Collegamento: connesso o no","view":"Vista","v_front":"Fronte","v_side":"Lato","air_entity":"Un'entità qualsiasi della radio: la scheda trova le altre","more":"Altre entità, se la scheda deve usarne di diverse"},"nb":{"name":"Internettboks","online":"Online","offline":"Offline","unavailable":"Utilgjengelig","download":"Nedlasting","upload":"Opplasting","devices":"Enheter","wifi":"Wi-Fi","on":"På","off":"Av","reboot":"Start på nytt","reboot_confirm":"Starte boksen på nytt? Internettforbindelsen blir brutt i noen minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Minne","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gjeste-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Mottatt","data_sent":"Sendt","no_internet":"Ingen internett","backup_line":"Reservelinje","disk_problem":"Diskproblem","disk_used":"Disk brukt","capacity":"Opptakstid","f_entity_wan":"Internettlinje 1: tilkoblet, eller et tall","f_entity_wan2":"Internettlinje 2: tilkoblet, eller et tall","f_entity_wan3":"Internettlinje 3: tilkoblet, eller et tall","f_entity_active_wan":"Internettlinje i bruk (WAN1, WAN2…)","f_entity_ping":"Svartid for linje 1 (ms)","f_entity_ping2":"Svartid for linje 2 (ms)","f_entity_ping3":"Svartid for linje 3 (ms)","f_wan_ports":"Porter for internettlinjene, f.eks. [9, 10]","f_entity_disk_used":"Disk brukt","f_disks":"Disker","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Opptakstid","no_link":"Ingen forbindelse","link_capacity":"Kapasitet","capacity_down":"Nedlastingskapasitet","capacity_up":"Opplastingskapasitet","distance":"Avstand","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antenneforsterkning","network_role":"Nettverksrolle","radio_role":"Trådløs rolle","radio_mode":"Trådløs modus","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portvideresending","link":"Forbindelse: tilkoblet eller ikke","view":"Visning","v_front":"Forfra","v_side":"Fra siden","air_entity":"En hvilken som helst entitet fra radioen: kortet finner de andre","more":"Andre entiteter, hvis kortet skal bruke andre"},"nl":{"name":"Internetbox","online":"Online","offline":"Offline","unavailable":"Niet beschikbaar","download":"Download","upload":"Upload","devices":"Apparaten","wifi":"Wifi","on":"Aan","off":"Uit","reboot":"Herstarten","reboot_confirm":"De box herstarten? De internetverbinding valt enkele minuten weg.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Uptime","cpu":"CPU","memory":"Geheugen","wifi_24":"Wifi 2,4 GHz","wifi_5":"Wifi 5 GHz","wifi_6":"Wifi 6 GHz","wifi_guest":"Gastenwifi","wifi_iot":"IoT-wifi","cpu_temp":"CPU-temp.","signal":"Signaal","data_received":"Ontvangen","data_sent":"Verzonden","no_internet":"Geen internet","backup_line":"Reservelijn","disk_problem":"Schijfprobleem","disk_used":"Schijf gebruikt","capacity":"Opnametijd","f_entity_wan":"Internetlijn 1: verbonden, of een getal","f_entity_wan2":"Internetlijn 2: verbonden, of een getal","f_entity_wan3":"Internetlijn 3: verbonden, of een getal","f_entity_active_wan":"Internetlijn in gebruik (WAN1, WAN2…)","f_entity_ping":"Latentie van lijn 1 (ms)","f_entity_ping2":"Latentie van lijn 2 (ms)","f_entity_ping3":"Latentie van lijn 3 (ms)","f_wan_ports":"Poorten van de internetlijnen, bijv. [9, 10]","f_entity_disk_used":"Schijf gebruikt","f_disks":"Schijven","f_entity_disk_problem":"Schijfprobleem","f_entity_capacity":"Opnametijd","no_link":"Geen verbinding","link_capacity":"Capaciteit","capacity_down":"Downloadcapaciteit","capacity_up":"Uploadcapaciteit","distance":"Afstand","frequency":"Frequentie","ssid":"SSID","antenna_gain":"Antenneversterking","network_role":"Netwerkrol","radio_role":"Draadloze rol","radio_mode":"Draadloze modus","dhcp_client":"DHCP-client","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Port forwarding","link":"Verbinding: verbonden of niet","view":"Aanzicht","v_front":"Voorkant","v_side":"Zijkant","air_entity":"Een willekeurige entiteit van de radio: de kaart vindt de andere","more":"Andere entiteiten, als de kaart andere moet gebruiken"},"pl":{"name":"Modem internetowy","online":"Online","offline":"Offline","unavailable":"Niedostępny","download":"Pobieranie","upload":"Wysyłanie","devices":"Urządzenia","wifi":"Wi-Fi","on":"Włączone","off":"Wyłączone","reboot":"Restart","reboot_confirm":"Zrestartować modem? Połączenie z internetem zostanie przerwane na kilka minut.","ping":"Ping","wan_ip":"IP WAN","uptime":"Czas pracy","cpu":"CPU","memory":"Pamięć","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi dla gości","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sygnał","data_received":"Odebrane","data_sent":"Wysłane","no_internet":"Brak internetu","backup_line":"Łącze zapasowe","disk_problem":"Problem z dyskiem","disk_used":"Zajęty dysk","capacity":"Czas nagrywania","f_entity_wan":"Łącze internetowe 1: połączone lub liczba","f_entity_wan2":"Łącze internetowe 2: połączone lub liczba","f_entity_wan3":"Łącze internetowe 3: połączone lub liczba","f_entity_active_wan":"Używane łącze internetowe (WAN1, WAN2…)","f_entity_ping":"Opóźnienie łącza 1 (ms)","f_entity_ping2":"Opóźnienie łącza 2 (ms)","f_entity_ping3":"Opóźnienie łącza 3 (ms)","f_wan_ports":"Porty łączy internetowych, np. [9, 10]","f_entity_disk_used":"Zajęty dysk","f_disks":"Dyski","f_entity_disk_problem":"Problem z dyskiem","f_entity_capacity":"Czas nagrywania","no_link":"Brak łącza","link_capacity":"Pojemność","capacity_down":"Przepustowość pobierania","capacity_up":"Przepustowość wysyłania","distance":"Odległość","frequency":"Częstotliwość","ssid":"SSID","antenna_gain":"Zysk anteny","network_role":"Rola w sieci","radio_role":"Rola radiowa","radio_mode":"Tryb radiowy","dhcp_client":"Klient DHCP","dhcp_server":"Serwer DHCP","dhcp6_server":"Serwer DHCPv6","pppoe":"PPPoE","port_forwarding":"Przekierowanie portów","link":"Łącze: połączone lub nie","view":"Widok","v_front":"Przód","v_side":"Bok","air_entity":"Dowolna encja radia: karta znajdzie pozostałe","more":"Inne encje, jeśli karta ma używać innych"},"pt-BR":{"name":"Roteador de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Download","upload":"Upload","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o roteador? A conexão com a Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sinal","data_received":"Recebido","data_sent":"Enviado","no_internet":"Sem internet","backup_line":"Linha de reserva","disk_problem":"Problema no disco","disk_used":"Disco usado","capacity":"Tempo de gravação","f_entity_wan":"Linha de internet 1: conectada, ou um número","f_entity_wan2":"Linha de internet 2: conectada, ou um número","f_entity_wan3":"Linha de internet 3: conectada, ou um número","f_entity_active_wan":"Linha de internet em uso (WAN1, WAN2…)","f_entity_ping":"Latência da linha 1 (ms)","f_entity_ping2":"Latência da linha 2 (ms)","f_entity_ping3":"Latência da linha 3 (ms)","f_wan_ports":"Portas das linhas de internet, ex.: [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema no disco","f_entity_capacity":"Tempo de gravação","no_link":"Sem link","link_capacity":"Capacidade","capacity_down":"Capacidade de download","capacity_up":"Capacidade de upload","distance":"Distância","frequency":"Frequência","ssid":"SSID","antenna_gain":"Ganho da antena","network_role":"Função na rede","radio_role":"Função sem fio","radio_mode":"Modo sem fio","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirecionamento de portas","link":"Link: conectado ou não","view":"Vista","v_front":"Frente","v_side":"Lateral","air_entity":"Qualquer entidade do rádio: o cartão encontra as outras","more":"Outras entidades, se o cartão precisar usar outras"},"pt-PT":{"name":"Router de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Receção","upload":"Envio","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o router? A ligação à Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sinal","data_received":"Recebido","data_sent":"Enviado","no_internet":"Sem internet","backup_line":"Linha de reserva","disk_problem":"Problema no disco","disk_used":"Disco usado","capacity":"Tempo de gravação","f_entity_wan":"Linha de internet 1: ligada, ou um número","f_entity_wan2":"Linha de internet 2: ligada, ou um número","f_entity_wan3":"Linha de internet 3: ligada, ou um número","f_entity_active_wan":"Linha de internet em utilização (WAN1, WAN2…)","f_entity_ping":"Latência da linha 1 (ms)","f_entity_ping2":"Latência da linha 2 (ms)","f_entity_ping3":"Latência da linha 3 (ms)","f_wan_ports":"Portas das linhas de internet, p. ex. [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema no disco","f_entity_capacity":"Tempo de gravação","no_link":"Sem ligação","link_capacity":"Capacidade","capacity_down":"Capacidade de transferência","capacity_up":"Capacidade de envio","distance":"Distância","frequency":"Frequência","ssid":"SSID","antenna_gain":"Ganho da antena","network_role":"Função na rede","radio_role":"Função sem fios","radio_mode":"Modo sem fios","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Reencaminhamento de portas","link":"Ligação: ativa ou não","view":"Vista","v_front":"Frente","v_side":"Lado","air_entity":"Qualquer entidade do rádio: o cartão encontra as restantes","more":"Outras entidades, se o cartão dever usar outras"},"ro":{"name":"Router internet","online":"Conectat","offline":"Deconectat","unavailable":"Indisponibil","download":"Descărcare","upload":"Încărcare","devices":"Dispozitive","wifi":"Wi-Fi","on":"Pornit","off":"Oprit","reboot":"Repornire","reboot_confirm":"Repornești routerul? Conexiunea la internet va fi întreruptă câteva minute.","ping":"Ping","wan_ip":"IP WAN","uptime":"Timp de funcționare","cpu":"CPU","memory":"Memorie","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invitați","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Semnal","data_received":"Primite","data_sent":"Trimise","no_internet":"Fără internet","backup_line":"Linie de rezervă","disk_problem":"Problemă disc","disk_used":"Disc utilizat","capacity":"Timp de înregistrare","f_entity_wan":"Linia de internet 1: conectată sau un număr","f_entity_wan2":"Linia de internet 2: conectată sau un număr","f_entity_wan3":"Linia de internet 3: conectată sau un număr","f_entity_active_wan":"Linia de internet folosită (WAN1, WAN2…)","f_entity_ping":"Latența liniei 1 (ms)","f_entity_ping2":"Latența liniei 2 (ms)","f_entity_ping3":"Latența liniei 3 (ms)","f_wan_ports":"Porturile liniilor de internet, de ex. [9, 10]","f_entity_disk_used":"Disc utilizat","f_disks":"Discuri","f_entity_disk_problem":"Problemă disc","f_entity_capacity":"Timp de înregistrare","no_link":"Fără legătură","link_capacity":"Capacitate","capacity_down":"Capacitate de descărcare","capacity_up":"Capacitate de încărcare","distance":"Distanță","frequency":"Frecvență","ssid":"SSID","antenna_gain":"Câștigul antenei","network_role":"Rol în rețea","radio_role":"Rol radio","radio_mode":"Mod radio","dhcp_client":"Client DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirecționare porturi","link":"Legătură: conectată sau nu","view":"Vedere","v_front":"Față","v_side":"Lateral","air_entity":"Orice entitate a radioului: cardul le găsește pe celelalte","more":"Alte entități, dacă trebuie folosite altele"},"ru":{"name":"Роутер","online":"В сети","offline":"Не в сети","unavailable":"Недоступно","download":"Скачивание","upload":"Отдача","devices":"Устройства","wifi":"Wi-Fi","on":"Вкл","off":"Выкл","reboot":"Перезагрузить","reboot_confirm":"Перезагрузить роутер? Интернет-соединение прервётся на несколько минут.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Время работы","cpu":"ЦП","memory":"Память","wifi_24":"Wi-Fi 2.4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостевой Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. ЦП","signal":"Сигнал","data_received":"Получено","data_sent":"Отправлено","no_internet":"Нет интернета","backup_line":"Резервная линия","disk_problem":"Проблема с диском","disk_used":"Занято на диске","capacity":"Время записи","f_entity_wan":"Интернет-линия 1: подключена или число","f_entity_wan2":"Интернет-линия 2: подключена или число","f_entity_wan3":"Интернет-линия 3: подключена или число","f_entity_active_wan":"Используемая интернет-линия (WAN1, WAN2…)","f_entity_ping":"Задержка линии 1 (мс)","f_entity_ping2":"Задержка линии 2 (мс)","f_entity_ping3":"Задержка линии 3 (мс)","f_wan_ports":"Порты интернет-линий, напр. [9, 10]","f_entity_disk_used":"Занято на диске","f_disks":"Диски","f_entity_disk_problem":"Проблема с диском","f_entity_capacity":"Время записи","no_link":"Нет связи","link_capacity":"Ёмкость","capacity_down":"Ёмкость загрузки","capacity_up":"Ёмкость отдачи","distance":"Расстояние","frequency":"Частота","ssid":"SSID","antenna_gain":"Усиление антенны","network_role":"Роль в сети","radio_role":"Роль радио","radio_mode":"Режим радио","dhcp_client":"DHCP-клиент","dhcp_server":"DHCP-сервер","dhcp6_server":"DHCPv6-сервер","pppoe":"PPPoE","port_forwarding":"Проброс портов","link":"Связь: есть или нет","view":"Вид","v_front":"Спереди","v_side":"Сбоку","air_entity":"Любой объект радиомоста: карточка найдёт остальные","more":"Другие объекты, если карточка должна использовать иные"},"sr":{"name":"Интернет рутер","online":"На мрежи","offline":"Ван мреже","unavailable":"Недоступно","download":"Преузимање","upload":"Отпремање","devices":"Уређаји","wifi":"Wi-Fi","on":"Укључено","off":"Искључено","reboot":"Поново покрени","reboot_confirm":"Поново покренути рутер? Интернет веза ће бити прекинута на неколико минута.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Време непрекидног рада","cpu":"CPU","memory":"Меморија","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi за госте","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. CPU-а","signal":"Сигнал","data_received":"Примљено","data_sent":"Послато","no_internet":"Нема интернета","backup_line":"Резервна линија","disk_problem":"Проблем са диском","disk_used":"Заузеће диска","capacity":"Време снимања","f_entity_wan":"Интернет линија 1: повезана или број","f_entity_wan2":"Интернет линија 2: повезана или број","f_entity_wan3":"Интернет линија 3: повезана или број","f_entity_active_wan":"Интернет линија у употреби (WAN1, WAN2…)","f_entity_ping":"Кашњење линије 1 (ms)","f_entity_ping2":"Кашњење линије 2 (ms)","f_entity_ping3":"Кашњење линије 3 (ms)","f_wan_ports":"Портови интернет линија, нпр. [9, 10]","f_entity_disk_used":"Заузеће диска","f_disks":"Дискови","f_entity_disk_problem":"Проблем са диском","f_entity_capacity":"Време снимања","no_link":"Нема везе","link_capacity":"Капацитет","capacity_down":"Капацитет преузимања","capacity_up":"Капацитет слања","distance":"Удаљеност","frequency":"Фреквенција","ssid":"SSID","antenna_gain":"Појачање антене","network_role":"Улога у мрежи","radio_role":"Улога радија","radio_mode":"Режим радија","dhcp_client":"DHCP клијент","dhcp_server":"DHCP сервер","dhcp6_server":"DHCPv6 сервер","pppoe":"PPPoE","port_forwarding":"Прослеђивање портова","link":"Веза: успостављена или не","view":"Поглед","v_front":"Спреда","v_side":"Са стране","air_entity":"Било који ентитет радија: картица налази остале","more":"Остали ентитети, ако картица треба да користи друге"},"sr-Latn":{"name":"Internet ruter","online":"Na mreži","offline":"Van mreže","unavailable":"Nedostupno","download":"Preuzimanje","upload":"Otpremanje","devices":"Uređaji","wifi":"Wi-Fi","on":"Uključeno","off":"Isključeno","reboot":"Ponovo pokreni","reboot_confirm":"Ponovo pokrenuti ruter? Internet veza će biti prekinuta na nekoliko minuta.","ping":"Ping","wan_ip":"WAN IP","uptime":"Vreme neprekidnog rada","cpu":"CPU","memory":"Memorija","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi za goste","wifi_iot":"IoT Wi-Fi","cpu_temp":"Temp. CPU-a","signal":"Signal","data_received":"Primljeno","data_sent":"Poslato","no_internet":"Nema interneta","backup_line":"Rezervna linija","disk_problem":"Problem sa diskom","disk_used":"Zauzeće diska","capacity":"Vreme snimanja","f_entity_wan":"Internet linija 1: povezana ili broj","f_entity_wan2":"Internet linija 2: povezana ili broj","f_entity_wan3":"Internet linija 3: povezana ili broj","f_entity_active_wan":"Internet linija u upotrebi (WAN1, WAN2…)","f_entity_ping":"Kašnjenje linije 1 (ms)","f_entity_ping2":"Kašnjenje linije 2 (ms)","f_entity_ping3":"Kašnjenje linije 3 (ms)","f_wan_ports":"Portovi internet linija, npr. [9, 10]","f_entity_disk_used":"Zauzeće diska","f_disks":"Diskovi","f_entity_disk_problem":"Problem sa diskom","f_entity_capacity":"Vreme snimanja","no_link":"Nema veze","link_capacity":"Kapacitet","capacity_down":"Kapacitet preuzimanja","capacity_up":"Kapacitet slanja","distance":"Udaljenost","frequency":"Frekvencija","ssid":"SSID","antenna_gain":"Pojačanje antene","network_role":"Uloga u mreži","radio_role":"Uloga radija","radio_mode":"Režim radija","dhcp_client":"DHCP klijent","dhcp_server":"DHCP server","dhcp6_server":"DHCPv6 server","pppoe":"PPPoE","port_forwarding":"Prosleđivanje portova","link":"Veza: uspostavljena ili ne","view":"Pogled","v_front":"Spreda","v_side":"Sa strane","air_entity":"Bilo koji entitet radija: kartica nalazi ostale","more":"Ostali entiteti, ako kartica treba da koristi druge"},"sv":{"name":"Internetbox","online":"Online","offline":"Offline","unavailable":"Otillgänglig","download":"Nedladdning","upload":"Uppladdning","devices":"Enheter","wifi":"Wi-Fi","on":"På","off":"Av","reboot":"Starta om","reboot_confirm":"Starta om boxen? Internetanslutningen bryts i några minuter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Drifttid","cpu":"CPU","memory":"Minne","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gäst-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Mottaget","data_sent":"Skickat","no_internet":"Inget internet","backup_line":"Reservlinje","disk_problem":"Diskproblem","disk_used":"Disk använd","capacity":"Inspelningstid","f_entity_wan":"Internetlinje 1: ansluten, eller ett tal","f_entity_wan2":"Internetlinje 2: ansluten, eller ett tal","f_entity_wan3":"Internetlinje 3: ansluten, eller ett tal","f_entity_active_wan":"Internetlinje som används (WAN1, WAN2…)","f_entity_ping":"Svarstid för linje 1 (ms)","f_entity_ping2":"Svarstid för linje 2 (ms)","f_entity_ping3":"Svarstid för linje 3 (ms)","f_wan_ports":"Portar för internetlinjerna, t.ex. [9, 10]","f_entity_disk_used":"Disk använd","f_disks":"Diskar","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Inspelningstid","no_link":"Ingen länk","link_capacity":"Kapacitet","capacity_down":"Nedladdningskapacitet","capacity_up":"Uppladdningskapacitet","distance":"Avstånd","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antennförstärkning","network_role":"Nätverksroll","radio_role":"Trådlös roll","radio_mode":"Trådlöst läge","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portvidarebefordran","link":"Länk: ansluten eller inte","view":"Vy","v_front":"Framifrån","v_side":"Från sidan","air_entity":"Valfri entitet från radion: kortet hittar de andra","more":"Andra entiteter, om kortet ska använda andra"},"tr":{"name":"İnternet modemi","online":"Çevrimiçi","offline":"Çevrimdışı","unavailable":"Kullanılamıyor","download":"İndirme","upload":"Yükleme","devices":"Cihazlar","wifi":"Wi-Fi","on":"Açık","off":"Kapalı","reboot":"Yeniden başlat","reboot_confirm":"Modem yeniden başlatılsın mı? İnternet bağlantısı birkaç dakika kesilecek.","ping":"Ping","wan_ip":"WAN IP","uptime":"Çalışma süresi","cpu":"CPU","memory":"Bellek","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Misafir Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU sıc.","signal":"Sinyal","data_received":"Alınan","data_sent":"Gönderilen","no_internet":"İnternet yok","backup_line":"Yedek hat","disk_problem":"Disk sorunu","disk_used":"Kullanılan disk","capacity":"Kayıt süresi","f_entity_wan":"İnternet hattı 1: bağlı ya da bir sayı","f_entity_wan2":"İnternet hattı 2: bağlı ya da bir sayı","f_entity_wan3":"İnternet hattı 3: bağlı ya da bir sayı","f_entity_active_wan":"Kullanılan internet hattı (WAN1, WAN2…)","f_entity_ping":"1. hattın gecikmesi (ms)","f_entity_ping2":"2. hattın gecikmesi (ms)","f_entity_ping3":"3. hattın gecikmesi (ms)","f_wan_ports":"İnternet hatlarının bağlantı noktaları, örn. [9, 10]","f_entity_disk_used":"Kullanılan disk","f_disks":"Diskler","f_entity_disk_problem":"Disk sorunu","f_entity_capacity":"Kayıt süresi","no_link":"Bağlantı yok","link_capacity":"Kapasite","capacity_down":"İndirme kapasitesi","capacity_up":"Yükleme kapasitesi","distance":"Mesafe","frequency":"Frekans","ssid":"SSID","antenna_gain":"Anten kazancı","network_role":"Ağ rolü","radio_role":"Kablosuz rolü","radio_mode":"Kablosuz modu","dhcp_client":"DHCP istemcisi","dhcp_server":"DHCP sunucusu","dhcp6_server":"DHCPv6 sunucusu","pppoe":"PPPoE","port_forwarding":"Port yönlendirme","link":"Bağlantı: var veya yok","view":"Görünüm","v_front":"Önden","v_side":"Yandan","air_entity":"Telsizin herhangi bir varlığı: kart diğerlerini bulur","more":"Kart farklı varlıklar kullanacaksa diğer varlıklar"},"uk":{"name":"Інтернет-роутер","online":"У мережі","offline":"Не в мережі","unavailable":"Недоступно","download":"Завантаження","upload":"Вивантаження","devices":"Пристрої","wifi":"Wi-Fi","on":"Увімк.","off":"Вимк.","reboot":"Перезапустити","reboot_confirm":"Перезапустити роутер? Інтернет-з'єднання зникне на кілька хвилин.","ping":"Пінг","wan_ip":"WAN IP","uptime":"Час роботи","cpu":"ЦП","memory":"Пам'ять","wifi_24":"Wi-Fi 2,4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостьовий Wi-Fi","wifi_iot":"Wi-Fi для IoT","cpu_temp":"Темп. ЦП","signal":"Сигнал","data_received":"Отримано","data_sent":"Надіслано","no_internet":"Немає інтернету","backup_line":"Резервна лінія","disk_problem":"Проблема з диском","disk_used":"Зайнято на диску","capacity":"Час запису","f_entity_wan":"Інтернет-лінія 1: підключена або число","f_entity_wan2":"Інтернет-лінія 2: підключена або число","f_entity_wan3":"Інтернет-лінія 3: підключена або число","f_entity_active_wan":"Інтернет-лінія, що використовується (WAN1, WAN2…)","f_entity_ping":"Затримка лінії 1 (мс)","f_entity_ping2":"Затримка лінії 2 (мс)","f_entity_ping3":"Затримка лінії 3 (мс)","f_wan_ports":"Порти інтернет-ліній, напр. [9, 10]","f_entity_disk_used":"Зайнято на диску","f_disks":"Диски","f_entity_disk_problem":"Проблема з диском","f_entity_capacity":"Час запису","no_link":"Немає зв’язку","link_capacity":"Ємність","capacity_down":"Ємність завантаження","capacity_up":"Ємність вивантаження","distance":"Відстань","frequency":"Частота","ssid":"SSID","antenna_gain":"Підсилення антени","network_role":"Роль у мережі","radio_role":"Роль радіо","radio_mode":"Режим радіо","dhcp_client":"DHCP-клієнт","dhcp_server":"DHCP-сервер","dhcp6_server":"DHCPv6-сервер","pppoe":"PPPoE","port_forwarding":"Переспрямування портів","link":"Зв’язок: є чи немає","view":"Вигляд","v_front":"Спереду","v_side":"Збоку","air_entity":"Будь-яка сутність радіомоста: картка знайде решту","more":"Інші сутності, якщо картка має використовувати інші"}};
+  const T = {"en":{"today":"Today","name":"Internet box","online":"Online","offline":"Offline","unavailable":"Unavailable","download":"Download","upload":"Upload","devices":"Devices","wifi":"Wi-Fi","on":"On","off":"Off","reboot":"Restart","reboot_confirm":"Restart the box? The internet connection will be cut for a few minutes.","ping":"Ping","wan_ip":"WAN IP","uptime":"Uptime","cpu":"CPU","memory":"Memory","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Guest Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU temp.","signal":"Signal","data_received":"Received","data_sent":"Sent","no_internet":"No internet","backup_line":"Backup line","disk_problem":"Disk problem","disk_used":"Disk used","capacity":"Recording time","f_entity_wan":"Internet line 1: connected, or a number","f_entity_wan2":"Internet line 2: connected, or a number","f_entity_wan3":"Internet line 3: connected, or a number","f_entity_active_wan":"Internet line in use (WAN1, WAN2…)","f_entity_ping":"Latency of line 1 (ms)","f_entity_ping2":"Latency of line 2 (ms)","f_entity_ping3":"Latency of line 3 (ms)","f_wan_ports":"Ports of the internet lines, e.g. [9, 10]","f_entity_disk_used":"Disk used","f_disks":"Disks","f_entity_disk_problem":"Disk problem","f_entity_capacity":"Recording time","no_link":"No link","link_capacity":"Capacity","capacity_down":"Download capacity","capacity_up":"Upload capacity","distance":"Distance","frequency":"Frequency","ssid":"SSID","antenna_gain":"Antenna gain","network_role":"Network role","radio_role":"Wireless role","radio_mode":"Wireless mode","dhcp_client":"DHCP client","dhcp_server":"DHCP server","dhcp6_server":"DHCPv6 server","pppoe":"PPPoE","port_forwarding":"Port forwarding","link":"Link: connected or not","view":"View","v_front":"Front","v_side":"Side","air_entity":"Any entity of the radio: the card finds the others","more":"Other entities, when the card should use different ones","v_top":"Top","v_rear":"Rear","omada_managed_externally":"Managed externally","omada_wan":"Mapped WAN online detection"},"cs":{"today":"Dnes","name":"Internetový box","online":"Online","offline":"Offline","unavailable":"Nedostupné","download":"Stahování","upload":"Odesílání","devices":"Zařízení","wifi":"Wi-Fi","on":"Zapnuto","off":"Vypnuto","reboot":"Restartovat","reboot_confirm":"Restartovat box? Internetové připojení bude na několik minut přerušeno.","ping":"Ping","wan_ip":"WAN IP","uptime":"Doba provozu","cpu":"CPU","memory":"Paměť","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi pro hosty","wifi_iot":"Wi-Fi IoT","cpu_temp":"Teplota CPU","signal":"Signál","data_received":"Přijato","data_sent":"Odesláno","no_internet":"Bez internetu","backup_line":"Záložní linka","disk_problem":"Problém s diskem","disk_used":"Využitý disk","capacity":"Délka záznamu","f_entity_wan":"Internetová linka 1: připojeno, nebo číslo","f_entity_wan2":"Internetová linka 2: připojeno, nebo číslo","f_entity_wan3":"Internetová linka 3: připojeno, nebo číslo","f_entity_active_wan":"Používaná internetová linka (WAN1, WAN2…)","f_entity_ping":"Odezva linky 1 (ms)","f_entity_ping2":"Odezva linky 2 (ms)","f_entity_ping3":"Odezva linky 3 (ms)","f_wan_ports":"Porty internetových linek, např. [9, 10]","f_entity_disk_used":"Využitý disk","f_disks":"Disky","f_entity_disk_problem":"Problém s diskem","f_entity_capacity":"Délka záznamu","no_link":"Bez spojení","link_capacity":"Kapacita","capacity_down":"Kapacita stahování","capacity_up":"Kapacita odesílání","distance":"Vzdálenost","frequency":"Frekvence","ssid":"SSID","antenna_gain":"Zisk antény","network_role":"Role v síti","radio_role":"Role rádia","radio_mode":"Režim rádia","dhcp_client":"Klient DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Přesměrování portů","link":"Spoj: připojen, nebo ne","view":"Pohled","v_front":"Zepředu","v_side":"Z boku","air_entity":"Libovolná entita rádia: karta najde ostatní","more":"Další entity, pokud má karta použít jiné","v_top":"Pohled shora","v_rear":"Zadní","omada_managed_externally":"Spravováno externě","omada_wan":"Přiřazená detekce online WAN"},"da":{"today":"I dag","name":"Router","online":"Online","offline":"Offline","unavailable":"Utilgængelig","download":"Download","upload":"Upload","devices":"Enheder","wifi":"Wi-Fi","on":"Til","off":"Fra","reboot":"Genstart","reboot_confirm":"Genstart routeren? Internetforbindelsen afbrydes i nogle minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Hukommelse","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gæste-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Modtaget","data_sent":"Sendt","no_internet":"Intet internet","backup_line":"Reservelinje","disk_problem":"Diskproblem","disk_used":"Brugt disk","capacity":"Optagetid","f_entity_wan":"Internetlinje 1: forbundet, eller et tal","f_entity_wan2":"Internetlinje 2: forbundet, eller et tal","f_entity_wan3":"Internetlinje 3: forbundet, eller et tal","f_entity_active_wan":"Internetlinje i brug (WAN1, WAN2…)","f_entity_ping":"Svartid for linje 1 (ms)","f_entity_ping2":"Svartid for linje 2 (ms)","f_entity_ping3":"Svartid for linje 3 (ms)","f_wan_ports":"Porte til internetlinjerne, f.eks. [9, 10]","f_entity_disk_used":"Brugt disk","f_disks":"Diske","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Optagetid","no_link":"Ingen forbindelse","link_capacity":"Kapacitet","capacity_down":"Downloadkapacitet","capacity_up":"Uploadkapacitet","distance":"Afstand","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antenneforstærkning","network_role":"Netværksrolle","radio_role":"Trådløs rolle","radio_mode":"Trådløs tilstand","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portviderestilling","link":"Forbindelse: forbundet eller ej","view":"Visning","v_front":"Forfra","v_side":"Fra siden","air_entity":"En vilkårlig entitet fra radioen: kortet finder de andre","more":"Andre entiteter, hvis kortet skal bruge andre","v_top":"Ovenfra","v_rear":"Bagside","omada_managed_externally":"Eksternt administreret","omada_wan":"Tilknyttet WAN-onlinekontrol"},"de":{"today":"Heute","name":"Internet-Box","online":"Online","offline":"Offline","unavailable":"Nicht verfügbar","download":"Download","upload":"Upload","devices":"Geräte","wifi":"WLAN","on":"Ein","off":"Aus","reboot":"Neustart","reboot_confirm":"Box neu starten? Die Internetverbindung ist einige Minuten unterbrochen.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Betriebszeit","cpu":"CPU","memory":"Speicher","wifi_24":"WLAN 2,4 GHz","wifi_5":"WLAN 5 GHz","wifi_6":"WLAN 6 GHz","wifi_guest":"Gast-WLAN","wifi_iot":"IoT-WLAN","cpu_temp":"CPU-Temp.","signal":"Signal","data_received":"Empfangen","data_sent":"Gesendet","no_internet":"Kein Internet","backup_line":"Ersatzleitung","disk_problem":"Festplattenproblem","disk_used":"Belegter Plattenplatz","capacity":"Aufnahmedauer","f_entity_wan":"Internetleitung 1: verbunden, oder eine Zahl","f_entity_wan2":"Internetleitung 2: verbunden, oder eine Zahl","f_entity_wan3":"Internetleitung 3: verbunden, oder eine Zahl","f_entity_active_wan":"Genutzte Internetleitung (WAN1, WAN2…)","f_entity_ping":"Latenz der Leitung 1 (ms)","f_entity_ping2":"Latenz der Leitung 2 (ms)","f_entity_ping3":"Latenz der Leitung 3 (ms)","f_wan_ports":"Ports der Internetleitungen, z. B. [9, 10]","f_entity_disk_used":"Belegter Plattenplatz","f_disks":"Festplatten","f_entity_disk_problem":"Festplattenproblem","f_entity_capacity":"Aufnahmedauer","no_link":"Keine Verbindung","link_capacity":"Kapazität","capacity_down":"Download-Kapazität","capacity_up":"Upload-Kapazität","distance":"Entfernung","frequency":"Frequenz","ssid":"SSID","antenna_gain":"Antennengewinn","network_role":"Netzwerkrolle","radio_role":"Funkrolle","radio_mode":"Funkmodus","dhcp_client":"DHCP-Client","dhcp_server":"DHCP-Server","dhcp6_server":"DHCPv6-Server","pppoe":"PPPoE","port_forwarding":"Portweiterleitung","link":"Funkstrecke: verbunden oder nicht","view":"Ansicht","v_front":"Vorne","v_side":"Seite","air_entity":"Eine beliebige Entität des Funkgeräts: die Karte findet die übrigen","more":"Weitere Entitäten, wenn die Karte andere verwenden soll","v_top":"Draufsicht","v_rear":"Hinten","omada_managed_externally":"Extern verwaltet","omada_wan":"Zugeordnete WAN-Online-Erkennung"},"es":{"today":"Hoy","name":"Router de internet","online":"En línea","offline":"Desconectado","unavailable":"No disponible","download":"Descarga","upload":"Subida","devices":"Dispositivos","wifi":"Wi-Fi","on":"Activado","off":"Desactivado","reboot":"Reiniciar","reboot_confirm":"¿Reiniciar el router? La conexión a internet se cortará durante unos minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tiempo en marcha","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de invitados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Señal","data_received":"Recibido","data_sent":"Enviado","no_internet":"Sin internet","backup_line":"Línea de respaldo","disk_problem":"Problema de disco","disk_used":"Disco usado","capacity":"Tiempo de grabación","f_entity_wan":"Línea de internet 1: conectada, o un número","f_entity_wan2":"Línea de internet 2: conectada, o un número","f_entity_wan3":"Línea de internet 3: conectada, o un número","f_entity_active_wan":"Línea de internet en uso (WAN1, WAN2…)","f_entity_ping":"Latencia de la línea 1 (ms)","f_entity_ping2":"Latencia de la línea 2 (ms)","f_entity_ping3":"Latencia de la línea 3 (ms)","f_wan_ports":"Puertos de las líneas de internet, p. ej. [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema de disco","f_entity_capacity":"Tiempo de grabación","no_link":"Sin enlace","link_capacity":"Capacidad","capacity_down":"Capacidad de bajada","capacity_up":"Capacidad de subida","distance":"Distancia","frequency":"Frecuencia","ssid":"SSID","antenna_gain":"Ganancia de antena","network_role":"Función de red","radio_role":"Función inalámbrica","radio_mode":"Modo inalámbrico","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirección de puertos","link":"Enlace: conectado o no","view":"Vista","v_front":"Frente","v_side":"Lateral","air_entity":"Cualquier entidad de la radio: la tarjeta encuentra las demás","more":"Otras entidades, si la tarjeta debe usar otras distintas","v_top":"Vista superior","v_rear":"Trasera","omada_managed_externally":"Gestionado externamente","omada_wan":"Detección en línea WAN asignada"},"fr":{"today":"Aujourd'hui","name":"Box internet","online":"En ligne","offline":"Hors ligne","unavailable":"Indisponible","download":"Descendant","upload":"Montant","devices":"Appareils","wifi":"Wi-Fi","on":"Activé","off":"Coupé","reboot":"Redémarrer","reboot_confirm":"Redémarrer la box ? La connexion internet sera coupée quelques minutes.","ping":"Ping","wan_ip":"IP WAN","uptime":"Disponibilité","cpu":"Processeur","memory":"Mémoire","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invités","wifi_iot":"Wi-Fi objets connectés","cpu_temp":"Temp. CPU","signal":"Signal","data_received":"Reçu","data_sent":"Envoyé","no_internet":"Pas d'internet","backup_line":"Ligne de secours","disk_problem":"Problème de disque","disk_used":"Disque utilisé","capacity":"Durée d’enregistrement","f_entity_wan":"Ligne internet 1 : connectée, ou un nombre","f_entity_wan2":"Ligne internet 2 : connectée, ou un nombre","f_entity_wan3":"Ligne internet 3 : connectée, ou un nombre","f_entity_active_wan":"Ligne internet utilisée (WAN1, WAN2…)","f_entity_ping":"Latence de la ligne 1 (ms)","f_entity_ping2":"Latence de la ligne 2 (ms)","f_entity_ping3":"Latence de la ligne 3 (ms)","f_wan_ports":"Ports des lignes internet, ex. [9, 10]","f_entity_disk_used":"Disque utilisé","f_disks":"Disques","f_entity_disk_problem":"Problème de disque","f_entity_capacity":"Durée d’enregistrement","no_link":"Pas de liaison","link_capacity":"Capacité","capacity_down":"Capacité descendante","capacity_up":"Capacité montante","distance":"Distance","frequency":"Fréquence","ssid":"SSID","antenna_gain":"Gain d'antenne","network_role":"Rôle réseau","radio_role":"Rôle radio","radio_mode":"Mode radio","dhcp_client":"Client DHCP","dhcp_server":"Serveur DHCP","dhcp6_server":"Serveur DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirection de ports","link":"Liaison : connectée ou non","view":"Vue","v_front":"Face","v_side":"Côté","air_entity":"N'importe quelle entité de la radio : la carte trouve les autres","more":"Autres entités, si la carte doit en utiliser de différentes","v_top":"Dessus","v_rear":"Arrière","omada_managed_externally":"Géré en externe","omada_wan":"Détection en ligne WAN associée"},"hu":{"today":"Ma","name":"Internet box","online":"Online","offline":"Offline","unavailable":"Nem elérhető","download":"Letöltés","upload":"Feltöltés","devices":"Eszközök","wifi":"Wi-Fi","on":"Be","off":"Ki","reboot":"Újraindítás","reboot_confirm":"Újraindítod a boxot? Az internetkapcsolat néhány percre megszakad.","ping":"Ping","wan_ip":"WAN IP","uptime":"Üzemidő","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Vendég Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU hőm.","signal":"Jel","data_received":"Fogadott","data_sent":"Küldött","no_internet":"Nincs internet","backup_line":"Tartalék vonal","disk_problem":"Lemezprobléma","disk_used":"Használt lemezhely","capacity":"Felvételi idő","f_entity_wan":"1. internetvonal: csatlakozva, vagy egy szám","f_entity_wan2":"2. internetvonal: csatlakozva, vagy egy szám","f_entity_wan3":"3. internetvonal: csatlakozva, vagy egy szám","f_entity_active_wan":"Használt internetvonal (WAN1, WAN2…)","f_entity_ping":"1. vonal késleltetése (ms)","f_entity_ping2":"2. vonal késleltetése (ms)","f_entity_ping3":"3. vonal késleltetése (ms)","f_wan_ports":"Az internetvonalak portjai, pl. [9, 10]","f_entity_disk_used":"Használt lemezhely","f_disks":"Lemezek","f_entity_disk_problem":"Lemezprobléma","f_entity_capacity":"Felvételi idő","no_link":"Nincs kapcsolat","link_capacity":"Kapacitás","capacity_down":"Letöltési kapacitás","capacity_up":"Feltöltési kapacitás","distance":"Távolság","frequency":"Frekvencia","ssid":"SSID","antenna_gain":"Antennanyereség","network_role":"Hálózati szerep","radio_role":"Rádiós szerep","radio_mode":"Rádiós mód","dhcp_client":"DHCP-kliens","dhcp_server":"DHCP-kiszolgáló","dhcp6_server":"DHCPv6-kiszolgáló","pppoe":"PPPoE","port_forwarding":"Porttovábbítás","link":"Kapcsolat: él vagy sem","view":"Nézet","v_front":"Elölről","v_side":"Oldalról","air_entity":"A rádió bármelyik entitása: a kártya megtalálja a többit","more":"További entitások, ha a kártya másokat használjon","v_top":"Felülnézet","v_rear":"Hátul","omada_managed_externally":"Külső kezelésű","omada_wan":"Hozzárendelt WAN online észlelés"},"it":{"today":"Oggi","name":"Box internet","online":"Online","offline":"Offline","unavailable":"Non disponibile","download":"Download","upload":"Upload","devices":"Dispositivi","wifi":"Wi-Fi","on":"Acceso","off":"Spento","reboot":"Riavvia","reboot_confirm":"Riavviare la box? La connessione internet sarà interrotta per alcuni minuti.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo di attività","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi ospiti","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Segnale","data_received":"Ricevuti","data_sent":"Inviati","no_internet":"Niente internet","backup_line":"Linea di riserva","disk_problem":"Problema al disco","disk_used":"Disco usato","capacity":"Tempo di registrazione","f_entity_wan":"Linea internet 1: connessa, o un numero","f_entity_wan2":"Linea internet 2: connessa, o un numero","f_entity_wan3":"Linea internet 3: connessa, o un numero","f_entity_active_wan":"Linea internet in uso (WAN1, WAN2…)","f_entity_ping":"Latenza della linea 1 (ms)","f_entity_ping2":"Latenza della linea 2 (ms)","f_entity_ping3":"Latenza della linea 3 (ms)","f_wan_ports":"Porte delle linee internet, es. [9, 10]","f_entity_disk_used":"Disco usato","f_disks":"Dischi","f_entity_disk_problem":"Problema al disco","f_entity_capacity":"Tempo di registrazione","no_link":"Nessun collegamento","link_capacity":"Capacità","capacity_down":"Capacità in download","capacity_up":"Capacità in upload","distance":"Distanza","frequency":"Frequenza","ssid":"SSID","antenna_gain":"Guadagno d'antenna","network_role":"Ruolo di rete","radio_role":"Ruolo radio","radio_mode":"Modalità radio","dhcp_client":"Client DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Inoltro delle porte","link":"Collegamento: connesso o no","view":"Vista","v_front":"Fronte","v_side":"Lato","air_entity":"Un'entità qualsiasi della radio: la scheda trova le altre","more":"Altre entità, se la scheda deve usarne di diverse","v_top":"Vista dall’alto","v_rear":"Posteriore","omada_managed_externally":"Gestito esternamente","omada_wan":"Rilevamento online WAN associato"},"nb":{"today":"I dag","name":"Internettboks","online":"Online","offline":"Offline","unavailable":"Utilgjengelig","download":"Nedlasting","upload":"Opplasting","devices":"Enheter","wifi":"Wi-Fi","on":"På","off":"Av","reboot":"Start på nytt","reboot_confirm":"Starte boksen på nytt? Internettforbindelsen blir brutt i noen minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Minne","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gjeste-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Mottatt","data_sent":"Sendt","no_internet":"Ingen internett","backup_line":"Reservelinje","disk_problem":"Diskproblem","disk_used":"Disk brukt","capacity":"Opptakstid","f_entity_wan":"Internettlinje 1: tilkoblet, eller et tall","f_entity_wan2":"Internettlinje 2: tilkoblet, eller et tall","f_entity_wan3":"Internettlinje 3: tilkoblet, eller et tall","f_entity_active_wan":"Internettlinje i bruk (WAN1, WAN2…)","f_entity_ping":"Svartid for linje 1 (ms)","f_entity_ping2":"Svartid for linje 2 (ms)","f_entity_ping3":"Svartid for linje 3 (ms)","f_wan_ports":"Porter for internettlinjene, f.eks. [9, 10]","f_entity_disk_used":"Disk brukt","f_disks":"Disker","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Opptakstid","no_link":"Ingen forbindelse","link_capacity":"Kapasitet","capacity_down":"Nedlastingskapasitet","capacity_up":"Opplastingskapasitet","distance":"Avstand","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antenneforsterkning","network_role":"Nettverksrolle","radio_role":"Trådløs rolle","radio_mode":"Trådløs modus","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portvideresending","link":"Forbindelse: tilkoblet eller ikke","view":"Visning","v_front":"Forfra","v_side":"Fra siden","air_entity":"En hvilken som helst entitet fra radioen: kortet finner de andre","more":"Andre entiteter, hvis kortet skal bruke andre","v_top":"Ovenfra","v_rear":"Bak","omada_managed_externally":"Administrert eksternt","omada_wan":"Tilknyttet WAN-nettdeteksjon"},"nl":{"today":"Vandaag","name":"Internetbox","online":"Online","offline":"Offline","unavailable":"Niet beschikbaar","download":"Download","upload":"Upload","devices":"Apparaten","wifi":"Wifi","on":"Aan","off":"Uit","reboot":"Herstarten","reboot_confirm":"De box herstarten? De internetverbinding valt enkele minuten weg.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Uptime","cpu":"CPU","memory":"Geheugen","wifi_24":"Wifi 2,4 GHz","wifi_5":"Wifi 5 GHz","wifi_6":"Wifi 6 GHz","wifi_guest":"Gastenwifi","wifi_iot":"IoT-wifi","cpu_temp":"CPU-temp.","signal":"Signaal","data_received":"Ontvangen","data_sent":"Verzonden","no_internet":"Geen internet","backup_line":"Reservelijn","disk_problem":"Schijfprobleem","disk_used":"Schijf gebruikt","capacity":"Opnametijd","f_entity_wan":"Internetlijn 1: verbonden, of een getal","f_entity_wan2":"Internetlijn 2: verbonden, of een getal","f_entity_wan3":"Internetlijn 3: verbonden, of een getal","f_entity_active_wan":"Internetlijn in gebruik (WAN1, WAN2…)","f_entity_ping":"Latentie van lijn 1 (ms)","f_entity_ping2":"Latentie van lijn 2 (ms)","f_entity_ping3":"Latentie van lijn 3 (ms)","f_wan_ports":"Poorten van de internetlijnen, bijv. [9, 10]","f_entity_disk_used":"Schijf gebruikt","f_disks":"Schijven","f_entity_disk_problem":"Schijfprobleem","f_entity_capacity":"Opnametijd","no_link":"Geen verbinding","link_capacity":"Capaciteit","capacity_down":"Downloadcapaciteit","capacity_up":"Uploadcapaciteit","distance":"Afstand","frequency":"Frequentie","ssid":"SSID","antenna_gain":"Antenneversterking","network_role":"Netwerkrol","radio_role":"Draadloze rol","radio_mode":"Draadloze modus","dhcp_client":"DHCP-client","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Port forwarding","link":"Verbinding: verbonden of niet","view":"Aanzicht","v_front":"Voorkant","v_side":"Zijkant","air_entity":"Een willekeurige entiteit van de radio: de kaart vindt de andere","more":"Andere entiteiten, als de kaart andere moet gebruiken","v_top":"Bovenaanzicht","v_rear":"Achter","omada_managed_externally":"Extern beheerd","omada_wan":"Gekoppelde WAN-onlinedetectie"},"pl":{"today":"Dzisiaj","name":"Modem internetowy","online":"Online","offline":"Offline","unavailable":"Niedostępny","download":"Pobieranie","upload":"Wysyłanie","devices":"Urządzenia","wifi":"Wi-Fi","on":"Włączone","off":"Wyłączone","reboot":"Restart","reboot_confirm":"Zrestartować modem? Połączenie z internetem zostanie przerwane na kilka minut.","ping":"Ping","wan_ip":"IP WAN","uptime":"Czas pracy","cpu":"CPU","memory":"Pamięć","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi dla gości","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sygnał","data_received":"Odebrane","data_sent":"Wysłane","no_internet":"Brak internetu","backup_line":"Łącze zapasowe","disk_problem":"Problem z dyskiem","disk_used":"Zajęty dysk","capacity":"Czas nagrywania","f_entity_wan":"Łącze internetowe 1: połączone lub liczba","f_entity_wan2":"Łącze internetowe 2: połączone lub liczba","f_entity_wan3":"Łącze internetowe 3: połączone lub liczba","f_entity_active_wan":"Używane łącze internetowe (WAN1, WAN2…)","f_entity_ping":"Opóźnienie łącza 1 (ms)","f_entity_ping2":"Opóźnienie łącza 2 (ms)","f_entity_ping3":"Opóźnienie łącza 3 (ms)","f_wan_ports":"Porty łączy internetowych, np. [9, 10]","f_entity_disk_used":"Zajęty dysk","f_disks":"Dyski","f_entity_disk_problem":"Problem z dyskiem","f_entity_capacity":"Czas nagrywania","no_link":"Brak łącza","link_capacity":"Pojemność","capacity_down":"Przepustowość pobierania","capacity_up":"Przepustowość wysyłania","distance":"Odległość","frequency":"Częstotliwość","ssid":"SSID","antenna_gain":"Zysk anteny","network_role":"Rola w sieci","radio_role":"Rola radiowa","radio_mode":"Tryb radiowy","dhcp_client":"Klient DHCP","dhcp_server":"Serwer DHCP","dhcp6_server":"Serwer DHCPv6","pppoe":"PPPoE","port_forwarding":"Przekierowanie portów","link":"Łącze: połączone lub nie","view":"Widok","v_front":"Przód","v_side":"Bok","air_entity":"Dowolna encja radia: karta znajdzie pozostałe","more":"Inne encje, jeśli karta ma używać innych","v_top":"Widok z góry","v_rear":"Tył","omada_managed_externally":"Zarządzane zewnętrznie","omada_wan":"Przypisane wykrywanie online WAN"},"pt-BR":{"today":"Hoje","name":"Roteador de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Download","upload":"Upload","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o roteador? A conexão com a Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sinal","data_received":"Recebido","data_sent":"Enviado","no_internet":"Sem internet","backup_line":"Linha de reserva","disk_problem":"Problema no disco","disk_used":"Disco usado","capacity":"Tempo de gravação","f_entity_wan":"Linha de internet 1: conectada, ou um número","f_entity_wan2":"Linha de internet 2: conectada, ou um número","f_entity_wan3":"Linha de internet 3: conectada, ou um número","f_entity_active_wan":"Linha de internet em uso (WAN1, WAN2…)","f_entity_ping":"Latência da linha 1 (ms)","f_entity_ping2":"Latência da linha 2 (ms)","f_entity_ping3":"Latência da linha 3 (ms)","f_wan_ports":"Portas das linhas de internet, ex.: [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema no disco","f_entity_capacity":"Tempo de gravação","no_link":"Sem link","link_capacity":"Capacidade","capacity_down":"Capacidade de download","capacity_up":"Capacidade de upload","distance":"Distância","frequency":"Frequência","ssid":"SSID","antenna_gain":"Ganho da antena","network_role":"Função na rede","radio_role":"Função sem fio","radio_mode":"Modo sem fio","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirecionamento de portas","link":"Link: conectado ou não","view":"Vista","v_front":"Frente","v_side":"Lateral","air_entity":"Qualquer entidade do rádio: o cartão encontra as outras","more":"Outras entidades, se o cartão precisar usar outras","v_top":"Vista superior","v_rear":"Traseira","omada_managed_externally":"Gerenciado externamente","omada_wan":"Detecção online WAN mapeada"},"pt-PT":{"today":"Hoje","name":"Router de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Receção","upload":"Envio","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o router? A ligação à Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Sinal","data_received":"Recebido","data_sent":"Enviado","no_internet":"Sem internet","backup_line":"Linha de reserva","disk_problem":"Problema no disco","disk_used":"Disco usado","capacity":"Tempo de gravação","f_entity_wan":"Linha de internet 1: ligada, ou um número","f_entity_wan2":"Linha de internet 2: ligada, ou um número","f_entity_wan3":"Linha de internet 3: ligada, ou um número","f_entity_active_wan":"Linha de internet em utilização (WAN1, WAN2…)","f_entity_ping":"Latência da linha 1 (ms)","f_entity_ping2":"Latência da linha 2 (ms)","f_entity_ping3":"Latência da linha 3 (ms)","f_wan_ports":"Portas das linhas de internet, p. ex. [9, 10]","f_entity_disk_used":"Disco usado","f_disks":"Discos","f_entity_disk_problem":"Problema no disco","f_entity_capacity":"Tempo de gravação","no_link":"Sem ligação","link_capacity":"Capacidade","capacity_down":"Capacidade de transferência","capacity_up":"Capacidade de envio","distance":"Distância","frequency":"Frequência","ssid":"SSID","antenna_gain":"Ganho da antena","network_role":"Função na rede","radio_role":"Função sem fios","radio_mode":"Modo sem fios","dhcp_client":"Cliente DHCP","dhcp_server":"Servidor DHCP","dhcp6_server":"Servidor DHCPv6","pppoe":"PPPoE","port_forwarding":"Reencaminhamento de portas","link":"Ligação: ativa ou não","view":"Vista","v_front":"Frente","v_side":"Lado","air_entity":"Qualquer entidade do rádio: o cartão encontra as restantes","more":"Outras entidades, se o cartão dever usar outras","v_top":"Vista superior","v_rear":"Traseira","omada_managed_externally":"Gerido externamente","omada_wan":"Deteção online WAN associada"},"ro":{"today":"Azi","name":"Router internet","online":"Conectat","offline":"Deconectat","unavailable":"Indisponibil","download":"Descărcare","upload":"Încărcare","devices":"Dispozitive","wifi":"Wi-Fi","on":"Pornit","off":"Oprit","reboot":"Repornire","reboot_confirm":"Repornești routerul? Conexiunea la internet va fi întreruptă câteva minute.","ping":"Ping","wan_ip":"IP WAN","uptime":"Timp de funcționare","cpu":"CPU","memory":"Memorie","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invitați","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","signal":"Semnal","data_received":"Primite","data_sent":"Trimise","no_internet":"Fără internet","backup_line":"Linie de rezervă","disk_problem":"Problemă disc","disk_used":"Disc utilizat","capacity":"Timp de înregistrare","f_entity_wan":"Linia de internet 1: conectată sau un număr","f_entity_wan2":"Linia de internet 2: conectată sau un număr","f_entity_wan3":"Linia de internet 3: conectată sau un număr","f_entity_active_wan":"Linia de internet folosită (WAN1, WAN2…)","f_entity_ping":"Latența liniei 1 (ms)","f_entity_ping2":"Latența liniei 2 (ms)","f_entity_ping3":"Latența liniei 3 (ms)","f_wan_ports":"Porturile liniilor de internet, de ex. [9, 10]","f_entity_disk_used":"Disc utilizat","f_disks":"Discuri","f_entity_disk_problem":"Problemă disc","f_entity_capacity":"Timp de înregistrare","no_link":"Fără legătură","link_capacity":"Capacitate","capacity_down":"Capacitate de descărcare","capacity_up":"Capacitate de încărcare","distance":"Distanță","frequency":"Frecvență","ssid":"SSID","antenna_gain":"Câștigul antenei","network_role":"Rol în rețea","radio_role":"Rol radio","radio_mode":"Mod radio","dhcp_client":"Client DHCP","dhcp_server":"Server DHCP","dhcp6_server":"Server DHCPv6","pppoe":"PPPoE","port_forwarding":"Redirecționare porturi","link":"Legătură: conectată sau nu","view":"Vedere","v_front":"Față","v_side":"Lateral","air_entity":"Orice entitate a radioului: cardul le găsește pe celelalte","more":"Alte entități, dacă trebuie folosite altele","v_top":"Vedere de sus","v_rear":"Spate","omada_managed_externally":"Gestionat extern","omada_wan":"Detectare online WAN asociată"},"ru":{"today":"Сегодня","name":"Роутер","online":"В сети","offline":"Не в сети","unavailable":"Недоступно","download":"Скачивание","upload":"Отдача","devices":"Устройства","wifi":"Wi-Fi","on":"Вкл","off":"Выкл","reboot":"Перезагрузить","reboot_confirm":"Перезагрузить роутер? Интернет-соединение прервётся на несколько минут.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Время работы","cpu":"ЦП","memory":"Память","wifi_24":"Wi-Fi 2.4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостевой Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. ЦП","signal":"Сигнал","data_received":"Получено","data_sent":"Отправлено","no_internet":"Нет интернета","backup_line":"Резервная линия","disk_problem":"Проблема с диском","disk_used":"Занято на диске","capacity":"Время записи","f_entity_wan":"Интернет-линия 1: подключена или число","f_entity_wan2":"Интернет-линия 2: подключена или число","f_entity_wan3":"Интернет-линия 3: подключена или число","f_entity_active_wan":"Используемая интернет-линия (WAN1, WAN2…)","f_entity_ping":"Задержка линии 1 (мс)","f_entity_ping2":"Задержка линии 2 (мс)","f_entity_ping3":"Задержка линии 3 (мс)","f_wan_ports":"Порты интернет-линий, напр. [9, 10]","f_entity_disk_used":"Занято на диске","f_disks":"Диски","f_entity_disk_problem":"Проблема с диском","f_entity_capacity":"Время записи","no_link":"Нет связи","link_capacity":"Ёмкость","capacity_down":"Ёмкость загрузки","capacity_up":"Ёмкость отдачи","distance":"Расстояние","frequency":"Частота","ssid":"SSID","antenna_gain":"Усиление антенны","network_role":"Роль в сети","radio_role":"Роль радио","radio_mode":"Режим радио","dhcp_client":"DHCP-клиент","dhcp_server":"DHCP-сервер","dhcp6_server":"DHCPv6-сервер","pppoe":"PPPoE","port_forwarding":"Проброс портов","link":"Связь: есть или нет","view":"Вид","v_front":"Спереди","v_side":"Сбоку","air_entity":"Любой объект радиомоста: карточка найдёт остальные","more":"Другие объекты, если карточка должна использовать иные","v_top":"Вид сверху","v_rear":"Задняя","omada_managed_externally":"Управляется извне","omada_wan":"Сопоставленное обнаружение WAN онлайн"},"sr":{"today":"Данас","name":"Интернет рутер","online":"На мрежи","offline":"Ван мреже","unavailable":"Недоступно","download":"Преузимање","upload":"Отпремање","devices":"Уређаји","wifi":"Wi-Fi","on":"Укључено","off":"Искључено","reboot":"Поново покрени","reboot_confirm":"Поново покренути рутер? Интернет веза ће бити прекинута на неколико минута.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Време непрекидног рада","cpu":"CPU","memory":"Меморија","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi за госте","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. CPU-а","signal":"Сигнал","data_received":"Примљено","data_sent":"Послато","no_internet":"Нема интернета","backup_line":"Резервна линија","disk_problem":"Проблем са диском","disk_used":"Заузеће диска","capacity":"Време снимања","f_entity_wan":"Интернет линија 1: повезана или број","f_entity_wan2":"Интернет линија 2: повезана или број","f_entity_wan3":"Интернет линија 3: повезана или број","f_entity_active_wan":"Интернет линија у употреби (WAN1, WAN2…)","f_entity_ping":"Кашњење линије 1 (ms)","f_entity_ping2":"Кашњење линије 2 (ms)","f_entity_ping3":"Кашњење линије 3 (ms)","f_wan_ports":"Портови интернет линија, нпр. [9, 10]","f_entity_disk_used":"Заузеће диска","f_disks":"Дискови","f_entity_disk_problem":"Проблем са диском","f_entity_capacity":"Време снимања","no_link":"Нема везе","link_capacity":"Капацитет","capacity_down":"Капацитет преузимања","capacity_up":"Капацитет слања","distance":"Удаљеност","frequency":"Фреквенција","ssid":"SSID","antenna_gain":"Појачање антене","network_role":"Улога у мрежи","radio_role":"Улога радија","radio_mode":"Режим радија","dhcp_client":"DHCP клијент","dhcp_server":"DHCP сервер","dhcp6_server":"DHCPv6 сервер","pppoe":"PPPoE","port_forwarding":"Прослеђивање портова","link":"Веза: успостављена или не","view":"Поглед","v_front":"Спреда","v_side":"Са стране","air_entity":"Било који ентитет радија: картица налази остале","more":"Остали ентитети, ако картица треба да користи друге","v_top":"Поглед одозго","v_rear":"Задња страна","omada_managed_externally":"Спољно управљање","omada_wan":"Повезана WAN провера на мрежи"},"sr-Latn":{"today":"Danas","name":"Internet ruter","online":"Na mreži","offline":"Van mreže","unavailable":"Nedostupno","download":"Preuzimanje","upload":"Otpremanje","devices":"Uređaji","wifi":"Wi-Fi","on":"Uključeno","off":"Isključeno","reboot":"Ponovo pokreni","reboot_confirm":"Ponovo pokrenuti ruter? Internet veza će biti prekinuta na nekoliko minuta.","ping":"Ping","wan_ip":"WAN IP","uptime":"Vreme neprekidnog rada","cpu":"CPU","memory":"Memorija","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi za goste","wifi_iot":"IoT Wi-Fi","cpu_temp":"Temp. CPU-a","signal":"Signal","data_received":"Primljeno","data_sent":"Poslato","no_internet":"Nema interneta","backup_line":"Rezervna linija","disk_problem":"Problem sa diskom","disk_used":"Zauzeće diska","capacity":"Vreme snimanja","f_entity_wan":"Internet linija 1: povezana ili broj","f_entity_wan2":"Internet linija 2: povezana ili broj","f_entity_wan3":"Internet linija 3: povezana ili broj","f_entity_active_wan":"Internet linija u upotrebi (WAN1, WAN2…)","f_entity_ping":"Kašnjenje linije 1 (ms)","f_entity_ping2":"Kašnjenje linije 2 (ms)","f_entity_ping3":"Kašnjenje linije 3 (ms)","f_wan_ports":"Portovi internet linija, npr. [9, 10]","f_entity_disk_used":"Zauzeće diska","f_disks":"Diskovi","f_entity_disk_problem":"Problem sa diskom","f_entity_capacity":"Vreme snimanja","no_link":"Nema veze","link_capacity":"Kapacitet","capacity_down":"Kapacitet preuzimanja","capacity_up":"Kapacitet slanja","distance":"Udaljenost","frequency":"Frekvencija","ssid":"SSID","antenna_gain":"Pojačanje antene","network_role":"Uloga u mreži","radio_role":"Uloga radija","radio_mode":"Režim radija","dhcp_client":"DHCP klijent","dhcp_server":"DHCP server","dhcp6_server":"DHCPv6 server","pppoe":"PPPoE","port_forwarding":"Prosleđivanje portova","link":"Veza: uspostavljena ili ne","view":"Pogled","v_front":"Spreda","v_side":"Sa strane","air_entity":"Bilo koji entitet radija: kartica nalazi ostale","more":"Ostali entiteti, ako kartica treba da koristi druge","v_top":"Pogled odozgo","v_rear":"Zadnja strana","omada_managed_externally":"Spoljno upravljanje","omada_wan":"Povezana WAN provera na mreži"},"sv":{"today":"Idag","name":"Internetbox","online":"Online","offline":"Offline","unavailable":"Otillgänglig","download":"Nedladdning","upload":"Uppladdning","devices":"Enheter","wifi":"Wi-Fi","on":"På","off":"Av","reboot":"Starta om","reboot_confirm":"Starta om boxen? Internetanslutningen bryts i några minuter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Drifttid","cpu":"CPU","memory":"Minne","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gäst-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","signal":"Signal","data_received":"Mottaget","data_sent":"Skickat","no_internet":"Inget internet","backup_line":"Reservlinje","disk_problem":"Diskproblem","disk_used":"Disk använd","capacity":"Inspelningstid","f_entity_wan":"Internetlinje 1: ansluten, eller ett tal","f_entity_wan2":"Internetlinje 2: ansluten, eller ett tal","f_entity_wan3":"Internetlinje 3: ansluten, eller ett tal","f_entity_active_wan":"Internetlinje som används (WAN1, WAN2…)","f_entity_ping":"Svarstid för linje 1 (ms)","f_entity_ping2":"Svarstid för linje 2 (ms)","f_entity_ping3":"Svarstid för linje 3 (ms)","f_wan_ports":"Portar för internetlinjerna, t.ex. [9, 10]","f_entity_disk_used":"Disk använd","f_disks":"Diskar","f_entity_disk_problem":"Diskproblem","f_entity_capacity":"Inspelningstid","no_link":"Ingen länk","link_capacity":"Kapacitet","capacity_down":"Nedladdningskapacitet","capacity_up":"Uppladdningskapacitet","distance":"Avstånd","frequency":"Frekvens","ssid":"SSID","antenna_gain":"Antennförstärkning","network_role":"Nätverksroll","radio_role":"Trådlös roll","radio_mode":"Trådlöst läge","dhcp_client":"DHCP-klient","dhcp_server":"DHCP-server","dhcp6_server":"DHCPv6-server","pppoe":"PPPoE","port_forwarding":"Portvidarebefordran","link":"Länk: ansluten eller inte","view":"Vy","v_front":"Framifrån","v_side":"Från sidan","air_entity":"Valfri entitet från radion: kortet hittar de andra","more":"Andra entiteter, om kortet ska använda andra","v_top":"Ovanifrån","v_rear":"Bak","omada_managed_externally":"Externt hanterad","omada_wan":"Kopplad WAN-onlinedetektering"},"tr":{"today":"Bugün","name":"İnternet modemi","online":"Çevrimiçi","offline":"Çevrimdışı","unavailable":"Kullanılamıyor","download":"İndirme","upload":"Yükleme","devices":"Cihazlar","wifi":"Wi-Fi","on":"Açık","off":"Kapalı","reboot":"Yeniden başlat","reboot_confirm":"Modem yeniden başlatılsın mı? İnternet bağlantısı birkaç dakika kesilecek.","ping":"Ping","wan_ip":"WAN IP","uptime":"Çalışma süresi","cpu":"CPU","memory":"Bellek","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Misafir Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU sıc.","signal":"Sinyal","data_received":"Alınan","data_sent":"Gönderilen","no_internet":"İnternet yok","backup_line":"Yedek hat","disk_problem":"Disk sorunu","disk_used":"Kullanılan disk","capacity":"Kayıt süresi","f_entity_wan":"İnternet hattı 1: bağlı ya da bir sayı","f_entity_wan2":"İnternet hattı 2: bağlı ya da bir sayı","f_entity_wan3":"İnternet hattı 3: bağlı ya da bir sayı","f_entity_active_wan":"Kullanılan internet hattı (WAN1, WAN2…)","f_entity_ping":"1. hattın gecikmesi (ms)","f_entity_ping2":"2. hattın gecikmesi (ms)","f_entity_ping3":"3. hattın gecikmesi (ms)","f_wan_ports":"İnternet hatlarının bağlantı noktaları, örn. [9, 10]","f_entity_disk_used":"Kullanılan disk","f_disks":"Diskler","f_entity_disk_problem":"Disk sorunu","f_entity_capacity":"Kayıt süresi","no_link":"Bağlantı yok","link_capacity":"Kapasite","capacity_down":"İndirme kapasitesi","capacity_up":"Yükleme kapasitesi","distance":"Mesafe","frequency":"Frekans","ssid":"SSID","antenna_gain":"Anten kazancı","network_role":"Ağ rolü","radio_role":"Kablosuz rolü","radio_mode":"Kablosuz modu","dhcp_client":"DHCP istemcisi","dhcp_server":"DHCP sunucusu","dhcp6_server":"DHCPv6 sunucusu","pppoe":"PPPoE","port_forwarding":"Port yönlendirme","link":"Bağlantı: var veya yok","view":"Görünüm","v_front":"Önden","v_side":"Yandan","air_entity":"Telsizin herhangi bir varlığı: kart diğerlerini bulur","more":"Kart farklı varlıklar kullanacaksa diğer varlıklar","v_top":"Üstten görünüm","v_rear":"Arka","omada_managed_externally":"Harici yönetiliyor","omada_wan":"Eşlenen WAN çevrimiçi algılama"},"uk":{"today":"Сьогодні","name":"Інтернет-роутер","online":"У мережі","offline":"Не в мережі","unavailable":"Недоступно","download":"Завантаження","upload":"Вивантаження","devices":"Пристрої","wifi":"Wi-Fi","on":"Увімк.","off":"Вимк.","reboot":"Перезапустити","reboot_confirm":"Перезапустити роутер? Інтернет-з'єднання зникне на кілька хвилин.","ping":"Пінг","wan_ip":"WAN IP","uptime":"Час роботи","cpu":"ЦП","memory":"Пам'ять","wifi_24":"Wi-Fi 2,4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостьовий Wi-Fi","wifi_iot":"Wi-Fi для IoT","cpu_temp":"Темп. ЦП","signal":"Сигнал","data_received":"Отримано","data_sent":"Надіслано","no_internet":"Немає інтернету","backup_line":"Резервна лінія","disk_problem":"Проблема з диском","disk_used":"Зайнято на диску","capacity":"Час запису","f_entity_wan":"Інтернет-лінія 1: підключена або число","f_entity_wan2":"Інтернет-лінія 2: підключена або число","f_entity_wan3":"Інтернет-лінія 3: підключена або число","f_entity_active_wan":"Інтернет-лінія, що використовується (WAN1, WAN2…)","f_entity_ping":"Затримка лінії 1 (мс)","f_entity_ping2":"Затримка лінії 2 (мс)","f_entity_ping3":"Затримка лінії 3 (мс)","f_wan_ports":"Порти інтернет-ліній, напр. [9, 10]","f_entity_disk_used":"Зайнято на диску","f_disks":"Диски","f_entity_disk_problem":"Проблема з диском","f_entity_capacity":"Час запису","no_link":"Немає зв’язку","link_capacity":"Ємність","capacity_down":"Ємність завантаження","capacity_up":"Ємність вивантаження","distance":"Відстань","frequency":"Частота","ssid":"SSID","antenna_gain":"Підсилення антени","network_role":"Роль у мережі","radio_role":"Роль радіо","radio_mode":"Режим радіо","dhcp_client":"DHCP-клієнт","dhcp_server":"DHCP-сервер","dhcp6_server":"DHCPv6-сервер","pppoe":"PPPoE","port_forwarding":"Переспрямування портів","link":"Зв’язок: є чи немає","view":"Вигляд","v_front":"Спереду","v_side":"Збоку","air_entity":"Будь-яка сутність радіомоста: картка знайде решту","more":"Інші сутності, якщо картка має використовувати інші","v_top":"Вигляд зверху","v_rear":"Задні","omada_managed_externally":"Зовнішнє керування","omada_wan":"Зіставлене виявлення WAN онлайн"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   /* Routeur générique à antennes : bloc graphite, 4 antennes articulées, voyants à l'avant (repère 300 × 200). */
@@ -677,7 +677,410 @@
         <path d="M0 90.4L4 88H113L117 90.4Z" fill="url(#ib-ufac)"/><g transform="translate(0 90)">${window.applianceFront('ib-ufd', { size: [117, 26.5, 32.5], r: 30, inset: 10, dip: .02, col: ['#4a4c4c', ['#1b1c1c', '#333434'], ['#4c4f4e', '#6e7170']], foot: ['#303131', '#1c1d1d'], rim: ['#9a9d9c', .5], shade: [.02, .12] })}</g>
         ${scr}${ufSign(58.5, 114, 10, 2.9, '#191a1a', 'AirWire')}` }; })(),
   };
+  // Exact observed OEM FRITZ!Box front profiles. Old shared fritzbox artwork remains unchanged.
+  const FRITZ_MODELS = Object.freeze({
+    fritzbox_7590_ax:{fritz:true,label:'FRITZ!Box 7590 AX',code:'7590 AX',article:'20002998',w:254,h:63,d:191,finish:'white_red',profile:'desk7590',views:['front','top']},
+    fritzbox_7530_ax:{fritz:true,label:'FRITZ!Box 7530 AX',code:'7530 AX',article:'20002930',w:200,h:45,d:152,finish:'white_red',profile:'desk7530',views:['front','top']},
+    fritzbox_6690_cable:{fritz:true,label:'FRITZ!Box 6690 Cable',code:'6690 Cable',article:'20002965',w:85,h:209,d:273,finish:'white_red',profile:'cable6690',views:['front','side']},
+    fritzbox_5690_pro:{fritz:true,label:'FRITZ!Box 5690 Pro',code:'5690 Pro',article:'20003043',w:268,h:170,d:75,finish:'white_red',profile:'wide5690',views:['front']},
+    fritzbox_4060:{fritz:true,label:'FRITZ!Box 4060',code:'4060',article:'20002952',w:81,h:210,d:170,finish:'white_red_button',profile:'tower4060',views:['front','side']},
+  });
+  const FRITZ_ALIAS=Object.fromEntries(Object.entries(FRITZ_MODELS).flatMap(([key,m])=>[[m.article,key],[m.code.toLowerCase().replace(/[^a-z0-9]/g,''),key],[('fritzbox'+m.code).toLowerCase().replace(/[^a-z0-9]/g,''),key]]));
+  const fritzView=(m,c)=>{const v=String(c?.view||'').trim().toLowerCase();return m.views.includes(v)?v:'front';};
+  const fritzNumber=s=>{
+    if(!/^sensor\.[a-z0-9_]+$/.test(s?.entity_id||''))return NaN;
+    const raw=String(s.state??'').trim().replace(',','.');
+    return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Number.isFinite(Number(raw))?Number(raw):NaN;
+  };
+  const FRITZ_RATE_UNITS=Object.freeze({'bit/s':1e-6,'kbit/s':1e-3,'Mbit/s':1,'Gbit/s':1e3,'Tbit/s':1e6,'B/s':8e-6,'kB/s':.008,'MB/s':8,'GB/s':8e3,'KiB/s':.008192,'MiB/s':8.388608,'GiB/s':8589.934592,'Kibit/s':.001024,'Mibit/s':1.048576,'Gibit/s':1073.741824});
+  const fritzRate=(s,registry,direction)=>{
+    const n=fritzNumber(s),unit=s?.attributes?.unit_of_measurement,key=registry?.translation_key;
+    // Native regional names differ; its translation keys distinguish measured traffic from link capacity.
+    if(registry?.platform==='fritz'&&key&&key!==(direction==='rx'?'kb_s_received':'kb_s_sent'))return null;
+    if(!key&&/(?:^|[_.])(?:max(?:imum)?|link)(?:_|$)/i.test(s?.entity_id||''))return null;
+    return Number.isFinite(n)&&n>=0&&s.attributes?.device_class==='data_rate'&&typeof unit==='string'&&Object.hasOwn(FRITZ_RATE_UNITS,unit)?{raw:n,mb:n*FRITZ_RATE_UNITS[unit]}:null;
+  };
+  const fritzLink=s=>/^binary_sensor\.[a-z0-9_]+$/.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&['on','off'].includes(s.state)?s.state==='on'?'online':'offline':'unavailable';
+  const fritzWifiSwitch=s=>/^switch\.[a-z0-9_]+$/.test(s?.entity_id||'')&&['on','off'].includes(s.state)?s.state:null;
+  const fritzWifi=(master,bands)=>{
+    const main=fritzWifiSwitch(master);
+    return main|| (bands.some(s=>fritzWifiSwitch(s)==='on')?'on':null);
+  };
+  const fritzClients=s=>{
+    const n=fritzNumber(s),u=String(s?.attributes?.unit_of_measurement||'');
+    return Number.isInteger(n)&&n>=0&&['','devices','clients'].includes(u.toLowerCase())?n:NaN;
+  };
+  const fritzArt=(label,m,c)=>{
+    const view=fritzView(m,c),desk=m.profile.startsWith('desk'),side=view==='side',top=view==='top';
+    const fw=top?m.w:side?m.d:m.w,fh=top?m.d:m.h;
+    const w=Math.min(214,118*fw/fh),h=w*fh/fw,x=150-w/2,y=73-h/2,R=v=>Math.round(v*100)/100;
+    const box=(a,b,ww,hh,rad,col,stroke='none')=>'<rect x="'+R(a)+'" y="'+R(b)+'" width="'+R(ww)+'" height="'+R(hh)+'" rx="'+rad+'" fill="'+col+'" stroke="'+stroke+'" stroke-width=".65"/>';
+    const text=(a,b,t,sz=4.2,fill='#6f767a',anchor='middle')=>'<text x="'+R(a)+'" y="'+R(b)+'" font-family="system-ui,sans-serif" font-size="'+sz+'" fill="'+fill+'" text-anchor="'+anchor+'">'+t+'</text>';
+    const brand=(a,b,sz=7,anchor='middle')=>text(a,b,'FRITZ!Box',sz,'#626a70',anchor);
+    const body='url(#fritz-white)',red='url(#fritz-red)',edge='#c5cbd0',foot='#596268',unlit='#b3b9ad';
+    let art='';
+    if(desk&&top){
+      art+=box(x,y,w,h,7,body,edge)+box(x+w*.17,y+h*.045,w*.68,h*.15,2,red,'#a12525');
+      for(let i=0;i<5;i++)art+=box(x+w*.19,y+h*(.055+.026*i),w*.64,.8,.3,'#8c171c');
+      art+=m.profile==='desk7530'?'<g transform="rotate(-90 '+R(x+w*.18)+' '+R(y+h*.63)+')">'+brand(x+w*.18,y+h*.63,8)+'</g>':brand(x+w*.18,y+h*.63,8);
+      const labels=['Power/DSL','WLAN','Fon/DECT','Connect/WPS','Info'];
+      for(let i=0;i<5;i++){
+        const bx=x+w*(.48+.09*i),by=y+h*.65;
+        art+=box(bx,by,w*.018,h*.14,.8,'#d8dddf','#aeb6b9')+box(bx,by,w*.018,h*.045,.4,unlit);
+        art+=text(bx+w*.009,by-3,labels[i],3.5);
+      }
+    }else if(desk){
+      // User-facing orthographic elevation; the sloping top is not a perspective rendering.
+      art+=box(x,y+h*.11,w,h*.79,5,body,edge)+box(x+w*.02,y+h*.90,w*.96,h*.10,2,foot);
+      art+=box(x+w*.17,y+h*.02,w*.68,h*.11,1.2,red,'#a12525');
+      art+='<path d="M'+R(x+w*.018)+' '+R(y+h*.74)+'H'+R(x+w*.982)+'" stroke="#b8c0c4" stroke-width=".7"/>';
+      for(let i=0;i<28;i++)art+=box(x+w*(.05+i*.032),y+h*.91,w*.013,h*.07,.6,'#30363a');
+      // Printed branding and LED labels belong to the top view, not this front lip.
+    }else if(m.profile==='cable6690'){
+      art+=box(x,y,w,h,4,body,edge);
+      if(side){
+        for(let row=0;row<18;row++)for(let col=0;col<26;col++){
+          if(row>=15&&col>=2&&col<=20)continue;
+          const shallow=row>=7&&row<=10;
+          art+='<circle cx="'+R(x+w*(.05+.9*col/25))+'" cy="'+R(y+h*(.04+.88*row/17))+'" r="'+(shallow?.65:1)+'" fill="'+(shallow?'#dadddf':'#737b80')+'"/>';
+        }
+        art+=box(x+w*.05,y+h*.79,w*.74,h*.19,3,body,edge)+brand(x+w*.69,y+h*.86,7)+text(x+w*.69,y+h*.92,'CABLE',5.7);
+      }else{
+        art+=box(x+w*.14,y+h*.025,w*.72,h*.91,2,red,'#a52a2c');
+        for(const [i,t] of ['Info','Connect','Fon','WLAN','Power/Cable'].entries()){
+          const ly=y+h*(.10+.11*i);art+=box(x+w*.33,ly,w*.34,1.7,.5,unlit)+text(x+w*.5,ly+5,t,3.7,'#fff');
+        }
+        art+=box(x+w*.29,y+h*.75,w*.42,7,1,'#dedede','#b8b8b8')+text(x+w*.5,y+h*.75+5,'Connect',3.7,'#444');
+        art+=box(x+w*.29,y+h*.84,w*.42,7,1,'#dedede','#b8b8b8')+text(x+w*.5,y+h*.84+5,'WLAN',3.7,'#444');
+      }
+      art+=box(x+w*.10,y+h,w*.80,2,.7,foot);
+    }else if(m.profile==='wide5690'){
+      art+=box(x,y,w,h,4,body,edge)+box(x+w*.55,y,w*.35,h*.075,1.2,red,'#a52a2c');
+      art+=text(x+w*.64,y+h*.049,'WLAN',3.8,'#fff')+text(x+w*.79,y+h*.049,'Connect',3.8,'#fff')+box(x+w*.84,y+h*.028,w*.035,1.8,.5,unlit);
+      art+=brand(x+w*.07,y+h*.16,8,'start');
+      for(const [i,t] of ['Info','Fon','WLAN','Power/Internet'].entries()){
+        const ly=y+h*(.18+.125*i);art+=box(x+w*.82,ly,w*.057,1.8,.5,unlit)+text(x+w*.80,ly+1.5,t,3.8,'#737b80','end');
+      }
+      art+=box(x+w*.035,y+h*.83,w*.90,h*.17,4,body,edge)+box(x+w*.06,y+h,w*.85,2,.6,foot);
+    }else{
+      // 4060: its narrow indicator face, or broad vented side with original stand.
+      art+=box(x,y,w,h,4,body,edge);
+      if(side){
+        for(let i=0;i<20;i++)art+=box(x+w*(.12+.036*i),y+h*.025,w*.012,h*.04,.6,'#aeb6ba');
+        for(let i=0;i<21;i++)art+=box(x+w*(.12+.035*i),y+h*.91,w*.013,h*.045,.6,'#899298');
+        art+=box(x+w*.025,y+h*.97,w*.94,h*.04,2,body,edge);
+      }else{
+        art+=brand(x+w*.5,y+h*.085,7);
+        for(const [i,t] of ['Info','Fon','WLAN','Power/Internet'].entries()){
+          const ly=y+h*(.46+.09*i);art+=box(x+w*.34,ly,w*.32,1.5,.5,unlit)+text(x+w*.5,ly+4.9,t,3.7);
+        }
+        art+=box(x+w*.25,y+h*.84,w*.5,h*.105,2,'#b9232b','#9e1720')+box(x+w*.30,y+h*.855,w*.40,h*.075,1,'#f2f3f2')+text(x+w*.5,y+h*.90,'Connect',4.1);
+      }
+      art+=box(x-w*.02,y+h,w*1.04,3,1.4,body,edge);
+    }
+    // Application-side indicators, strictly separate from the physical fascia.
+    return '<svg viewBox="0 0 300 180" role="img" aria-label="'+esc(label)+'" data-view="'+view+'" data-model="'+m.article+'" data-finish="'+m.finish+'" class="fritz-art"><defs><linearGradient id="fritz-white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fafbfc"/><stop offset=".75" stop-color="#eef1f3"/><stop offset="1" stop-color="#cfd5d8"/></linearGradient><linearGradient id="fritz-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d64342"/><stop offset="1" stop-color="#a91e24"/></linearGradient></defs>'+art+
+      '<g class="fritz-cue" aria-hidden="true"><circle class="fritz-link" cx="75" cy="151" r="3.5"/><path class="fritz-wifi" d="M103 150q8-7 16 0M106 153q5-4 10 0M111 156h.5" fill="none" stroke-width="1.6" stroke-linecap="round"/><path class="fritz-wifi-off" d="M102 156l18-10" stroke-width="1.5"/><rect class="fritz-track" x="133" y="149" width="34" height="4" rx="2"/><rect class="fritz-rx-packet" x="133" y="149.5" width="7" height="3" rx="1.5"/><rect class="fritz-track" x="178" y="149" width="34" height="4" rx="2"/><rect class="fritz-tx-packet" x="205" y="149.5" width="7" height="3" rx="1.5"/>'+text(150,145,'RX',4.8,'var(--secondary-text-color)')+text(195,145,'TX',4.8,'var(--secondary-text-color)')+'</g>'+text(150,170,'FRITZ!Box '+m.code,8,'var(--secondary-text-color)')+'</svg>';
+  };
+
+  /* Exact UK OEM pictured Omada hardware revisions. Native HA device-status only, never physical LEDs or inferred traffic. */
+  const OMADA_ROWS = [
+    ['eap610_v3','EAP610','V3','ap',160,33.6,'white','tp-link','disk'],
+    ['eap650_v120','EAP650','V1.20','ap',160,33.6,'white','tp-link','disk'],
+    ['eap670_v220','EAP670','V2.20','ap',220,32.5,'white','Omada','disk_wide'],
+    ['eap773_v1','EAP773','V1','ap',220,32.5,'white','tp-link','disk_rim'],
+    ['er605_v230','ER605','V2.30','gateway',158,25,'charcoal','Omada','er605'],
+    ['er7206_v220','ER7206','V2.20','gateway',226,35,'charcoal','tp-link','er7206'],
+    ['er8411_v1','ER8411','V1','gateway',440,44,'charcoal','tp-link','er8411'],
+    ['sg2008p_v330','SG2008P','V3.30','switch',209,26,'charcoal','tp-link | Omada','sg2008p',true],
+    ['sg2210p_v520','SG2210P','V5.20','switch',209,26,'charcoal','tp-link | Omada','sg2210p',true],
+    ['sg2428p_v520','SG2428P','V5.20','switch',440,44,'charcoal','tp-link | Omada','sg2428p',true],
+    ['sg3428_v240','SG3428','V2.40','switch',440,44,'charcoal','Omada','sg3428'],
+    ['oc200_v3','OC200','V3','controller',100,25,'charcoal','Omada','oc200'],
+    ['oc300_v120','OC300','V1.20','controller',294,44,'charcoal','Omada','oc300']
+  ];
+  const OMADA_MODELS=Object.fromEntries(OMADA_ROWS.map(([id,code,revision,kind,w,h,finish,logo,profile,poe])=>['omada_'+id,{omada:true,label:'TP-Link Omada '+code+' '+revision,code,revision,kind,w,h,finish,logo,profile,poe:!!poe,views:profile==='sg2008p'||profile==='sg2210p'?['front','rear']:kind==='ap'?['front','side']:['front']} ]));
+  const omadaNormal=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const OMADA_ALIASES=Object.fromEntries(Object.entries(OMADA_MODELS).flatMap(([k,m])=>[m.code+' '+m.revision,'Omada '+m.code+' '+m.revision,'TP-Link Omada '+m.code+' '+m.revision].map(a=>[omadaNormal(a),k])));
+  const OMADA_STATUS=['connected','disconnected','pending','heartbeat_missed','isolated','adopt_failed','managed_externally'];
+  const omadaRegistry=(h,id,key,device)=>{const r=h?.entities?.[id];return !r||r.platform==='tplink_omada'&&(key==='firmware'?/^update\./.test(id):r.translation_key===key)&&(!device||r.device_id===device);};
+  const omadaStatus=(s,h,id,kind)=>s&&/^sensor\./.test(s.entity_id||'')&&s.attributes?.device_class==='enum'&&omadaRegistry(h,id,'device_status')&&OMADA_STATUS.includes(s.state)&&(kind!=='controller'||s.state==='connected')?s.state:'unavailable';
+  const omadaPercent=(s,h,id,key,device)=>{if(!s||!/^sensor\./.test(s.entity_id||'')||s.attributes?.unit_of_measurement!=='%'||!omadaRegistry(h,id,key,device)||!/^\d+(?:\.\d+)?$/.test(String(s.state).trim()))return NaN;const v=Number(s.state);return v<=100?v:NaN;};
+  // Explicit online-detection of a single mapped WAN port. LAN connectivity or WAN physical link are not internet detection.
+  const omadaWan=(s,h,id,device)=>/^binary_sensor\./.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&omadaRegistry(h,id,'online_detection',device)&&['on','off'].includes(s.state)?s.state:'unknown';
+  const omadaArt=(label,m,c)=>{
+    const view=m.views.includes(c.view)?c.view:'front',n=v=>Math.round(v*100)/100,rect=(x,y,w,h,rx,fill,stroke='none',sw=.55)=>'<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>',text=(x,y,t,size=3.1,fill='#c1c8ce',anchor='start')=>'<text x="'+n(x)+'" y="'+n(y)+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="'+size+'" font-family="Arial,sans-serif">'+esc(t)+'</text>',dot=(x,y,r=.85)=>'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+r+'" fill="#819086" stroke="#272e30" stroke-width=".35"/>',dark='#2e353a',caseFill='url(#omada-dark)',port=(x,y,w=9,h=7)=>'<g data-physical-socket="rj45">'+rect(x,y,w,h,.5,'#adb3b6','#75818a')+rect(x+.85,y+1,w-1.7,h-1.65,.25,'#10171c')+rect(x+w*.27,y+h*.72,w*.46,h*.21,.1,'#3d4549')+Array.from({length:6},(_,i)=>rect(x+w*.2+i*w*.12,y+h*.18,.35,h*.32,.08,'#78806f')).join('')+'</g>',sfp=(x,y,w=9,h=5)=>'<g data-physical-socket="sfp">'+rect(x,y,w,h,.2,'#9ba3a6','#7d868a')+rect(x+.6,y+.6,w-1.2,h-1.2,.1,'#1b2024')+'</g>',usb=(x,y,w=9,h=3,blue=false)=>'<g data-physical-socket="usb">'+rect(x,y,w,h,.25,'#a9b3b7')+rect(x+.7,y+.55,w-1.4,h-1.1,.1,blue?'#267ba1':'#1a1d20')+'</g>';
+    let art='';
+    if(m.kind==='ap'){
+      if(view==='front'){
+        const rad=m.w===160?53:59; art='<circle cx="150" cy="77" r="'+rad+'" fill="url(#omada-white)" stroke="#d8dce0" stroke-width=".8"/>';
+        if(m.profile==='disk_rim')art+='<circle cx="150" cy="77" r="'+(rad-2.1)+'" fill="none" stroke="#dfe4e7" stroke-width="1.1"/>';
+        art+='<circle cx="150" cy="77" r="'+n(rad*.335)+'" fill="url(#omada-center)" stroke="#dce0e3" stroke-width=".8"/>'+text(150,78,m.logo,5.6,'#92999f','middle')+(m.logo==='Omada'?text(150,84,'by TP-Link',2.8,'#999fa3','middle'):'');
+        art+=rect(149,77+rad*.82,2,3,.7,'#aebec2');
+      } else {
+        const w=166,h=w*m.h/m.w,x=150-w/2,y=78-h/2;
+        art=rect(x,y,w,h/2,3,'url(#omada-white)','#d1d7da')+'<path d="M'+x+' '+n(y+h*.48)+'L'+n(x+w*.095)+' '+n(y+h)+'H'+n(x+w*.905)+'L'+n(x+w)+' '+n(y+h*.48)+'Z" fill="#d6dade" stroke="#bfc5ca" stroke-width=".45"/>';
+        art+=Array.from({length:27},(_,i)=>'<path d="M'+n(x+w*.12+i*w*.029)+' '+n(y+h*.54)+'l2 '+n(h*.39)+'" stroke="#a9b0b5" stroke-width=".65"/>').join('');
+      }
+    }else{
+      const w=m.w>=294?270:m.w>=200?244:m.w>=150?210:160,h=w*m.h/m.w,x=(300-w)/2,y=75-h/2,top=y+h*.22,ph=h*.44;
+      const X=p=>x+w*p, Y=p=>y+h*p, R=(a,b,c,d,rx,f,s)=>rect(X(a),Y(b),w*c,h*d,rx,f,s),P=(a,b,width=.068,height=.53)=>port(X(a),Y(b),w*width,h*height),S=(a,b,width=.048,height=.33)=>sfp(X(a),Y(b),w*width,h*height),U=(a,b,width=.045,height=.12,blue=false)=>usb(X(a),Y(b),w*width,h*height,blue),D=(a,b)=>dot(X(a),Y(b),Math.min(1.05,h*.04)),cols=(start,count,pitch,at=.28,width=.062,height=.5)=>Array.from({length:count},(_,i)=>P(start+i*pitch,at,width,height)).join('');
+      art=rect(x,y,w,h,1.2,caseFill,'#575e64')+R(.009,.06,.982,.87,1.05,'#363b40','#252c30');
+      if(view==='rear'){
+        art+=R(.035,.28,.05,.43,.4,'#9ea4aa')+R(.04,.32,.04,.34,.2,'#14191d')+cols(.185,8,.073,.24,.061,.57);if(m.profile==='sg2210p') art+=S(.79,.38,.065,.36)+S(.87,.38,.065,.36);
+      } else if(m.profile==='er605'){
+        art+=text(X(.025),Y(.24),m.logo,4.9)+text(X(.14),Y(.18),'PWR')+text(X(.14),Y(.41),'SYS')+text(X(.14),Y(.64),'USB')+D(.19,.18)+D(.19,.41)+D(.19,.64)+R(.25,.17,.035,.59,.35,'#b2b6bc','#79838a')+R(.256,.24,.023,.45,.1,'#171d22')+cols(.335,5,.101,.17,.088,.59)+D(.89,.69)+text(X(.96),Y(.14),m.code,3.2,'#d5dce2','end');
+      } else if(m.profile==='er7206'){
+        art+=text(X(.03),Y(.27),m.logo,5)+text(X(.035),Y(.80),m.code,4)+D(.16,.45)+D(.20,.45)+D(.16,.65)+D(.20,.65)+R(.25,.21,.035,.50,.3,'#a8b1b7')+R(.256,.26,.023,.40,.1,'#2d89b5')+S(.41,.34,.068,.36)+cols(.54,5,.076,.24,.066,.53)+D(.96,.7);
+      } else if(m.profile==='er8411'){
+        art+=text(X(.025),Y(.24),m.logo,4.8)+text(X(.025),Y(.78),m.code)+Array.from({length:8},(_,i)=>D(.12+.022*(i%4),.30+.3*Math.floor(i/4))).join('')+U(.31,.60,.035,.16,true)+U(.39,.60,.035,.16,true)+P(.455,.39,.038,.38)+S(.505,.49,.034,.29)+S(.55,.49,.034,.29)+S(.595,.49,.034,.29)+cols(.64,8,.043,.35,.038,.44);
+      } else if(/^sg2(?:008|210)p$/.test(m.profile)){
+        const nPort=m.profile==='sg2008p'?8:10;art+=text(X(.035),Y(.26),m.logo,5)+text(X(.035),Y(.56),m.code,4)+text(X(.035),Y(.76),'Gigabit Switch',3)+[.21,.37,.53,.69].map(p=>D(.26,p)).join('');
+        art+=Array.from({length:nPort},(_,i)=>D(.42+i*.048,.68)).join('')+Array.from({length:m.profile==='sg2008p'?4:8},(_,i)=>D(.42+i*.048,.39)).join('')+D(.89,.67)+D(.94,.30)+D(.94,.48)+D(.94,.66);
+      } else if(['sg2428p','sg3428'].includes(m.profile)){
+        art+=text(X(.026),Y(.25),m.logo,4.3)+text(X(.026),Y(.72),m.code,3.4)+Array.from({length:24},(_,i)=>D(.12+.0105*(i%12),.38+.24*Math.floor(i/12))).join('');
+        if(m.profile==='sg3428'){art+=P(.292,.53,.036,.33)+U(.332,.67,.028,.11);}
+        else art+=R(.255,.32,.06,.42,.3,'#31393d','#707a81')+D(.34,.23)+D(.34,.46)+D(.34,.68);
+        for(let g=0;g<3;g++)for(let row=0;row<2;row++)art+=cols(.375+g*.144,4,.031,.17+row*.38,.028,.34);
+        art+=Array.from({length:4},(_,i)=>S(.83+i*.037,.58,.033,.24)).join('');
+      } else if(m.profile==='oc200'){
+        art+=D(.07,.38)+D(.07,.62)+text(X(.025),Y(.2),'Cloud',4)+text(X(.025),Y(.83),'Power',3.8)+P(.15,.17,.17,.61)+P(.36,.17,.17,.61)+U(.57,.44,.13,.19)+D(.76,.55)+text(X(.975),Y(.16),m.code,4,'#cbd0d4','end')+text(X(.975),Y(.82),m.logo,5,'#d6dce1','end');
+      } else if(m.profile==='oc300'){
+        art+=text(X(.035),Y(.22),m.logo,5)+text(X(.035),Y(.77),m.code,3.5)+D(.57,.70)+D(.61,.48)+D(.61,.73)+P(.65,.35,.064,.53)+P(.73,.35,.064,.53)+U(.83,.62,.065,.18,true);
+      }
+    }
+    return '<svg viewBox="0 0 300 180" role="img" aria-label="'+esc(label)+'" data-view="'+view+'" data-model="'+m.code+'" data-revision="'+m.revision+'" data-finish="'+m.finish+'" class="omada-art"><defs><linearGradient id="omada-dark" x2="0" y2="1"><stop stop-color="#4b5156"/><stop offset="1" stop-color="#22292e"/></linearGradient><linearGradient id="omada-white" x2="0" y2="1"><stop stop-color="#fafbfc"/><stop offset="1" stop-color="#e0e4e7"/></linearGradient><radialGradient id="omada-center"><stop stop-color="#f5f6f6"/><stop offset=".88" stop-color="#e5e8ea"/><stop offset="1" stop-color="#ced4d8"/></radialGradient></defs>'+art+'<g class="omada-cue" aria-hidden="true"><circle class="omada-status-dot" cx="111" cy="147" r="4"/><circle class="omada-status-ring" cx="111" cy="147" r="6" fill="none" stroke-width="1.3"/><rect class="omada-wan-track" x="146" y="145" width="44" height="4" rx="2"/><rect class="omada-wan-fill" x="146" y="145" width="44" height="4" rx="2"/></g>'+text(150,169,m.code+' '+m.revision,8,'var(--secondary-text-color)','middle')+'</svg>';
+  };
+
+  // ASUSWRT reports software measurements, not physical lamp or port state.
+  // OEM overall bounds where specified; AX88U antenna height is a manual-based drawing proportion, not a published dimension.
+  const ASUS_MODELS = {
+    asus_zenwifi_xt8_white: { label:'ASUS ZenWiFi XT8 (white)', profile:'xt8', finish:'white', w:160, h:161.5, d:75 },
+    asus_zenwifi_xt8_black: { label:'ASUS ZenWiFi XT8 (black)', profile:'xt8', finish:'black', w:160, h:161.5, d:75 },
+    asus_zenwifi_pro_xt12: { label:'ASUS ZenWiFi Pro XT12', profile:'pro12', finish:'black', w:115, h:241, d:115 },
+    asus_zenwifi_pro_et12: { label:'ASUS ZenWiFi Pro ET12', profile:'pro12', finish:'black', w:115, h:241, d:115 },
+    asus_zenwifi_bq16: { label:'ASUS ZenWiFi BQ16 (white)', profile:'bq16', finish:'white', w:174.2, h:214, d:72 },
+    asus_rt_ax58u: { label:'ASUS RT-AX58U', profile:'ax58', finish:'black', w:224, h:160, d:129 },
+    asus_rt_ax86u: { label:'ASUS RT-AX86U', profile:'ax86', finish:'black', w:242, h:325, d:100 },
+    asus_rt_ax88u: { label:'ASUS RT-AX88U', profile:'ax88', finish:'black', w:300, h:200, d:188 },
+  };
+  for (const m of Object.values(ASUS_MODELS)) m.asus=true;
+  const asusNum = s => /^sensor\.[a-z0-9_]+$/.test(s?.entity_id||'') && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()) && Number.isFinite(Number(s.state)) ? Number(s.state) : NaN;
+  const asusRate=(s,e,k)=>{
+    const n=asusNum(s),unit=s?.attributes?.unit_of_measurement, f={'bit/s':1e-6,'kbit/s':.001,'Mbit/s':1,'Gbit/s':1000,'B/s':8e-6,'kB/s':.008,'MB/s':8,'GB/s':8000}[unit];
+    if(e?.platform==='asuswrt'&&e.translation_key&&e.translation_key!==k+'_speed')return null;
+    if(/(?:^|[_.])(?:max(?:imum)?|link|capacity)(?:_|$)/i.test(s?.entity_id||'')||typeof f!=='number'||n<0||!Number.isFinite(n)||s.attributes?.device_class!=='data_rate')return null;
+    return {n,unit,mb:n*f};
+  };
+  const asusLink=s=>/^binary_sensor\.[a-z0-9_]+$/.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&['on','off'].includes(s.state)?s.state==='on'?'online':'offline':'unavailable';
+  const asusArt=(m,label)=>{
+    const dark=m.finish==='black', body=dark?'#282a2d':'#e6e8e9',edge=dark?'#5d6267':'#aeb6ba',ink=dark?'#b5b9bb':'#7b8285';
+    const r=(x,y,w,h,rx,f,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}" stroke-width=".7"/>`;
+    const text=(x,y,t,size=6,c=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${size}" font-family="Arial,sans-serif">${t}</text>`;
+    const ant=(x,y,h,w=5)=>r(x-w/2,y,w,h,2.2,'#25272a','#55595e');
+    let art='',w=m.w,h=m.h; // AX88U published body 60.5mm, antennas illustrated from its manual, not claimed dimensions.
+    const s=Math.min(190/w,135/h), W=w*s,H=h*s,x=150-W/2,y=12+(135-H)/2;
+    if(m.profile==='xt8'||m.profile==='bq16'){
+      art+=r(x,y,W,H,Math.min(9,W*.07),body,edge)+r(x+2,y+2,W-4,H-4,7,'url(#asusface)');
+      if(m.profile==='xt8'){art+=r(x+W*.08,y+H*.08,W*.84,H*.72,3,'url(#asusbrush)');art+=text(150,y+H*.82,'ASUS',8);art+=r(148,y+H*.9,4,1.2,.5,dark?'#555':'#a6abae');}
+      else {art+=text(150,y+H*.88,'ASUS',8);}
+    }else if(m.profile==='pro12'){
+      art+=r(x,y,W,H,4,body,edge)+r(x+2,y+2,W-4,H*.24,2,'#383e45','#676f77');
+      art+=r(x+5,y+5,W-10,H*.20,2,'#232b35','#515c68');
+      for(let i=0;i<12;i++)art+=r(x+3+i*(W-6)/12,y+H*.27,(W-8)/24,H*.65,1,'#111417','#414649');
+      art+=text(150,y+H*.15,'ASUS',6,'#9da5ab');
+    }else{
+      const upright=m.profile==='ax86', n=upright?3:4, bh=upright?H*.56:m.profile==='ax88'?60.5*s:H*.29, by=y+H-bh;
+      for(let i=0;i<n;i++)art+=ant(x+W*(.12+i*.76/(n-1)),y,by-y+bh*.13,m.profile==='ax88'?6:5);
+      art+=r(x,by,W,bh,Math.min(4,bh*.1),body,edge)+r(x+2,by+2,W-4,bh-4,2,'url(#asusface)');
+      if(upright){for(let i=0;i<13;i++)art+=r(x+W*.10+i*W*.06,by+bh*.12,W*.026,bh*.57,1,'#1c1f21');art+=r(x+W*.05,by+bh*.73,W*.90,bh*.10,2,'#78302c');}
+      if(m.profile==='ax88'){art+=r(x+W*.08,by+bh*.35,W*.12,bh*.38,1,'#101417','#555');art+=r(x+W*.76,by+bh*.35,W*.08,bh*.35,1,'#3b3d3f');art+=r(x+W*.86,by+bh*.35,W*.08,bh*.35,1,'#3b3d3f');}
+      const count=upright?10:m.profile==='ax88'?16:8;
+      for(let i=0;i<count;i++)art+=r(x+W*.26+i*W*.48/count,by+bh*.87,Math.max(1,W*.018),1,.4,'#656a6d');
+    }
+    return `<svg viewBox="0 0 300 170" role="img" aria-label="${esc(label)}" class="asus-art"><defs><linearGradient id="asusface"><stop stop-color="${dark?'#1b1e20':'#c7ccce'}"/><stop offset=".25" stop-color="${body}"/><stop offset=".80" stop-color="${dark?'#303235':'#f0f1f2'}"/><stop offset="1" stop-color="${edge}"/></linearGradient><pattern id="asusbrush" width="1" height="2" patternUnits="userSpaceOnUse"><path d="M0 1H1" stroke="${ink}" opacity=".11" stroke-width=".3"/></pattern></defs><g class="asus-cabinet" data-profile="${m.profile}" data-finish="${m.finish}">${art}</g><g class="asus-flow asus-rx" style="display:none"><text x="70" y="151" text-anchor="middle" font-size="6" fill="#65c4e8">RX</text><path d="M95 157H45" stroke="#65c4e8" stroke-width="1.3"/><path class="asus-packet" d="M95 157H45" stroke="#bde7f7" stroke-width="2.1" stroke-dasharray="6 44"/></g><g class="asus-flow asus-tx" style="display:none"><text x="230" y="151" text-anchor="middle" font-size="6" fill="#ebbe6d">TX</text><path d="M205 157H255" stroke="#ebbe6d" stroke-width="1.3"/><path class="asus-packet" d="M205 157H255" stroke="#ffe0a7" stroke-width="2.1" stroke-dasharray="6 44"/></g></svg>`;
+  };
+
+  // Exact indoor Deco nodes tested by tplink_deco. Legacy M4 retains its own path.
+  const DECO_ROWS = [
+    ['M5',120,38,'disc'], ['M9 Plus',144,46,'disc'], ['P7',120,38,'disc'],
+    ['P9',90.7,190,'vent'], ['PX50',105,169,'vent'],
+    ['S4',90.7,162.3,'notch'], ['S7',90.7,162.3,'notch'],
+    ['X20',110,114,'curl'], ['X50',110,114,'curl'], ['X60',110,114,'curl'],
+    ['X68',105,168,'vent'], ['XE75',105,169,'vent'],
+    ['X73-DSL',130,210.5,'wing'], ['X90',130,210,'wing'],
+  ];
+  const DECO_MODELS = Object.fromEntries(DECO_ROWS.map(([code,w,h,shape])=>[
+    'tplink_deco_'+code.toLowerCase().replace(/[ -]/g,'_'),
+    {deco:true,code,w,h,shape,label:'TP-Link Deco '+code+(code==='X73-DSL'?' (V1.0)':'')}
+  ]));
+  const decoKey = name => String(name||'').trim().toLowerCase().replace(/^tp-link +/,'').replace(/^deco +/,'');
+  const decoStatus = (m,s,reg) => {
+    const a=s?.attributes;
+    if(!/^device_tracker\.[a-z0-9_]+$/.test(s?.entity_id||'') || (reg?.platform && reg.platform!=='tplink_deco') ||
+       a?.restored===true || a?.device_type!=='deco' || decoKey(a.device_model)!==m.code.toLowerCase())return 'unavailable';
+    if(m.code==='X73-DSL' && !/^v?1\.0$/i.test(String(a.hw_version)))return 'unavailable';
+    return s.state==='home'?'online':s.state==='not_home'?'offline':'unavailable';
+  };
+  const decoArt = (m,label,view) => {
+    const {shape,code}=m,disc=shape==='disc',wing=shape==='wing',top=disc&&view==='top';
+    const scale=Math.min(228/m.w,134/m.h),w=m.w*scale,h=m.h*scale;
+    const mark=(x,y,t,size=6)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-family="system-ui" fill="#78818a">${t}</text>`;
+    const lid=shape==='curl'?'#e3e7ea':'#292c32';
+    let face='';
+    if(top){
+      face=`<circle r="66" fill="url(#deco-shell)" stroke="#bfc6cd"/>
+        <path d="M-65 0 Q-51 -71 10 -65 Q49 -60 64 -18 Q13 -20 0 0Z" fill="#fff" opacity=".6"/>
+        <path d="M-65 0 Q-44 -8 0 0" stroke="#b4bbc4" fill="none"/>
+        <circle r="1.9" fill="#8d9499"/>`+mark(0,47,'tp-link',7);
+    }else if(disc){
+      face=`<path d="M-112 -8 Q-108 -35 -42 -35 Q-2 -38 55 -34 Q110 -32 113 -8 L109 18 Q96 34 0 35 Q-96 34 -109 18Z" fill="url(#deco-shell)" stroke="#bcc4ce"/>
+        <path d="M-112 1 Q-88 17 0 17 T112 1" fill="none" stroke="#9ca5b0"/>
+        <path d="M-90 -31 Q-47 -36 0 -35 L-32 -28Z" fill="#d8dce1"/>`+mark(0,3,'tp-link',9);
+      face=`<g transform="scale(${w/226} ${h/70})">${face}</g>`;
+    }else if(wing){
+      face=`<path d="M-42 -63 Q-20 -71 42 -63 L36 61 Q0 73 -36 61Z" fill="url(#deco-shell)" stroke="#b2bac2"/>
+        <path d="M-41 -63 Q-7 -55 0 -65 Q20 -72 42 -63 Q6 -54 -41 -63" fill="#f6f7f9" stroke="#c0c6ce"/>
+        <path d="M-40 -62 L-34 60 L-29 63 L-32 -60Z" fill="#c1c7cf"/>
+        <path d="M-32 -60 L-29 63" stroke="#fff" stroke-width="2"/>
+        <path d="M-32 49v12" stroke="#949c9e" stroke-width="1.6"/>`+mark(9,53,'deco',5);
+    }else{
+      const notch=shape==='notch',curl=shape==='curl';
+      face=`<g transform="translate(${-w/2} ${-h/2})">
+        <path d="M0 5 H${w} V${h-5} Q${w/2} ${h+4} 0 ${h-5}Z" fill="url(#deco-shell)" stroke="#c1c7cc"/>
+        <ellipse cx="${w/2}" cy="5" rx="${w/2}" ry="5" fill="${lid}" stroke="#adb3bb" stroke-width=".55"/>`;
+      if(curl)face+=`<path d="M1 5 Q${w*.4} 0 ${w*.6} 5 T${w-1} 5 Q${w*.56} 13 1 5" fill="#fff"/>`;
+      else{
+        face+=Array.from({length:5},(_,i)=>`<ellipse cx="${w/2}" cy="5" rx="${w*(.2+.064*i)}" ry="${1.5+i*.65}" fill="none" stroke="#636970" stroke-width=".5"/>`).join('');
+        if(notch)face+=`<path d="M${w*.34} 9h${w*.32}l-3 4h${-w*.32+6}Z" fill="#35383b"/>`;
+      }
+      face+=mark(curl?w*.71:w/2,h-12,notch||code==='P9'?'tp-link':code==='XE75'?'deco 6E':'deco',curl?8:6)+'</g>';
+    }
+    return `<svg class="deco-art" viewBox="0 0 300 174" role="img" aria-label="${esc(label)}" data-view="${top?'top':'front'}" data-model="${code}">
+      <defs><linearGradient id="deco-shell"><stop stop-color="#c0c6ce"/><stop offset=".12" stop-color="#f1f3f8"/><stop offset=".43" stop-color="#fff"/><stop offset=".88" stop-color="#e7eaf0"/><stop offset="1" stop-color="#bcc3cc"/></linearGradient></defs>
+      <g transform="translate(150 74)">${face}</g>
+      <rect class="deco-state" x="130" y="153" width="40" height="3" rx="1.5"/>
+    </svg>`;
+  };
+
+  // Original hardware only. Front-panel marks are fixed, never simulated telemetry.
+  // RouterOS diagnostics are independent of physical port activity.
+  const MIKROTIK = {
+    mikrotik_rb4011_rm: ['RB4011iGS+RM','4011','graphite'],
+    mikrotik_rb4011_wifi: ['RB4011iGS+5HacQ2HnD-IN','4011','graphite',4],
+    mikrotik_rb5009ug: ['RB5009UG+S+IN','5009','graphite'],
+    mikrotik_rb5009upr: ['RB5009UPr+S+IN','5009','graphite'],
+    mikrotik_l009_rm: ['L009UiGS-RM','l009','red'],
+    mikrotik_l009_wifi: ['L009UiGS-2HaxD-IN','l009','red',2],
+    mikrotik_hex_2024: ['E50UG','hex','white',0,'hEX (2024)'],
+    mikrotik_hex_s_2025: ['E60iUGS','hexs','grey',0,'hEX S (2025)'],
+    mikrotik_hap_ax2: ['C52iG-5HaxD2HaxD-TC','ax2','black',0,'hAP ax²'],
+    mikrotik_hap_ax3: ['C53UiG+5HPaxD2HPaxD','ax3','black',2,'hAP ax³']
+  };
+  // Earlier hEX enclosures have different port banks from E50UG and E60iUGS.
+  const HEX_ORIGINAL = {
+    mikrotik_rb750gr3: ['RB750Gr3','hex-original','white-turquoise',0,'hEX (RB750Gr3)'],
+    mikrotik_rb760igs: ['RB760iGS','hex-original','graphite-orange',0,'hEX S (RB760iGS)'],
+    mikrotik_rb750r2: ['RB750r2','hex-original','white-turquoise',0,'hEX lite (RB750r2)'],
+    mikrotik_rb750upr2: ['RB750UPr2','hex-original','white-yellow',0,'hEX PoE lite (RB750UPr2)'],
+    mikrotik_rb960pgs: ['RB960PGS','hex-original','white-yellow',0,'hEX PoE (RB960PGS)'],
+  };
+  const mkProfiles=rows=>Object.fromEntries(Object.entries(rows).map(([key,[code,shape,finish,antennas=0,name]])=>
+    [key,{label:'MikroTik '+(name||code),mikrotik:true,code,shape,finish,antennas}]));
+  const mikrotikModels=mkProfiles(MIKROTIK);
+  const hexOriginalModels=mkProfiles(HEX_ORIGINAL);
+  function mikrotikFront({code,shape,finish,antennas,label}){
+    const rect=(x,y,w,h,fill,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+    const row=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+    const ink='#13171c',steel='#b3b6b8',edge='#50565a';
+    const jack=(x,y,w=20)=>`<g transform="translate(${x} ${y}) scale(${w/20})">
+      ${rect(0,0,20,16,steel,1)+rect(1,1,18,13,ink)+rect(6,12,8,4,ink)}
+      ${row(8,i=>rect(4+i*1.6,2,.8,3,'#b7a887'))}</g>`;
+    const socket=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${ink}" stroke="${edge}"/><circle cx="${x}" cy="${y}" r="1" fill="${steel}"/>`;
+    const sfp=(x,y)=>rect(x,y,23,13,edge)+rect(x+1,y+1,21,11,ink)+rect(x+5,y+10,13,1,steel);
+    const mark=(x,y,t,color=steel)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="5" fill="${color}">${t}</text>`;
+    const red=shape==='l009', light=shape==='hex', tall=shape==='ax2';
+    let art='';
+    if(antennas){
+      const xs=antennas===4?[55,119,181,245]:red?[39,261]:[73,227];
+      art+=xs.map(x=>`<path d="M${x} 112 l${(x-150)*(red ? .15 : .42)} -102" stroke="#333538" stroke-width="${red?15:7}" stroke-linecap="round"/>`).join('');
+    }
+    if(shape==='hex-original'){
+      const dark=code==='RB760iGS',fiber=dark||code==='RB960PGS',poe=finish==='white-yellow';
+      const face=dark?'#a6a8a8':code==='RB750r2'?'#14bbbc':'#73cac9', edgeColor=dark?'#333639':'#edf0f1';
+      const title=dark?'hEX S':code==='RB750Gr3'?'hEX':code==='RB750r2'?'hEX lite':fiber?'hEX PoE':'hEX PoE lite';
+      art+=rect(16,65,268,67,edgeColor,4)+rect(19,69,262,59,face,1)
+        +rect(26,74,27,49,dark?'#3b4043':poe&&!fiber?'#efc72b':'#d8d9d8',1)
+        +mark(32,81,'Power',dark?steel:ink)+socket(39,98)
+        +rect(96,75,179,48,'#d3d4d1',1)
+        +(poe?rect(132,75,143,48,'#efc726'):dark?rect(239,75,36,48,'#db8b49'):'')
+        +mark(58,88,title,ink)
+        +(fiber?sfp(61,98):rect(59,96,4,4,ink,2)+rect(68,95,8,8,edge,1)+rect(82,95,8,8,edge,1))
+        +(code==='RB750Gr3'?rect(56,116,35,2,edge):'')
+        +rect(99,84,173,31,'#b9b9b6')
+        +row(5,i=>mark(114+i*34,81,i+1,ink)+jack(101+i*34,87,33))
+        +mark(105,121,'PoE in',ink)+mark(173,121,poe?'LAN   PoE out':'LAN',ink);
+    }else if(shape==='4011'){
+      art+=rect(20,103,260,30,'url(#mkHull)',2)+sfp(27,112)
+        +row(10,i=>jack(54+i*21+(i>=5?11:0),111,21))+mark(125,109,'MikroTik');
+    }else if(red||shape==='5009'){
+      art+=rect(14,107,272,23,ink,3)+rect(21,100,258,33,'url(#mkHull)',2)
+        +rect(14,109,14,6,red?'#ac3124':edge)+rect(272,109,14,6,red?'#ac3124':edge)
+        +socket(37,119)+sfp(46,113)+rect(74,115,16,8,ink)+rect(76,119,12,2,'#4687ac')
+        +row(8,i=>jack(95+i*21+(i>=4?3:0),108,21))+mark(32,108,'MikroTik')
+        +row(8,i=>mark(104+i*21+(i>=4?3:0),130,i+1));
+    }else if(light||shape==='hexs'){
+      art+=rect(38,79,224,53,light?'#e3e8ed':'#41484d',3)
+        +rect(41,82,218,46,light?'#96e0df':'#a0a9b0',2)+socket(54,105)
+        +(light?mark(67,108,'hEX',ink):sfp(65,101)+mark(67,95,'hEX S',ink))
+        +row(5,i=>jack(94+i*32,95,32)+mark(108+i*32,91,i+1,ink));
+    }else if(tall){
+      art+=rect(112,133,76,5,steel,2)+rect(128,5,44,128,'url(#mkHull)',5)
+        +row(5,i=>`<g transform="translate(151 ${10+20*i}) rotate(90)">${jack(0,0,19)}</g>`)
+        +row(18,i=>rect(157,10+i*6,9,3,ink,1))+socket(143,121);
+    }else{
+      art+=rect(62,104,176,27,'url(#mkHull)',5)+rect(66,116,168,3,ink,1)
+        +row(8,i=>rect(127+i*6,112,3,2,'#6e747a',1));
+    }
+    return `<svg class="mk-front" role="img" aria-label="${label}" data-code="${code}" data-finish="${finish}" viewBox="0 ${antennas||tall?0:52} 300 ${antennas||tall?144:92}">
+      <defs><linearGradient id="mkHull" x2="0" y2="1"><stop stop-color="${red?'#da5040':'#55585c'}"/><stop offset="1" stop-color="${red?'#8e241b':'#202226'}"/></linearGradient></defs>
+      ${art}</svg>`;
+  }
+
+  const NETGEAR_MODELS = {
+    netgear_r6300: {label:'NETGEAR R6300',netgear:true,code:'R6300'},
+    netgear_wndr4500: {label:'NETGEAR WNDR4500',netgear:true,code:'WNDR4500'}
+  };
+  function netgearArt(m,label){
+    const wide=m.code==='R6300';
+    return `<svg class="ng-art" viewBox="0 0 300 174" role="img" aria-label="${esc(label)}" data-model="${m.code}">
+      <defs>
+        <linearGradient id="ng-gloss" x2=".45" y2="1"><stop stop-color="#65666a"/><stop offset=".42" stop-color="#38393d"/><stop offset="1" stop-color="#141517"/></linearGradient>
+        <linearGradient id="ng-edge"><stop stop-color="#929399"/><stop offset=".32" stop-color="#f3f2f0"/><stop offset=".84" stop-color="#c2c1c6"/><stop offset="1" stop-color="#89898d"/></linearGradient>
+      </defs>
+      <ellipse cx="150" cy="158" rx="${wide?96:35}" ry="4" fill="#000" opacity=".16"/>
+      ${wide?`<rect x="61" y="16" width="178" height="142" rx="2" fill="#171619" stroke="#868588"/>
+        <path d="M62 142H238V157H62Z" fill="#9b5310"/><path d="M62 152H238V157H62Z" fill="#ffae34"/>
+        <rect x="61" y="16" width="178" height="129" rx="2" fill="url(#ng-gloss)" stroke="#68696c"/>
+        <text x="150" y="84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="7" fill="#eee">NETGEAR</text>
+        <path d="M136 136h28" stroke="#999" stroke-width="2" stroke-dasharray="4 4"/>`:
+        `<path d="M153 9H163V151H181L184 158H116L119 151H153Z" fill="url(#ng-edge)" stroke="#aaa"/>
+        <rect x="139" y="8" width="21" height="140" rx="2" fill="#19181a" stroke="#87878b"/>
+        <rect x="140" y="17" width="18" height="122" fill="url(#ng-gloss)"/>
+        <path d="M140 32h18M140 47h18" stroke="#131216"/>
+        <g fill="#cdcdd0" font-family="sans-serif" font-size="5" text-anchor="middle"><text x="149" y="26">WPS</text><text x="149" y="41">WiFi</text>
+        ${['⏻','◎','2.4','5','1','2','3','4','USB','USB'].map((v,i)=>`<text x="149" y="${56+i*8.6}">${v}</text>`).join('')}</g>
+        <path d="M157 21v114" stroke="#797b7e" stroke-dasharray="4 5"/>`}
+    </svg>`;
+  }
+
   const MODELS = {
+    ...mikrotikModels,
+    ...NETGEAR_MODELS,
+    ...FRITZ_MODELS,
+    ...OMADA_MODELS,
+    ...ASUS_MODELS,
+    ...DECO_MODELS,
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
       img: window.__acImg("internet-box",0),
@@ -867,17 +1270,30 @@
         <circle cx="40" cy="117.4" r=".9" fill="#2b2d33"/>
         <rect x="27" y="52" width="12" height="3.4" rx="1.7" fill="#d2d4d9" stroke="#b9bbc1" stroke-width=".5"/>`,
     },
+    ...hexOriginalModels,
   };
   // interrupteurs Wi-Fi par bande : [clé = suffixe de l'option entity_…, icône, texte court du bouton, libellé]
   const BANDS = [['wifi_24', 'mdi:wifi', '2.4', 'wifi_24'], ['wifi_5', 'mdi:wifi', '5', 'wifi_5'], ['wifi_6', 'mdi:wifi', '6', 'wifi_6'], ['wifi_guest', 'mdi:account-multiple', '', 'wifi_guest'], ['wifi_iot', 'mdi:chip', '', 'wifi_iot']];
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
+  for(const [key,m] of Object.entries({...mikrotikModels,...hexOriginalModels})){
+    const code=m.code.toLowerCase().replace(/[^a-z0-9]/g,'');
+    ALIAS[code]=ALIAS['mikrotik'+code]=key;
+  }
+  for(const [key,m] of Object.entries(NETGEAR_MODELS)){
+    const code=m.code.toLowerCase();
+    ALIAS[code]=ALIAS['netgear'+code]=key;
+  }
+  for(const [key,m] of Object.entries(DECO_MODELS)){
+    const name='deco'+m.code.toLowerCase().replace(/[ -]/g,'');
+    ALIAS[name]=ALIAS['tplink'+name]=key;
+  }
   const ufName = (n) => n.toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '').replace(/^(unifi|uap)/, '');
   for (const k in MODELS) if (/^unifi_(.*_black|u7_industrial|airwire)$/.test(k)) MODELS[k].ink = true; // black cases: offline they get a thin pale edge
   const UNIFI_KEYS = Object.fromEntries(Object.keys(MODELS).filter((k) => MODELS[k].uf).flatMap((k) => [[ufName(MODELS[k].label), k], [ufName(k), k]]));
-  Object.assign(ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
+  Object.assign(ALIAS, FRITZ_ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return OMADA_ALIASES[n] || ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
   // the drawing: an airMAX radio with a side view shows it with view: side
   const pick = (c) => { const m = MODELS[modelKey(c.model)]; return m.side && /^side$/i.test(String(c.view || '').trim()) ? m.side : m; };
 
@@ -888,6 +1304,36 @@
 
   const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
+.omada-art{max-width:calc(100% * min(1,var(--illus-scale,1)))}
+.omada-status-dot{fill:#71808b}.omada-status-ring{stroke:#71808b;opacity:0}
+.omada-exact.omada-connected .omada-status-dot{fill:var(--ib-ok)}
+.omada-exact:is(.omada-disconnected,.omada-isolated,.omada-adopt_failed,.omada-heartbeat_missed) .omada-status-dot{fill:var(--ib-alert)}
+.omada-exact:is(.omada-pending,.omada-managed_externally) .omada-status-dot{fill:#e9a746}
+.omada-exact.omada-pending .omada-status-ring{stroke:#e9a746;opacity:1;animation:omada-report 1.8s ease-in-out infinite}
+@keyframes omada-report{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.5)}}
+.omada-status-ring{transform-box:fill-box;transform-origin:center}
+.omada-exact.noanim .omada-status-ring{animation:none!important}
+@media(prefers-reduced-motion:reduce){.omada-exact .omada-status-ring{animation:none!important}}
+.omada-wan-track,.omada-wan-fill{opacity:0;fill:#71808b}.omada-exact.omada-wan-visible .omada-wan-track{opacity:.38}.omada-exact.omada-wan-on .omada-wan-fill{fill:var(--ib-ok);opacity:.9}.omada-exact.omada-wan-off .omada-wan-fill{fill:var(--ib-alert);opacity:.9}
+ha-card.compact.omada-exact>svg{flex:1 1 74px;min-height:74px;height:auto;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.omada-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
+.omada-exact:is(.omada-pending,.omada-managed_externally) .badge{background:#6f4d21;color:#ffe2b0}
+
+.asus-art .asus-packet{animation:none}.asus-art .asus-active .asus-packet{animation:asus-traffic var(--asus-rate,2s) linear infinite}.noanim .asus-art .asus-packet{animation:none!important;display:none}@keyframes asus-traffic{to{stroke-dashoffset:-50}}@media(prefers-reduced-motion:reduce){.asus-art .asus-packet{animation:none!important;display:none}}
+/* Exact FRITZ fronts use external data cues, never physical LED animation. */
+.fritz-art{width:100%;max-width:calc(100% * min(1,var(--illus-scale,1)))}
+.fritz-art .fritz-link{fill:#7b878c}.fritz-exact.online .fritz-link{fill:var(--ib-ok)}.fritz-exact.offline .fritz-link{fill:var(--ib-alert)}
+.fritz-art .fritz-wifi{stroke:#859098;opacity:.5}.fritz-art .fritz-wifi-off{opacity:0;stroke:var(--ib-alert)}
+.fritz-exact.fritz-wifi-on .fritz-wifi{stroke:var(--wifi);opacity:1}.fritz-exact.fritz-wifi-off-state .fritz-wifi-off{opacity:1}
+.fritz-track{fill:#6c7b85;opacity:.28}.fritz-rx-packet,.fritz-tx-packet{opacity:0}
+.fritz-exact.fritz-rx .fritz-rx-packet{opacity:.9;fill:var(--dn);animation:fritz-rx-cue var(--spd) linear infinite}
+.fritz-exact.fritz-tx .fritz-tx-packet{opacity:.9;fill:var(--up);animation:fritz-tx-cue var(--spd) linear infinite}
+@keyframes fritz-rx-cue{to{transform:translateX(27px)}}@keyframes fritz-tx-cue{to{transform:translateX(-27px)}}
+.fritz-exact.noanim .fritz-rx-packet,.fritz-exact.noanim .fritz-tx-packet{animation:none!important}
+@media(prefers-reduced-motion:reduce){.fritz-exact .fritz-rx-packet,.fritz-exact .fritz-tx-packet{animation:none!important}}
+ha-card.compact.fritz-exact>svg{flex:1 1 74px;min-height:74px;height:auto;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.fritz-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
+
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -979,6 +1425,26 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
+/* Exact ASUS values retain units in narrow cards; compact cabinet remains legible. */
+.mikrotik .title,.mikrotik .tile .l span,.mikrotik .tile .v{display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.mikrotik .title{min-width:0}
+.mikrotik .mk-front,.mikrotik .tile{cursor:default}
+.mikrotik.compact>svg.mk-front{height:74px;flex:none}
+.mikrotik .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mikrotik .tile::after{content:"";display:block;height:3px;border-radius:2px;width:var(--load,0%);margin-top:4px;background:var(--primary-color,#168baf)}
+@media(prefers-reduced-motion:no-preference){:host(:not([mk-offscreen])) .mikrotik:not(.noanim) .tile.measured::after{transition:width .3s ease-out}}
+.netgear .head{flex-wrap:wrap}
+.netgear .title,.netgear .tile .v,.netgear .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.netgear.compact>svg.ng-art{flex:0 0 auto;height:74px}
+.deco .badge{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.deco .deco-state{fill:#929daa}
+.deco.online .deco-state{fill:var(--ib-ok)}
+.deco.offline .deco-state{fill:var(--ib-alert)}
+@media(prefers-reduced-motion:no-preference){.deco:not(.unavailable):not(.noanim) .deco-state{transition:fill .35s ease-in-out}}
+.deco.compact>svg.deco-art{flex:0 0 auto;height:74px}
+.deco .tile .v,.deco .tile .l span,.asus .tile .v,.asus .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.asus.compact .tiles{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}.asus.compact>svg.asus-art{flex:0 0 auto;width:100%;height:74px;min-height:74px}
+.asus.compact .tile .v small{white-space:normal;overflow-wrap:anywhere}
 .compact .head{flex:none;gap:4px}
 .compact .title{font-size:12px;line-height:16px}
 .compact .badge{font-size:10px;padding:0 6px}
@@ -1181,6 +1647,12 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   };
 
   const SVG = (label, m, drawing, c) => {
+    if(m.fritz)return fritzArt(label,m,c);
+    if(m.omada)return omadaArt(label,m,c);
+    if(m.mikrotik)return mikrotikFront(m);
+    if(m.netgear)return netgearArt(m,label);
+    if(m.deco)return decoArt(m,label,c.view);
+    if(m.asus)return asusArt(m,label);
     if (m.link) return LINK(label);
     if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
     if (m.umr) return UMR(label, m.umr === 'max');
@@ -1262,16 +1734,69 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
+      if(MODELS[modelKey(this._c.model)].fritz){
+        // Exact new models are read-only; keep existing legacy controls unchanged.
+        this._c.show_controls=false;
+        for(const k of ['entity_reboot','entity_led','prefix','ports','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action'])delete this._c[k];
+        // Never animate a discovered rate that might be rated link capacity. Explicit mapped throughput only.
+        if(this._dvIn)for(const k of ['entity_download','entity_upload','entity_devices'])if(!this._dvIn[k])delete this._c[k];
+      }
+      if (MODELS[modelKey(this._c.model)].omada) {
+        // Keep only the explicit read-only device fields and presentation settings. No generic auto-toggles, event actions or ports.
+        for(const k of Object.keys(this._c))if((/^entity_/.test(k)&&!['entity_cpu','entity_memory','entity_firmware','entity_wan'].includes(k))||['prefix','ports','extra_controls','tap_action','hold_action','double_tap_action','extra_tiles'].includes(k))delete this._c[k];
+        this._c.show_controls=false;
+        const m=MODELS[modelKey(this._c.model)];if(m.kind==='controller'){delete this._c.entity_cpu;delete this._c.entity_memory;}if(m.kind!=='gateway')delete this._c.entity_wan;
+      }
+      if (MODELS[modelKey(this._c.model)].asus) {
+        // Native ASUSWRT observations are read-only and manually mapped.
+        const raw=this._dvIn||c;
+        this._c={show_status:true,show_controls:false,show_download:true,show_upload:true,show_devices:true,...raw};
+        for(const k of ['entity_reboot','entity_led','prefix','ports','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action'])delete this._c[k];
+      }
+      if(MODELS[modelKey(c.model)].mikrotik){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['type','layout','grid_options','title_layout','model','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_cpu','show_memory','compact','animations']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
+      }
+      if(MODELS[modelKey(c.model)].netgear){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['model','entity_data_received','entity_data_sent','name','language','labels','illustration_size','transparent','show_data_received','show_data_sent','compact']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
+      }
+      if(MODELS[modelKey(c.model)].deco){
+        const raw=this._dvIn||c;
+        this._c={show_controls:false};
+        for(const k of ['model','view','entity','entity_devices','entity_cpu','entity_memory','name','language','labels','illustration_size','transparent','show_status','show_devices','show_cpu','show_memory','compact','animations']){
+          if(Object.hasOwn(raw,k))this._c[k]=raw[k];
+        }
+      }
+      this._watchMkVisibility();
       // rack gateways with a prefix: the entities of their ports are followed too
-      this._watch = c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
+      this._watch = this._c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
       this._own = this._c; this._reg = null; this._tap = ''; this._find(this._hass);
       this._open = ''; // panel under the drawing: 'wifi' (Wi-Fi clients) or 'p' and the name of a port
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render(); else if (this._built && this._open) this._panel(); }
+    set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch || this._c && MODELS[modelKey(this._c.model)].mikrotik) this._render(); else if (this._built && this._open) this._panel(); }
     // airMAX radio: one of its entities is enough, the others are those of the same device. That entity is no state of its own
     _find(h) {
+      if(this._own&&MODELS[modelKey(this._own.model)].omada){
+        if(!h||this._reg===h.entities)return;
+        this._reg=h.entities;const raw=this._dvIn||this._own, own={...this._own}, m=MODELS[modelKey(own.model)], devices=Array.isArray(raw.device)?raw.device:raw.device?[raw.device]:[], entries=Object.values(h.entities||{}), anchor=entries.find(e=>e.entity_id===raw.entity&&e.platform==='tplink_omada'&&e.translation_key==='device_status'), device=anchor?.device_id||(devices.length===1?devices[0]:null);
+        // Explicit mappings (including explicit false/null) win; generic picker suggestions must not override native semantics.
+        for(const [k,key] of [['entity','device_status'],['entity_cpu','cpu_usage'],['entity_memory','mem_usage'],['entity_firmware','firmware']]){
+          if(k!=='entity'&&m.kind==='controller'&&k!=='entity_firmware'){delete own[k];continue;}
+          if(Object.hasOwn(raw,k)){own[k]=raw[k];continue;}
+          delete own[k];if(device){const found=entries.filter(e=>e.device_id===device&&e.platform==='tplink_omada'&&(key==='firmware'?/^update\./.test(e.entity_id||'')&&h.states?.[e.entity_id]?.attributes?.device_class==='firmware':e.translation_key===key)&&!e.hidden&&!e.hidden_by&&!e.disabled_by);if(found.length===1)own[k]=found[0].entity_id;}
+        }
+        if(m.kind==='gateway'&&Object.hasOwn(raw,'entity_wan'))own.entity_wan=raw.entity_wan;else delete own.entity_wan;
+        this._c=this._watch=own;this._built=false;return;
+      }
       if (!this._own || !h || this._reg === h.entities || !MODELS[modelKey(this._own.model)].air) return;
       const own = this._own, raw = this._dvIn || own, devices = Array.isArray(own.device) ? own.device : own.device ? [own.device] : [];
       // The generic picker may not know airOS-specific sensor keys; use the selected device only as a discovery anchor.
@@ -1287,8 +1812,16 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if (AIR.find(h, own.entity)) { this._tap = own.entity; delete c.entity; }
       this._c = this._watch = c; this._built = false;
     }
-    connectedCallback() { this._clockTick = setInterval(() => this._clock(), 15000); this._clock(); }
-    disconnectedCallback() { clearInterval(this._clockTick); }
+    _watchMkVisibility() {
+      this._mkObserver?.disconnect();
+      if(!this.isConnected||!MODELS[modelKey(this._c?.model)]?.mikrotik||typeof IntersectionObserver==='undefined')return;
+      this._mkObserver??=new IntersectionObserver(entries=>this.toggleAttribute('mk-offscreen',!entries.at(-1).isIntersecting));
+      this._mkObserver.observe(this);
+    }
+    connectedCallback() {
+      this._watchMkVisibility();
+      this._clockTick = setInterval(() => this._clock(), 15000); this._clock(); }
+    disconnectedCallback() { this._mkObserver?.disconnect();clearInterval(this._clockTick); }
     // heure de l'afficheur à points (modèles qui en ont un) : HH:MM, fuseau de Home Assistant
     _clock() {
       const g = this._root && this._root.querySelector('.dclock'); if (!g) return;
@@ -1308,7 +1841,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass && this._hass.states[id]; }
-    _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!s) return NaN; if(MODELS[modelKey(this._c?.model)].fritz)return fritzNumber(s); const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     _unit(id) { return (this._st(id)?.attributes || {}).unit_of_measurement || ''; }
@@ -1338,6 +1871,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
+      if(m.mikrotik){this._root=root;this._built=true;return;}
       const svg = root.querySelector('svg'); let port = '', more = '';
       if (m.rack) svg.addEventListener('click', (e) => { const x = e.target.closest('[data-more]'), g = !x && UF.near(svg, '.port', e, 14); more = x ? x.dataset.more : ''; port = g ? g.dataset.k : ''; }, true);
       window.applianceBindIllus(this, svg, () => {
@@ -1363,6 +1897,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
 
     _state(id = this._c.entity) {
       const c = this._c, s = this._st(id);
+      if(MODELS[modelKey(c.model)].fritz)return fritzLink(s);
       if (id) {
         if (!s) return 'unavailable';
         const raw = String(s.state).trim();
@@ -1402,7 +1937,10 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
     }
 
     _cmd(k) {
-      const c = this._c, hass = this._hass; if (!hass) return;
+      const c = this._c, hass = this._hass; if (!hass) return; const native=MODELS[modelKey(c.model)];if(native.fritz||native.omada||native.asus)return;
+      if(native.mikrotik)return;
+      if(native.netgear)return;
+      if(native.deco)return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
       if (wid) {
@@ -1581,20 +2119,142 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const poe = v('poe'); set('poeon', poe != null); this._root.querySelector('.poep').classList.toggle('on', poe === 'on'); set('locon', v('locate') === 'on');
     }
 
+    _renderOmada(){
+      const c=this._c,r=this._root,m=this._model,card=this._card,h=this._hass,s=this._st(c.entity),status=omadaStatus(s,h,c.entity,m.kind),device=h?.entities?.[c.entity]?.device_id,base=status==='connected'?'online':status==='unavailable'?'unavailable':['pending','managed_externally'].includes(status)?'pending':'offline';
+      const wan=m.kind==='gateway'&&status==='connected'?omadaWan(this._st(c.entity_wan),h,c.entity_wan,device):'unknown';
+      card.className=base+' omada-exact omada-'+status+(c.animations===false?' noanim':'')+(c.compact===true?' compact':'')+(m.kind==='gateway'&&c.entity_wan?' omada-wan-visible omada-wan-'+wan:'');
+      const art=r.querySelector('.omada-art');art.dataset.reportedStatus=status;art.dataset.reportedWan=wan;
+      r.getElementById('ibtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('ibbadge');const labels={connected:'p_yes',disconnected:'p_no',adopt_failed:'adoption_failed',managed_externally:'omada_managed_externally'};
+      badge.textContent=status!=='unavailable'&&typeof h?.formatEntityState==='function'?h.formatEntityState(s):this._t(labels[status]||status);badge.style.display=c.show_status===false?'none':'';
+      const ctr=r.getElementById('ibctrls');ctr.classList.add('hide');ctr.replaceChildren();
+      r.querySelectorAll('.tile').forEach(t=>t.classList.add('hide'));
+      const tile=(k,id,value,unit='')=>{if(!id)return;let el=r.querySelector('.tile[data-k="'+k+'"]');if(!el){el=document.createElement('div');el.className='tile';el.dataset.k=k;el.innerHTML='<div class="l"><span class="lbl"></span></div><div class="v"></div>';r.querySelector('.tiles').append(el);el.addEventListener('click',()=>this._more(id));}el.classList.remove('hide');el.querySelector('.lbl').textContent=this._l(k);const small=document.createElement('small');small.textContent=unit;el.querySelector('.v').replaceChildren(String(value),small);};
+      if(m.kind!=='controller')for(const [k,key] of [['cpu','cpu_usage'],['memory','mem_usage']])if(c['show_'+k]!==false){const id=c['entity_'+k],v=status==='connected'?omadaPercent(this._st(id),h,id,key,device):NaN;tile(k,id,this._fmt(v,1),'%');}
+      const fw=this._st(c.entity_firmware);if(c.entity_firmware&&/^update\./.test(fw?.entity_id||'')&&fw.attributes?.device_class==='firmware'&&omadaRegistry(h,c.entity_firmware,'firmware',device))tile('firmware',c.entity_firmware,status==='connected'&&['on','off'].includes(fw.state)&&typeof fw.attributes?.installed_version==='string'?fw.attributes.installed_version:'--');
+      if(m.kind==='gateway'&&c.entity_wan){
+        tile('omada_wan',c.entity_wan,wan==='unknown'?'--':this._t(wan==='on'?'on':'off'));
+        const t=r.querySelector('.tile[data-k="omada_wan"]'),description=this._l('omada_wan');t.querySelector('.lbl').textContent='WAN';t.title=description+': '+t.querySelector('.v').textContent;t.setAttribute('aria-label',t.title);
+      }
+    }
+    _renderMikrotik(){
+      const c=this._c,r=this._root,h=this._hass;
+      this._card.className='mikrotik'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      r.getElementById('ibbadge').hidden=true;
+      r.getElementById('ibctrls').classList.add('hide');
+      const a=h.entities?.[c.entity_cpu]?.device_id,b=h.entities?.[c.entity_memory]?.device_id;
+      for(const [k,key] of [['cpu','cpu_load'],['memory','memory_usage']]){
+        const id=c['entity_'+k],s=this._st(id),meta=h.entities?.[id],attrs=s?.attributes;
+        const board=h.devices?.[meta?.device_id]?.model;
+        const boardCode=v=>String(v).trim().replace(/^RB/i,'').toLowerCase();
+        const matches=this._model.shape!=='hex-original'||!board||boardCode(board)===boardCode(this._model.code);
+        const valid=matches&&!s?.restored&&!s?.assumed_state&&!attrs?.restored&&!attrs?.assumed_state&&
+          c.entity_cpu!==c.entity_memory&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)
+          &&s?.entity_id===id&&(!meta?.platform||meta.platform==='mikrotik')&&(!meta?.translation_key||meta.translation_key===key)
+          &&attrs?.unit_of_measurement==='%'&&!attrs.device_class&&(!attrs.state_class||attrs.state_class==='measurement')
+          &&typeof s.state==='string'&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number(s.state)<=100;
+        const tile=r.querySelector('.tile[data-k="'+k+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.lbl').textContent=this._l(k);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),2)+' %':'—';
+        tile.style.setProperty('--load',valid?s.state+'%':'0%');
+        tile.classList.toggle('measured',valid);
+      }
+    }
+    _renderNetgear(){
+      const c=this._c,r=this._root,h=this._hass;
+      this._card.className='netgear'+(c.compact?' compact':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      r.getElementById('ibbadge').textContent=this._t('today');
+      r.getElementById('ibctrls').classList.add('hide');
+      const rx=c.entity_data_received,tx=c.entity_data_sent;
+      const a=h.entities?.[rx]?.device_id,b=h.entities?.[tx]?.device_id;
+      for(const [key,direction] of [['data_received','download_today'],['data_sent','upload_today']]){
+        const id=c['entity_'+key],s=this._st(id),meta=h.entities?.[id],unit=s?.attributes?.unit_of_measurement;
+        const model=h.devices?.[meta?.device_id]?.model;
+        const valid=rx!==tx&&(!a||!b||a===b)&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&s?.entity_id===id&&
+          (!meta?.platform||meta.platform==='netgear')&&(!meta?.translation_key||meta.translation_key===direction)&&
+          (!model||modelKey(model)===modelKey(c.model))&&s.attributes?.device_class==='data_size'&&
+          /^(?:[kMGT]|[KMGT]i)?B$/.test(unit)&&/^\d+(?:\.\d+)?$/.test(s.state)&&Number.isFinite(Number(s.state));
+        const tile=r.querySelector('.tile[data-k="'+key+'"]');
+        tile.classList.toggle('hide',!id||c['show_'+key]===false);
+        tile.querySelector('.lbl').textContent=this._l(key);
+        tile.querySelector('.v').textContent=valid?this._fmt(Number(s.state),6)+' '+unit:'—';
+      }
+    }
+    _renderDeco(){
+      const c=this._c,r=this._root,h=this._hass,s=this._st(c.entity),reg=h?.entities?.[c.entity];
+      const status=decoStatus(this._model,s,reg);
+      this._card.className='deco '+status+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      r.getElementById('ibtitle').textContent=c.name||this._model.label;
+      const badge=r.getElementById('ibbadge');
+      badge.textContent='Mesh · '+this._t(status);
+      badge.style.display=c.show_status===false?'none':'';
+      r.getElementById('ibctrls').classList.add('hide');
+      for(const k of ['devices','cpu','memory']){
+        const id=c['entity_'+k],tile=r.querySelector('.tile[data-k="'+k+'"]');
+        const count=k==='devices',node=count||s?.attributes?.master===true;
+        const value=this._st(id),meta=h?.entities?.[id],unit=value?.attributes?.unit_of_measurement;
+        const valid=status==='online'&&node&&typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)&&value?.entity_id===id&&
+          (!meta?.platform||meta.platform==='tplink_deco')&&(!reg?.device_id||!meta?.device_id||meta.device_id===reg.device_id)&&
+          (count?!unit:unit==='%')&&/^\d+(?:\.\d+)?$/.test(value.state);
+        const n=valid?Number(value.state):NaN;
+        tile.classList.toggle('hide',!id||c['show_'+k]===false);
+        tile.querySelector('.lbl').textContent=this._l(k);
+        tile.querySelector('.v').textContent=(count?Number.isSafeInteger(n):n<=100)?this._fmt(n,1)+(count?'':' %'):'—';
+      }
+    }
+    _renderAsus() {
+      const c=this._c,r=this._root,card=this._card,m=this._model,st=asusLink(this._st(c.entity));
+      card.className=`asus ${c.compact===true?'compact':''} ${c.animations===false?'noanim':''}`;
+      r.getElementById('ibtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('ibbadge');badge.textContent=this._t(st);badge.style.display=c.show_status===false||!c.entity?'none':'';
+      r.getElementById('ibctrls').classList.add('hide');
+      const read=k=>this._st(c['entity_'+k]);
+      const reg=k=>this._hass?.entities?.[c['entity_'+k]];
+      const typed=(k,key,cls,unit,min=0,max=Infinity)=>{
+        const s=read(k),e=reg(k),n=asusNum(s),u=s?.attributes?.unit_of_measurement||'';
+        if(e?.platform==='asuswrt'&&e.translation_key&&e.translation_key!==key)return null;
+        if(cls&&s?.attributes?.device_class!==cls||unit&&!unit.includes(u)||!Number.isFinite(n)||n<min||n>max)return null;
+        return {n,unit:u};
+      };
+      const dn=asusRate(read('download'),reg('download'),'download'),up=asusRate(read('upload'),reg('upload'),'upload');
+      for(const [k,v] of [['rx',dn],['tx',up]]){
+        const flow=r.querySelector('.asus-'+k),valid=v&&v.mb>0&&st!=='offline';
+        flow.style.display=valid?'':'none';flow.classList.toggle('asus-active',!!valid);if(valid)flow.style.setProperty('--asus-rate',`${2.6-2.1*Math.min(1,Math.sqrt(v.mb/1000))}s`);
+      }
+      const uptime=read('uptime'),utreg=reg('uptime'),utc=uptime?.attributes?.device_class,okUptime=/^sensor\.[a-z0-9_]+$/.test(uptime?.entity_id||'')&&(!utreg?.translation_key||utreg.platform!=='asuswrt'||['last_boot','uptime'].includes(utreg.translation_key))&&((utc==='timestamp'&&Number.isFinite(Date.parse(uptime.state)))||(utc==='duration'&&Number.isFinite(asusNum(uptime))&&asusNum(uptime)>=0));
+      const V={download:dn,upload:up,devices:typed('devices','devices_connected',null,['']),cpu:typed('cpu','cpu_usage',null,['%'],0,100),memory:typed('memory','memory_usage',null,['%'],0,100),cpu_temp:typed('cpu_temp','cpu_temperature','temperature',['°C','°F'],-100,200),data_received:typed('data_received','download','data_size',['GB','MB','TB','GiB','MiB'],0),data_sent:typed('data_sent','upload','data_size',['GB','MB','TB','GiB','MiB'],0),uptime:okUptime?{text:window.applianceUptime(uptime,window.applianceLocale(c,this._hass)),unit:''}:null};
+      r.querySelectorAll('.tile[data-k]').forEach(el=>{
+        const k=el.dataset.k,v=V[k],show=!!v&&c['show_'+k]!==false;el.classList.toggle('hide',!show);
+        if(!show)return;el.querySelector('.lbl').textContent=this._l(k);const small=document.createElement('small');small.textContent=v.unit;el.querySelector('.v').replaceChildren(v.text??this._fmt(v.n,k==='devices'?0:2),small);
+      });
+
+    }
+
     _render() {
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
+      if(m.omada){this._renderOmada();return;}
+      if(m.mikrotik){this._renderMikrotik();return;}
+      if(m.netgear){this._renderNetgear();return;}
+      if(m.deco){this._renderDeco();return;}
+      if(m.asus){this._renderAsus();return;}
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
-      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : m.wired ? bandS.some((s) => String(s.state).toLowerCase() === 'on') : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
-      card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.uf ? ' uf' : ''}`;
+      const fw=m.fritz?fritzWifi(wifiS,bandS):null;
+      const wifiOn = m.fritz?fw==='on':wifiS ? String(wifiS.state).toLowerCase() === 'on' : m.wired ? bandS.some((s) => String(s.state).toLowerCase() === 'on') : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
+      card.className = `${st}${m.fritz?' fritz-exact'+(fw==='on'?' fritz-wifi-on':fw==='off'?' fritz-wifi-off-state':''):''}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.uf ? ' uf' : ''}`;
       const ledS = m.uf && this._st(c.entity_led), [fwNew, fwText] = m.uf ? UF.firmware(this._st(c.entity_firmware)) : [];
       if (m.uf) { card.classList.toggle('nodev', this._num(c.entity_devices) === 0); UF.show(card, key, !m.link); UF.led(m.link ? r.getElementById('ibnear') : card, ledS); card.classList.toggle('fwnew', fwNew); if (!m.rack && !m.link) this._off(card, key, m); }
 
       // activité : débit cumulé / débit de référence (max_speed, 1000 Mb/s par défaut) → vitesse et visibilité des paquets
-      const dn = this._num(c.entity_download), up = this._num(c.entity_upload);
-      const mbDn = isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
+      const frx=m.fritz?fritzRate(this._st(c.entity_download),this._hass?.entities?.[c.entity_download],'rx'):null,ftx=m.fritz?fritzRate(this._st(c.entity_upload),this._hass?.entities?.[c.entity_upload],'tx'):null;
+      const dn = m.fritz?frx?.raw??NaN:this._num(c.entity_download), up = m.fritz?ftx?.raw??NaN:this._num(c.entity_upload);
+      const mbDn = m.fritz?frx?.mb??0:isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = m.fritz?ftx?.mb??0:isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
+      if(m.fritz){card.classList.toggle('fritz-rx',st==='online'&&mbDn>0);card.classList.toggle('fritz-tx',st==='online'&&mbUp>0);const art=r.querySelector('.fritz-art');art.dataset.reportedLink=st;art.dataset.reportedWifi=fw||'unknown';}
       const ref = Number(c.max_speed) > 0 ? Number(c.max_speed) : (m.air && Math.max(...['entity_capacity_down', 'entity_capacity_up'].map((k) => toMbps(this._num(c[k]) || 0, this._unit(c[k]))))) || 1000; // a radio: what its link can carry
       const act = Math.max(0, Math.min(1, Math.sqrt((mbDn + mbUp) / ref)));
       card.style.setProperty('--act', act.toFixed(3));
@@ -1626,13 +2286,13 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         ctr.innerHTML = btns.map(([k, icon, lbl, on, , txt]) => `<button class="${on ? 'on' : ''}${txt ? ' band' : ''}" data-k="${k}" title="${esc(this._l(lbl))}" aria-label="${esc(this._l(lbl))}"${st === 'unavailable' ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon>${txt ? `<span>${txt}</span>` : ''}</button>`).join('');
       }
 
-      const dv = this._num(c.entity_devices), pg = this._num(c.entity_ping), cp = this._num(c.entity_cpu), mm = this._num(c.entity_memory);
+      const dv = m.fritz?fritzClients(this._st(c.entity_devices)):this._num(c.entity_devices), pg = this._num(c.entity_ping), cp = this._num(c.entity_cpu), mm = this._num(c.entity_memory);
       const ct = this._num(c.entity_cpu_temp), rx = this._num(c.entity_data_received), tx = this._num(c.entity_data_sent);
       const V = {
         download: [!!this._st(c.entity_download) && c.show_download !== false, this._fmt(dn, dn < 10 ? 1 : 0), this._unit(c.entity_download) || 'Mb/s'],
         upload: [!!this._st(c.entity_upload) && c.show_upload !== false, this._fmt(up, up < 10 ? 1 : 0), this._unit(c.entity_upload) || 'Mb/s'],
         devices: [!!this._st(c.entity_devices) && c.show_devices !== false, this._fmt(dv, 0), ''],
-        wifi: [!!wifiS && c.show_wifi !== false, this._t(wifiOn ? 'on' : 'off'), ''],
+        wifi: [(m.fritz?!!fw||!!wifiS:!!wifiS) && c.show_wifi !== false, m.fritz&&!fw?'--':this._t(wifiOn ? 'on' : 'off'), ''],
         ping: [!!this._st(c.entity_ping) && c.show_ping !== false, this._fmt(pg, pg < 10 ? 1 : 0), this._unit(c.entity_ping) || 'ms'],
         wan_ip: [!!this._st(c.entity_wan_ip) && c.show_wan_ip !== false, /^(unavailable|unknown)$/i.test(String(this._st(c.entity_wan_ip)?.state)) ? '--' : String(this._st(c.entity_wan_ip)?.state ?? '--'), ''],
         uptime: [!!this._st(c.entity_uptime) && c.show_uptime !== false, window.applianceUptime(this._st(c.entity_uptime), window.applianceLocale(this._c, this._hass)), ''],
@@ -1679,10 +2339,46 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, fritz, views, omada, kind, asus, netgear, mikrotik, deco, shape } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
-      if (air) this._form.schema = [
+      if (omada) this._form.schema=[{name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},model,...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),ent('entity','sensor'),...(kind==='controller'?[]:[ent('entity_cpu','sensor'),ent('entity_memory','sensor')]),ent('entity_firmware','update'),...(kind==='gateway'?[{...ent('entity_wan','binary_sensor'),label:this._own('omada_wan','')}]:[]),{name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),{type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else if(mikrotik)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,ent('entity_cpu','sensor'),ent('entity_memory','sensor'),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('compact',false),bool('animations'),bool('show_cpu'),bool('show_memory')]}];
+      else if(netgear)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,
+        ...['data_received','data_sent'].map(k=>({...ent('entity_'+k,'sensor'),label:this._own(k,'')+' · '+this._own('today','')})),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('compact',false),bool('show_data_received'),bool('show_data_sent')]}];
+      else if(deco)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,
+        ...(shape==='disc'?[{name:'view',selector:{select:{mode:'dropdown',options:['front','top'].map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),
+        ent('entity','device_tracker'),...['devices','cpu','memory'].map(k=>ent('entity_'+k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        bool('transparent',false),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_devices'),bool('show_cpu'),bool('show_memory'),bool('animations')]}
+      ];
+      else if (asus) this._form.schema = [
+        {name:'name',selector:{text:{}}},model,ent('entity','binary_sensor'),...['download','upload','devices','uptime','cpu','memory','cpu_temp','data_received','data_sent'].map(k=>ent('entity_'+k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_download'),bool('show_upload'),bool('show_devices'),bool('show_uptime'),bool('show_cpu'),bool('show_memory'),bool('show_cpu_temp'),bool('show_data_received'),bool('show_data_sent'),bool('animations')]}
+      ];
+      else if(fritz)this._form.schema=[
+        {name:'device',selector:{device:{multiple:true}}},{name:'name',selector:{text:{}}},model,
+        ...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')||value}))}}}]:[]),
+        {name:'entity',selector:{entity:{domain:'binary_sensor',device_class:'connectivity'}}},
+        ...['entity_download','entity_upload'].map(name=>({name,selector:{entity:{domain:'sensor',device_class:'data_rate'}}})),
+        ent('entity_devices','sensor'),ent('entity_wifi','switch'),...BANDS.map(([k])=>ent('entity_'+k,'switch')),
+        ...['entity_ping','entity_wan_ip','entity_uptime','entity_cpu','entity_memory','entity_cpu_temp','entity_data_received','entity_data_sent'].map(k=>ent(k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_download'),bool('show_upload'),bool('show_devices'),bool('show_wifi'),bool('animations')]},
+      ];
+      else if (air) this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
         { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },
