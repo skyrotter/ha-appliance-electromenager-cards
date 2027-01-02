@@ -2846,7 +2846,7 @@ const nativePhoneModel=c=>iphModel(c)||nativeAndroidPhoneModel(c);
 const nativePhonePortrait=c=>galaxyModel(c)?'galaxy':honorModel(c)?'honor':oppoModel(c)?'oppo':xperiaModel(c)?'xperia':'iph';
 const nativePhoneViewBox=c=>{
  const g=galaxyModel(c), h=honorModel(c), o=oppoModel(c);
- if(g?.a9)return g.w>g.h?'0 27 120 86':'20 5 80 130';
+ if(g?.ukTab)return g.w>g.h?'0 27 120 86':'20 5 80 130';
  if(g)return g.foldable?'0 0 120 140':g.w>g.h?'0 23 120 94':'25 2 70 136';
  if(h)return h.view==='unfolded'?'0 2 120 136':'25 2 70 136';
  if(o)return o.view==='cover'?'16 20 88 100':'25 2 70 136';
@@ -2862,7 +2862,7 @@ const nativePhoneOptions=()=>[
  ...Object.entries(CMF_MODELS).map(([value,p])=>({value,label:p.label})),
  ...Object.entries(OP_MODELS).map(([value,p])=>({value,label:p.label})),
  ...galaxyOptions(), ...honorOptions(), ...oppoOptions(), ...xperiaOptions(),
- ...Array.from(TAB_A9,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish}))
+ ...Array.from(UK_GALAXY_TABS,([value,p])=>({value,label:"Samsung Galaxy "+p.name+" — "+p.finish}))
 ];
 const nativePhoneLabel=c=>{
  const g=galaxyModel(c),h=honorModel(c),o=oppoModel(c),x=xperiaModel(c);
@@ -8220,21 +8220,34 @@ const GALAXY_MODELS = Object.fromEntries([...GALAXY_FAMILIES.flatMap(f => f.fini
 ]))) ]);
 // Samsung UK Wi-Fi 64 GB. A9 has a short-edge camera and asymmetric bezel.
 // A9+ has a long-edge camera and a pair of keys along the upper left rail.
-const TAB_A9 = new Map([
+const TAB_A9 = [
   ["tab_a9", "Tab A9", 124.7, 211, "X110"],
   ["tab_a9_plus", "Tab A9+", 257.1, 168.7, "X210"]
 ].flatMap(([key,name,w,h,code]) => [["Graphite","ZA","#545356"],["Mystic Silver","ZS","#c9c9c8"],["Mystic Navy","DB","#2a3244"]].map(([finish,suffix,frame]) => [
   "galaxy_"+key+"_"+finish.toLowerCase().replaceAll(" ","_"), {
     key,name,w,h,finish,frame,sku:"SM-"+code+"N"+suffix+"AEUA",
-    a9:true,cam:"bezel",r:w>h?4:5,b:w>h?4.15:3.2
+    ukTab:true,cam:"bezel",r:w>h?4:5,b:w>h?4.15:3.2
   }
-])));
-const tabA9Keys = (x,y,w,h,frame) => w>h
+]));
+// UK 256 GB Wi-Fi. The finish suffix precedes the model-specific storage code.
+// Bezel, radius and top key placement follow the six Samsung front galleries.
+const TAB_S9 = [
+  ["tab_s9", "Tab S9", 254.3,165.8,"X710","E",3.8,3.8],
+  ["tab_s9_plus", "Tab S9+", 285.4,185.4,"X810","A",3.2,3.5],
+  ["tab_s9_ultra", "Tab S9 Ultra", 326.4,208.6,"X910","A",2.25,3]
+].flatMap(([key,name,w,h,code,storage,b,r]) => [["Graphite","ZA","#545356"],["Beige","ZE","#dad6ca"]].map(([finish,suffix,frame]) => [
+  "galaxy_"+key+"_"+finish.toLowerCase(), {
+    key,name,w,h,finish,frame,b:b*w/326.4,r:r*w/326.4,sku:"SM-"+code+"N"+suffix+storage+"EUB",
+    ukTab:true,cam:code==="X910"?"dual_notch":"bezel",keyScale:254.3/w
+  }
+]));
+const UK_GALAXY_TABS = new Map([...TAB_A9,...TAB_S9]);
+const tabUKKeys = (x,y,w,h,frame) => w>h
   ? `<g fill="${frame}"><rect x="${x+w*.172}" y="${y-.55}" width="${w*.041}" height="1" rx=".4"/>
      <rect x="${x+w*.252}" y="${y-.55}" width="${w*.085}" height="1" rx=".4"/></g>`
   : `<g fill="${frame}"><rect x="${x+w-.25}" y="${y+h*.21}" width="1" height="${h*.05}" rx=".4"/>
      <rect x="${x+w-.25}" y="${y+h*.31}" width="1" height="${h*.10}" rx=".4"/></g>`;
-const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : TAB_A9.get(c?.model) || null;
+const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : UK_GALAXY_TABS.get(c?.model) || null;
 const galaxyOptions = () => Object.entries(GALAXY_MODELS).map(([value,f])=>({value,label:"Samsung Galaxy "+f.name+" — "+f.finish+(f.foldable?" — "+tr(null,"galaxy_foldable_"+f.view):"")}));
 const galaxyState = (s,id) => {
   if (!s || !id || domainOf(id)!=="sensor") return "unavailable";
@@ -8249,9 +8262,9 @@ const galaxyGenericPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=galaxyModel(c); if(!f) return galaxyGenericPhone(c);
   if(f.foldable) return galaxyFoldableFront(f);
-  const tablet=f.w>f.h, scale=f.a9?(tablet?110/f.w:120/f.h):tablet?110/326.4:122/163.6;
+  const tablet=f.w>f.h, scale=f.ukTab&&!f.keyScale?(tablet?110/f.w:120/f.h):tablet?110/326.4:122/163.6;
   const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=f.rugged?2.8:.7;
-  const by=f.a9&&!tablet?5.85:b;
+  const by=f.ukTab&&!tablet?5.85:b;
   const sx=x+b,sy=y+by,sw=w-2*b,sh=h-2*by-(f.chin||0),sr=Math.max(1,f.r-b*.6);
   // Front of the physical phone/tablet only; symbolic battery information is not a screenshot.
   const camera=(cx,cy,r=1.35)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#04060a"/><circle cx="${cx}" cy="${cy}" r="${r*.48}" fill="#1c2b40"/><circle cx="${cx-r*.16}" cy="${cy-r*.15}" r="${r*.15}" fill="#728cab" opacity=".68"/>`;
@@ -8264,7 +8277,7 @@ SVG.phone_charger = c => {
     </defs>
     <g class="galaxy-front" data-model="${f.name}" data-finish="${f.finish}" data-view="front" data-sku="${f.sku||''}" data-camera="${f.cam}">
     <ellipse cx="60" cy="${Math.min(137,y+h+4)}" rx="${w*.52}" ry="3" fill="url(#ID-shadow)"/>
-    ${f.a9?tabA9Keys(x,y,w,h,f.frame):tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
+    ${f.ukTab?tabUKKeys(x,y,w*(f.keyScale||1),h,f.frame):tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
     ${f.keyIsland?`<path class="galaxy-key-island" d="M${x+w-1} ${y+h*.19} q2 0 2 2v${h*.30}q0 2 -2 2z" fill="${f.frame}" stroke="#181b20" stroke-opacity=".35" stroke-width=".35"/>`:""}
     ${f.rugged?`<rect x="${x-.65}" y="${y+h*.21}" width="1.5" height="${h*.11}" rx=".5" fill="#d04b32"/>${f.key==="xcover7"?"":`<rect x="${x+w*.60}" y="${y-.6}" width="${w*.12}" height="1.3" rx=".45" fill="#d04b32"/>`}`:""}
     <rect class="galaxy-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r}" fill="${f.frame}" stroke="#141920" stroke-width=".5"/>
@@ -8273,8 +8286,8 @@ SVG.phone_charger = c => {
     <rect x="${x+g}" y="${y+g}" width="${w-2*g}" height="${h-2*g}" rx="${f.r-.55}" fill="#05070a" stroke="#171b22" stroke-width=".25"/>
     <rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-glass)" stroke="#39485a" stroke-opacity=".65" stroke-width=".3"/>
     ${f.curve?`<rect x="${sx+.3}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".16"/><rect x="${sx+sw-1}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".13"/>`:""}
-    ${notch&&f.series?`<path d="M56.2 ${sy-.3}H63.8Q62.6 ${sy+.35} 62.2 ${sy+1.75}Q61.7 ${sy+3.6} 60 ${sy+3.75}Q58.3 ${sy+3.6} 57.8 ${sy+1.75}Q57.4 ${sy+.35} 56.2 ${sy-.3}Z" fill="#05070a"/>`:notch?`<path d="M${60-(dual?6:3.8)} ${sy-.3} h${dual?12:7.6} v1.3 q0 1.5 -2 1.5 h-${dual?8:3.6} q-2 0 -2 -1.5z" fill="#05070a"/>`:""}
-    ${dual?camera(57.6,cy,.9)+camera(62.4,cy,.9):camera(60,cy,hole?1.5:1.05)}
+    ${dual&&f.ukTab?`<path class="tab-notch" d="M56.35 ${sy-.2}q.5 0 1 .7t1 .65h3.3q.5 0 1-.65t1-.7" fill="#05070a"/>`:notch&&f.series?`<path d="M56.2 ${sy-.3}H63.8Q62.6 ${sy+.35} 62.2 ${sy+1.75}Q61.7 ${sy+3.6} 60 ${sy+3.75}Q58.3 ${sy+3.6} 57.8 ${sy+1.75}Q57.4 ${sy+.35} 56.2 ${sy-.3}Z" fill="#05070a"/>`:notch?`<path d="M${60-(dual?6:3.8)} ${sy-.3} h${dual?12:7.6} v1.3 q0 1.5 -2 1.5 h-${dual?8:3.6} q-2 0 -2 -1.5z" fill="#05070a"/>`:""}
+    ${dual&&f.ukTab?camera(58.8,sy+.1,.65)+camera(61.2,sy+.1,.65):dual?camera(57.6,cy,.9)+camera(62.4,cy,.9):camera(60,cy,f.keyScale ? .72 : hole?1.5:1.05)}
     <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-reflect)" pointer-events="none"/>
     <g class="galaxy-ui" transform="${tablet?'translate(15 16) scale(.75)':''}" text-anchor="middle" font-family="system-ui,sans-serif">
     <text class="galaxy-pct" x="60" y="67" fill="#f5f8fb" font-size="${tablet?16:14}" font-weight="600">— %</text>
@@ -11223,7 +11236,7 @@ class ApplianceCardBase extends HTMLElement {
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
     }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
     // Registry metadata can change independently of the reported value.
-    if (this._kind==="phone_charger" && TAB_A9.has(this._config.model)) {
+    if (this._kind==="phone_charger" && UK_GALAXY_TABS.has(this._config.model)) {
       const metadata=[this._config.entity,this._config.battery_level].map(id=>{
         const r=hass.entities?.[id], a=hass.states[id]?.attributes;
         return [r?.platform,r?.device_id,r?.translation_key,a?.unit_of_measurement,a?.device_class,a?.assumed_state,a?.restored];
@@ -11654,7 +11667,7 @@ ApplianceCardBase.prototype._compute = function () {
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
   if (kind === "phone_charger" && nativePhoneModel(c)) {
     let state=main, level=S(c.battery_level);
-    if (TAB_A9.has(c.model)) {
+    if (UK_GALAXY_TABS.has(c.model)) {
       const device=hass.entities?.[c.entity]?.device_id;
       const reported=(id,s,key)=>{
         const reg=hass.entities?.[id], a=s?.attributes;
@@ -17144,7 +17157,7 @@ grid-template-columns: minmax(0,1fr);
 .k-phone_charger:has(.galaxy-front[data-sku^="SM-X110"][data-view]) .illus {
 width:min(calc(104px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:80 / 130;
 }
-.k-phone_charger:has(.galaxy-front[data-sku^="SM-X210"][data-view]) .illus {
+.k-phone_charger:has(.galaxy-front[data-sku^="SM-X"]:not([data-sku^="SM-X110"])) .illus {
 width:min(calc(212px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 86;
 }
 @container (max-width: 460px) {

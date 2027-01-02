@@ -71,7 +71,7 @@ ApplianceCardBase.prototype._compute = function () {
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
   if (kind === "phone_charger" && nativePhoneModel(c)) {
     let state=main, level=S(c.battery_level);
-    if (TAB_A9.has(c.model)) {
+    if (UK_GALAXY_TABS.has(c.model)) {
       const device=hass.entities?.[c.entity]?.device_id;
       const reported=(id,s,key)=>{
         const reg=hass.entities?.[id], a=s?.attributes;

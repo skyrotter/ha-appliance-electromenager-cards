@@ -1,6 +1,10 @@
 # Exact phone and tablet fronts
 
-One existing `custom:appliance-phone-charger-card` picker now includes **900 unique model/finish/manual-view options** and keeps the three legacy generic choices (iPhone stand, iPad stand and Apple Watch). These are bounded, previously verified manufacturer ranges, not claimed complete global catalogues.
+One existing `custom:appliance-phone-charger-card` picker now includes **906 unique model/finish/manual-view options** and keeps the three legacy generic choices (iPhone stand, iPad stand and Apple Watch). These are bounded, previously verified manufacturer ranges, not claimed complete global catalogues.
+
+**New in the UK tablet picker** · [Galaxy Tab S9, S9+ and S9 Ultra](galaxy-tab-s9.md) in Graphite and Beige. These six Wi-Fi 256 GB choices bring the picker to 909 entries including legacy options. [320 px examples](../galaxy-tab-s9-320.png) · [160 px reduced motion](../galaxy-tab-s9-160.png)
+
+![Six Tab S9 cards with synthetic Android Companion battery reports](../galaxy-tab-s9.gif)
 
 ![Actual combined card runtime with simulated Companion battery sensors](../phone-tablet-consolidated.gif)
 
@@ -12,11 +16,11 @@ One existing `custom:appliance-phone-charger-card` picker now includes **900 uni
 | Nothing | 31 | [Nothing phones](nothing-phone-models.md) |
 | CMF | 7 | [CMF phones](cmf-phone-models.md) |
 | OnePlus | 39 | [OnePlus phones](oneplus-phone-models.md) |
-| Samsung Galaxy S, Tab, A, XCover and Z | 335 | [S/Tab](galaxy-models.md), [Tab A9 and A9+](galaxy-tab-a9.md), [A/XCover](galaxy-a-xcover-models.md), [Z Fold/Flip](galaxy-foldables.md) |
+| Samsung Galaxy S, Tab, A, XCover and Z | 341 | [S/Tab](galaxy-models.md), [Tab S9 series](galaxy-tab-s9.md), [Tab A9 and A9+](galaxy-tab-a9.md), [A/XCover](galaxy-a-xcover-models.md), [Z Fold/Flip](galaxy-foldables.md) |
 | HONOR | 135 | [HONOR phones](honor-phone-models.md) |
 | OPPO | 61 | [OPPO phones](oppo-models.md) |
 | Sony Xperia | 49 | [Xperia phones](sony-xperia-models.md) |
-| **Total** | **900** | 3 additional legacy picker choices remain |
+| **Total** | **906** | 3 additional legacy picker choices remain |
 
 HONOR previously listed 137 raw records but two repeated identifiers had identical geometry/finish/view data (50 Lite Deep Sea Blue and Midnight Black). Both distinct choices remain; the corrected unique count is 135.
 
